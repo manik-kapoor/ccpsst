@@ -1,0 +1,11 @@
+class DQDetailedResultsTable(object):
+    EXECUTION_ID = 'execution_id'
+    DIMENSION = 'dimension'
+    RULE_SEVERITY = 'rule_severity'
+    RULE_ID = 'rule_id'
+    RULE_NAME = 'rule_name'
+    RULE_FAILURE_REASON = 'rule_failure_reason'
+    TARGET_TABLE = 'target_table'
+    TARGET_COLUMN = 'target_column'
+    VALUE = 'value'
+    UNIQUE_ID = 'unique_id'

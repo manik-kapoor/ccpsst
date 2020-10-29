@@ -1,0 +1,19 @@
+---
+# Environment Variables
+
+## Linux
+local_user: boedamdev
+local_group: boedamdev
+file_permissions: 0770
+
+## Nexus
+repository_url: "{{ lookup('env', 'NEXUS_ARTIFACT_URL') }}"
+artifact_id: "{{ lookup('env', 'NEXUS_ARTIFACT_ID') }}"
+
+## CCP Stress Testing Environment
+project_dir: /home/boedamdev/scripts/ccpsst/
+target_dir: "{{ project_dir }}/{{ lookup('env', 'ENVIRONMENT') }}"
+output_dir: "{{ target_dir }}/Output/Bedrock"
+backup_dir: "/home/boedamdev/scripts/ccpsst/jenkins/backup"
+artefact_zip: ccp-sst.zip
+output_zip: ccpsst_app.zip

@@ -1,0 +1,632 @@
+<?xml version="1.0" encoding="UTF-8"?>				
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:cresd="csdr.review.evaluation.statistical.data" targetNamespace="csdr.review.evaluation.statistical.data" elementFormDefault="qualified" attributeFormDefault="unqualified">				
+	<xs:simpleType name="CountryCodeType">			
+		<xs:restriction base="xs:string">		
+			<xs:pattern value="[A-Z]{2,2}"/>	
+		</xs:restriction>		
+	</xs:simpleType>			
+	<xs:complexType name="Max20DecimalCurrencyType">			
+		<xs:simpleContent>		
+			<xs:extension base="cresd:Max20DecimalType">	
+				<xs:attribute name="Ccy" type="cresd:CurrencyCodeType" use="required"/>
+			</xs:extension>	
+		</xs:simpleContent>		
+	</xs:complexType>			
+	<xs:simpleType name="CurrencyCodeType">			
+		<xs:restriction base="xs:string">		
+			<xs:pattern value="[A-Z]{3,3}"/>	
+		</xs:restriction>		
+	</xs:simpleType>			
+	<xs:simpleType name="IdentificationType">			
+		<xs:restriction base="xs:string">		
+			<xs:pattern value="[A-Z0-9]{18,18}[0-9]{2,2}"/>	
+		</xs:restriction>		
+	</xs:simpleType>			
+	<xs:simpleType name="ISINType">			
+		<xs:restriction base="xs:string">		
+			<xs:pattern value="[A-Z]{2,2}[A-Z0-9]{9,9}[0-9]{1,1}"/>	
+		</xs:restriction>		
+	</xs:simpleType>			
+	<xs:simpleType name="Max20PositiveNumberType">			
+		<xs:restriction base="xs:integer">		
+			<xs:minInclusive value="0"/>	
+			<xs:totalDigits value="20"/>	
+			<xs:fractionDigits value="0"/>	
+		</xs:restriction>		
+	</xs:simpleType>			
+	<xs:simpleType name="Max20PositiveDecimalNumberType">			
+		<xs:restriction base="xs:decimal">		
+			<xs:minInclusive value="0"/>	
+			<xs:totalDigits value="20"/>	
+			<xs:fractionDigits value="1"/>	
+		</xs:restriction>		
+	</xs:simpleType>			
+	<xs:simpleType name="Max20DecimalType">			
+		<xs:restriction base="xs:decimal">		
+			<xs:totalDigits value="20"/>	
+			<xs:fractionDigits value="2"/>	
+		</xs:restriction>		
+	</xs:simpleType>			
+	<xs:simpleType name="FinancialInstrumentType">			
+		<xs:restriction base="xs:token">		
+			<xs:enumeration value="SHRS"/>	
+			<xs:enumeration value="SOVR"/>	
+			<xs:enumeration value="DEBT"/>	
+			<xs:enumeration value="SECU"/>	
+			<xs:enumeration value="ETFS"/>	
+			<xs:enumeration value="UCIT"/>	
+			<xs:enumeration value="MMKT"/>	
+			<xs:enumeration value="EMAL"/>	
+			<xs:enumeration value="OTHR"/>	
+		</xs:restriction>		
+	</xs:simpleType>			
+	<xs:simpleType name="SettlementInstructionType">			
+		<xs:restriction base="xs:token">		
+			<xs:enumeration value="DVPX"/>	
+			<xs:enumeration value="RVPX"/>	
+			<xs:enumeration value="DFPX"/>	
+			<xs:enumeration value="RFPX"/>	
+			<xs:enumeration value="DWPX"/>	
+			<xs:enumeration value="RWPX"/>	
+			<xs:enumeration value="PFOD"/>	
+			<xs:enumeration value="CBMX"/>	
+			<xs:enumeration value="COMX"/>	
+		</xs:restriction>		
+	</xs:simpleType>			
+	<xs:element name="LegalEntityIdentifier" type="cresd:IdentificationType">			
+		<xs:annotation>		
+			<xs:documentation>Legal Entity Identifier is a code allocated to a party as described in ISO 17442 "Financial Services - Legal Entity Identifier (LEI)".</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="InternationalSecuritiesIdentificationNumber" type="cresd:ISINType">			
+		<xs:annotation>		
+			<xs:documentation>International Securities Identification Number (ISIN). A numbering system designed by the United Nation's International Organisation for Standardisation (ISO). The ISIN is composed of a 2-character prefix representing the country of issue, followed by the national security number (if one exists), and a check digit. Each country has a national numbering agency that assigns ISIN numbers for securities in that country.</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="Country" type="cresd:CountryCodeType">			
+		<xs:annotation>		
+			<xs:documentation>Code allocated to a country, by a maintenance agency, under an international identification scheme as described in the latest edition of the international standard ISO 3166 "Codes for the representation of names of countries and their subdivisions". Valid currency codes are registered with the ISO 3166 Maintenance Agency, and consist of two contiguous letters.</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="Number" type="cresd:Max20PositiveNumberType">			
+		<xs:annotation>		
+			<xs:documentation>Numeric value</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="Notary" type="xs:boolean">			
+		<xs:annotation>		
+			<xs:documentation>Indicating whether the Central Securities Depository provides services as initial of securities in a book-entry system ('notary service')</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="CentralMaintenance" type="xs:boolean">			
+		<xs:annotation>		
+			<xs:documentation>Indicating whether the Central Securities Depository provides services of providing and maintaining securities accounts at the top tier level ('central maintenance service')</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="InstrumentType" type="cresd:FinancialInstrumentType">			
+		<xs:annotation>		
+			<xs:documentation>Financial instrument classification</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="InstructionType" type="cresd:SettlementInstructionType">			
+		<xs:annotation>		
+			<xs:documentation>Settlement instruction classification</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="Value1" type="cresd:Max20DecimalCurrencyType">			
+		<xs:annotation>		
+			<xs:documentation>Monetary value expressed in the currency</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="Value2" type="cresd:Max20PositiveDecimalNumberType">			
+		<xs:annotation>		
+			<xs:documentation></xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="Total" type="cresd:Max20DecimalCurrencyType">			
+		<xs:annotation>		
+			<xs:documentation>Total monetary value denominated in the currency</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="Currency" type="cresd:CurrencyCodeType">			
+		<xs:annotation>		
+			<xs:documentation>Code allocated to a currency, by a maintenance agency, under an international identification scheme as described in the latest edition of the international standard ISO 4217 "Codes for the representation of currencies and funds". Valid currency codes are registered with the ISO 4217 Maintenance Agency, and consist of three contiguous letters.</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="SecuritiesSettlementSystemParticipant">			
+		<xs:annotation>		
+			<xs:documentation>Information on the participant to each securities settlement system</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:LegalEntityIdentifier"/>
+				<xs:element ref="cresd:Country"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="Issuer">			
+		<xs:annotation>		
+			<xs:documentation>Information on the issuer</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:LegalEntityIdentifier"/>
+				<xs:element ref="cresd:Country"/>
+				<xs:element ref="cresd:Security" minOccurs="1" maxOccurs="unbounded"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="Security">			
+		<xs:annotation>		
+			<xs:documentation>Information on the issuer</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:InternationalSecuritiesIdentificationNumber"/>
+				<xs:element ref="cresd:Notary"/>
+				<xs:element ref="cresd:CentralMaintenance"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="ByFinancialInstrumentType1">			
+		<xs:annotation>		
+			<xs:documentation>Information on the cumulative value for each type of  financial instrument</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:InstrumentType"/>
+				<xs:element ref="cresd:Value1"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="ByFinancialInstrumentType2">			
+		<xs:annotation>		
+			<xs:documentation>Information on the cumulative value for each type of  financial instrument</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:InstrumentType"/>
+				<xs:element ref="cresd:Number"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="ByParticipantIncorporationCountry1">			
+		<xs:annotation>		
+			<xs:documentation>Information on the cumulative value for each participant country of incorporation</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:Country"/>
+				<xs:element ref="cresd:Value1"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="ByParticipantIncorporationCountry2">			
+		<xs:annotation>		
+			<xs:documentation>Information on the cumulative value for each participant country of incorporation</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:Country"/>
+				<xs:element ref="cresd:Number"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="ByIssuerIncorporationCountry1">			
+		<xs:annotation>		
+			<xs:documentation>Information on the cumulative value for each issuer country of incorporation</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:Country"/>
+				<xs:element ref="cresd:Value1"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="ByIssuerIncorporationCountry2">			
+		<xs:annotation>		
+			<xs:documentation>Information on the cumulative value for each issuer country of incorporation</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:Country"/>
+				<xs:element ref="cresd:Number"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="BySettlementCurrencyType">			
+		<xs:annotation>		
+			<xs:documentation>Information on the number of settlement instruction for each settlement currency type</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:Currency"/>
+				<xs:element ref="cresd:Value1"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="BySettlementCurrencyType2">			
+		<xs:annotation>		
+			<xs:documentation>Information on the number of settlement instruction for each settlement currency type</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:Currency"/>
+				<xs:element ref="cresd:Number"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="BySettlementInstructionType">			
+		<xs:annotation>		
+			<xs:documentation>Information on the number of settlement instruction for each specified type of settlement instruction</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:InstructionType"/>
+				<xs:element ref="cresd:Value1"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="BySettlementInstructionType2">			
+		<xs:annotation>		
+			<xs:documentation>Information on the number of settlement instruction for each specified type of settlement instruction</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:InstructionType"/>
+				<xs:element ref="cresd:Number"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="CentralBankCashSettlement" type="xs:boolean">			
+		<xs:annotation>		
+			<xs:documentation>Information if the settlement of cash payments of Central Securities Depository's securities settlement system is performed through accounts opened with a central bank of issue of the relevant currency of the country, where the settlement takes place, if practical and available. Where it is not practical and available to settle in central bank accounts, a Central Securities Depository may offer to settle the cash payments for all or part of its securities settlement systems through accounts opened with a credit institution or through its own accounts</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="BySettlementInstructionCashLegType1">			
+		<xs:annotation>		
+			<xs:documentation>Information on the number of settlement instruction for each whether settlement instructions have a cash leg</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:CentralBankCashSettlement"/>
+				<xs:element ref="cresd:Value1"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="BySettlementInstructionCashLegType2">			
+		<xs:annotation>		
+			<xs:documentation>Information on the number of settlement instruction for each whether settlement instructions have a cash leg</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:CentralBankCashSettlement"/>
+				<xs:element ref="cresd:Number"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="TotalNumberOfSettlementInstructionsAgainstPayment">			
+		<xs:annotation>		
+			<xs:documentation>Total number of the settlement instructions against payment</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:Number"/>
+				<xs:element ref="cresd:ByFinancialInstrumentType2" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:ByParticipantIncorporationCountry2" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:ByIssuerIncorporationCountry2" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:BySettlementCurrencyType2" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:BySettlementInstructionType2" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:BySettlementInstructionCashLegType2" minOccurs="0" maxOccurs="2"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="TotalValueOfSettlementInstructionsAgainstPayment">			
+		<xs:annotation>		
+			<xs:documentation>Total value of the settlement instructions against payment</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:Value1"/>
+				<xs:element ref="cresd:ByFinancialInstrumentType1" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:ByParticipantIncorporationCountry1" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:ByIssuerIncorporationCountry1" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:BySettlementCurrencyType" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:BySettlementInstructionType" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:BySettlementInstructionCashLegType1" minOccurs="0" maxOccurs="2"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="MarketValue1">			
+		<xs:annotation>		
+			<xs:documentation>Value based on the current market prices</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:Total"/>
+				<xs:element ref="cresd:ByFinancialInstrumentType1" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:ByParticipantIncorporationCountry1" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:ByIssuerIncorporationCountry1" minOccurs="1" maxOccurs="unbounded"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="NominalValue1">			
+		<xs:annotation>		
+			<xs:documentation>Quantity expressed as nominal value</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:Total"/>
+				<xs:element ref="cresd:ByFinancialInstrumentType1" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:ByParticipantIncorporationCountry1" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:ByIssuerIncorporationCountry1" minOccurs="1" maxOccurs="unbounded"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="SecuritiesRecordedInSecurtiesAccountsCentrallyAndNoncentrallyMaintained">			
+		<xs:annotation>		
+			<xs:documentation></xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:MarketValue1"/>
+				<xs:element ref="cresd:NominalValue1"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="SecuritiesInitiallyRecordedInEachSecuritiesSystem">			
+		<xs:annotation>		
+			<xs:documentation>Securities initially recorded in each securities system</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:MarketValue1"/>
+				<xs:element ref="cresd:NominalValue1"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="MarketValue2">			
+		<xs:annotation>		
+			<xs:documentation></xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:Value1"/>
+				<xs:element ref="cresd:ByFinancialInstrumentType1" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:ByParticipantIncorporationCountry1" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:ByIssuerIncorporationCountry1" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:BySettlementCurrencyType" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:BySettlementInstructionType" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:BySettlementInstructionCashLegType1" minOccurs="0" maxOccurs="2"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="NominalValue2">			
+		<xs:annotation>		
+			<xs:documentation></xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:Value1"/>
+				<xs:element ref="cresd:ByFinancialInstrumentType1" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:ByParticipantIncorporationCountry1" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:ByIssuerIncorporationCountry1" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:BySettlementCurrencyType" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:BySettlementInstructionType" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:BySettlementInstructionCashLegType1" minOccurs="0" maxOccurs="2"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="TotalMarketOrNominalValueOfFreeOfPaymentSettlementInstructions">			
+		<xs:annotation>		
+			<xs:documentation></xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:choice>	
+				<xs:element ref="cresd:MarketValue2"/>
+				<xs:element ref="cresd:NominalValue2"/>
+			</xs:choice>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="TotalNumberOfFreeOfPaymentSettlementInstructions">			
+		<xs:annotation>		
+			<xs:documentation>Total number of Free of Payment settlement instructions</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:Number"/>
+				<xs:element ref="cresd:ByFinancialInstrumentType2" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:ByParticipantIncorporationCountry2" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:ByIssuerIncorporationCountry2" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:BySettlementCurrencyType2" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:BySettlementInstructionType2" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:BySettlementInstructionCashLegType2" minOccurs="0" maxOccurs="2"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="BuyinTransaction">			
+		<xs:annotation>		
+			<xs:documentation>Information on the buy-in transactions initiated in case of failing participants who fail to deliver financial instruments not settled on the intended date</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:Number"/>
+				<xs:element ref="cresd:Value1"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="Penalties">			
+		<xs:annotation>		
+			<xs:documentation>Information on the cash penalties provided when a transaction in financial instruments fails to settled on its intended settlement date</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:Number"/>
+				<xs:element ref="cresd:Value1"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="ActingAsAgent">			
+		<xs:annotation>		
+			<xs:documentation>Central Securities Depository acts on behalf of another entity</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:Value1"/>
+				<xs:element ref="cresd:ByFinancialInstrumentType1" minOccurs="1" maxOccurs="unbounded"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="ActingAsPrincipal">			
+		<xs:annotation>		
+			<xs:documentation>Central Securities Depository acts on its own behalf</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:Value1"/>
+				<xs:element ref="cresd:ByFinancialInstrumentType1" minOccurs="1" maxOccurs="unbounded"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="TotalValueOfSecuritiesBorrowingAndLendingOperationsProcessedByCentralSecuritiesDepository">			
+		<xs:annotation>		
+			<xs:documentation>Information on the securities borrowing and lending operations processed by the Central Securities Depository</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:ActingAsAgent" minOccurs="0" maxOccurs="1"/>
+				<xs:element ref="cresd:ActingAsPrincipal" minOccurs="0" maxOccurs="1"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="RequestingCentralSecuritiesDepository">			
+		<xs:annotation>		
+			<xs:documentation>Perspective of requesting Central Securities Depository</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:LegalEntityIdentifier"/>
+				<xs:element ref="cresd:Value1"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="ReceivingCentralSecuritiesDepository">			
+		<xs:annotation>		
+			<xs:documentation>Perspective of receiving Central Securities Depository</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:LegalEntityIdentifier"/>
+				<xs:element ref="cresd:Value1"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="TotalValueOfSettlementInstructionsSettled">			
+		<xs:annotation>		
+			<xs:documentation>Information on the settlement instruction settled via each Central Securities Depository link</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:RequestingCentralSecuritiesDepository" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:ReceivingCentralSecuritiesDepository" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="GuarantyAndCommitmentValueRelatedToSecuritiesBorrowingAndLendingOperations" type="cresd:Max20DecimalCurrencyType">			
+		<xs:annotation>		
+			<xs:documentation>Value of guaranties and commitments related to securities borrowing and lending operations</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="TreasuryActivities" type="cresd:Max20DecimalCurrencyType">			
+		<xs:annotation>		
+			<xs:documentation>Value of treasury activities involving foreign exchange and transferable securities related to managing participants' long balances including categories of institutions whose long balances are managed by the Central Securities Depository</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="NumberOfProblemsCausingNonreconciliation" type="cresd:Max20PositiveNumberType">			
+		<xs:annotation>		
+			<xs:documentation>Number of reconciliation problems encountered according to undue creation or deletion of securities for which the Central Securities Depository failed to solve the problem by the end of the following business day</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:simpleType name="UnitType">			
+		<xs:restriction base="xs:token">		
+			<xs:enumeration value="Minutes"/>	
+			<xs:enumeration value="Hours"/>	
+			<xs:enumeration value="Days"/>	
+		</xs:restriction>		
+	</xs:simpleType>			
+	<xs:element name="Unit" type="cresd:UnitType">			
+		<xs:annotation>		
+			<xs:documentation></xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="MeanAmount">			
+		<xs:annotation>		
+			<xs:documentation>Mean value for the length of time taken to remedy the error</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:Value2"/>
+				<xs:element ref="cresd:Unit"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="MedianAmount">			
+		<xs:annotation>		
+			<xs:documentation>Median value for the length of time taken to remedy the error</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:Value2"/>
+				<xs:element ref="cresd:Unit"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="ModeAmount">			
+		<xs:annotation>		
+			<xs:documentation>Mode value for the length of time taken to remedy the error</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:Value2"/>
+				<xs:element ref="cresd:Unit"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="ErrorRemedityTime">			
+		<xs:annotation>		
+			<xs:documentation>Information on the time taken to remedy the error of undue creation or deletion of securities for which the Central Securities Depository failed to solve the problem by the end of the following business day</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:MeanAmount"/>
+				<xs:element ref="cresd:MedianAmount"/>
+				<xs:element ref="cresd:ModeAmount"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+	<xs:element name="StatisticalData">			
+		<xs:annotation>		
+			<xs:documentation>Information on the securities settlement system, issuer, securities recorder, settlement instructions against payment, Free of Payment settlement instructions, buy-in transactions, penalties, securities borrowing and lending operations, guarantees, treasury activities, problems causing nonreconciliation and time taken to remedy the error.</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="cresd:SecuritiesSettlementSystemParticipant" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:Issuer" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:SecuritiesRecordedInSecurtiesAccountsCentrallyAndNoncentrallyMaintained"/>
+				<xs:element ref="cresd:SecuritiesInitiallyRecordedInEachSecuritiesSystem"/>
+				<xs:element ref="cresd:TotalNumberOfSettlementInstructionsAgainstPayment" minOccurs="0" maxOccurs="1"/>
+				<xs:element ref="cresd:TotalValueOfSettlementInstructionsAgainstPayment" minOccurs="0" maxOccurs="1"/>
+				<xs:element ref="cresd:TotalNumberOfFreeOfPaymentSettlementInstructions" minOccurs="0" maxOccurs="1"/>
+				<xs:element ref="cresd:TotalMarketOrNominalValueOfFreeOfPaymentSettlementInstructions"/>
+				<xs:element ref="cresd:BuyinTransaction" minOccurs="0" maxOccurs="1"/>
+				<xs:element ref="cresd:Penalties" minOccurs="0" maxOccurs="1"/>
+				<xs:element ref="cresd:TotalValueOfSecuritiesBorrowingAndLendingOperationsProcessedByCentralSecuritiesDepository" minOccurs="0" maxOccurs="1"/>
+				<xs:element ref="cresd:TotalValueOfSettlementInstructionsSettled" minOccurs="1" maxOccurs="unbounded"/>
+				<xs:element ref="cresd:GuarantyAndCommitmentValueRelatedToSecuritiesBorrowingAndLendingOperations" minOccurs="0" maxOccurs="1"/>
+				<xs:element ref="cresd:TreasuryActivities" minOccurs="0" maxOccurs="1"/>
+				<xs:element ref="cresd:NumberOfProblemsCausingNonreconciliation" minOccurs="0" maxOccurs="1"/>
+				<xs:element ref="cresd:ErrorRemedityTime" minOccurs="0" maxOccurs="1"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+</xs:schema>				

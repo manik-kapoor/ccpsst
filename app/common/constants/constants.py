@@ -1,0 +1,15 @@
+HIVE_APPEND = "append"
+HIVE_OVERWRITE = "overwrite"
+HIVE_CSV_FORMAT = "com.databricks.spark.csv"
+HIVE_ORC_FORMAT = "orc"
+HDFS = "hdfs"
+DFS = "dfs"
+HIVE_XML_FORMAT = "com.databricks.spark.xml"
+XML_ROWTAG = "rowTag"
+
+TMP_JOIN = "tmp_join"
+SPLIT = "split"
+SLICE = "slice"
+
+BOE = 'BOE'
+GBP = 'GBP'

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<submission>
+    <ccp>CMECE</ccp>
+    <date>2019-04-01</date>
+    <scenario>1</scenario>
+    <default_fund>1</default_fund>
+    <clearing_service>Repo</clearing_service>
+    <clearing_member_lei>2VB7YZ5P8VUVNYD911A8</clearing_member_lei>
+    <account_type>NOSA</account_type>
+    <account_id>12VB7YNOSARepo</account_id>
+    <flow_type>VM</flow_type>
+    <direction>IN</direction>
+    <currency>USD</currency>
+    <amount>49089393.75</amount>
+    <associated_paymentbank>TRUE</associated_paymentbank>
+    <payment_bank_lei>IJAU6YWXIJVJZC8231ZA</payment_bank_lei>
+    <backup_payment_bank_lei>FFHABJJJMFIYIITEYWE2</backup_payment_bank_lei>
+</submission>

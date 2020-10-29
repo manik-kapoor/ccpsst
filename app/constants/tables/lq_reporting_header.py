@@ -1,0 +1,11 @@
+class LqReportingHeaderTable(object):
+    CCP_LEI = 'ccp_lei'
+    CCP_NAME = 'ccp_name'
+    REPORTING_PERIOD_START = 'reporting_period_start'
+    REPORTING_PERIOD_END = 'reporting_period_end'
+    FILE_NAME = 'file_name'
+    LOAD_TIME = 'load_time'
+    UNIQUE_ID = 'unique_id'
+    REFERENCE = 'reference'
+    VERSION = 'version'
+    INGESTION_ID = 'ingestion_id'

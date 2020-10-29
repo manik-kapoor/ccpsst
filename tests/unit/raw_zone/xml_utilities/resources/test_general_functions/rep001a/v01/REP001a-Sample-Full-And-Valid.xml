@@ -1,0 +1,58 @@
+<REP001a-CloseLinksNotification 
+    xmlns:xsi=         "http://www.w3.org/2001/XMLSchema-instance" 
+    xmlns=             "urn:fsa-gov-uk:MER:REP001a:1" 
+    xsi:schemaLocation="urn:fsa-gov-uk:MER:REP001a:1
+    http://www.fsa.gov.uk/MER/DRG/REP001a/v1/REP001a-Schema.xsd"> 
+    <MainDetails>
+        <MoreThanOneEntity>yes</MoreThanOneEntity>
+        <OtherFirms>
+            <FirmReferenceNumber>987654</FirmReferenceNumber>
+        </OtherFirms>
+        <CloseLinks>yes</CloseLinks>
+        <ChangesToCloseLinks>yes</ChangesToCloseLinks>
+        <OrganisationalChart>yes</OrganisationalChart>
+    </MainDetails>
+    <BodyCorporate>
+        <BodyCorporateDetails>
+            <BodyCorporate>
+                <NameOfCloseLink>ABC Limited</NameOfCloseLink>
+                <NatureOfCloseLink>Parent undertaking of the firm</NatureOfCloseLink>
+                <CountryCode>GB</CountryCode>
+                <Address>125 Tower Street, London EC1 5JP</Address>
+                <RegistrationNumber>CH13579</RegistrationNumber>
+            </BodyCorporate>
+        </BodyCorporateDetails>
+    </BodyCorporate>
+    <Individuals>
+            <IndividualDetails>
+                <IndividualDetails>
+                <NameOfCloseLink>John Smith</NameOfCloseLink>
+                <NatureOfCloseLink>CL owns or controls 20% or more of the voting rights or capital of the firm</NatureOfCloseLink>
+                <DOB>1970-09-01</DOB>
+                <PlaceOfBirth>London, UK</PlaceOfBirth>
+                </IndividualDetails>    
+            </IndividualDetails>
+    </Individuals>
+    <CeasedBodyCorporate>
+        <BodyCorporateDetails>
+            <BodyCorporate>
+                <NameOfCloseLink>XYZ Limited</NameOfCloseLink>
+                <NatureOfCloseLink>Subsidiary undertaking of a parent undertaking of the firm</NatureOfCloseLink>
+                <CountryCode>GB</CountryCode>
+                <Address>200 High Street, Manchester, M59 6JF</Address>
+                <RegistrationNumber>CF24680</RegistrationNumber>
+            </BodyCorporate>
+        </BodyCorporateDetails>
+    </CeasedBodyCorporate>
+    <CeasedIndividuals>
+        <IndividualDetails>
+            <IndividualDetails>
+                <NameOfCloseLink>A N Other</NameOfCloseLink>
+                    <NatureOfCloseLink>CL owns or controls 20% or more of the voting rights or capital of the firm</NatureOfCloseLink>
+                <DOB>1965-07-15</DOB>
+                <PlaceOfBirth>Madrid, Spain</PlaceOfBirth>
+            </IndividualDetails>
+        </IndividualDetails>
+    </CeasedIndividuals>
+</REP001a-CloseLinksNotification>
+

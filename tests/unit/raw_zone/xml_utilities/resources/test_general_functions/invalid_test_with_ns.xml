@@ -1,0 +1,6 @@
+<h:table xmlns:h="http://www.w3.org/1999/xhtml">
+  <h:tr>
+    <h:td>Apples</h:td>
+    <h:td>Bananas</h:td>
+  </h:tr>
+</h:table>

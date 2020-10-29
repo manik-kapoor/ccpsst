@@ -1,0 +1,105 @@
+import json
+import logging
+import os
+import re
+from datetime import datetime
+
+from app.common.utils.util_functions import get_file_name_without_extension
+from app.raw_zone.xml_utilities.general_functions import get_xml_object_from_raw_input
+from app.raw_zone.xml_utilities.validation_functions import is_xml_valid_against_xsd
+
+from app.common import master_ingestion_log as mil
+from app.common import root
+from app.common.data_access import utils_hdfs as hdfs
+from app.common.data_access.fs import open_file
+from app.common.master_ingestion_log import MilStageMessage
+from app.common.master_ingestion_log import MilStageName
+from app.common.master_ingestion_log import MilStageStatus
+from app.common.utils.error_handler import exit_with_notification
+from app.common.utils.master_ingestion_log_utils import generate_mil_fxd_fields_manifest
+from app.common.utils.xml.xml_parser import get_element_tree_from_xml_contents
+from app.common.utils.xml.xml_validator import get_xsd_object_from_xsd_contents
+from app.common.constants.regex_constants import XML_FILE_NAME_REGEX
+from app.raw_zone import xsd_liquidity_path
+from app.raw_zone.constants.error_message import ErrorMessage as MSG
+from app.structured_zone.manifest import manifest_config_path
+from app.structured_zone.manifest.manifest_parser import extract_values_from_xml_as_dict
+
+logging.basicConfig(level=logging.INFO)
+log = logging.getLogger('CCPSST - Ingestion Pipeline')
+
+
+def run(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, xml_hdfs_path, sender, recipient, send):
+    """
+    Function to extract the XML file name, validate the XML schema and initialize MIl. If any of the files are not
+    available on HDFS, or the XML schema validation fails, the application should be interrupted and an entry to the MIL
+    table should be added.
+
+    When both files exist, the MIL entries should contains values extracted from the Manifest file and a Success entry
+    should be inserted.
+
+    The function will return values used as input for the structured zone
+
+    :param hc: HiveContext
+    :param environment: Environment
+    :param ingestion_id: Ingestion id from Bedrock
+    :param input_file_name: Name of the zip file
+    :param manifest_hdfs_path: HDFS Path where the manifest file is stored
+    :param xml_hdfs_path: HDFS Path where the XML file is store
+    :param sender: Sender email address
+    :param recipient: Recipient email address
+    :param send: Flag to decide whether the connection to the email
+    """
+    manifest_file_name = get_file_name_without_extension(input_file_name) + '.manifest'
+    manifest_hdfs_absolute_path = os.path.join(manifest_hdfs_path, manifest_file_name)
+
+    static_fields_dict = generate_mil_fxd_fields_manifest(ingestion_id, None, manifest_file_name, input_file_name)
+    mil.initialize(environment, hc, static_fields_dict)
+
+    log.info('Checking if file ' + manifest_file_name + ' exists on HDFS path ' + manifest_hdfs_path)
+
+    if not hdfs.file_exists(manifest_hdfs_path, manifest_file_name):
+        mil.load_ingestion_log_record(MilStageName.INITIATION, MilStageMessage.INITIATION_FAILURE, datetime.now(),
+                                      MilStageStatus.FAILURE)
+        exit_with_notification(MSG.FILE_NOT_AVAILABLE % manifest_file_name, sender, recipient, input_file_name, send)
+
+    log.info('Reading Manifest file: ' + manifest_hdfs_absolute_path + ' exists on HDFS path ' + manifest_hdfs_path)
+    manifest_file_contents = hdfs.get_hdfs_file_contents(input_file=manifest_hdfs_absolute_path)
+    manifest_element_tree = get_element_tree_from_xml_contents(manifest_file_contents)
+    config = json.loads(open_file(package_path=root, file_path=manifest_config_path).read())
+    manifest_values = extract_values_from_xml_as_dict(manifest_element_tree, config, 'tag_value', 'path_to_tag',
+                                                      'tag_name', 'column_name')
+    xml_name = manifest_values['xml_file_name']
+    xml_hdfs_absolute_path = os.path.join(xml_hdfs_path, xml_name)
+
+    log.info('Checking if file ' + xml_name + ' exists on HDFS path' + xml_hdfs_path)
+
+    if not hdfs.file_exists(xml_hdfs_path, xml_name):
+        mil.load_ingestion_log_record(MilStageName.INITIATION, MilStageMessage.INITIATION_FAILURE, datetime.now(),
+                                      MilStageStatus.FAILURE)
+        exit_with_notification(MSG.FILE_NOT_AVAILABLE % xml_name, sender, recipient, input_file_name, send)
+
+    log.info('Reading the XML File: ' + xml_hdfs_absolute_path)
+    xml_file_contents = hdfs.get_hdfs_file_contents(input_file=xml_hdfs_absolute_path)
+    xml_object = get_xml_object_from_raw_input(xml_file_contents)
+    xsd_contents = open_file(package_path=root, file_path=xsd_liquidity_path).read()
+    log.info('Removing zip file name from XML name')
+    xml_file_name = re.search(XML_FILE_NAME_REGEX, xml_name).group()
+    static_fields_dict = generate_mil_fxd_fields_manifest(ingestion_id, manifest_values, manifest_file_name,
+                                                          xml_file_name)
+    mil.initialize(environment, hc, static_fields_dict)
+    mil.load_ingestion_log_record(MilStageName.INITIATION, MilStageMessage.INITIATION_SUCCESS, datetime.now(),
+                                  MilStageStatus.SUCCESS)
+
+    xsd = get_xsd_object_from_xsd_contents(xsd_contents)
+
+    if is_xml_valid_against_xsd(xsd, xml_object):
+        log.info('The XML file is valid')
+        mil.load_ingestion_log_record(MilStageName.VALIDATION, MilStageMessage.VALIDATION_SUCCESS, datetime.now(),
+                                      MilStageStatus.SUCCESS)
+        return xml_file_name, xml_hdfs_absolute_path, manifest_file_contents, manifest_hdfs_absolute_path
+
+    else:
+        mil.load_ingestion_log_record(MilStageName.VALIDATION, MilStageMessage.VALIDATION_FAILURE, datetime.now(),
+                                      MilStageStatus.FAILURE)
+        exit_with_notification(MSG.INVALID_XML, sender, recipient, input_file_name, send)

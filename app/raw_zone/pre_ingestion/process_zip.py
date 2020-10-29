@@ -1,0 +1,122 @@
+import logging
+import sys
+import os
+
+from app.raw_zone.pre_ingestion.extract_files import extract_manifest_and_xml
+from app.common.utils import util_functions
+from app.common.constants.logging_constants import ZoneHeaders
+from app.common.data_access import utils_hdfs as hdfs
+from app.common.utils import util_functions as uf
+from app.common.utils import zip_utils as zu
+from app.common.utils.error_handler import exit_with_notification
+from app.common.utils.app_logger import initialize_logger
+from app.raw_zone.pre_ingestion import arguments
+from app.raw_zone.constants.error_message import ErrorMessage
+
+
+pre_ingestion_logger = 'CCP-SST - Raw Zone - Pre-Ingestion'
+log = logging.getLogger(pre_ingestion_logger)
+
+
+def describe_environment(arguments):
+    log.info(ZoneHeaders.RAW_ZONE)
+    log.info("input_file:                   %s" % arguments.input_file)
+    log.info("xml_output_path:              %s" % arguments.xml_output_path)
+    log.info("manifest_output_path:         %s" % arguments.manifest_output_path)
+    log.info("json_config:                  %s" % arguments.json_config)
+    log.info("sender_email:                 %s" % arguments.sender_email)
+    log.info("recipient_email:              %s" % arguments.recipient_email)
+    log.info("log_location                  %s" % arguments.log_location)
+
+
+def run(arguments, json_config, zip_file_name):
+    """
+    Run the pre ingestion process for the zip file.
+    Extracts both the manifest and xml files and uploads both to HDFS
+    """
+    log.info('Start processing zip %s' % zip_file_name)
+    is_file_downloaded = uf.is_file_downloaded(arguments.input_file)
+
+    send_email = uf.is_email_valid(email_list=[arguments.recipient_email, arguments.sender_email])
+    log.info('Are emails valid: %s' % str(send_email))
+
+    log.info('Checking if zip file is valid')
+    is_file_healthy = util_functions.check_zip_file_integrity(
+        arguments.input_file) if is_file_downloaded else exit_with_notification(
+        message=ErrorMessage.DOWNLOAD_NOT_COMPLETE,
+        send_email=send_email,
+        recipient=arguments.recipient_email,
+        sender=arguments.sender_email,
+        subject=zip_file_name)
+
+    log.info('Getting zip file object from input file')
+    zip_file = zu.get_source_zip_file(
+        arguments.input_file) if is_file_healthy else exit_with_notification(
+        message=ErrorMessage.ZIP_FILE_IS_CORRUPT,
+        send_email=send_email,
+        recipient=arguments.recipient_email,
+        sender=arguments.sender_email,
+        subject=zip_file_name)
+
+    log.info('Checking if zip file contains the manifest and xml files')
+
+    zip_file_name = util_functions.get_file_name_without_extension(path=zip_file_name)
+    xml_file_name, manifest_file_name = extract_manifest_and_xml(arguments=arguments, json_config=json_config,
+                                                                 send_email=send_email,
+                                                                 zip_file=zip_file,
+                                                                 zip_file_name=zip_file_name)
+
+    log.info('Finished extracting files')
+    xml_path = os.path.join(arguments.xml_output_path, xml_file_name)
+    log.info('Sending file ' + xml_path + ' to HDFS Path ' + arguments.xml_hdfs_path)
+    hdfs.put_file(xml_path, arguments.xml_hdfs_path, True)
+
+    manifest_path = os.path.join(arguments.manifest_output_path, manifest_file_name)
+    log.info('Sending file ' + manifest_path + ' to HDFS Path ' + arguments.manifest_hdfs_path)
+
+    hdfs.put_file(manifest_path, arguments.manifest_hdfs_path, True)
+
+    if _validate_hdfs_file_upload(manifest_hdfs_path=arguments.manifest_hdfs_path,
+                                  manifest_file_name=manifest_file_name,
+                                  xml_hdfs_path=arguments.xml_hdfs_path, xml_file_name=xml_file_name,
+                                  manifest_etl_path=manifest_path, xml_etl_path=xml_path):
+
+        exit_with_notification(message=ErrorMessage.EXTRACTION_FAILURE, send_email=send_email,
+                               recipient=arguments.recipient_email, sender=arguments.sender_email,
+                               subject=zip_file_name)
+
+
+def _validate_hdfs_file_upload(manifest_hdfs_path, manifest_file_name, xml_hdfs_path, xml_file_name, manifest_etl_path,
+                               xml_etl_path):
+    """
+    Final validation of the pre-ingestion script to check whether the files are available on HDFS and if they were
+    removed from the ETL folder.
+
+    If any of the files aren't available on HDFS for processing or they weren't removed from the ETL folder, it should
+    return false
+
+    :param manifest_hdfs_path: Manifest HDFS path
+    :param manifest_file_name: Manifest File name
+    :param xml_hdfs_path: XML HDFS Path
+    :param xml_file_name: XML File name
+    :param manifest_etl_path: Manifest ETL location path and filename
+    :param xml_etl_path: XML ETL location path and filename
+    :return: False if any of the validations fails
+    """
+    validation_failure = any([
+        not hdfs.file_exists(manifest_hdfs_path, manifest_file_name),
+        not hdfs.file_exists(xml_hdfs_path, xml_file_name),
+        os.path.isfile(manifest_etl_path),
+        os.path.isfile(xml_etl_path)
+    ])
+
+    return validation_failure
+
+
+if __name__ == '__main__':
+    arguments = arguments.get_options(sys.argv)
+    log = initialize_logger(log_location=arguments.log_location, logger_name=pre_ingestion_logger)
+    describe_environment(arguments)
+    json_config = util_functions.load_json_file_as_dict(arguments.json_config)
+    file_name = util_functions.get_file_basename(arguments.input_file)
+    run(arguments=arguments, json_config=json_config, zip_file_name=file_name)

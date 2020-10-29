@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--(C) Bank of England-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:cre="csdr.review.evaluation" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:link="http://www.xbrl.org/2003/linkbase" xmlns:cregi="csdr.review.evaluation.general.information" xmlns:crepe="csdr.review.evaluation.periodic.events" xmlns:cresd="csdr.review.evaluation.statistical.data" targetNamespace="csdr.review.evaluation" elementFormDefault="qualified" attributeFormDefault="unqualified">
+	<xs:import namespace="csdr.review.evaluation.general.information" schemaLocation="Message_components_schemas/csdr_review_evaluation_general_information.xsd"/>
+	<xs:import namespace="csdr.review.evaluation.periodic.events" schemaLocation="Message_components_schemas/csdr_review_evaluation_periodic_events.xsd"/>
+	<xs:import namespace="csdr.review.evaluation.statistical.data" schemaLocation="Message_components_schemas/csdr_review_evaluation_statistical_data.xsd"/>
+	<xs:element name="ReviewAndEvaluation">
+		<xs:annotation>
+			<xs:documentation>Review and evaluation</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="cregi:GeneralInformation"/>
+				<xs:choice>
+					<xs:element ref="cre:BothPeriodicEventsAndStatisticalData" minOccurs="1"/>
+					<xs:element ref="crepe:PeriodicEvents" minOccurs="1"/>
+					<xs:element ref="cresd:StatisticalData" minOccurs="1"/>
+				</xs:choice>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="BothPeriodicEventsAndStatisticalData">
+		<xs:annotation>
+			<xs:documentation>Review and evaluation</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="crepe:PeriodicEvents" minOccurs="1"/>
+				<xs:element ref="cresd:StatisticalData" minOccurs="1"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+</xs:schema>

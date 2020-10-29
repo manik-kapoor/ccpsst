@@ -1,0 +1,497 @@
+import unittest
+from datetime import datetime
+
+from pyspark.sql.types import StructType, StructField, StringType, IntegerType, DateType
+
+from app.refined_zone.enrichment import party
+from app.refined_zone.tables.ccp_member_entities import CCPMemberEntitiesRefined as tbl_a
+from app.refined_zone.tables.clearing_members_accounts import ClearingMemberAccountsRefined as tbl_b
+from app.refined_zone.tables.collateral_received import CollateralReceivedRefined as tbl_c
+from app.refined_zone.tables.reverse_repo_Investments import ReverseRepoInvestmentsRefined as tbl_d
+from app.refined_zone.tables.other_investments import OtherInvestmentsRefined as tbl_e
+from app.refined_zone.tables.cash_payments_receipts import CashPaymentsReceiptsRefined as tbl_f
+from app.refined_zone.tables.liquidity_facilities import LiquidityFacilitiesRefined as tbl_h
+from app.refined_zone.tables.default_fund_contribution import DefaultFundContributionRefined as tbl_i
+from app.refined_zone.tables.party import PartyTable as p
+from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as r
+from tests import session as hc
+from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+
+
+class TestEDMParty(EtlFrameworkSparkTestCase):
+
+    @classmethod
+    def setUp(cls):
+        cls.data = [
+            (300078321, '213800UC9Y217JGUQ791', 'CME', 'Party name 1', '2020-01-01 18:37:24', 300055783),
+            (300055783, '213800LG4U725KXYFF25', 'Nex', 'Party name 1', '2020-01-01 18:37:24', None),
+            (500000000, '512392UC9Y217JGUQ791', 'OWI', 'Party name 1', '2020-01-01 18:37:24', 122222222),
+            (122222222, '90910930819ISIJIJE12', 'IDE', 'Party name 1', '2020-01-01 18:37:24', None),
+            (122222221, '90910930819ISIJIJE11', 'IDE', 'Party name 1', '2020-01-01 18:37:24', 122222221),
+            (122222111, '90910930819ISIJIJE13', 'Nex', 'Party name 1', '2020-01-01 18:37:24', 122221111)
+        ]
+
+        cls.fields = [
+            StructField(p.EDM_PARTY_IDENTIFIER, IntegerType()),
+            StructField(p.LEI, StringType()),
+            StructField(p.FULL_NAME, StringType()),
+            StructField(p.FILE_NAME, StringType()),
+            StructField(p.LOADTIME_TIMESTAMP, StringType()),
+            StructField(p.ULTIMATE_PARENT, IntegerType()),
+
+        ]
+
+        cls.schema = StructType(cls.fields)
+
+        cls.party_df = hc.createDataFrame(cls.data, cls.schema)
+
+    def test_join_reporting_header(self):
+        data = [
+            ('213800UC9Y217JGUQ791', 1, datetime.strptime('2020-01-01', '%Y-%m-%d'))
+        ]
+
+        fields = [
+            StructField(r.CCP_LEI, StringType()),
+            StructField(r.VERSION, IntegerType()),
+            StructField(r.REPORTING_PERIOD_START, DateType())
+        ]
+
+        schema = StructType(fields)
+        df = hc.createDataFrame(data, schema)
+
+        expected_data = [
+            ('213800UC9Y217JGUQ791', 1, datetime.strptime('2020-01-01', '%Y-%m-%d'), 'CME')
+        ]
+
+        expected_schema = StructType([StructField(r.CCP_LEI, StringType()),
+                                      StructField(r.VERSION, IntegerType()),
+                                      StructField(r.REPORTING_PERIOD_START, DateType()),
+                                      StructField(r.EDM_CCP_NAME, StringType())])
+
+        expected_df = hc.createDataFrame(expected_data, expected_schema)
+        actual_df = party.join_reporting_header(df, self.party_df)
+
+        self.assertDataFrameEqual(expected_df, actual_df)
+
+    def test_join_ccp_member_entities(self):
+        # Table A Test Dataframe
+        data = [
+            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d')),
+            ('AAAA', datetime.strptime('2020-01-01', '%Y-%m-%d')),
+            ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'))
+        ]
+
+        fields = [
+            StructField(tbl_a.ENTITY_LEI, StringType()),
+            StructField(tbl_a.REPORTING_PERIOD_START, DateType())
+        ]
+
+        schema = StructType(fields)
+        df = hc.createDataFrame(data, schema)
+
+        # Expected Dataframe
+        expected_fields = [
+            StructField(tbl_a.ENTITY_LEI, StringType()),
+            StructField(tbl_a.REPORTING_PERIOD_START, DateType()),
+            StructField(tbl_a.EDM_ENTITY_FULLNAME, StringType()),
+            StructField(tbl_a.EDM_ULTIMATEPARENT_FULLNAME, StringType())
+        ]
+
+        expected_schema = StructType(expected_fields)
+        expected_data = [
+            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'CME', 'Nex'),
+            ('AAAA', datetime.strptime('2020-01-01', '%Y-%m-%d'), None, None),
+            ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'OWI', 'IDE')
+
+        ]
+        expected = hc.createDataFrame(expected_data, expected_schema)
+
+        # Actual dataframe
+        actual = party.join_submission_table(df, self.party_df, tbl_a, tbl_a.ENTITY_LEI,
+                                             tbl_a.EDM_ENTITY_FULLNAME, tbl_a.EDM_ULTIMATEPARENT_FULLNAME)
+
+        self.assertDataFrameEqual(expected, actual)
+
+    def test_join_clearing_members_accounts(self):
+        # Table B Test Dataframe
+        data = [
+            ('90910930819ISIJIJE11', datetime.strptime('2020-01-01', '%Y-%m-%d')),
+            ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'))
+        ]
+
+        fields = [
+            StructField(tbl_b.CLEARINGMEMBER_LEI, StringType()),
+            StructField(tbl_b.REPORTING_PERIOD_START, DateType())
+        ]
+
+        schema = StructType(fields)
+        df = hc.createDataFrame(data, schema)
+
+        # Expected Dataframe
+        expected_fields = [
+            StructField(tbl_b.CLEARINGMEMBER_LEI, StringType()),
+            StructField(tbl_b.REPORTING_PERIOD_START, DateType()),
+            StructField(tbl_b.EDM_CLEARINGMEMBER_FULLNAME, StringType()),
+            StructField(tbl_b.EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULLNAME, StringType())
+        ]
+
+        expected_schema = StructType(expected_fields)
+        expected_data = [
+            ('90910930819ISIJIJE11', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'IDE', 'IDE'),
+            ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'OWI', 'IDE')
+
+        ]
+        expected = hc.createDataFrame(expected_data, expected_schema)
+
+        # Actual dataframe
+        actual = party.join_submission_table(df, self.party_df, tbl_b, tbl_b.CLEARINGMEMBER_LEI,
+                                             tbl_b.EDM_CLEARINGMEMBER_FULLNAME,
+                                             tbl_b.EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULLNAME)
+
+        self.assertDataFrameEqual(expected, actual)
+
+    def test_join_collateral_received(self):
+        # Table C Test Dataframe
+        data = [
+            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d')),
+            ('AAAA', datetime.strptime('2020-01-02', '%Y-%m-%d')),
+            ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-03', '%Y-%m-%d'))
+        ]
+
+        fields = [
+            StructField(tbl_c.COLLATERAL_CUSTODIAN_LEI, StringType()),
+            StructField(tbl_c.REPORTING_PERIOD_START, DateType())
+        ]
+
+        schema = StructType(fields)
+        df = hc.createDataFrame(data, schema)
+
+        # Expected Dataframe
+        expected_fields = [
+            StructField(tbl_c.COLLATERAL_CUSTODIAN_LEI, StringType()),
+            StructField(tbl_c.REPORTING_PERIOD_START, DateType()),
+            StructField(tbl_c.EDM_COLLATERAL_CUSTODIAN_FULLNAME, StringType()),
+            StructField(tbl_c.EDM_COLLATERAL_CUSTODIAN_ULTIMATEPARENT_FULLNAME, StringType())
+        ]
+
+        expected_schema = StructType(expected_fields)
+        expected_data = [
+            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'CME', 'Nex'),
+            ('AAAA', datetime.strptime('2020-01-02', '%Y-%m-%d'), None, None),
+            ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-03', '%Y-%m-%d'), None, None)
+
+        ]
+        expected = hc.createDataFrame(expected_data, expected_schema)
+
+        # Actual dataframe
+        actual = party.join_submission_table(df, self.party_df, tbl_c, tbl_c.COLLATERAL_CUSTODIAN_LEI,
+                                             tbl_c.EDM_COLLATERAL_CUSTODIAN_FULLNAME,
+                                             tbl_c.EDM_COLLATERAL_CUSTODIAN_ULTIMATEPARENT_FULLNAME)
+
+        self.assertDataFrameEqual(expected, actual)
+
+    def test_join_reverse_repo_Investments(self):
+        # Table D Test Dataframe
+        data = []
+
+        fields_counterparty = [
+            StructField(tbl_d.REVERSEREPO_COUNTERPARTY_LEI, StringType()),
+            StructField(tbl_d.REPORTING_PERIOD_START, DateType())
+        ]
+
+        fields_investmentagent = [
+            StructField(tbl_d.REVERSEREPO_INVESTMENTAGENT_LEI, StringType()),
+            StructField(tbl_d.REPORTING_PERIOD_START, DateType())
+        ]
+
+        fields_custodian = [
+            StructField(tbl_d.COLLATERAL_CUSTODIAN_LEI, StringType()),
+            StructField(tbl_d.REPORTING_PERIOD_START, DateType())
+        ]
+
+        schema_counterparty = StructType(fields_counterparty)
+        schema_investmentagent = StructType(fields_investmentagent)
+        schema_custodian = StructType(fields_custodian)
+
+        df_counterparty = hc.createDataFrame(data, schema_counterparty)
+        df_investmentagent = hc.createDataFrame(data, schema_investmentagent)
+        df_custodian = hc.createDataFrame(data, schema_custodian)
+
+        # Expected Dataframe
+        expected_fields_counterparty = [
+            StructField(tbl_d.REVERSEREPO_COUNTERPARTY_LEI, StringType()),
+            StructField(tbl_d.REPORTING_PERIOD_START, DateType()),
+            StructField(tbl_d.EDM_REVERSEREPO_COUNTERPARTY_FULL_NAME, StringType()),
+            StructField(tbl_d.EDM_REVERSEREPO_COUNTERPARTY_ULTIMATE_PARENT_FULL_NAME, StringType())
+        ]
+        expected_fields_investmentagent = [
+            StructField(tbl_d.REVERSEREPO_INVESTMENTAGENT_LEI, StringType()),
+            StructField(tbl_d.REPORTING_PERIOD_START, DateType()),
+            StructField(tbl_d.EDM_REVERSEREPO_INVESTMENTAGENT_FULL_NAME, StringType()),
+            StructField(tbl_d.EDM_REVERSEREPO_INVESTMENTAGENT_ULTIMATE_PARENT_FULL_NAME, StringType())
+        ]
+        expected_fields_custodian = [
+            StructField(tbl_d.COLLATERAL_CUSTODIAN_LEI, StringType()),
+            StructField(tbl_d.REPORTING_PERIOD_START, DateType()),
+            StructField(tbl_d.EDM_COLLATERAL_CUSTODIAN_FULL_NAME, StringType()),
+            StructField(tbl_d.EDM_COLLATERAL_CUSTODIAN_ULTIMATE_PARENT_FULL_NAME, StringType())
+        ]
+
+        expected_schema_counterparty = StructType(expected_fields_counterparty)
+        expected_schema_investmentagent = StructType(expected_fields_investmentagent)
+        expected_schema_custodian = StructType(expected_fields_custodian)
+
+        expected_data = []
+
+        expected_counterparty = hc.createDataFrame(expected_data, expected_schema_counterparty)
+        expected_investmentagent = hc.createDataFrame(expected_data, expected_schema_investmentagent)
+        expected_custodian = hc.createDataFrame(expected_data, expected_schema_custodian)
+
+        # Actual dataframe
+        actual_counterparty = party.join_submission_table(df_counterparty, self.party_df, tbl_d,
+                                                          tbl_d.REVERSEREPO_COUNTERPARTY_LEI,
+                                                          tbl_d.EDM_REVERSEREPO_COUNTERPARTY_FULL_NAME,
+                                                          tbl_d.EDM_REVERSEREPO_COUNTERPARTY_ULTIMATE_PARENT_FULL_NAME)
+        actual_investmentagent = party.join_submission_table(df_investmentagent, self.party_df, tbl_d,
+                                                             tbl_d.REVERSEREPO_INVESTMENTAGENT_LEI,
+                                                             tbl_d.EDM_REVERSEREPO_INVESTMENTAGENT_FULL_NAME,
+                                                             tbl_d.EDM_REVERSEREPO_INVESTMENTAGENT_ULTIMATE_PARENT_FULL_NAME)
+        actual_custodian = party.join_submission_table(df_custodian, self.party_df, tbl_d,
+                                                       tbl_d.COLLATERAL_CUSTODIAN_LEI,
+                                                       tbl_d.EDM_COLLATERAL_CUSTODIAN_FULL_NAME,
+                                                       tbl_d.EDM_COLLATERAL_CUSTODIAN_ULTIMATE_PARENT_FULL_NAME)
+
+        self.assertDataFrameEqual(expected_counterparty, actual_counterparty)
+        self.assertDataFrameEqual(expected_investmentagent, actual_investmentagent)
+        self.assertDataFrameEqual(expected_custodian, actual_custodian)
+
+    def test_join_other_investments(self):
+        # Table E Test Dataframe
+        data = [
+            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d')),
+            ('90910930819ISIJIJE13', datetime.strptime('2020-01-01', '%Y-%m-%d')),
+            ('512392UC9Y217JGUQ792', datetime.strptime('2020-01-01', '%Y-%m-%d'))
+        ]
+
+        fields_counterparty = [
+            StructField(tbl_e.INVESTMENT_COUNTERPARTY_LEI, StringType()),
+            StructField(tbl_e.REPORTING_PERIOD_START, DateType())
+        ]
+
+        fields_investmentagent = [
+            StructField(tbl_e.INVESTMENT_AGENT_LEI, StringType()),
+            StructField(tbl_e.REPORTING_PERIOD_START, DateType())
+        ]
+
+        fields_custodian = [
+            StructField(tbl_e.INVESTMENT_CUSTODIAN_LEI, StringType()),
+            StructField(tbl_e.REPORTING_PERIOD_START, DateType())
+        ]
+
+        schema_counterparty = StructType(fields_counterparty)
+        schema_investmentagent = StructType(fields_investmentagent)
+        schema_custodian = StructType(fields_custodian)
+
+        df_counterparty = hc.createDataFrame(data, schema_counterparty)
+        df_investmentagent = hc.createDataFrame(data, schema_investmentagent)
+        df_custodian = hc.createDataFrame(data, schema_custodian)
+
+        # Expected Dataframe
+        expected_fields_counterparty = [
+            StructField(tbl_e.INVESTMENT_COUNTERPARTY_LEI, StringType()),
+            StructField(tbl_e.REPORTING_PERIOD_START, DateType()),
+            StructField(tbl_e.EDM_INVESTMENT_COUNTERPARTY_FULL_NAME, StringType()),
+            StructField(tbl_e.EDM_INVESTMENT_COUNTERPARTY_ULTIMATE_PARENT_FULL_NAME, StringType())
+        ]
+        expected_fields_investmentagent = [
+            StructField(tbl_e.INVESTMENT_AGENT_LEI, StringType()),
+            StructField(tbl_e.REPORTING_PERIOD_START, DateType()),
+            StructField(tbl_e.EDM_INVESTMENT_AGENT_FULL_NAME, StringType()),
+            StructField(tbl_e.EDM_INVESTMENT_AGENT_ULTIMATE_PARENT_FULL_NAME, StringType())
+        ]
+        expected_fields_custodian = [
+            StructField(tbl_e.INVESTMENT_CUSTODIAN_LEI, StringType()),
+            StructField(tbl_e.REPORTING_PERIOD_START, DateType()),
+            StructField(tbl_e.EDM_INVESTMENT_CUSTODIAN_FULL_NAME, StringType()),
+            StructField(tbl_e.EDM_INVESTMENT_CUSTODIAN_ULTIMATE_PARENT_FULL_NAME, StringType())
+        ]
+
+        expected_schema_counterparty = StructType(expected_fields_counterparty)
+        expected_schema_investmentagent = StructType(expected_fields_investmentagent)
+        expected_schema_custodian = StructType(expected_fields_custodian)
+
+        expected_data = [
+            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'CME', 'Nex'),
+            ('90910930819ISIJIJE13', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'Nex', None),
+            ('512392UC9Y217JGUQ792', datetime.strptime('2020-01-01', '%Y-%m-%d'), None, None)
+        ]
+
+        expected_counterparty = hc.createDataFrame(expected_data, expected_schema_counterparty)
+        expected_investmentagent = hc.createDataFrame(expected_data, expected_schema_investmentagent)
+        expected_custodian = hc.createDataFrame(expected_data, expected_schema_custodian)
+
+        # Actual dataframe
+        actual_counterparty = party.join_submission_table(df_counterparty, self.party_df, tbl_e,
+                                                          tbl_e.INVESTMENT_COUNTERPARTY_LEI,
+                                                          tbl_e.EDM_INVESTMENT_COUNTERPARTY_FULL_NAME,
+                                                          tbl_e.EDM_INVESTMENT_COUNTERPARTY_ULTIMATE_PARENT_FULL_NAME)
+        actual_investmentagent = party.join_submission_table(df_investmentagent, self.party_df, tbl_e,
+                                                             tbl_e.INVESTMENT_AGENT_LEI,
+                                                             tbl_e.EDM_INVESTMENT_AGENT_FULL_NAME,
+                                                             tbl_e.EDM_INVESTMENT_AGENT_ULTIMATE_PARENT_FULL_NAME)
+        actual_custodian = party.join_submission_table(df_custodian, self.party_df, tbl_e,
+                                                       tbl_e.INVESTMENT_CUSTODIAN_LEI,
+                                                       tbl_e.EDM_INVESTMENT_CUSTODIAN_FULL_NAME,
+                                                       tbl_e.EDM_INVESTMENT_CUSTODIAN_ULTIMATE_PARENT_FULL_NAME)
+
+        self.assertDataFrameEqual(expected_counterparty, actual_counterparty)
+        self.assertDataFrameEqual(expected_investmentagent, actual_investmentagent)
+        self.assertDataFrameEqual(expected_custodian, actual_custodian)
+
+    def test_join_cash_payments_receipts(self):
+        # Table F Test Dataframe
+        data = [
+            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-02', '%Y-%m-%d')),
+            ('AAAA', datetime.strptime('2020-01-01', '%Y-%m-%d')),
+            ('512392UC9Y217JGUQ790', datetime.strptime('2020-01-01', '%Y-%m-%d'))
+        ]
+
+        fields_associated = [
+            StructField(tbl_f.ASSOCIATED_PAYMENTBANK_LEI, StringType()),
+            StructField(tbl_f.REPORTING_PERIOD_START, DateType())
+        ]
+
+        fields_backup = [
+            StructField(tbl_f.BACKUP_PAYMENTBANK_LEI, StringType()),
+            StructField(tbl_f.REPORTING_PERIOD_START, DateType())
+        ]
+
+        schema_associated = StructType(fields_associated)
+        schema_backup = StructType(fields_backup)
+
+        df_associated = hc.createDataFrame(data, schema_associated)
+        df_backup = hc.createDataFrame(data, schema_backup)
+
+        # Expected Dataframe
+        expected_fields_associated = [
+            StructField(tbl_f.ASSOCIATED_PAYMENTBANK_LEI, StringType()),
+            StructField(tbl_f.REPORTING_PERIOD_START, DateType()),
+            StructField(tbl_f.EDM_ASSOCIATED_PAYMENTBANK_FULL_NAME, StringType()),
+            StructField(tbl_f.EDM_ASSOCIATED_PAYMENTBANK_ULTIMATE_PARENT_FULL_NAME, StringType())
+        ]
+        expected_fields_backup = [
+            StructField(tbl_f.BACKUP_PAYMENTBANK_LEI, StringType()),
+            StructField(tbl_f.REPORTING_PERIOD_START, DateType()),
+            StructField(tbl_f.EDM_BACKUP_PAYMENTBANK_FULL_NAME, StringType()),
+            StructField(tbl_f.EDM_BACKUP_PAYMENTBANK_ULTIMATE_PARENT_FULL_NAME, StringType())
+        ]
+
+        expected_schema_associated = StructType(expected_fields_associated)
+        expected_schema_backup = StructType(expected_fields_backup)
+
+        expected_data = [
+            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-02', '%Y-%m-%d'), None, None),
+            ('AAAA', datetime.strptime('2020-01-01', '%Y-%m-%d'), None, None),
+            ('512392UC9Y217JGUQ790', datetime.strptime('2020-01-01', '%Y-%m-%d'), None, None)
+        ]
+
+        expected_associated = hc.createDataFrame(expected_data, expected_schema_associated)
+        expected_backup = hc.createDataFrame(expected_data, expected_schema_backup)
+
+        # Actual dataframe
+        actual_associated = party.join_submission_table(df_associated, self.party_df, tbl_f,
+                                                        tbl_f.ASSOCIATED_PAYMENTBANK_LEI,
+                                                        tbl_f.EDM_ASSOCIATED_PAYMENTBANK_FULL_NAME,
+                                                        tbl_f.EDM_ASSOCIATED_PAYMENTBANK_ULTIMATE_PARENT_FULL_NAME)
+        actual_backup = party.join_submission_table(df_backup, self.party_df, tbl_f,
+                                                    tbl_f.BACKUP_PAYMENTBANK_LEI,
+                                                    tbl_f.EDM_BACKUP_PAYMENTBANK_FULL_NAME,
+                                                    tbl_f.EDM_BACKUP_PAYMENTBANK_ULTIMATE_PARENT_FULL_NAME)
+
+        self.assertDataFrameEqual(expected_associated, actual_associated)
+        self.assertDataFrameEqual(expected_backup, actual_backup)
+
+    def test_join_liquidity_facilities(self):
+        # Table H Test Dataframe
+        data = [
+            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-02', '%Y-%m-%d')),
+            ('AAAA', datetime.strptime('2020-01-01', '%Y-%m-%d')),
+            ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-02', '%Y-%m-%d'))
+        ]
+
+        fields = [
+            StructField(tbl_h.LIQUIDITY_PROVIDER_LEI, StringType()),
+            StructField(tbl_h.REPORTING_PERIOD_START, DateType())
+        ]
+
+        schema = StructType(fields)
+        df = hc.createDataFrame(data, schema)
+
+        # Expected Dataframe
+        expected_fields = [
+            StructField(tbl_h.LIQUIDITY_PROVIDER_LEI, StringType()),
+            StructField(tbl_h.REPORTING_PERIOD_START, DateType()),
+            StructField(tbl_h.LIQUIDITY_PROVIDER_FULL_NAME, StringType()),
+            StructField(tbl_h.LIQUIDITY_PROVIDER_ULTIMATE_PARENT_FULL_NAME, StringType())
+        ]
+
+        expected_schema = StructType(expected_fields)
+        expected_data = [
+            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-02', '%Y-%m-%d'), None, None),
+            ('AAAA', datetime.strptime('2020-01-01', '%Y-%m-%d'), None, None),
+            ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-02', '%Y-%m-%d'), None, None)
+
+        ]
+        expected = hc.createDataFrame(expected_data, expected_schema)
+
+        # Actual dataframe
+        actual = party.join_submission_table(df, self.party_df, tbl_h, tbl_h.LIQUIDITY_PROVIDER_LEI,
+                                             tbl_h.LIQUIDITY_PROVIDER_FULL_NAME,
+                                             tbl_h.LIQUIDITY_PROVIDER_ULTIMATE_PARENT_FULL_NAME)
+
+        self.assertDataFrameEqual(expected, actual)
+
+    def test_join_default_fund_contribution(self):
+        # Table I Test Dataframe
+        data = [
+            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d')),
+            ('213800LG4U725KXYFF25', datetime.strptime('2020-01-01', '%Y-%m-%d')),
+            ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'))
+        ]
+
+        fields = [
+            StructField(tbl_i.CLEARINGMEMBER_LEI, StringType()),
+            StructField(tbl_i.REPORTING_PERIOD_START, DateType())
+        ]
+
+        schema = StructType(fields)
+        df = hc.createDataFrame(data, schema)
+
+        # Expected Dataframe
+        expected_fields = [
+            StructField(tbl_i.CLEARINGMEMBER_LEI, StringType()),
+            StructField(tbl_i.REPORTING_PERIOD_START, DateType()),
+            StructField(tbl_i.EDM_CLEARINGMEMBER_FULLNAME, StringType()),
+            StructField(tbl_i.EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULLNAME, StringType())
+        ]
+
+        expected_schema = StructType(expected_fields)
+        expected_data = [
+            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'CME', 'Nex'),
+            ('213800LG4U725KXYFF25', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'Nex', None),
+            ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'OWI', 'IDE')
+
+        ]
+        expected = hc.createDataFrame(expected_data, expected_schema)
+
+        # Actual dataframe
+        actual = party.join_submission_table(df, self.party_df, tbl_i,
+                                             tbl_i.CLEARINGMEMBER_LEI,
+                                             tbl_i.EDM_CLEARINGMEMBER_FULLNAME,
+                                             tbl_i.EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULLNAME)
+
+        self.assertDataFrameEqual(expected, actual)
+
+
+if __name__ == '__main__':
+    unittest.main()
