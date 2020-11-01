@@ -12,8 +12,8 @@ from app.common.constants.constants import HIVE_APPEND
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
 from app.common.data_access.utils_hive import get_table_name, write_dataframe_to_hive_table
 from app.common.data_access.utils_hive import read_dataframe_from_hive_table
-from app.common.utils.context import initialize_spark_context, initialize_hive_context
-from app.common.master_ingestion_log import MilStageStatus, MilStageName, MilStageMessage
+from app.common.utils.context import initialize_hive_warehouse_session
+from app.common.utils.master_ingestion_log import MilStageStatus, MilStageName, MilStageMessage
 from app.common.utils.error_handler import exit_with_notification
 from app.constants.messages import EmailMessage as msg
 
@@ -163,9 +163,7 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
 if __name__ == '__main__':
     arguments = get_options(sys.argv)
     describe_environments(arguments)
-
-    sc = initialize_spark_context(arguments)
-    hc = initialize_hive_context(sc)
+    hc = initialize_hive_warehouse_session(arguments.app_name)
 
     run_refined(
         hc=hc,

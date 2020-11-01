@@ -1,6 +1,6 @@
 import logging
 
-from app.common.utils.xml import xml_parser
+from app.common.utils.xml_utilities.general_functions import get_tag_value
 from app.constants.operators import BLANK_STRING
 
 log = logging.getLogger('CCPSST - Structured Zone - Manifest file parser')
@@ -29,8 +29,8 @@ def get_element_from_tag(tree, path, tag):
     :return: XML Tag/Attribute value
     """
     log.info('Extracting value from tag ' + tag)
-    return get_attribute_value(tree, path, tag) if xml_parser.get_tag_value(tree, path,
-                                                                            tag) is BLANK_STRING else xml_parser.get_tag_value(
+    return get_attribute_value(tree, path, tag) if get_tag_value(tree, path,
+                                                                            tag) is BLANK_STRING else get_tag_value(
         tree, path, tag)
 
 

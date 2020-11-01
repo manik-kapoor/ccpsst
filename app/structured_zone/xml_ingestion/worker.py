@@ -1,9 +1,9 @@
 from app.common.data_access.utils_hive import *
-from app.common.data_access.xml import read_xml_as_dataframe
-from app.common.master_ingestion_log import *
+from app.common.utils.master_ingestion_log import *
 from app.common.constants.constants import HIVE_APPEND, TMP_JOIN
 from app.common.utils.error_handler import exit_with_notification
 from app.common.utils.spark_utils import *
+from app.common.utils.xml_utilities.transformation_functions import read_xml_as_dataframe
 from app.structured_zone.xml_ingestion.constants.error_message import ExceptionMessage as MSG
 from app.structured_zone.xml_ingestion.transform import transform_reporting_header, transform_submission
 from app.structured_zone.xml_ingestion.validation import is_lei_missing, check_duplicate_submission

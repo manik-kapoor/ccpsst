@@ -6,7 +6,7 @@ from app.common.data_access.utils_hive import get_table_partitions
 from app.common.data_access.utils_hive import write_dataframe_to_hive_table
 from app.common.utils.error_handler import exit_with_notification
 from app.common.utils.master_ingestion_log_utils import update_mil
-from app.common.master_ingestion_log import MilStageStatus, MilStageName, MilStageMessage
+from app.common.utils.master_ingestion_log import MilStageStatus, MilStageName, MilStageMessage
 from app.common.utils.spark_utils import compare_row_count
 from app.constants.messages import EmailMessage as msg
 

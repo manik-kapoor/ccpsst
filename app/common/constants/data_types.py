@@ -11,10 +11,3 @@ spark_data_types = {
     'String': T.StringType(),
     'Timestamp': T.TimestampType()
 }
-
-basic_data_types = {
-    'Date': "DATE",
-    'Integer': "INT",
-    'String': "STRING",
-    'Timestamp': "TIMESTAMP"
-}

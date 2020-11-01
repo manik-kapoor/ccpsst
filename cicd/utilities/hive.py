@@ -6,10 +6,10 @@ from app.common.constants.constants import HIVE_CSV_FORMAT, HIVE_ORC_FORMAT
 def create_database(hc, database):
     """
     Creates a database in hive if it does not already exist.
-    :param hc: The hive context.
+    :param hc: The hivewarehousesession.
     :param database: The name of the database.
     """
-    #hc.createDatabase(database, True)
+
     hc.executeUpdate("CREATE DATABASE IF NOT EXISTS {0}".format(database))
 
 
@@ -46,11 +46,10 @@ def drop_database(hc, database):
 
     - WARNING - All tables in the specified database will be dropped too!
 
-    :param hc: The hive context.
+    :param hc: The hive warehouse session.
     :param database: The name of the database.
     """
     hc.dropDatabase(database, True, True)
-    #hc.sql("DROP DATABASE IF EXISTS {0} CASCADE".format(database))
 
 
 def _generate_table_creation_sql(database_name, data_table, file_format):

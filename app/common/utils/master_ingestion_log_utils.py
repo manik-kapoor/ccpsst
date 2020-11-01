@@ -3,9 +3,9 @@ from datetime import datetime
 
 from pyspark.sql import functions as F
 
-from app.common import master_ingestion_log as mil
+from app.common.utils import master_ingestion_log as mil
 from app.common.data_access.utils_hive import read_dataframe_from_hive_table
-from app.common.master_ingestion_log import MasterIngestionLogTable, MilStageStatus
+from app.common.utils.master_ingestion_log import MasterIngestionLogTable, MilStageStatus
 from app.common.utils.error_handler import exit_with_notification
 from app.common.utils.spark_utils import is_dataframe_non_empty
 from app.constants.messages import EmailMessage as msg

@@ -6,7 +6,7 @@ from app.common.constants.constants import HIVE_APPEND
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
 from app.common.utils.spark_utils import is_dataframe_non_empty
 from app.constants.tables.lq_reporting_header import LqReportingHeaderTable
-from app.common.master_ingestion_log import MilStageStatus, MilStageName, MilStageMessage
+from app.common.utils.master_ingestion_log import MilStageStatus, MilStageName, MilStageMessage
 
 from app.common.utils.util_functions import is_email_valid
 from app.common.utils.error_handler import exit_with_notification

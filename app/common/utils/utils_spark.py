@@ -18,10 +18,10 @@ from pyspark_llap import HiveWarehouseSession, HIVE_WAREHOUSE_CONNECTOR
 from util_functions import not_none, not_empty, get_list_of_values_from_string
 from utils_collections import has_element_dictionary_key
 from app.common.data_access.utils_paths import delete_local_directory
-from app.common.constants.utils_spark_constants import mappings_expected_keys
 from app.common.constants.data_types import spark_data_types as data_types
 from app_logger import get_logger
 
+mappings_expected_keys = sorted(['source', 'target', 'data_type', 'is_nullable'])
 class_logger = get_logger("BOE-UtilsSpark")
 
 

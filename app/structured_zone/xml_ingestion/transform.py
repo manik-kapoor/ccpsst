@@ -7,7 +7,7 @@ from app.common.utils.column_parser import replace_values
 from app.common.constants.constants import *
 from app.constants.operators import *
 from app.common.utils.spark_utils import *
-from app.common.utils.xml.xml_parser import get_element_tree_from_xml_contents
+from app.common.utils.xml_utilities.general_functions import get_element_tree_from_xml_contents
 from app.constants.tables.lq_reporting_header import LqReportingHeaderTable as TBL
 from app.structured_zone import complete_manifest_config_path
 from app.structured_zone.manifest.manifest_parser import extract_values_from_xml_as_dict

@@ -1,7 +1,8 @@
+from app.common.utils import emailer
 import logging
 import sys
 
-from app.common.utils.emailer import *
+
 log = logging.getLogger("email_handler")
 
 

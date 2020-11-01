@@ -1,8 +1,13 @@
 from datetime import datetime, timedelta
 
+from app.common.constants.date_formats import DATE_FORMAT, DATE_FILENAME_FORMAT
 from app.common.utils.app_logger import get_logger
 
 class_logger = get_logger("etlframework.common_app.utils_datetime")
+
+
+def format_datetime(datetime):
+    return datetime.replace(microsecond=0)
 
 
 def get_current_time():
@@ -93,3 +98,23 @@ def expand_dates_range(dates_list, number_of_days, dtformat='%Y-%m-%d'):
 
     res = [d.strftime('%Y-%m-%d') for d in sorted(list(set(dates + backward + forward)))]
     return res
+
+
+def convert_datetime_to_string(value, new_format=DATE_FORMAT):
+    """
+    Given a datetime object, it converts it to a string with the format specified
+    :param value: Date string
+    :param new_format: New format
+    :return: Date string with new format
+    """
+    return value.strftime(new_format)
+
+
+def convert_current_timestamp_to_string(new_format=DATE_FILENAME_FORMAT):
+    """
+    Given a datetime object, it converts it to a string with the format specified
+    :param new_format: New format
+    :return: Date string with new format
+    """
+    return convert_datetime_to_string(datetime.now(), new_format)
+

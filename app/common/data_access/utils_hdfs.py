@@ -93,6 +93,19 @@ def move(source_path, target_path):
     return execute_hdfs_command(arguments)
 
 
+def file_exists(hdfs_path, file):
+    """
+    Function to check if a file exists in HDFS
+
+    :param hdfs_path:
+    :param file:
+    :return:
+    """
+    list_directory = '-ls'
+    arguments = [HDFS, DFS, list_directory, os.path.join(hdfs_path, file)]
+    return execute_hdfs_command(arguments)
+
+
 def get_hdfs_file_contents(input_file):
     """
     Method that returns the contents of a file that is in HDFS.

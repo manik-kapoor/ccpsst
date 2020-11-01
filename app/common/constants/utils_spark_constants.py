@@ -1,1 +1,0 @@
-mappings_expected_keys = sorted(['source', 'target', 'data_type', 'is_nullable'])

@@ -5,7 +5,7 @@ from datetime import datetime
 
 from app.common.constants.logging_constants import ZoneHeaders
 from app.common.data_access import utils_hdfs as  hdfs
-from app.common.utils.context import initialize_hive_context, initialize_spark_context
+from app.common.utils.context import initialize_hive_warehouse_session
 from app.common.utils.util_functions import is_email_valid
 
 
@@ -127,9 +127,7 @@ if __name__ == '__main__':
 
     args = get_options(args=sys.argv)
     describe_environments(args=args)
-    sc = initialize_spark_context(arguments=args)
-    hc = initialize_hive_context(sc=sc)
-
+    hc = initialize_hive_warehouse_session(args.app_name)
     run(hive_context=hc, arguments=args)
 
     sys.exit()

@@ -6,7 +6,7 @@ from app.common.constants.logging_constants import ZoneHeaders
 from app.common import root
 from app.common.data_access import utils_hdfs as hdfs
 from app.common.data_access.fs import open_file
-from app.common.master_ingestion_log import *
+from app.common.utils.master_ingestion_log import *
 from app.common.utils.util_functions import is_email_valid
 from app.structured_zone import xml_config_path
 from app.structured_zone.xml_ingestion.constants.error_message import ExceptionMessage as MSG
@@ -31,7 +31,7 @@ def describe_environments(args):
 
 
 if __name__ == '__main__':
-    from app.common.utils.context import initialize_spark_context, initialize_hive_context
+    from app.common.utils.context import initialize_hive_warehouse_session
     from app.structured_zone.xml_ingestion.arguments import get_options
     from app.structured_zone.xml_ingestion.worker import etl
     from app.common.utils.shell_interface import remove_file_from_hdfs
@@ -40,8 +40,7 @@ if __name__ == '__main__':
     describe_environments(arguments)
     send = is_email_valid([arguments.sender_email, arguments.recipient_email])
 
-    sc = initialize_spark_context(arguments)
-    hc = initialize_hive_context(sc)
+    hc = initialize_hive_warehouse_session(arguments.app_name)
     config = json.loads(open_file(package_path=root, file_path=xml_config_path).read())
 
     manifest_file_contents = hdfs.get_hdfs_file_contents(input_file=arguments.manifest_file_path)
