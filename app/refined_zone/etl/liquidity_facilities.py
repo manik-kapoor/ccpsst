@@ -1,4 +1,4 @@
-from app.common.utils import spark_utils
+from app.common.utils.utils_spark import add_columns_from_other_dataframe
 from app.refined_zone.enrichment import party, currency_codes, country_codes
 from app.refined_zone.etl.refined_table import RefinedTable
 from app.refined_zone.tables.liquidity_facilities import LiquidityFacilitiesRefined as TBL
@@ -20,7 +20,7 @@ class LiquidityFacilities(RefinedTable):
         :param fx_rates_df: The FX Rates dataframe
         :return df: dataframe with additional columns from party, currency and country EDM data.
         """
-        df = spark_utils.add_columns_from_other_dataframe(df, rh_df, [TBL.EDM_CCP_NAME])
+        df = add_columns_from_other_dataframe(df, rh_df, [TBL.EDM_CCP_NAME])
 
         df = party.join_submission_table(df, party_df, TBL,
                                          input_column_name=TBL.LIQUIDITY_PROVIDER_LEI,

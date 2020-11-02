@@ -1,11 +1,10 @@
 import logging
 import sys
 
-from app.common.utils.spark_utils import is_dataframe_non_empty
+from app.common.utils.utils_spark import is_dataframe_non_empty, reorder_columns_according_to_table
 from app.common.utils.util_functions import is_email_valid
 from app.common.constants.logging_constants import ZoneHeaders
 from app.common.data_access.utils_hive import get_table_partitions
-from app.common.utils.utils_spark import reorder_columns_according_to_table
 from pyspark.sql import functions as F
 
 from app.common.constants.constants import HIVE_APPEND

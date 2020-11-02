@@ -1,4 +1,4 @@
-from app.common.utils import spark_utils
+from app.common.utils.utils_spark import add_columns_from_other_dataframe
 from app.refined_zone.enrichment import currency_codes
 from app.refined_zone.etl.refined_table import RefinedTable
 from app.refined_zone.tables.operational_requirements import OperationalRequirementsRefined as TBL
@@ -21,7 +21,7 @@ class OperationalRequirements(RefinedTable):
         :return operational requirements dataframe with additional columns from currency EDM data.
         """
 
-        df = spark_utils.add_columns_from_other_dataframe(df, rh_df, [TBL.EDM_CCP_NAME])
+        df = add_columns_from_other_dataframe(df, rh_df, [TBL.EDM_CCP_NAME])
 
         df = currency_codes.join_submission_table(df, currency_codes_df, TBL,
                                                   TBL.ISO_CURRENCY,

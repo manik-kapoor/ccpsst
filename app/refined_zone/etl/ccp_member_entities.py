@@ -1,4 +1,4 @@
-from app.common.utils import spark_utils
+from app.common.utils.utils_spark import add_columns_from_other_dataframe
 from app.refined_zone.enrichment import party
 from app.refined_zone.etl.refined_table import RefinedTable
 from app.refined_zone.tables.ccp_member_entities import CCPMemberEntitiesRefined as TBL
@@ -20,7 +20,7 @@ class CCPMemberEntities(RefinedTable):
         :param fx_rates_df: The FX Rates dataframe
         :return ccp member entities dataframe with additional columns from party EDM data.
         """
-        df = spark_utils.add_columns_from_other_dataframe(df, rh_df, [TBL.EDM_CCP_NAME])
+        df = add_columns_from_other_dataframe(df, rh_df, [TBL.EDM_CCP_NAME])
 
         df = party.join_submission_table(df, party_df, TBL,
                                          input_column_name=TBL.ENTITY_LEI,

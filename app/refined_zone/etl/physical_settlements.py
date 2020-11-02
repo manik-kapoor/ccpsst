@@ -1,4 +1,4 @@
-from app.common.utils import spark_utils
+from app.common.utils.utils_spark import add_columns_from_other_dataframe
 from app.refined_zone import clearing_members_table
 from app.refined_zone.derivatives import clearing_members_accounts as cma
 from app.refined_zone.enrichment import currency_codes, fx_rates
@@ -24,7 +24,7 @@ class PhysicalSettlements(RefinedTable):
         :return dataframe with additional columns from party, currency EDM data.
         """
 
-        df = spark_utils.add_columns_from_other_dataframe(df, rh_df, [TBL.EDM_CCP_NAME])
+        df = add_columns_from_other_dataframe(df, rh_df, [TBL.EDM_CCP_NAME])
 
         df = currency_codes.join_submission_table(df, currency_codes_df, TBL,
                                                   TBL.INSTRUMENT_MAIN_ISO_CURRENCY,

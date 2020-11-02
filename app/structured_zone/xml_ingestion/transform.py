@@ -1,17 +1,17 @@
 import json
-
+import logging
 from app.common import root
 from app.common.data_access.fs import open_file
 from app.common.data_access.utils_hive import *
 from app.common.utils.column_parser import replace_values
 from app.common.constants.constants import *
 from app.constants.operators import *
-from app.common.utils.spark_utils import *
 from app.common.utils.xml_utilities.general_functions import get_element_tree_from_xml_contents
 from app.constants.tables.lq_reporting_header import LqReportingHeaderTable as TBL
 from app.structured_zone import complete_manifest_config_path
 from app.structured_zone.manifest.manifest_parser import extract_values_from_xml_as_dict
-from app.common.utils.utils_spark import rename_columns, reorder_columns_according_to_table
+from app.common.utils.utils_spark import rename_columns, reorder_columns_according_to_table, cast_columns, \
+    add_column_to_dataframe, add_hashed_column_to_dataframe, add_time_column_to_dataframe
 
 log = logging.getLogger('CCPSST - Structured Zone - XML File Ingestion')
 
