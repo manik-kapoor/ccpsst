@@ -1,0 +1,591 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns="urn:boe:ccp:xsd" xmlns:boeccp="urn:boe:ccp:xsd" xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:boe:ccp:xsd" elementFormDefault="qualified">
+	<!-- Bank of England CCP UK Stress Test v1.0 -->
+	<xs:simpleType name="CommitmentType">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="UNCOM">
+				<xs:annotation>
+					<xs:documentation>Uncommitted</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="COM">
+				<xs:annotation>
+					<xs:documentation>Committed</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="True">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="TRUE"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="PermittedUsage">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="ACC">
+				<xs:annotation>
+					<xs:documentation>Account</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="CM">
+				<xs:annotation>
+					<xs:documentation>Clearing Member</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="CCP">
+				<xs:annotation>
+					<xs:documentation>Central Counterparty</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="SecurityType">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="FX">
+				<xs:annotation>
+					<xs:documentation>FX swap</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="SEC">
+				<xs:annotation>
+					<xs:documentation>Secured basis</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="UNSEC">
+				<xs:annotation>
+					<xs:documentation>Unsecured basis</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="LiquidityTerm">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="INTRA">
+				<xs:annotation>
+					<xs:documentation>Intra-day basis, overnight usage not permitted</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="TERM">
+				<xs:annotation>
+					<xs:documentation>Overnight basis, for one or more days</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="FlowType">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="CSET-FIN">
+				<xs:annotation>
+					<xs:documentation>Cash due to be delivered/ received by the account holder in order to fulfill settlement obligations on financially settled contracts</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="OTHR">
+				<xs:annotation>
+					<xs:documentation>Any other cash amounts due to be paid/ received by the account holder</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="PSET-CVC">
+				<xs:annotation>
+					<xs:documentation>Cash due to be delivered/ received by the account holder in order to fulfil settlement obligations of physically settled contracts where both legs are cash</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="VM">
+				<xs:annotation>
+					<xs:documentation>Cash variation margin due to be paid/ received by the account holder</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="Direction">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="PayCash">
+				<xs:annotation>
+					<xs:documentation>Account holder is due to receive cash</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ReceiveCash">
+				<xs:annotation>
+					<xs:documentation>Account holder is due to pay/ deliver cash</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ISIN">
+		<xs:restriction base="xs:string">
+			<xs:annotation>
+				<xs:documentation>12 character identifer code defined in ISO 6166</xs:documentation>
+			</xs:annotation>
+			<xs:pattern value="[A-Z0-9]{12,12}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ISOCurrency">
+		<xs:annotation>
+			<xs:documentation>Three-letter country codes defined in ISO 3166-1</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:pattern value="[A-Z]{3,3}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ISOCountry">
+		<xs:annotation>
+			<xs:documentation>Three-letter currency codes defined in ISO 4217</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:pattern value="[A-Z]{3,3}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="Code">
+		<xs:restriction base="xs:string">
+			<xs:pattern value="[A-Z]{1,3}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="monetarynonneg">
+		<xs:restriction base="xs:decimal">
+			<xs:minInclusive value="0"/>
+			<xs:fractionDigits value="2"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="monetary">
+		<xs:restriction base="xs:decimal">
+			<xs:fractionDigits value="2"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="decimal3812">
+		<xs:restriction base="xs:decimal">
+			<xs:fractionDigits value="12"/>
+			<xs:totalDigits value="38"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="LEI">
+		<xs:annotation>
+			<xs:documentation>20 character Legal Entity Identifier code definied in ISO 17442</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:pattern value="[A-Z0-9]{20,20}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="AccountType">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="GOSA">
+				<xs:annotation>
+					<xs:documentation>Account used to clear non-proprietary positions, and margin on all the positions within the related position accounts is calculated on a gross basis but collateral in the related collateral account is not segregated</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="HOUS">
+				<xs:annotation>
+					<xs:documentation>Account is used to clear the clearing member’s proprietary positions</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ISEG">
+				<xs:annotation>
+					<xs:documentation>Account is used to clear non-proprietary positions, and collateral within the collateral account is segregated</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="LSOC">
+				<xs:annotation>
+					<xs:documentation>Account follows the Legally Segregated Operationally Comingled (LSOC) model</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="NOSA">
+				<xs:annotation>
+					<xs:documentation>Account is used to clear non-proprietary positions, and margin on all the positions within the related position accounts is calculated on a net basis</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="OTHR">
+				<xs:annotation>
+					<xs:documentation>If none of the other options apply. The CCP should report OTHR and provide an identifier for the particular account type. A unique identifier should be used for each type of account and should be consistent across all tables where used</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ReverseRepoType">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="BRR">
+				<xs:annotation>
+					<xs:documentation>Cash is invested in bilateral reverse repo</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="TRR">
+				<xs:annotation>
+					<xs:documentation>Cash is invested in tri-party reverse repo</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ReverseRepoCollateralType">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="GC">
+				<xs:annotation>
+					<xs:documentation>A pool of collateral is permitted as part of the reverse repo contract</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="SC">
+				<xs:annotation>
+					<xs:documentation>Specific collateral only is permitted as part of the reverse repo contract</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="InvestmentType">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="CBD">
+				<xs:annotation>
+					<xs:documentation>Cash is placed on deposit at a central bank</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="COMBD">
+				<xs:annotation>
+					<xs:documentation>Cash is placed on deposit at a commercial bank</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="GBND">
+				<xs:annotation>
+					<xs:documentation>Cash is invested in outright purchases of government bonds</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="OTHR">
+				<xs:annotation>
+					<xs:documentation>Cash is invested in any other way</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="SBND">
+				<xs:annotation>
+					<xs:documentation>Cash is invested in outright purchases of bonds issued by a supranational entity</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CollateralType">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="CASH">
+				<xs:annotation>
+					<xs:documentation>Collateral provided was cash</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="CVM">
+				<xs:annotation>
+					<xs:documentation>A credit or debit applied to the initial margin requirement calculated by the CCP at end-of-day on T+0 (based on historical T+0 prices) due to contingent variation margin</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="GBND">
+				<xs:annotation>
+					<xs:documentation>Collateral provided was government bonds</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="GOLD">
+				<xs:annotation>
+					<xs:documentation>Collateral provided was gold</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="NLV">
+				<xs:annotation>
+					<xs:documentation>A credit or debit applied to the initial margin requirement calculated by the CCP at end-of-day on T+0 (based on historical T+0 prices) due to net liquidation value</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="OTHR">
+				<xs:annotation>
+					<xs:documentation>If none of the other options apply. The CCP should report OTHR and provide detail of the collateral provided</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="SBND">
+				<xs:annotation>
+					<xs:documentation>Collateral provided was bonds issued by a supranational entity</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="GGPI">
+				<xs:annotation>
+					<xs:documentation>Securities not issued by but explicitly guaranteed by a Central Bank or a Central Government</xs:documentation>
+					<xs:documentation/>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="RequirementCategory">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="OperationalRequirement">
+				<xs:annotation>
+					<xs:documentation>Operational requirement</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="AssetEncumbrance">
+				<xs:annotation>
+					<xs:documentation>Asset encumbrance</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="Submission" final="restriction">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="O">
+				<xs:annotation>
+					<xs:documentation>Original Submission</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="R">
+				<xs:annotation>
+					<xs:documentation>Resubmission</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:element name="CCPUKStressTest">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="ReportingHeader" minOccurs="1" maxOccurs="1">
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="CCPLEI" type="LEI"/>
+							<xs:element name="CCPName" type="xs:string"/>
+							<xs:element name="ReportingPeriodStart" type="xs:date"/>
+							<xs:element name="ReportingPeriodEnd" type="xs:date"/>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="CCPMemberEntities" minOccurs="1" maxOccurs="unbounded">
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="EntityFullName" type="xs:string" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="EntityLEI" type="LEI" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="UltimateParentFullName" type="xs:string" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="UltimateParentLEI" type="LEI" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="ClearingMemberFlag" type="xs:boolean" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="InvestmentAgentFlag" type="xs:boolean" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="InvestmentCounterpartyFlag" type="xs:boolean" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="PaymentBankFlag" type="xs:boolean" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="CustodianFlag" type="xs:boolean" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="CommittedSecuredLiquidityProviderFlag" type="xs:boolean" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="UncommittedSecuredLiquidityProviderFlag" type="xs:boolean" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="CommittedUnsecuredLiquidityProviderFlag" type="xs:boolean" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="UncommittedUnsecuredLiquidityProviderFlag" type="xs:boolean" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="CommittedFXProviderFlag" type="xs:boolean" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="UncommittedFXProviderFlag" type="xs:boolean" minOccurs="1" maxOccurs="1"/>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="ClearingMembersAccounts" minOccurs="1" maxOccurs="unbounded">
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="DefaultFund" type="Code"/>
+							<xs:element name="ClearingService" type="Code"/>
+							<xs:element name="ClearingMemberLEI" type="LEI" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="AccountType" type="AccountType" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="OtherAccountType" type="xs:string" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="AccountID" type="xs:string" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="InitialMarginISOCurrency" type="xs:string" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="ScenarioID" type="xs:positiveInteger" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="ProfitandLossScenarioAmount" type="decimal3812" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="ProfitandLossDate" type="xs:date" minOccurs="1" maxOccurs="1"/>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="CollateralReceived" minOccurs="0" maxOccurs="unbounded">
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="AccountID" type="xs:string" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="CollateralType" type="CollateralType" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="CollateralTypeOther" type="xs:string" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="CollateralISIN" type="ISIN" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="CollateralCountryISOCode" type="ISOCountry" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="CollateralMaturityDate" type="xs:date" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="CollateralCustodianLEI" type="LEI" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="CollateralISOCurrency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="CollateralMarketValue" type="monetary" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="CollateralCoverValue" type="monetarynonneg" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="CollateralPermittedUsage" type="PermittedUsage" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="CollateralFirstUsableDate" type="xs:date" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="ScenarioID" type="xs:positiveInteger" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="CollateralStressedScenarioValue" type="monetarynonneg" minOccurs="0" maxOccurs="1"/>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="ReverseRepoInvestments" minOccurs="0" maxOccurs="unbounded">
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="UniqueInstrumentID" type="xs:int" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="ReverseRepoTradeID" type="xs:string" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="ReverseRepoType" type="ReverseRepoType" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="ReverseRepoCollateralType" type="ReverseRepoCollateralType" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="ReverseRepoCounterpartyLEI" type="LEI" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="ReverseRepoInvestmentAgentNAFlag" type="True" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="ReverseRepoInvestmentAgentLEI" type="LEI" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="SettlementStatusFlag" type="xs:boolean" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="SettlementDateLeg1" type="xs:date" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="SettlementDateLeg2" type="xs:date" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="CashISOCurrency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="CashAmountLeg1" type="monetarynonneg" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="CashAmountLeg2" type="monetarynonneg" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="CollateralISIN" type="ISIN" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="CollateralMaturityDate" type="xs:date" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="CollateralISOCountryCode" type="ISOCountry" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="CollateralISOCurrency" type="ISOCurrency" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="CollateralMarketValue" type="monetarynonneg" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="CollateralCustodianLEI" type="LEI" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="ScenarioID" type="xs:positiveInteger" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="CollateralStressedScenarioValue" type="monetarynonneg" minOccurs="0" maxOccurs="1"/>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="OtherInvestments" minOccurs="0" maxOccurs="unbounded">
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="PositionID" type="xs:integer" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="InvestmentType" type="InvestmentType" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="InvestmentAgentLEI" type="LEI" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="InvestmentCounterpartyLEI" type="LEI" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="InvestmentCustodianLEI" type="LEI" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="InvestmentISIN" type="ISIN" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="InvestmentMaturityDate" type="xs:date" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="InvestmentISOCountryCode" type="ISOCountry" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="InvestmentCashValueISOCurrency" type="ISOCurrency" maxOccurs="1"/>
+							<xs:element name="UnstressedValue" type="monetarynonneg" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="ScenarioID" type="xs:positiveInteger" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="InvestmentStressedScenarioValue" type="monetarynonneg" minOccurs="1" maxOccurs="1"/>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="CashPaymentsReceipts" minOccurs="1" maxOccurs="unbounded">
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="PaymentReceiptDate" type="xs:date" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="AccountID" type="xs:string" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="FlowType" type="FlowType" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="Direction" type="Direction" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="ISOCurrency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="AssociatedPaymentBankNAFlag" type="True" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="AssociatedPaymentBankLEI" type="LEI" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="BackupPaymentBankNAFlag" type="True" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="BackupPaymentBankLEI" type="LEI" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="ScenarioID" type="xs:positiveInteger" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="PaymentReceiptAmount" type="monetarynonneg" minOccurs="1" maxOccurs="1"/>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="PhysicalSettlements" minOccurs="0" maxOccurs="unbounded">
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="SettlementDate" type="xs:date" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="AccountID" type="xs:string" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="ISIN" type="ISIN" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="NonISINIdentifier" type="xs:string" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="InstrumentMainISOCurrency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="CashLegISOCurrency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="DirectionOfSettlementRequirement" type="Direction" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="CashAmount" type="monetarynonneg" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="MarketValueOfNonCashLeg" type="monetarynonneg" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="ScenarioID" type="xs:positiveInteger" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="ValueofNonCashLegUnderScenario" type="monetarynonneg" minOccurs="1" maxOccurs="1"/>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="LiquidityFacilities" minOccurs="0" maxOccurs="unbounded">
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="LiquidityFacilitiesID" type="xs:string" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="LiquidityProviderNAFlag" type="True" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="LiquidityProviderLEI" type="LEI" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="CommitmentType" type="CommitmentType" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="SecurityType" type="SecurityType" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="LiquidityTerm" type="LiquidityTerm" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="FirstUsableDate" type="xs:date" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="ISOCurrencyObtained" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="CashISOCurrencyProvided" type="ISOCurrency" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="CollateralProvidedISOCountryCodes" type="xs:string" minOccurs="0" maxOccurs="1"/>
+							<xs:element name="Exclusive" type="xs:boolean" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="LiquidityAmountGBP" type="monetarynonneg" minOccurs="1" maxOccurs="1"/>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="DefaultFundContribution" minOccurs="1" maxOccurs="unbounded">
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="ClearingMemberLEI" type="LEI" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="ISOCurrency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="DefaultFund" type="Code" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="DefaultFundContributionValue" type="monetarynonneg" minOccurs="1" maxOccurs="1"/>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="OperationalRequirements" minOccurs="0" maxOccurs="unbounded">
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="PaymentName" type="xs:string" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="RequirementCategory" type="RequirementCategory" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="PaymentDate" type="xs:date" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="ISOCurrency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+							<xs:element name="CurrencyAmount" type="monetarynonneg" minOccurs="1" maxOccurs="1"/>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+			</xs:sequence>
+		</xs:complexType>
+		<xs:unique name="KeyOperationalRequirements">
+			<xs:selector xpath="boeccp:OperationalRequirements"/>
+			<xs:field xpath="boeccp:PaymentName"/>
+			<xs:field xpath="boeccp:RequirementCategory"/>
+			<xs:field xpath="boeccp:PaymentDate"/>
+			<xs:field xpath="boeccp:ISOCurrency"/>
+		</xs:unique>
+		<xs:unique name="KeyDefaultFundContribution">
+			<xs:selector xpath="boeccp:DefaultFundContribution"/>
+			<xs:field xpath="boeccp:ClearingMemberLEI"/>
+			<xs:field xpath="boeccp:ISOCurrency"/>
+			<xs:field xpath="boeccp:DefaultFund"/>
+		</xs:unique>
+		<xs:unique name="KeyLiquidityFacilities">
+			<xs:selector xpath="boeccp:LiquidityFacilities"/>
+			<xs:field xpath="LiquidityFacilitiesID"/>
+		</xs:unique>
+		<xs:unique name="KeyPhysicalSettlements">
+			<xs:selector xpath="boeccp:PhysicalSettlements"/>
+			<xs:field xpath="boeccp:SettlementDate"/>
+			<xs:field xpath="boeccp:AccountID"/>
+			<xs:field xpath="boeccp:ISIN"/>
+			<xs:field xpath="boeccp:CashLegISOCurrency"/>
+			<xs:field xpath="boeccp:DirectionOfSettlementRequirement"/>
+			<xs:field xpath="boeccp:ScenarioID"/>
+			<xs:field xpath="InstrumentMainISOCurrency"/>
+		</xs:unique>
+		<xs:unique name="KeyCashPaymentsReceipts">
+			<xs:selector xpath="boeccp:CashPaymentsReceipts"/>
+			<xs:field xpath="boeccp:PaymentReceiptDate"/>
+			<xs:field xpath="boeccp:AccountID"/>
+			<xs:field xpath="boeccp:FlowType"/>
+			<xs:field xpath="boeccp:Direction"/>
+			<xs:field xpath="boeccp:ISOCurrency"/>
+			<xs:field xpath="boeccp:ScenarioID"/>
+		</xs:unique>
+		<xs:unique name="KeyOtherInvestments">
+			<xs:selector xpath="boeccp:OtherInvestments"/>
+			<xs:field xpath="boeccp:PositionID"/>
+			<xs:field xpath="boeccp:ScenarioID"/>
+		</xs:unique>
+		<xs:unique name="KeyReverseRepoInvestments">
+			<xs:selector xpath="boeccp:ReverseRepoInvestments"/>
+			<xs:field xpath="boeccp:UniqueInstrumentID"/>
+			<xs:field xpath="boeccp:ReverseRepoTradeID"/>
+			<xs:field xpath="boeccp:ScenarioID"/>
+		</xs:unique>
+		<xs:unique name="KeyCollateralReceived">
+			<xs:selector xpath="boeccp:CollateralReceived"/>
+			<xs:field xpath="boeccp:AccountID"/>
+			<xs:field xpath="boeccp:CollateralType"/>
+			<xs:field xpath="boeccp:CollateralISIN"/>
+			<xs:field xpath="boeccp:CollateralCustodianLEI"/>
+			<xs:field xpath="boeccp:CollateralISOCurrency"/>
+			<xs:field xpath="boeccp:CollateralCoverValue"/>
+			<xs:field xpath="boeccp:CollateralFirstUsableDate"/>
+			<xs:field xpath="CollateralPermittedUsage"/>
+			<xs:field xpath="boeccp:ScenarioID"/>
+		</xs:unique>
+		<xs:unique name="KeyClearingMembersAccounts">
+			<xs:selector xpath="boeccp:ClearingMembersAccounts"/>
+			<xs:field xpath="boeccp:AccountID"/>
+			<xs:field xpath="boeccp:ScenarioID"/>
+			<xs:field xpath="boeccp:ProfitandLossDate"/>
+		</xs:unique>
+		<xs:unique name="KeyCCPMemberEntities">
+			<xs:selector xpath="boeccp:CCPMemberEntities"/>
+			<xs:field xpath="boeccp:EntityLEI"/>
+		</xs:unique>
+	</xs:element>
+</xs:schema>

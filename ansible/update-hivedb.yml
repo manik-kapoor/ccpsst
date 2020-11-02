@@ -1,0 +1,33 @@
+---
+- hosts: bedrock_node
+  gather_facts: true
+  no_log: false
+  serial: 100%
+  become: true
+  become_user: "boedamdev"
+  pre_tasks:
+    - name: Verify minimal ansible version
+      assert:
+        that: "ansible_version.full is version_compare('2.6', '>=')"
+        msg: >
+          "You must update Ansible to at least 2.6 to use these playbooks and roles,
+          please consider installing Ansible via pip so that you can obtain th latest version."
+
+  tasks:
+  - name: Lets PingPong
+    ping:
+
+  - name: Display some debug info
+    debug:
+      msg: "Extra variables passed are {{ lookup('env', 'HIVE_USERNAME') }} "
+
+
+  - name: Execute Hive script via Beeline
+    shell:
+      "JAVA_HOME=\"/usr/java/jdk1.8.0_112\" HADOOP_CLIENT_OPTS=\"-Djline.terminal=jline.UnsupportedTerminal\" $(which beeline) -u 'jdbc:hive2://hwx26hwxmaster0.datahub01.boe.bankofengland.co.uk:10000/default' -n '{{ lookup('env', 'HIVE_USERNAME' )  }}' -p '{{ lookup('env', 'HIVE_PASSWORD')  }}' --showHeader=true -e '{{ HIVE_SCRIPT_TEXT  }}'"
+    args:
+      warn: True
+      executable: /bin/bash
+    no_log: true
+      
+

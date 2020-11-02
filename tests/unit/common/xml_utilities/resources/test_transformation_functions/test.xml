@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <level1>
+    <level2>
+      <test_tag1>value1</test_tag1>
+      <test_tag2>value2</test_tag2>
+    </level2>
+  </level1>
+</root>

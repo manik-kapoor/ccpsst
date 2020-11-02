@@ -1,0 +1,9 @@
+COLON = ':'
+COMMA = ','
+SPACE = " "
+BLANK_STRING = ""
+RETURN_DETAILS="Return Details"
+PARENTHESES_LEFT = "("
+PARENTHESES_RIGHT = ")"
+AT = "@"
+SELECT_ALL = "*"

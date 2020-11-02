@@ -1,0 +1,66 @@
+import logging
+from app.common.data_access.utils_hive import *
+from app.common.utils.master_ingestion_log import *
+from app.common.constants.constants import HIVE_APPEND, TMP_JOIN
+from app.constants.operators import COMMA
+from app.common.utils.error_handler import exit_with_notification
+from app.common.utils.utils_spark import add_column_to_dataframe, is_dataframe_non_empty
+
+from app.common.utils.xml_utilities.transformation_functions import read_xml_as_dataframe
+from app.structured_zone.xml_ingestion.constants.error_message import ExceptionMessage as MSG
+from app.structured_zone.xml_ingestion.transform import transform_reporting_header, transform_submission
+from app.structured_zone.xml_ingestion.validation import is_lei_missing, check_duplicate_submission
+
+log = logging.getLogger('CCPSST - Ingestion Pipeline')
+
+
+def etl(hc, xml_path, config, input_file_name, manifest_file_contents, database, ingestion_id, ref_database, party,
+        sender_email, recipient_email, send):
+    """
+    ETL Pipeline for the submission data.
+        - Reads the XML and transforms it into a dataframe
+        - Validates if the LEI that the reporting header exists in the party table. If not, the pipeline is interrupted.
+        - Applies every transformation needed based on the JSON config file
+        - Writes the contents into 11 different tables (reporting header and 10 submission tables)
+        - Joins the reporting header with the submission columns by using a temporary column
+    """
+    log.info('Starting ETL Pipeline')
+
+    table = config['reporting_header']['table']
+    tag = config['reporting_header']['tag']
+    columns_to_add = config['reporting_header']['columns_to_add']
+    submission_exclude_columns = config['reporting_header']['submission_exclude_columns']
+    submission_tables_partitions = config['reporting_header']['submission_tables_partitions']
+    submission_tables_partitions = submission_tables_partitions.split(COMMA)
+
+    header_df = read_xml_as_dataframe(hc, xml_path, tag)
+    party_df = read_dataframe_from_hive_table(hc, ref_database, party)
+    check_duplicate_submission(hc, database, table, input_file_name, sender_email, recipient_email, send)
+    header_df = transform_reporting_header(hc, header_df, config, input_file_name, manifest_file_contents,
+                                           columns_to_add, database, table, ingestion_id)
+    if is_lei_missing(header_df, party_df):
+        load_ingestion_log_record(MilStageName.STRUCTURED, MilStageMessage.HIVE_FAILURE, datetime.now(),
+                                 MilStageStatus.FAILURE)
+        exit_with_notification(MSG.NO_MATCHING_LEI, sender_email, recipient_email, input_file_name, send)
+
+    header_df.cache()
+
+    write_dataframe_to_hive_table(header_df, database, table, HIVE_APPEND)
+
+    header_df = add_column_to_dataframe(header_df, TMP_JOIN, 1)
+
+    for submission in config['submissions']:
+        log.info('Reading data for table ' + submission['table'] + ' into a dataframe')
+        df = read_xml_as_dataframe(hc, xml_path, submission['tag'])
+        df.cache()
+        if is_dataframe_non_empty(df):
+            df = transform_submission(hc, df, header_df, submission, columns_to_add, submission_exclude_columns,
+                                      database)
+
+            if len(submission_tables_partitions) > 0:
+                write_dataframe_to_hive_table(df, database, submission['table'], HIVE_APPEND,
+                                          partitions=submission_tables_partitions)
+            else:
+                write_dataframe_to_hive_table(df, database, submission['table'], HIVE_APPEND)
+        else:
+            log.info(MSG.SKIP_TABLE_STRUCTURED + submission['table'])

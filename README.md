@@ -1,20 +1,84 @@
-# Introduction 
-TODO: Give a short introduction of your project. Let this section explain the objectives or the motivation behind this project. 
+# Central Counterparty Supervisory Stress Testing (CCP-SST)
 
-# Getting Started
-TODO: Guide users through getting your code up and running on their own system. In this section you can talk about:
-1.	Installation process
-2.	Software dependencies
-3.	Latest releases
-4.	API references
+This project contains various PySpark and native Python applications that comprise a pipeline to enable the validation
+and analysis of CCP Submission Data received via BEEDs.
 
-# Build and Test
-TODO: Describe and show how to build your code and run the tests. 
+## Applications
 
-# Contribute
-TODO: Explain how other users and developers can contribute to make your code better. 
 
-If you want to learn more about creating good readme files then refer the following [guidelines](https://docs.microsoft.com/en-us/azure/devops/repos/git/create-a-readme?view=azure-devops). You can also seek inspiration from the below readme files:
-- [ASP.NET Core](https://github.com/aspnet/Home)
-- [Visual Studio Code](https://github.com/Microsoft/vscode)
-- [Chakra Core](https://github.com/Microsoft/ChakraCore)
+
+### Data Ingestion - Main Pipeline
+
+The entire pipeline will run as a single application (workflow) and will go through each of all the layers (zones) accordingly.
+
+This logic is located at `app/main.py`.
+
+### Data Ingestion - Raw Zone
+
+The Spark application available in the refined_zone package is responsible for the the refined zone ETL process (joins with reference data).
+
+This application is located at `app/raw_zone`.
+
+### Data Ingestion - Structured Zone
+
+The Spark applications available in the structured_zone package are responsible for the ETL process for the Manifest file and the XML Submission data.
+
+This application is located at `app/structured_zone`.
+
+### Data Ingestion - Refined Zone
+
+The Spark application available in the refined_zone package is responsible for the refined zone ETL process (joins with reference data).
+
+This application is located at `app/refined_zone`.
+
+### Data Ingestion - Consume Zone
+
+The Spark application available in the consume_zone package is responsible for the consume zone process.
+
+This application is located at `app/consume_zone`.
+
+### Validation Results Processor
+
+This application runs after each execution of Complex Validation, transforming the validation results to populate the
+submission sign-off table in the structured zone.
+
+This application is located at `app/validation_results_processor`.
+
+## CICD
+
+### Initialise Database
+
+This application sets up the initial state of the Hive databases on the workbench to enable development.
+
+This application is located at `cicd/initialise_database`.
+
+### Zip Package
+
+This application creates the zip package needed to run any application in the project on the workbench using the
+`spark-submit` syntax. The packaged zip contains all applications in the `apps` folder along with all their
+dependencies.
+
+This application is located at `cicd/zip_package`.
+
+## Workbench Setup
+
+CCP Stress Testing has a dependency on the [Data Quality Framework](https://@almplatform.boe.bankofengland.co.uk/tfs/TechnologyCollection/DAM_ETL_Framework/_git/dq_framework).
+
+In order to work on the CCP Stress Testing and the Data Quality Framework projects at the same time, any instances of
+the DQ Framework installed via PIP should be removed, and instead the path to each repo should be appended to
+`.bash_profile` in the local user directory. This will allow the CCP Stress Testing project to use the local working
+copy of the DQ Framework, and will also allow the tests to pass.
+
+To remove any instance of the DQ Framework installed via PIP:
+
+```
+conda activate <ENVIRONMENT_NAME>
+pip uninstall dq-framework
+```
+
+Add the path to the `CCP-StressTesting` and `dq_framework` working directories to `.bash_profile`.
+
+```
+Example:
+    export PYTHONPATH=$PYTHONPATH:$HOME/git/dq_framework:$HOME/git/CCP-StressTesting
+```

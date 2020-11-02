@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<REP001-CloseLinksReport xmlns="urn:fsa-gov-uk:MER:REP001:2"
+                         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                         xsi:schemaLocation="urn:fsa-gov-uk:MER:REP001:2 file:/H:/DRG/REP001/v2/REP001-Schema.xsd">
+    <MainDetails>
+        <MoreThanOneEntity>yes</MoreThanOneEntity>
+        <OtherFirms>
+        <FirmReferenceNumber>987654</FirmReferenceNumber>
+        </OtherFirms>
+        <CloseLinks>yes</CloseLinks>
+        <ChangesToCloseLinks>yes</ChangesToCloseLinks>
+        <OrganisationalChart>yes</OrganisationalChart>
+    </MainDetails>
+    <BodyCorporate>
+        <BodyCorporateDetails>
+            <BodyCorporate>
+                <NameOfCloseLink>ABC Limited</NameOfCloseLink>
+                <NatureOfCloseLink>Parent undertaking of the firm</NatureOfCloseLink>
+                <CountryCode>GB</CountryCode>
+                <Address>125 Tower Street, London EC1 5JP</Address>
+                <RegistrationNumber>CH13579</RegistrationNumber>
+            </BodyCorporate>
+        </BodyCorporateDetails>
+    </BodyCorporate>
+    <Individuals>
+        <IndividualDetails>
+            <IndividualDetails>
+                <NameOfCloseLink>John Smith</NameOfCloseLink>
+                <NatureOfCloseLink>CL owns or controls 20% or more of the voting rights or capital of the firm</NatureOfCloseLink>
+                <DOB>1970-09-01</DOB>
+                <PlaceOfBirth>London, UK</PlaceOfBirth>
+            </IndividualDetails>
+        </IndividualDetails>
+    </Individuals>
+</REP001-CloseLinksReport>

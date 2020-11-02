@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest type="SubmissionPackDistribution" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <workflows>
+    <workflow ID="28" guid="10bf60e0-43ea-436c-b4cc-04278a983e53" version="4">
+      <workItem taskType="Distribute Data">
+        <workItemStartDateTime>2019-06-19T17:02:26</workItemStartDateTime>
+      </workItem>
+      <triggeredByUser ID="2" name="Vizor Administrator" email="admin@vizor.ie">
+        <roles />
+      </triggeredByUser>
+    </workflow>
+  </workflows>
+  <submissionPackDistribution>
+    <entity ID="9">
+      <entityReference>123456</entityReference>
+      <entityNames>
+        <entityName language="en-GB">CSDR Firm</entityName>
+      </entityNames>
+      <entityFiscalYearEnd />
+    </entity>
+    <submissionPack ID="5">
+      <names>
+        <name language="en-GB">CSDR</name>
+      </names>
+      <reference>CSDR00004</reference>
+      <reportingEndDate>2019-03-31T00:00:00</reportingEndDate>
+      <dueDate>2019-03-31T00:00:00</dueDate>
+      <submissionDateTime>2019-06-19T17:00:19</submissionDateTime>
+      <submittedByUser ID="37" name="CSDR Principal User" email="pu@csdr.com" />
+      <approvalDateTime />
+      <approvedByUser />
+      <submissionPackVersion>1.0</submissionPackVersion>
+      <submissionPackInstanceID>4</submissionPackInstanceID>
+      <status>3</status>
+      <submissionHasErrors>false</submissionHasErrors>
+      <submissionHasWarnings>false</submissionHasWarnings>
+      <formSets>
+        <formSet ID="20" guid="b98eb06a-dfbc-4d5d-af86-174cb2fe56a9" version="2">
+          <names>
+            <name language="en-GB">CSDR</name>
+          </names>
+          <labels>
+            <label language="en-GB">CSDR</label>
+          </labels>
+          <mappedSchema ID="20" guid="44054714-4fbd-4e48-8d9c-f463efcda7af" version="1" name="CSDR" />
+          <schemaDataXMLFileName>S20.xml</schemaDataXMLFileName>
+          <originalFileUploaded>CSDR Pass.xml</originalFileUploaded>
+        </formSet>
+        <formSet ID="21" guid="dbf05407-f71f-4b62-b926-e776ea4100b4" version="7">
+          <names>
+            <name language="en-GB">Return Details</name>
+          </names>
+          <labels>
+            <label language="en-GB">ARD</label>
+          </labels>
+          <mappedSchema ID="21" guid="0a536145-378c-4091-a4d4-4b6e3f57da0c" version="6" name="ARD" />
+          <schemaDataXMLFileName>S21.xml</schemaDataXMLFileName>
+        </formSet>
+      </formSets>
+    </submissionPack>
+  </submissionPackDistribution>
+</manifest>

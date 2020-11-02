@@ -1,0 +1,66 @@
+from pyspark.sql import functions as F
+
+from app.refined_zone.tables.party import PartyTable as p
+from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as r
+
+
+def join_reporting_header(df, party):
+    """
+    Joins the reporting header table with the party EDM data.
+
+    :param df: Reporting Header dataframe
+    :param party: Party dataframe
+    :return: dataframe with additional ccp name column added
+    """
+    party = party.select(p.FULL_NAME, p.LEI, p.LOADTIME_TIMESTAMP)
+
+    condition = [
+        F.col(r.CCP_LEI) == F.col(p.LEI),
+        F.col(r.REPORTING_PERIOD_START) == F.to_date(p.LOADTIME_TIMESTAMP)
+    ]
+
+    df = df.join(party, condition, 'left').select(df.columns + [party[p.FULL_NAME].alias(r.EDM_CCP_NAME)])
+
+    return df
+
+
+def join_submission_table(df, party, submission_table_refined, input_column_name, output_full_name, output_parent_name):
+    """
+    Joins the party table with the submission table filtered by the input file name. Two new columns are added:
+    'edm_entity_fullname', which is the result of the first left join and  'edm_ultimateparent_name' which is uses
+    the ultimate parent column value to find the corresponding parent name.
+
+
+    :param df: Submission table dataframe
+    :param party: Party dataframe
+    :param submission_table_refined:
+    :param input_column_name:
+    :param output_full_name:
+    :param output_parent_name:
+    :return: df with new full name columns from party data
+    """
+    party = party.select(p.FULL_NAME, p.ULTIMATE_PARENT, p.LEI, p.LOADTIME_TIMESTAMP, p.EDM_PARTY_IDENTIFIER)
+
+    condition_1 = [
+        F.col(input_column_name) == F.col(p.LEI),
+        F.col(submission_table_refined.REPORTING_PERIOD_START) == F.to_date(p.LOADTIME_TIMESTAMP)
+    ]
+
+    alias = 'tmp_'
+    filtered_df = df.join(party, condition_1, 'left').select(
+        df.columns + [
+            party[p.FULL_NAME].alias(output_full_name),
+            party[p.LOADTIME_TIMESTAMP].alias(alias + p.LOADTIME_TIMESTAMP),
+            party[p.ULTIMATE_PARENT].alias(alias + p.ULTIMATE_PARENT)
+        ]
+    )
+
+    condition_2 = [
+        F.col(alias + p.ULTIMATE_PARENT) == F.col(p.EDM_PARTY_IDENTIFIER),
+        F.col(alias + p.LOADTIME_TIMESTAMP) == F.col(p.LOADTIME_TIMESTAMP)
+    ]
+
+    df = filtered_df.join(party, condition_2, 'left').select(
+        df.columns + [output_full_name, party[p.FULL_NAME].alias(output_parent_name)])
+
+    return df

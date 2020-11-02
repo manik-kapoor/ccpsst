@@ -1,0 +1,261 @@
+{
+  "reporting_header": {
+    "tag": "boeccp:ReportingHeader",
+    "columns_to_rename": [
+      "boeccp:ReportingPeriodEnd,reporting_period_end",
+      "boeccp:ReportingPeriodStart,reporting_period_start",
+      "boeccp:CCPLEI,ccp_lei",
+      "boeccp:CCPName,ccp_name"
+    ],
+    "table": "ti_lq_reportingheader_1",
+    "columns_to_cast": [
+      "boeccp:ReportingPeriodEnd,date",
+      "boeccp:ReportingPeriodStart,date"
+    ],
+    "columns_to_add" :[
+      {
+        "reference" : "@(submissionpack_reference)",
+        "version" : "@(submissionpack_submissionpackversion,split,.,0)",
+        "file_name" : "@(file_name)",
+        "ingestion_id" : "@(ingestion_id)",
+        "unique_id" : "@(unique_id)",
+        "load_time" : "@(load_time)"
+      }
+    ],
+    "submission_exclude_columns" :"ccp_name,ingestion_id",
+    "submission_tables_partitions" : "ccp_lei,reference,version"
+  },
+  "submissions": [
+    {
+      "tag": "boeccp:CCPMemberEntities",
+      "columns_to_rename": [
+        "boeccp:ClearingMemberFlag,clearingmember_flag",
+        "boeccp:CommittedFXProviderFlag,committed_fxprovider_flag",
+        "boeccp:CommittedSecuredLiquidityProviderFlag,committed_secured_liquidityprovider_flag",
+        "boeccp:CommittedUnsecuredLiquidityProviderFlag,committed_unsecured_liquidityprovider_flag",
+        "boeccp:CustodianFlag,custodian_flag",
+        "boeccp:EntityFullName,entity_fullname",
+        "boeccp:EntityLEI,entity_lei",
+        "boeccp:InvestmentAgentFlag,investment_agent_flag",
+        "boeccp:InvestmentCounterpartyFlag,investment_counterparty_flag",
+        "boeccp:PaymentBankFlag,paymentbank_flag",
+        "boeccp:UltimateParentFullName,ultimateparent_fullname",
+        "boeccp:UltimateParentLEI,ultimateparent_lei",
+        "boeccp:UncommittedFXProviderFlag,uncommitted_fxprovider_flag",
+        "boeccp:UncommittedSecuredLiquidityProviderFlag,uncommitted_secured_liquidityprovider_flag",
+        "boeccp:UncommittedUnsecuredLiquidityProviderFlag,uncommitted_unsecured_liquidityprovider_flag"
+      ],
+      "table": "ti_lq_ccpmemberentities_1",
+      "columns_to_cast": [
+      ]
+    },
+    {
+      "tag": "boeccp:ClearingMembersAccounts",
+      "columns_to_rename": [
+        "boeccp:ClearingMemberLEI,clearingmember_lei",
+        "boeccp:DefaultFund,defaultfund",
+        "boeccp:ClearingService,clearingservice",
+        "boeccp:AccountType,account_type",
+        "boeccp:OtherAccountType,otheraccount_type",
+        "boeccp:AccountID,account_id",
+        "boeccp:InitialMarginISOCurrency,initialmargin_iso_currency",
+        "boeccp:ScenarioID,scenario_id",
+        "boeccp:ProfitandLossScenarioAmount,profit_and_loss_scenario_amount",
+        "boeccp:ProfitandLossDate,profit_and_loss_date"
+      ],
+      "columns_to_cast": [
+        "boeccp:ScenarioID,integer",
+        "boeccp:ProfitandLossDate,date",
+        "boeccp:ProfitandLossScenarioAmount,decimal"
+      ],
+      "table": "ti_lq_clearingmembersaccounts_1"
+    },
+    {
+      "tag": "boeccp:CollateralReceived",
+      "columns_to_rename": [
+        "boeccp:AccountID,account_id",
+        "boeccp:CollateralType,collateral_type",
+        "boeccp:CollateralTypeOther,collateral_type_other",
+        "boeccp:CollateralISIN,collateral_isin",
+        "boeccp:CollateralCountryISOCode,collateral_country_iso_code",
+        "boeccp:CollateralMaturityDate,collateral_maturity_date",
+        "boeccp:CollateralCustodianLEI,collateral_custodian_lei",
+        "boeccp:CollateralISOCurrency,collateral_iso_currency",
+        "boeccp:CollateralMarketValue,collateral_market_value",
+        "boeccp:CollateralCoverValue,collateral_cover_value",
+        "boeccp:CollateralPermittedUsage,collateral_permitted_usage",
+        "boeccp:CollateralFirstUsableDate,collateral_first_usable_date",
+        "boeccp:ScenarioID,scenario_id",
+        "boeccp:CollateralStressedScenarioValue,collateral_stressed_scenario_value"
+      ],
+      "table": "ti_lq_collateralreceived_1",
+      "columns_to_cast": [
+        "boeccp:CollateralCoverValue,decimal",
+        "boeccp:CollateralFirstUsableDate,date",
+        "boeccp:CollateralMarketValue,decimal",
+        "boeccp:CollateralMaturityDate,date",
+        "boeccp:CollateralStressedScenarioValue,decimal"
+      ]
+    },
+    {
+      "tag": "boeccp:ReverseRepoInvestments",
+      "columns_to_rename": [
+        "boeccp:UniqueInstrumentID,unique_instrument_id",
+        "boeccp:ReverseRepoTradeID,reverserepo_trade_id",
+        "boeccp:ReverseRepoType,reverserepo_type",
+        "boeccp:ReverseRepoCollateralType,reverserepo_collateral_type",
+        "boeccp:ReverseRepoCounterpartyLEI,reverserepo_counterparty_lei",
+        "boeccp:ReverseRepoInvestmentAgentNAFlag,reverserepo_investmentagent_na_flag",
+        "boeccp:ReverseRepoInvestmentAgentLEI,reverserepo_investmentagent_lei",
+        "boeccp:SettlementStatusFlag,settlement_status_flag",
+        "boeccp:SettlementDateLeg1,settlement_dateleg_1",
+        "boeccp:SettlementDateLeg2,settlement_dateleg_2",
+        "boeccp:CashISOCurrency,cash_iso_currency",
+        "boeccp:CashAmountLeg1,cash_amountleg_1",
+        "boeccp:CashAmountLeg2,cash_amountleg_2",
+        "boeccp:CollateralISIN,collateral_isin",
+        "boeccp:CollateralMaturityDate,collateral_maturity_date",
+        "boeccp:CollateralISOCountryCode,collateral_iso_country_code",
+        "boeccp:CollateralISOCurrency,collateral_iso_currency",
+        "boeccp:CollateralMarketValue,collateral_market_value",
+        "boeccp:CollateralCustodianLEI,collateral_custodian_lei",
+        "boeccp:ScenarioID,scenario_id",
+        "boeccp:CollateralStressedScenarioValue,collateral_stressed_scenario_value"
+      ],
+      "table": "ti_lq_reverserepoinvestments_1",
+      "columns_to_cast": [
+        "boeccp:CashAmountLeg1,decimal",
+        "boeccp:CashAmountLeg2,decimal",
+        "boeccp:CollateralMarketValue,decimal",
+        "boeccp:CollateralMaturityDate,date",
+        "boeccp:CollateralStressedScenarioValue,decimal",
+        "boeccp:ScenarioID,integer",
+        "boeccp:SettlementDateLeg1,date",
+        "boeccp:SettlementDateLeg2,date",
+        "boeccp:UniqueInstrumentID,integer",
+        "boeccp:ReverseRepoInvestmentAgentNAFlag,string"
+      ]
+    },
+    {
+      "tag": "boeccp:OtherInvestments",
+      "columns_to_rename": [
+        "boeccp:PositionID,position_id",
+        "boeccp:InvestmentType,investment_type",
+        "boeccp:InvestmentAgentLEI,investment_agent_lei",
+        "boeccp:InvestmentCounterpartyLEI,investment_counterparty_lei",
+        "boeccp:InvestmentCustodianLEI,investment_custodian_lei",
+        "boeccp:InvestmentISIN,investment_isin",
+        "boeccp:InvestmentMaturityDate,investment_maturity_date",
+        "boeccp:InvestmentISOCountryCode,investment_iso_countrycode",
+        "boeccp:InvestmentCashValueISOCurrency,investment_cashvalue_iso_currency",
+        "boeccp:UnstressedValue,unstressed_value",
+        "boeccp:ScenarioID,scenario_id",
+        "boeccp:InvestmentStressedScenarioValue,investment_stressed_scenario_value"
+      ],
+      "table": "ti_lq_otherinvestments_1",
+      "columns_to_cast": [
+        "boeccp:InvestmentMaturityDate,date",
+        "boeccp:InvestmentStressedScenarioValue,decimal",
+        "boeccp:PositionID,integer",
+        "boeccp:ScenarioID,integer",
+        "boeccp:UnstressedValue,decimal"
+      ]
+    },
+    {
+      "tag": "boeccp:CashPaymentsReceipts",
+      "columns_to_rename": [
+        "boeccp:PaymentReceiptDate,payment_receipt_date",
+        "boeccp:AccountID,account_id",
+        "boeccp:FlowType,flow_type",
+        "boeccp:Direction,direction",
+        "boeccp:ISOCurrency,iso_currency",
+        "boeccp:AssociatedPaymentBankNAFlag,associated_paymentbank_na_flag",
+        "boeccp:AssociatedPaymentBankLEI,associated_paymentbank_lei",
+        "boeccp:BackupPaymentBankNAFlag,backup_paymentbank_na_flag",
+        "boeccp:BackupPaymentBankLEI,backup_paymentbank_lei",
+        "boeccp:ScenarioID,scenario_id",
+        "boeccp:PaymentReceiptAmount,payment_receipt_amount"
+      ],
+      "table": "ti_lq_cashpaymentsreceipts_1",
+      "columns_to_cast": [
+        "boeccp:PaymentReceiptAmount,decimal",
+        "boeccp:PaymentReceiptDate,date",
+        "boeccp:ScenarioID,integer"
+      ]
+    },
+    {
+      "tag": "boeccp:PhysicalSettlements",
+      "columns_to_rename": [
+        "boeccp:SettlementDate,settlement_date",
+        "boeccp:AccountID,account_id",
+        "boeccp:ISIN,isin",
+        "boeccp:NonISINIdentifier,non_isin_identifier",
+        "boeccp:InstrumentMainISOCurrency,instrument_main_iso_currency",
+        "boeccp:CashLegISOCurrency,cashleg_iso_currency",
+        "boeccp:DirectionOfSettlementRequirement,direction_of_settlement_requirement",
+        "boeccp:CashAmount,cash_amount",
+        "boeccp:MarketValueOfNonCashLeg,market_value_of_noncashleg",
+        "boeccp:ScenarioID,scenario_id",
+        "boeccp:ValueofNonCashLegUnderScenario,value_of_noncashleg_under_scenario"
+      ],
+      "table": "ti_lq_physicalsettlements_1",
+      "columns_to_cast": [
+        "boeccp:CashAmount,decimal",
+        "boeccp:MarketValueOfNonCashLeg,decimal",
+        "boeccp:ScenarioID,integer",
+        "boeccp:SettlementDate,date",
+        "boeccp:ValueofNonCashLegUnderScenario,decimal"
+      ]
+    },
+    {
+      "tag": "boeccp:LiquidityFacilities",
+      "columns_to_rename": [
+        "boeccp:LiquidityFacilitiesID,liquidity_facilities_id",
+        "boeccp:LiquidityProviderNAFlag,liquidity_provider_na_flag",
+        "boeccp:LiquidityProviderLEI,liquidity_provider_lei",
+        "boeccp:CommitmentType,commitment_type",
+        "boeccp:SecurityType,security_type",
+        "boeccp:LiquidityTerm,liquidity_term",
+        "boeccp:FirstUsableDate,first_usable_date",
+        "boeccp:ISOCurrencyObtained,iso_currency_obtained",
+        "boeccp:CashISOCurrencyProvided,cash_iso_currency_provided",
+        "boeccp:CollateralProvidedISOCountryCode,collateral_provided_iso_countrycode",
+        "boeccp:Exclusive,exclusive",
+        "boeccp:LiquidityAmountGBP,liquidity_amount_gbp"
+      ],
+      "table": "ti_lq_liquidityfacilities_1",
+      "columns_to_cast": [
+        "boeccp:FirstUsableDate,date",
+        "boeccp:LiquidityAmountGBP,decimal",
+        "boeccp:LiquidityProviderNAFlag,string"
+      ]
+    },
+    {
+      "tag": "boeccp:DefaultFundContribution",
+      "columns_to_rename": [
+        "boeccp:ClearingMemberLEI,clearingmember_lei",
+        "boeccp:ISOCurrency,iso_currency",
+        "boeccp:DefaultFund,defaultfund",
+        "boeccp:DefaultFundContributionValue,defaultfund_contribution_value"
+      ],
+      "table": "ti_lq_defaultfundcontribution_1",
+      "columns_to_cast": [
+        "boeccp:DefaultFundContributionValue,decimal"
+      ]
+    },
+    {
+      "tag": "boeccp:OperationalRequirements",
+      "columns_to_rename": [
+        "boeccp:PaymentName,payment_name",
+        "boeccp:RequirementCategory,requirement_category",
+        "boeccp:PaymentDate,payment_date",
+        "boeccp:ISOCurrency,iso_currency",
+        "boeccp:CurrencyAmount,currency_amount"
+      ],
+      "table": "ti_lq_operationalrequirements_1",
+      "columns_to_cast": [
+        "boeccp:CurrencyAmount,decimal"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>				
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:crepe="csdr.review.evaluation.periodic.events" targetNamespace="csdr.review.evaluation.periodic.events" elementFormDefault="qualified" attributeFormDefault="unqualified">				
+	<xs:element name="AuditedFinancialStatement" type="xs:anyURI">			
+		<xs:annotation>		
+			<xs:documentation>A complete set of the latest audited financial statements of the Central Securities Depository, including those consolidated at group level</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="LatestInterimFinancialStatement" type="xs:anyURI">			
+		<xs:annotation>		
+			<xs:documentation>A summarised version of the most recent interim financial statements of the Central Securities Depository</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="ManagementBodyDecisionBasedOnAdviceOfUserCommittee" type="xs:anyURI">			
+		<xs:annotation>		
+			<xs:documentation>Any decisions of the management body following the advice of the user committee, as well as any decisions where the management body has decided not to follow the advice of the user committee</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="InformationOnExtrajudicialProceedings" type="xs:anyURI">			
+		<xs:annotation>		
+			<xs:documentation>Information on any pending civil, administrative or any other judicial or extrajudicial proceedings involving the Central Securities Depository, in particular in relation to matters concerning tax and insolvency, or matters that may cause financial or reputational costs for the Central Securities Depository, and any final decisions resulting from these proceedings</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="ManagementBoardRelatedPendingCivilAdministrativeOrAnyOtherJudicialOrExtrajudicialProceedings" type="xs:anyURI">			
+		<xs:annotation>		
+			<xs:documentation>Information on any pending civil, administrative or any other judicial or extrajudicial, proceedings involving a member of the management body or a member of the senior management that may have an negative impact on the Central Securities Depository, and any final decisions resulting from these proceedings</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="StressTestResults" type="xs:anyURI">			
+		<xs:annotation>		
+			<xs:documentation>A copy of the results of business continuity stress tests or similar exercises performed during the review period</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="OperationalIncidentsReport" type="xs:anyURI">			
+		<xs:annotation>		
+			<xs:documentation>A report on the operational incidents that occurred during the review period and affected the smooth provision of any core services provided, the measures taken to address them and the results thereof</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="SystemAvailabilityAndPerformanceReport" type="xs:anyURI">			
+		<xs:annotation>		
+			<xs:documentation>A report on the system's performance, including an assessment of the system's availability during the review period; the system's availability shall be measured on a daily basis as the percentage of time the system is available for settlement</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="ManualInterventionSummary" type="xs:anyURI">			
+		<xs:annotation>		
+			<xs:documentation>A summary of the types of manual intervention performed by the Central Securities Depository</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="CriticalOperationsIdentification" type="xs:anyURI">			
+		<xs:annotation>		
+			<xs:documentation>Information concerning the identification of the Central Securities Depository's critical operations, any substantive changes to its recovery plan, the results of stress scenarios, the recovery triggers and the recovery tools of the Central Securities Depository</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="FormalComplaintsReceived" type="xs:anyURI">			
+		<xs:annotation>		
+			<xs:documentation>Information on any formal complaints received by the Central Securities Depository during the review period including information on:	
+(i)	the nature of the complaint;			
+(ii)	how the complaint was handled, including the outcome of the complaint; and			
+(iii)	the date when the treatment of the complaint ended.</xs:documentation>			
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="DeniedAccessCases" type="xs:anyURI">			
+		<xs:annotation>		
+			<xs:documentation>Information concerning the cases where the Central Securities Depository denied access to its services to any existing or potential participant, any issuer, another Central Securities Depository or another market infrastructure</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="SettlementMechanismsAndProceduresChanges" type="xs:anyURI">			
+		<xs:annotation>		
+			<xs:documentation>A report on the changes affecting any links established by the Central Securities Depository, including changes to the mechanisms and procedures used for settlement in such Central Securities Depository links</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="IdentifiedInterestConflicts" type="xs:anyURI">			
+		<xs:annotation>		
+			<xs:documentation>Information concerning all cases of identified conflicts of interest that occurred during the review period, including the description of how they were managed</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="InternalControlsAndAudits" type="xs:anyURI">			
+		<xs:annotation>		
+			<xs:documentation>Information concerning internal controls and audits performed by the Central Securities Depository during the review period</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="InfringementsIdentified" type="xs:anyURI">			
+		<xs:annotation>		
+			<xs:documentation>Information concerning any identified infringements of Regulation (EU) No 909/2014, including those identified through the reporting channel referred to in Article 26(5) of Regulation (EU) No 909/2014</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="DisciplinaryActions" type="xs:anyURI">			
+		<xs:annotation>		
+			<xs:documentation>Detailed information concerning any disciplinary actions taken by the Central Securities Depository, including any cases of suspension of participants in accordance with Article 7(9) of Regulation (EU) No 909/2014 with a specification of the period of suspension and the reason for such suspension</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="BusinessStrategyAndPlan" type="xs:anyURI">			
+		<xs:annotation>		
+			<xs:documentation>The general business strategy of the Central Securities Depository covering a period of at least three years after the last review and evaluation and a detailed business plan for the services provided by the Central Securities Depository covering at least a period of one year after the last review and evaluation</xs:documentation>	
+		</xs:annotation>		
+	</xs:element>			
+	<xs:element name="PeriodicEvents">			
+		<xs:annotation>		
+			<xs:documentation>Information reported periodically on the activities of the reporting entity</xs:documentation>	
+		</xs:annotation>		
+		<xs:complexType>		
+			<xs:sequence>	
+				<xs:element ref="crepe:AuditedFinancialStatement" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="crepe:LatestInterimFinancialStatement" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="crepe:ManagementBodyDecisionBasedOnAdviceOfUserCommittee" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="crepe:InformationOnExtrajudicialProceedings" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="crepe:ManagementBoardRelatedPendingCivilAdministrativeOrAnyOtherJudicialOrExtrajudicialProceedings" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="crepe:StressTestResults" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="crepe:OperationalIncidentsReport" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="crepe:SystemAvailabilityAndPerformanceReport" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="crepe:ManualInterventionSummary" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="crepe:CriticalOperationsIdentification" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="crepe:FormalComplaintsReceived" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="crepe:DeniedAccessCases" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="crepe:SettlementMechanismsAndProceduresChanges" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="crepe:IdentifiedInterestConflicts" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="crepe:InternalControlsAndAudits" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="crepe:InfringementsIdentified" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="crepe:DisciplinaryActions" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="crepe:BusinessStrategyAndPlan" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:sequence>	
+		</xs:complexType>		
+	</xs:element>			
+</xs:schema>				

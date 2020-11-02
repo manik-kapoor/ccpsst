@@ -1,0 +1,155 @@
+import unittest
+from datetime import datetime
+
+from pyspark.sql.types import StructType, StructField, StringType, DateType, BooleanType
+
+from app.refined_zone.enrichment import country_codes
+from app.refined_zone.tables.collateral_received import CollateralReceivedRefined as tbl_c
+from app.refined_zone.tables.reverse_repo_Investments import ReverseRepoInvestmentsRefined as tbl_d
+from app.refined_zone.tables.other_investments import OtherInvestmentsRefined as tbl_e
+from app.refined_zone.tables.liquidity_facilities import LiquidityFacilitiesRefined as tbl_h
+from app.refined_zone.tables.country_codes import CountryCodesTable as count_codes
+from tests import session
+from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+
+
+class TestEDMCountryCodes(EtlFrameworkSparkTestCase):
+
+    @classmethod
+    def setUp(cls):
+        cls.data = [
+            ('2020-01-01 18:37:24', 'IND'),
+            ('2020-01-01 18:37:24', 'IRL'),
+            ('2020-01-01 18:37:24', 'FRA')
+        ]
+
+        cls.fields = [
+            StructField(count_codes.LOADTIME_TIMESTAMP, StringType()),
+            StructField(count_codes.ISO_3_DIGIT_CODE, StringType())
+        ]
+
+        cls.schema = StructType(cls.fields)
+
+        cls.country_codes_df = session.createDataFrame(cls.data, cls.schema)
+
+    def test_join_collateral_received(self):
+        data = [
+            ('IND', datetime.strptime('2020-01-01', '%Y-%m-%d')),
+            ('FRA', datetime.strptime('2020-01-01', '%Y-%m-%d')),
+            ('PRT', datetime.strptime('2020-01-01', '%Y-%m-%d'))
+        ]
+
+        fields = [
+            StructField(tbl_c.COLLATERAL_COUNTRY_ISO_CODE, StringType()),
+            StructField(tbl_c.REPORTING_PERIOD_START, DateType())
+        ]
+
+        schema = StructType(fields)
+        df = session.createDataFrame(data, schema)
+
+        expected_data = [
+            ('IND', datetime.strptime('2020-01-01', '%Y-%m-%d'), True),
+            ('FRA', datetime.strptime('2020-01-01', '%Y-%m-%d'), True),
+            ('PRT', datetime.strptime('2020-01-01', '%Y-%m-%d'), False)
+        ]
+
+        expected_schema = StructType([StructField(tbl_c.COLLATERAL_COUNTRY_ISO_CODE, StringType()),
+                                      StructField(tbl_c.REPORTING_PERIOD_START, DateType()),
+                                      StructField(tbl_c.COLLATERAL_COUNTRY_ISO_CODE_EXISTS_EDM, BooleanType(), False)])
+
+        expected_df = session.createDataFrame(expected_data, expected_schema)
+        actual_df = country_codes.join_submission_table(df, self.country_codes_df,
+                                                        tbl_c, tbl_c.COLLATERAL_COUNTRY_ISO_CODE,
+                                                        tbl_c.COLLATERAL_COUNTRY_ISO_CODE_EXISTS_EDM)
+
+        self.assertDataFrameEqual(expected_df, actual_df)
+
+    def test_join_reverse_repo_Investments(self):
+        data = [
+            ('IND', datetime.strptime('2020-01-02', '%Y-%m-%d')),
+            ('PRT', datetime.strptime('2020-01-01', '%Y-%m-%d'))
+        ]
+
+        fields = [
+            StructField(tbl_d.COLLATERAL_ISO_COUNTRY_CODE, StringType()),
+            StructField(tbl_d.REPORTING_PERIOD_START, DateType())
+        ]
+
+        schema = StructType(fields)
+        df = session.createDataFrame(data, schema)
+
+        expected_data = [
+            ('IND', datetime.strptime('2020-01-02', '%Y-%m-%d'), False),
+            ('PRT', datetime.strptime('2020-01-01', '%Y-%m-%d'), False)
+        ]
+
+        expected_schema = StructType([StructField(tbl_d.COLLATERAL_ISO_COUNTRY_CODE, StringType()),
+                                      StructField(tbl_d.REPORTING_PERIOD_START, DateType()),
+                                      StructField(tbl_d.COLLATERAL_ISO_COUNTRY_CODE_EXISTS_EDM, BooleanType(), False)])
+
+        expected_df = session.createDataFrame(expected_data, expected_schema)
+        actual_df = country_codes.join_submission_table(df, self.country_codes_df,
+                                                        tbl_d, tbl_d.COLLATERAL_ISO_COUNTRY_CODE,
+                                                        tbl_d.COLLATERAL_ISO_COUNTRY_CODE_EXISTS_EDM)
+
+        self.assertDataFrameEqual(expected_df, actual_df)
+
+    def test_join_other_investments(self):
+        data = [
+            ('BGR', datetime.strptime('2020-01-01', '%Y-%m-%d')),
+            ('PRT', datetime.strptime('2020-01-01', '%Y-%m-%d'))
+        ]
+
+        fields = [
+            StructField(tbl_e.INVESTMENT_ISO_COUNTRYCODE, StringType()),
+            StructField(tbl_e.REPORTING_PERIOD_START, DateType())
+        ]
+
+        schema = StructType(fields)
+        df = session.createDataFrame(data, schema)
+
+        expected_data = [
+            ('BGR', datetime.strptime('2020-01-01', '%Y-%m-%d'), False),
+            ('PRT', datetime.strptime('2020-01-01', '%Y-%m-%d'), False)
+        ]
+
+        expected_schema = StructType([StructField(tbl_e.INVESTMENT_ISO_COUNTRYCODE, StringType()),
+                                      StructField(tbl_e.REPORTING_PERIOD_START, DateType()),
+                                      StructField(tbl_e.EDM_INVESTMENT_ISO_COUNTRYCODE_EXISTS_EDM, BooleanType(),
+                                                  False)])
+
+        expected_df = session.createDataFrame(expected_data, expected_schema)
+        actual_df = country_codes.join_submission_table(df, self.country_codes_df,
+                                                        tbl_e, tbl_e.INVESTMENT_ISO_COUNTRYCODE,
+                                                        tbl_e.EDM_INVESTMENT_ISO_COUNTRYCODE_EXISTS_EDM)
+
+        self.assertDataFrameEqual(expected_df, actual_df)
+
+    def test_join_liquidity_facilities(self):
+        data = []
+
+        fields = [
+            StructField(tbl_h.COLLATERAL_PROVIDED_ISO_COUNTRYCODE, StringType()),
+            StructField(tbl_h.REPORTING_PERIOD_START, DateType())
+        ]
+
+        schema = StructType(fields)
+        df = session.createDataFrame(data, schema)
+
+        expected_data = []
+
+        expected_schema = StructType([StructField(tbl_h.COLLATERAL_PROVIDED_ISO_COUNTRYCODE, StringType()),
+                                      StructField(tbl_h.REPORTING_PERIOD_START, DateType()),
+                                      StructField(tbl_h.COLLATERAL_PROVIDED_ISO_COUNTRYCODE_EXITS_EDM, BooleanType(),
+                                                  False)])
+
+        expected_df = session.createDataFrame(expected_data, expected_schema)
+        actual_df = country_codes.join_submission_table(df, self.country_codes_df,
+                                                        tbl_h, tbl_h.COLLATERAL_PROVIDED_ISO_COUNTRYCODE,
+                                                        tbl_h.COLLATERAL_PROVIDED_ISO_COUNTRYCODE_EXITS_EDM)
+
+        self.assertDataFrameEqual(expected_df, actual_df)
+
+
+if __name__ == '__main__':
+    unittest.main()

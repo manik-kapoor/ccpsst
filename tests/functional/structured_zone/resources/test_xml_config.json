@@ -1,0 +1,43 @@
+{
+  "reporting_header": {
+    "tag": "boeccp:ReportingHeader",
+    "columns_to_rename": [
+      "boeccp:ReportingPeriodEnd,reporting_period_end",
+      "boeccp:ReportingPeriodStart,reporting_period_start",
+      "boeccp:CCPLEI,ccp_lei",
+      "boeccp:CCPName,ccp_name"
+    ],
+    "table": "ti_lq_reportingheader_1",
+    "columns_to_cast": [
+      "boeccp:ReportingPeriodEnd,date",
+      "boeccp:ReportingPeriodStart,date"
+    ],
+    "columns_to_add" :[
+      {
+        "reference" : "@(submissionpack_reference)",
+        "version" : "@(submissionpack_submissionpackversion,split,.,0)",
+        "file_name" : "@(file_name)",
+        "ingestion_id" : "@(ingestion_id)",
+        "unique_id" : "@(unique_id)",
+        "load_time" : "@(load_time)"
+      }
+    ],
+    "submission_exclude_columns" :"ccp_name,ingestion_id",
+    "submission_tables_partitions" : "ccp_lei,reference,version"
+  },
+  "submissions": [
+    {
+      "tag": "boeccp:DefaultFundContribution",
+      "columns_to_rename": [
+        "boeccp:ClearingMemberLEI,clearingmember_lei",
+        "boeccp:ISOCurrency,iso_currency",
+        "boeccp:DefaultFund,defaultfund",
+        "boeccp:DefaultFundContributionValue,defaultfund_contribution_value"
+      ],
+      "table": "ti_lq_defaultfundcontribution_1",
+      "columns_to_cast": [
+        "boeccp:DefaultFundContributionValue,decimal"
+      ]
+    }
+  ]
+}
