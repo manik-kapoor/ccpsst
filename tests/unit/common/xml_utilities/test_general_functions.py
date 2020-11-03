@@ -14,6 +14,7 @@ from app.raw_zone.pre_ingestion.extract_files import generate_xml_filename, vali
 
 my_path = os.path.abspath(os.path.dirname(__file__))
 
+
 class TestGeneralFunctions(unittest.TestCase):
 
     @staticmethod
@@ -114,15 +115,16 @@ class TestGeneralFunctions(unittest.TestCase):
 
     def test_get_tag_value_given_filename_element_tree_path_and_tag_should_return_correct_ccp_name(self):
         # arrange
-        manifest_element_tree = self.get_xml_contents_as_element_tree("resources/test_general_functions/manifest_file_contents_new.xml")
+        manifest_element_tree = self.get_xml_contents_as_element_tree(
+            "resources/test_general_functions/manifest_file_contents_new.xml")
         xml_path = "submissionPackDistribution/entity/entityNames"
         tag_to_find = "entityName"
 
         # act
         actual = get_tag_value(element_tree=manifest_element_tree,
-                                          xml_path=xml_path,
-                                          tag_to_find=tag_to_find,
-                                          remove_namespace=False)
+                               xml_path=xml_path,
+                               tag_to_find=tag_to_find,
+                               remove_namespace=False)
         expected = "CCP Stress Testing"
 
         # assert
@@ -130,15 +132,16 @@ class TestGeneralFunctions(unittest.TestCase):
 
     def test_get_tag_value_given_filename_element_tree_path_and_tag_should_return_correct_dataset(self):
         # arrange
-        manifest_element_tree = self.get_xml_contents_as_element_tree("resources/test_general_functions/manifest_file_contents_new.xml")
+        manifest_element_tree = self.get_xml_contents_as_element_tree(
+            "resources/test_general_functions/manifest_file_contents_new.xml")
         xml_path = "submissionPackDistribution/submissionPack/formSets/formSet/names"
         tag_to_find = "name"
 
         # act
         actual = get_tag_value(element_tree=manifest_element_tree,
-                                          xml_path=xml_path,
-                                          tag_to_find=tag_to_find,
-                                          remove_namespace=False)
+                               xml_path=xml_path,
+                               tag_to_find=tag_to_find,
+                               remove_namespace=False)
         expected = "CCPSTL"
 
         # assert
@@ -146,15 +149,16 @@ class TestGeneralFunctions(unittest.TestCase):
 
     def test_get_tag_value_given_filename_element_tree_path_and_tag_should_return_correct_reference(self):
         # arrange
-        manifest_element_tree = self.get_xml_contents_as_element_tree("resources/test_general_functions/manifest_file_contents_new.xml")
+        manifest_element_tree = self.get_xml_contents_as_element_tree(
+            "resources/test_general_functions/manifest_file_contents_new.xml")
         xml_path = "submissionPackDistribution/submissionPack"
         tag_to_find = "reference"
 
         # act
         actual = get_tag_value(element_tree=manifest_element_tree,
-                                          xml_path=xml_path,
-                                          tag_to_find=tag_to_find,
-                                          remove_namespace=False)
+                               xml_path=xml_path,
+                               tag_to_find=tag_to_find,
+                               remove_namespace=False)
         expected = "CCPSTL00001"
 
         # assert
@@ -162,7 +166,8 @@ class TestGeneralFunctions(unittest.TestCase):
 
     def test_get_tag_value_given_filename_element_tree_path_and_tag_should_return_correct_ccp_lei(self):
         # arrange
-        manifest_element_tree = self.get_xml_contents_as_element_tree("resources/test_general_functions/manifest_file_contents_new.xml")
+        manifest_element_tree = self.get_xml_contents_as_element_tree(
+            "resources/test_general_functions/manifest_file_contents_new.xml")
         json_config = {
             "manifest_formsets_path": "submissionPackDistribution/submissionPack/formSets/formSet/names",
             "manifest_formsets_tag": "name",
@@ -171,16 +176,16 @@ class TestGeneralFunctions(unittest.TestCase):
             "ccp_lei_file_path": "XML"
         }
         zip_file = self.get_source_zip_file("resources/test_general_functions/SPV_90_2020-09-14_11-56-26.zip")
-        xml_element_tree = validate_and_get_ccp_lei(json_config, manifest_element_tree, zip_file, "", "",False)
+        xml_element_tree = validate_and_get_ccp_lei(json_config, manifest_element_tree, zip_file, "", "", False)
 
         xml_path = "Root/ARD/Legal_x0020_Entity_x0020_Identifier_x0020__x0028_LEI_x0029_"
         tag_to_find = "value"
 
         # act
         actual = get_tag_value(element_tree=xml_element_tree,
-                                          xml_path=xml_path,
-                                          tag_to_find=tag_to_find,
-                                          remove_namespace=False)
+                               xml_path=xml_path,
+                               tag_to_find=tag_to_find,
+                               remove_namespace=False)
         expected = "213800DNG4MAWN176L79"
 
         # assert
@@ -188,15 +193,16 @@ class TestGeneralFunctions(unittest.TestCase):
 
     def test_get_tag_value_given_filename_element_tree_path_and_tag_should_return_correct_filename(self):
         # arrange
-        manifest_element_tree = self.get_xml_contents_as_element_tree("resources/test_general_functions/manifest_file_contents_new.xml")
+        manifest_element_tree = self.get_xml_contents_as_element_tree(
+            "resources/test_general_functions/manifest_file_contents_new.xml")
         xml_path = "submissionPackDistribution/submissionPack"
         tag_to_find = "submissionPackVersion"
 
         # act
         actual = get_tag_value(element_tree=manifest_element_tree,
-                                          xml_path=xml_path,
-                                          tag_to_find=tag_to_find,
-                                          remove_namespace=False)
+                               xml_path=xml_path,
+                               tag_to_find=tag_to_find,
+                               remove_namespace=False)
         expected = "1.0"
 
         # assert
@@ -204,7 +210,8 @@ class TestGeneralFunctions(unittest.TestCase):
 
     def test_final_submission_xml_filename_should_not_contain_any_spaces(self):
         # arrange
-        manifest_element_tree = self.get_xml_contents_as_element_tree("resources/test_general_functions/manifest_file_contents_new.xml")
+        manifest_element_tree = self.get_xml_contents_as_element_tree(
+            "resources/test_general_functions/manifest_file_contents_new.xml")
         json_config = {
             "manifest_formsets_path": "submissionPackDistribution/submissionPack/formSets/formSet/names",
             "manifest_formsets_tag": "name",

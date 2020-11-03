@@ -1,4 +1,4 @@
-from app.common.utils import emailer
+from app.common.utils.emailer import *
 import logging
 import sys
 
@@ -28,5 +28,5 @@ def exit_with_notification(message, sender, recipient, subject, send_email=True,
     """
     if send_email:
         log.info('Sending email with message: ' + message + ' to ' + recipient)
-        emailer.send(sender, recipient, subject, message)
+        send(sender, recipient, subject, message)
     return error_exit_program(message, success)

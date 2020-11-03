@@ -1,5 +1,5 @@
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
-from etl_framework.common.utils.emailer import create_email_connection, send_email, close_email_server
+from app.common.utils.emailer import create_email_connection, send_email, close_email_server
 import mock
 from smtplib import SMTPException
 from socket import error as SocketError

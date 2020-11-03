@@ -3,7 +3,7 @@ import shutil
 import unittest
 
 from app.raw_zone.pre_ingestion import extract_files
-from app.raw_zone.xml_utilities.general_functions import get_xml_object_from_raw_input
+from app.common.utils.xml_utilities.general_functions import get_xml_object_from_raw_input
 from app.common.utils.zip_utils import get_contents_from_file_inside_zip
 from app.common.utils.zip_utils import get_source_zip_file
 

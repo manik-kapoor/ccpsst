@@ -6,8 +6,8 @@ from pyspark_llap import HiveWarehouseSession
 
 from cicd.utilities.hive import drop_database
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase, define_extra_jars
-from app.common import master_ingestion_log as mil
-from app.common.master_ingestion_log import MasterIngestionLogTable as cols
+from app.common.utils import master_ingestion_log as mil
+from app.common.utils.master_ingestion_log import MasterIngestionLogTable as cols
 from app.common.constants.date_formats import DATE_FORMAT
 
 database = "test_db_mil"
