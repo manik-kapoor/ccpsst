@@ -11,7 +11,7 @@ from app.common.utils.master_ingestion_log import MilStageStatus, MilStageName, 
 from app.common.utils.util_functions import is_email_valid
 from app.common.utils.error_handler import exit_with_notification
 from app.constants.messages import EmailMessage as msg
-
+from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from app.common.constants.logging_constants import ZoneHeaders
 from app.common.data_access.utils_hive import get_table_partitions
 from app.common.data_access.utils_hive import get_table_name, write_dataframe_to_hive_table
@@ -49,10 +49,13 @@ def read_refined_tables(hc, rz_database, cz_database, input_file_name, tables):
     :return List of dataframes and table name
     """
     dfs = []
+    ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
     for table in tables:
         log.info('Starting Consume Zone pipeline for table ' + table)
         df = read_dataframe_from_hive_table(hc, rz_database, table)
-        df = df.filter(F.col(LqReportingHeaderTable.FILE_NAME) == input_file_name)
+        df = df.filter((F.col(LqReportingHeaderTable.CCP_LEI) == ccp_from_filename_dict['CCP_LEI']) &
+                       (F.col(LqReportingHeaderTable.REFERENCE) == ccp_from_filename_dict['REFERENCE']) &
+                       (F.col(LqReportingHeaderTable.VERSION) == ccp_from_filename_dict['VERSION']))
         df.cache()
         if is_dataframe_non_empty(df):
             df = reorder_columns_according_to_table(hc, df, get_table_name(cz_database, table))

@@ -16,11 +16,20 @@ All the refined zone implementation for one or more tables should extend the fun
 The transform method of each refined table (sub class of refined table) is responsible for performing all of its data modifications/addition (joins with reference edm data and clearingmembersaccount data),
 which are required before the data is deemed fit to be written into the refined zone tables.
 
-The pipeline will only happen if there is no number mismatch between the Refined/Structured zone tables. If that's the case, then nothing will be written
-into Hive and execution of the pipeline will be stopped.
-Pipeline checks for file data has already ingested in Refined zone or not by checking entry in MIL for refined zone.If yes, process stops with notification.
-Also pipeline checks if master ingestion table has entry for successful execution of structured zone. If yes, it proceed further for enrichment otherwise process stops
+The pipeline will only run if there is no mismatch of row count between the Refined/Structured zone tables. If there is a mismatch for any of the tables, nothing will be written into Hive and execution of the pipeline will be stopped.
+
+Pipeline also checks if the current submission file data has already been ingested successfully in the Refined zone by checking for a 'Success' entry in MIL table for refined zone. If yes, the process stops with notification.
+Pipeline validates if master ingestion log table has 'Success' entry for execution of the previous zone (structured zone). Only then, it proceeds further for enrichment otherwise process stops
 and send notification of failure.
+
+While looping through and reading each of the submission tables from structured zone into a dataframe, the data needs to be filtered for the current submission (xml file), which is identified using following attributes:
+1.CCP_LEI
+2.REFERENCE
+3.VERSION
+
+These attributes are extracted from the submission file name, and the data for each of the 10 submission tables and 1 reporting_header table is filtered based on these attributes.
+Since all the submission tables are partitioned on these same attributes, the filter(ation) process is quite performance friendly.
+
 
 ### Optional Submission tables
 

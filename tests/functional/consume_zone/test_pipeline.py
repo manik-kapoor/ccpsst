@@ -35,7 +35,8 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
 
     def test_pipeline(self):
         expected_data = [
-            ('F0000000000000000000', 'file_lei_1', '1234', 'F0000000000000000000', 'BTL3254981', 2)
+            ('F0000000000000000000', 'CMECE_213800DNG4MAWN176L80_Liquidity_2020-10-27T112115_CCPSTL00013_V1', '1234',
+             '213800DNG4MAWN176L80', 'CCPSTL00013', 1)
         ]
 
         fields = [
@@ -52,11 +53,13 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
 
         send = False  # Disabling send mail process from Workbench as it might raise security concerns.
 
-        mil_df = get_master_ingestion_log(hws, ref_database, mil_table_name, 'file_lei_1', MilStageName.CONSUME,
-                                          MilStageName.REFINED,
-                                          'abc@bankofengland.co.uk', 'abc@bankofengland.co.uk',
-                                          send)
-        dfs = read_refined_tables(hws, rz_database, cz_database, 'file_lei_1', [defaultfund_table])
+        mil_df = get_master_ingestion_log(hws, ref_database, mil_table_name,
+                                          'CMECE_213800DNG4MAWN176L80_Liquidity_2020-10-27T112115_CCPSTL00013_V1',
+                                          MilStageName.CONSUME, MilStageName.REFINED, '', '', send)
+
+        dfs = read_refined_tables(hws, rz_database, cz_database,
+                                  'CMECE_213800DNG4MAWN176L80_Liquidity_2020-10-27T112115_CCPSTL00013_V1',
+                                  [defaultfund_table])
 
         for df, table in dfs:
             partitions = get_table_partitions(hws, cz_database, table)
@@ -65,7 +68,9 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
 
         self.assertDataFrameEqual(expected, df)
 
-        dfs = read_refined_tables(hws, cz_database, rz_database, 'file_lei_1', [defaultfund_table])
+        dfs = read_refined_tables(hws, cz_database, rz_database,
+                                  'CMECE_213800DNG4MAWN176L80_Liquidity_2020-10-27T112115_CCPSTL00013_V1',
+                                  [defaultfund_table])
 
         for df_cz, table in dfs:
             pass
@@ -79,7 +84,7 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
         df_ref = read_dataframe_from_hive_table(hws, ref_database, mil_table_name)
         df_col = df_ref.collect()
         df_ref = df_ref.filter(
-            (F.col(mil.DATA_FILE_NAME) == 'file_lei_1') & (
+            (F.col(mil.DATA_FILE_NAME) == 'CMECE_213800DNG4MAWN176L80_Liquidity_2020-10-27T112115_CCPSTL00013_V1') & (
                     F.col(mil.STAGE_STATUS) == MilStageStatus.SUCCESS) & (
                     F.col(mil.STAGE_NAME) == MilStageName.CONSUME)
         )
@@ -90,7 +95,6 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
         hws.executeUpdate("set hive.exec.dynamic.partition = true")
         hws.executeUpdate("set hive.exec.dynamic.partition.mode = nonstrict")
         hws.executeUpdate("set hive.tez.container.size = 1024")
-        
 
         create_database(hws, rz_database)
         create_database(hws, cz_database)
@@ -131,15 +135,15 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
                                 columns=columns_mil)
 
         data_1 = [
-            ('F0000000000000000000', 'file_lei_1', '1234', 'F0000000000000000000', 'BTL3254981', 2)
+            ('F0000000000000000000', 'CMECE_213800DNG4MAWN176L80_Liquidity_2020-10-27T112115_CCPSTL00013_V1', '1234', '213800DNG4MAWN176L80', 'CCPSTL00013', 1)
         ]
         data_2 = [
-            ('F0000000000000000001', 'file_lei_2', '1234', 'F0000000000000000001', 'BTL3254982', 1)
+            ('F0000000000000000001', 'CMECE_213800DNG4MAWN176L80_Liquidity_2020-10-27T112115_CCPSTL00013_V2', '1234', '213800DNG4MAWN176L80', 'CCPSTL00013', 2)
         ]
 
         data_mil = [
             ('F0000000000000000001', MilStageName.REFINED, MilStageMessage.HDFS_SUCCESS, datetime.now(),
-             MilStageStatus.SUCCESS, 'file_lei_1', '1')
+             MilStageStatus.SUCCESS, 'CMECE_213800DNG4MAWN176L80_Liquidity_2020-10-27T112115_CCPSTL00013_V1','Liquidity')
         ]
 
         mil_fields = [

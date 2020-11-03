@@ -16,6 +16,7 @@ from app.common.utils.master_ingestion_log import MilStageStatus, MilStageName, 
 from app.common.utils.error_handler import exit_with_notification
 from app.constants.messages import EmailMessage as msg
 
+from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from app.refined_zone import reporting_header_table, submission_tables
 from app.refined_zone.arguments import get_options
 from app.refined_zone.etl.refined_table import RefinedTable
@@ -120,12 +121,16 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
                               send)
         rh_df_rz = reorder_columns_according_to_table(hc, rh_df_rz, get_table_name(rz_database, reporting_header_table))
         dfs = {reporting_header.table: (rh_df_rz, reporting_header)}
+        ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
 
         for table in submission_tables:
             instance = manager.get_table_instance(RefinedTable(hc, sz_database, rz_database, table))
             log.info('Starting ETL process for table ' + instance.table)
             df = instance.extract()
-            df = df.filter(F.col(tbl.FILE_NAME) == input_file_name)
+            df = df.filter((F.col(tbl.CCP_LEI) == ccp_from_filename_dict['CCP_LEI']) &
+                           (F.col(tbl.REFERENCE) == ccp_from_filename_dict['REFERENCE']) &
+                           (F.col(tbl.VERSION) == ccp_from_filename_dict['VERSION']))
+
             df.cache()
             if is_dataframe_non_empty(df):
                 df_rz = instance.transform(df, rh_df_rz, party_df=party, currency_codes_df=currency,
