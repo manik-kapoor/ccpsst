@@ -8,6 +8,7 @@ def get_options(args):
         "usage: %prog"
         "--app-name app_name"
         "--xml-hdfs-path xml_hdfs_path"
+        "--logs-hdfs-path logs_hdfs_path"
         "--manifest-hdfs-path manifest_hdfs_path"
         "--sender-email sender_email"
         "--recipient-email recipient_email"
@@ -45,6 +46,13 @@ def get_options(args):
         "--xml-hdfs-path",
         dest="xml_hdfs_path",
         help="The HDFS destination path to the XML file",
+        type="string"
+    )
+
+    parser.add_option(
+        "--logs-hdfs-path",
+        dest="logs_hdfs_path",
+        help="The HDFS destination path to the yarn log files",
         type="string"
     )
 
@@ -168,6 +176,7 @@ def get_options(args):
     required = [
         options.input_file_name,
         options.xml_hdfs_path,
+        options.logs_hdfs_path,
         options.manifest_hdfs_path,
         options.ingestion_id,
         options.environment,

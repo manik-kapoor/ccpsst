@@ -412,7 +412,6 @@ class TestUtilsHive(EtlFrameworkSparkTestCase):
 
         df = self.sparkSession.createDataFrame([(0, 'Bob', '2018-01-01'), (1, 'Sue', '2018-01-02')], schema)
 
-        #df.write.format(HIVE_WAREHOUSE_CONNECTOR).mode("append").option("partition", "dt").option("table", table).save()
         write_dataframe_to_hive_table(df, database, table, HIVE_APPEND, partitions='dt')
 
         actual = table_has_partitions(hive_warehouse_session=self.hive_warehouse_session, database=database,

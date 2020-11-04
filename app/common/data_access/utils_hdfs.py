@@ -1,10 +1,12 @@
 import os
 import subprocess
 from subprocess import Popen, PIPE
+import datetime
 
+from app.common.constants.date_formats import DATE_FILENAME_FORMAT
 from app.common.utils.app_logger import get_logger
 from app.common.constants.hdfs_constants import *
-from app.common.constants.constants import HDFS, DFS
+from app.common.constants.constants import HDFS, DFS, USER_PERMISSIONS
 
 class_logger = get_logger("etlframework.common.utils_hdfs")
 
@@ -145,3 +147,32 @@ def put_file(file_path, hdfs_file_path, remove_local=False):
 
     else:
         return execute_hdfs_command(arguments)
+
+
+def copy_yarn_logs_to_hdfs(application_id, target_path, target_filename=None, user_permissions=USER_PERMISSIONS):
+    """
+    Moves the logs managed by the Yarn service of 'applicationId'
+    to a specified location in HDFS with specified permissions
+
+    :param application_id is the spark application id
+    :param target_path is the HDFS target location for logs
+    :param target_filename target file name
+    :param user_permissions file permissions for stored unix file
+    """
+
+    filename = target_filename or 'yarn-logs_' + datetime.datetime.now().strftime(DATE_FILENAME_FORMAT) + '.log'
+    yarn_cmd = ['yarn', 'logs', '-applicationId', application_id, '>>', filename]
+
+    class_logger.info("Getting logs from yarn for application ID '%s'" % application_id)
+    class_logger.info("> %s" % " ".join(yarn_cmd))
+
+    subprocess.call(" ".join(yarn_cmd), shell=True)
+
+    class_logger.info("Moving logs from local to HDFS")
+
+    copy_to_remote = ['hdfs', 'dfs', '-put', filename, target_path]
+    change_permissions = ['hdfs', 'dfs', '-chmod', user_permissions, os.path.join(target_path, filename)]
+
+    for cmd in [copy_to_remote, change_permissions]:
+        class_logger.info("> %s" % " ".join(cmd))
+        subprocess.call(" ".join(cmd), shell=True)

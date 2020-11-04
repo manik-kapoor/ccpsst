@@ -3,6 +3,7 @@ import logging
 import sys
 from datetime import datetime
 
+from app.common.constants.date_formats import DATE_FILENAME_FORMAT
 from app.common.constants.logging_constants import ZoneHeaders
 from app.common.data_access import utils_hdfs as  hdfs
 from app.common.utils.context import initialize_hive_warehouse_session
@@ -20,6 +21,7 @@ def describe_environments(args):
     log.info("ingestion_id:                                                 %s" % args.ingestion_id)
     log.info("input_file_name:                                              %s" % args.input_file_name)
     log.info("xml_hdfs_path:                                                %s" % args.xml_hdfs_path)
+    log.info("logs_hdfs_path:                                               %s" % args.logs_hdfs_path)
     log.info("manifest_hdfs_path:                                           %s" % args.manifest_hdfs_path)
     log.info("sender_email:                                                 %s" % args.sender_email)
     log.info("recipient_email:                                              %s" % args.recipient_email)
@@ -108,6 +110,10 @@ def run(hive_context, arguments):
         send=send
     )
 
+    log_filename = '_'.join(
+        [xml_file_name, sc.applicationId, datetime.now().strftime(DATE_FILENAME_FORMAT)]) + '.log'
+    hdfs.copy_yarn_logs_to_hdfs(sc.applicationId, target_path=arguments.logs_hdfs_path,
+                                target_filename=log_filename)
     log.info('Finished pipeline. Removing files from HDFS')
     hdfs.remove_file(manifest_hdfs_path)
     hdfs.remove_file(xml_hdfs_path)
@@ -128,6 +134,7 @@ if __name__ == '__main__':
     args = get_options(args=sys.argv)
     describe_environments(args=args)
     hc = initialize_hive_warehouse_session(args.app_name)
+    sc = hc.session().sparkContext
     run(hive_context=hc, arguments=args)
 
     sys.exit()

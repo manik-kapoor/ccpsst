@@ -21,6 +21,14 @@ d) Write in consume zone tables after above validation.
 e) Update master ingestion log table with consume zone entry (success/failure).
 f) Send Notification mail to users for the pipeline implementation.
 
+While looping through and reading each of the submission tables from refined zone into a dataframe, the data needs to be filtered for the current submission (xml file), which is identified using following attributes:
+1.CCP_LEI
+2.REFERENCE
+3.VERSION
+
+These attributes are extracted from the submission file name, and the data for each of the 10 submission tables and 1 reporting_header table is filtered based on these attributes.
+Since all the submission tables are partitioned on these same attributes, the filter(ation) process is quite performance friendly.
+
 ### Optional Submission tables
 
 For a given submission, not all the 10 submission tables in the Refined zone will have data.
@@ -37,7 +45,14 @@ As defined in the xsd, below 6 tables may or may not contain data for a given su
 While reading data from the Refined zone if any of the above table does not contain any data for the submission in process,
 then transformation logic is skipped and no data is written into the Consume zone table for the corresponding Refined zone table.
 
+## Copying application yarn logs to HDFS
 
+After completion consume zone Pipline, yarn logs related to current application id moved HDFS directory.
+
+ HDFS Directory : <env>/data/raw/ccpsst/logs/
+ Name of Log File: <xml_file_name>_<applicationId>_<Current timestamp>.log
+ 
+ 
 ## Reference Data
 
 Master ingestion log table has used from Reference database. It keeps track of ingestion activity within submission data flows across zones.

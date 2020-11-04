@@ -13,3 +13,5 @@ SLICE = "slice"
 
 BOE = 'BOE'
 GBP = 'GBP'
+
+USER_PERMISSIONS = '775'

@@ -4,7 +4,7 @@ from pyspark.sql import functions as F
 
 from app.common.data_access.utils_hive import read_dataframe_from_hive_table
 from app.common.utils.error_handler import exit_with_notification
-from app.common.constants import regex_constants as regex
+from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from app.constants.tables.lq_reporting_header import LqReportingHeaderTable
 from app.refined_zone.tables.party import PartyTable as P_TBL
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as TBL
@@ -57,15 +57,3 @@ def check_duplicate_submission(hc, database_name, rh_table_name, submission_file
                                submission_file_name, send)
 
 
-def extract_ccp_identity_from_filename(submission_file_name):
-    """
-    :param submission_file_name: Name of the current submission file under processing
-    :return: ccp_from_filename_dict, Dictionary of values to uniquely identify a CCP
-    """
-    ccp_from_filename_dict = {
-        'CCP_LEI': re.search(regex.CCPLEI_REGEX, submission_file_name).groups()[0],
-        'REFERENCE': re.findall(regex.REFERENCE_REGEX, submission_file_name)[0],
-        'VERSION': int(re.search(regex.VERSION_REGEX, submission_file_name).groups()[0])
-    }
-
-    return ccp_from_filename_dict

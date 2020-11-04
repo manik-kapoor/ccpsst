@@ -1639,7 +1639,6 @@ class TestUtilsSpark(EtlFrameworkSparkTestCase):
         self.assertFalse(dataframe_column_has_value(df, 'ruleset_name', 'non_existant_rules'))
 
     def test_get_columns_from_table_missing_from_dataframe(self):
-        test_df = self.create_dataframe()
         database = "spark_db"
         tmp_table = 'tmp_table'
         self.hive_warehouse_session.createDatabase(database, True)
@@ -1664,7 +1663,7 @@ class TestUtilsSpark(EtlFrameworkSparkTestCase):
         ])
         df = self.sparkSession.createDataFrame(data, schema)
 
-        actual = get_columns_from_table_missing_from_dataframe(hws=self.hive_warehouse_session, table=tmp_table, dataframe=df)
+        actual = get_columns_from_table_missing_from_dataframe(hive_warehouse_session=self.hive_warehouse_session, table=tmp_table, dataframe=df)
         expected = [('column_3', StringType()), ('column_4', StringType())]
 
         self.assertEquals(expected, actual)

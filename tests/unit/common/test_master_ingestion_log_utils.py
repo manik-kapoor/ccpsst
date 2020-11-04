@@ -8,7 +8,7 @@ from pyspark_llap import HiveWarehouseSession
 
 from app.common.constants.constants import HIVE_APPEND
 from app.common.data_access.utils_hive import write_dataframe_to_hive_table
-from app.common.master_ingestion_log import MasterIngestionLogTable as mil, MilStageMessage, MilStageStatus, \
+from app.common.utils.master_ingestion_log import MasterIngestionLogTable as mil, MilStageMessage, MilStageStatus, \
     MilStageName
 
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
@@ -49,7 +49,7 @@ class TestMasterIngestionLogUtils(EtlFrameworkSparkTestCase):
     def test_mil_check_stage_entry(self):
         get_mil_df = get_master_ingestion_log(self.hws, ref_database, mil_table_name, 'file_lei_1', MilStageName.CONSUME,
                                               MilStageName.REFINED,
-                                              'Avnish.Pundir@bankofengland.co.uk', 'Avnish.Pundir@bankofengland.co.uk',
+                                              '', '',
                                               False)
 
         self.assertDataFrameEqual(get_mil_df, self.mil_df, exclude_cols=[mil.STAGE_TIMESTAMP])

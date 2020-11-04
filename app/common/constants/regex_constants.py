@@ -18,4 +18,3 @@ CCPLEI_REGEX = "_([A-Z0-9]{20,20})_"
 COLUMN_NAME_REGEX = "@\((\w.*?)\)"
 
 XML_FILE_NAME_REGEX = "(CMECE|ICEU|LMEC|LHCL)_[A-Z0-9]{20,20}_(Liquidity|Credit)_[0-9]{4}-[0-9]{2}-\w*"
-

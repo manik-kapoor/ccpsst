@@ -1,8 +1,8 @@
 import os
-from lxml import etree
 import re
 from StringIO import StringIO
 from xml.etree import ElementTree
+from lxml import etree
 
 from app.constants.operators import SELECT_ALL, BLANK_STRING
 from app.common.utils.app_logger import get_logger
