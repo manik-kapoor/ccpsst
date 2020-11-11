@@ -46,11 +46,10 @@ A possible approach to decide which version to use on a build process can be the
 
 1. The Deployment process happens when the Jenkins Pipeline **Dh2_CCPSST_Deploy_Dev** is triggered.
 
-    The main task of this pipeline is to run the following Ansible playbook:
+The main task of this pipeline is to run the following Ansible playbook:
+[ansible/hub2/deploy-ccpsst.yml](../../ansible/hub2/deploy-ccpsst.yml)
 
-    [ansible/hub2/deploy-ccpsst.yml](../../ansible/hub2/deploy-ccpsst.yml)
-
-    This playbook will be responsible to fetch the corresponding version from Artifactory to be deployed and will make it available in the deployment path.
+This playbook will be responsible to fetch the corresponding version from Artifactory to be deployed and will make it available in the deployment path.
 
 2. To deploy Hive scripts (for example creating a new table on Hive) it's possible to edit the file [cicd/hub2/hive_deploy.hql](../../cicd/hub2/hive_deploy.hql). When running the pipeline, simply
 select the option "Deploy Hive Script", the corresponding branch that you want to be deployed and input your Hub credentials.
