@@ -1,4 +1,5 @@
 import unittest
+import os
 
 from app.common.utils import util_functions
 
@@ -20,6 +21,20 @@ class TestXMLParser(unittest.TestCase):
     def test_extract_integer_from_number_in_string_format(self):
         expected = 2
         actual = util_functions.extract_integer_from_number_in_string_format('2.5')
+        self.assertEquals(expected, actual)
+
+    def test_file_writing_to_disk(self):
+        content = ['some content', 'new content']
+        file_name = "unit_test_file.txt"
+        stored_file_path = util_functions.write_data_to_text_file(content, file_name)
+
+        # Check whether the file is created or not
+        self.assertEquals(True, os.path.isfile(stored_file_path))
+
+        expected = os.linesep.join(content) + os.linesep
+        actual = open(stored_file_path).read()
+
+        # Check whether the content are same or not
         self.assertEquals(expected, actual)
 
 

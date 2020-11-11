@@ -2,6 +2,7 @@ import logging
 import os.path
 import re
 import time
+import uuid
 import json
 import math
 import shutil
@@ -674,3 +675,20 @@ def extract_ccp_identity_from_filename(submission_file_name):
     }
 
     return ccp_from_filename_dict
+
+
+def write_data_to_text_file(data, file_name=None, file_mode='w'):
+    """
+    Method writes data to text file.
+    :param data: data to be written to the text file, each line should be an element of a list
+    :param file_name: path of the file to be written
+    :param file_mode: file mode, how to open a file
+    :return: returns the absolute path of the file
+    """
+    if not file_name:
+        file_name = uuid.uuid4().hex + ".txt"
+    with open(file_name, file_mode) as f:
+        for line in data:
+            f.write(line)
+            f.write(os.linesep)
+    return os.path.abspath(file_name)
