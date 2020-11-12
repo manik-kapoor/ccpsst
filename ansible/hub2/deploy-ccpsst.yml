@@ -7,8 +7,8 @@
     - "config.yml"
 
   tasks:
-  - name: Remove
-    command: "rm -rf /opt/zaloni/shared/code/ccpsst/dev/Deployment"
+  - name: Initialize Kerberos keytab for authentication
+    shell: "kinit -kt /etc/security/keytabs/zdp-one-i7f025.headless.keytab zdp-one-i7f025@DH.BOE.BANKOFENGLAND.CO.UK"
 
   - name: Create folder to store backup of the current version being used
     file:
