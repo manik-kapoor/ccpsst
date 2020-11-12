@@ -33,17 +33,14 @@
             - "{{ deployment_path }}/{{ egg_package_name }}"
             - "{{ deployment_path }}/{{ package_name }}"
   
-  - name: Download egg package
-    command: "curl --url {{ artefact_egg_url }} --output {{ deployment_path }}/ccpsst.egg"
-
-  # - name: Download egg package from artifactory
-  #   get_url:
-  #     url: "{{ artefact_egg_url }}"
-  #     dest: "{{ deployment_path }}/{{ egg_package_name }}"
-  #     mode: "0770"
-  #     use_proxy: no
-  #     validate_certs: no
-  #     backup: yes
+  - name: Download egg package from artifactory
+    get_url:
+      url: "{{ artefact_egg_url }}"
+      dest: "{{ deployment_path }}/{{ egg_package_name }}"
+      mode: "0770"
+      use_proxy: yes
+      validate_certs: no
+      backup: yes
 # 
   # - name: Download and unarchive tar archive from artifactory
   #   unarchive:
