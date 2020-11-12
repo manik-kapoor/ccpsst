@@ -8,9 +8,6 @@
 
   tasks:
   - name: Initialize Kerberos keytab for authentication
-    shell: "rm /opt/zaloni/shared/code/ccpsst/{{ deploy_env }}/ccpsst.egg"
-
-  - name: Initialize Kerberos keytab for authentication
     shell: "kinit -kt /etc/security/keytabs/zdp-one-i7f025.headless.keytab zdp-one-i7f025@DH.BOE.BANKOFENGLAND.CO.UK"
 
   - name: Create folder to store backup of the current version being used
@@ -37,7 +34,7 @@
             - "{{ deployment_path }}/{{ package_name }}"
 
   - name: Download egg package from artifactory
-    get_url:
+    uri:
       url: "https://binarycentral.boe.bankofengland.co.uk/artifactory/boe-pypi-local-repo/ccpsst-{{ artefact_version }}-py2.7.egg"
       dest: "/opt/zaloni/shared/code/ccpsst/{{ deploy_env }}/ccpsst.egg"
 
