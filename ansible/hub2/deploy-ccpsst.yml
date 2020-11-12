@@ -32,22 +32,25 @@
     with_items:
             - "{{ deployment_path }}/{{ egg_package_name }}"
             - "{{ deployment_path }}/{{ package_name }}"
+  
+  - name: Download egg package
+    command: "curl --url {{ artefact_egg_url }} --output {{ deployment_path }}/ccpsst.egg"
 
-  - name: Download egg package from artifactory
-    get_url:
-      url: "{{ artefact_egg_url }}"
-      dest: "{{ deployment_path }}/{{ egg_package_name }}"
-      mode: "0770"
-      use_proxy: no
-      validate_certs: no
-      backup: yes
+  # - name: Download egg package from artifactory
+  #   get_url:
+  #     url: "{{ artefact_egg_url }}"
+  #     dest: "{{ deployment_path }}/{{ egg_package_name }}"
+  #     mode: "0770"
+  #     use_proxy: no
+  #     validate_certs: no
+  #     backup: yes
+# 
+  # - name: Download and unarchive tar archive from artifactory
+  #   unarchive:
+  #     src: "{{ artefact_tar_url }}"
+  #     dest: "{{ deployment_path }}"
+  #     remote_src: yes
+  #     mode: "0770"
 
-  - name: Download and unarchive tar archive from artifactory
-    unarchive:
-      src: "{{ artefact_tar_url }}"
-      dest: "{{ deployment_path }}"
-      remote_src: yes
-      mode: "0770"
-
-  - name: Rename unarchived folder
-    command: "mv {{ deployment_path }}/{{ package_name }}-{{ artefact_version }} {{ deployment_path }}/{{ package_name }}"
+  # - name: Rename unarchived folder
+  #   command: "mv {{ deployment_path }}/{{ package_name }}-{{ artefact_version }} {{ deployment_path }}/{{ package_name }}"
