@@ -36,7 +36,7 @@
   - name: Download egg package from artifactory
     get_url:
       url: "https://binarycentral.boe.bankofengland.co.uk/artifactory/boe-pypi-local-repo/ccpsst-{{ artefact_version }}-py2.7.egg"
-      dest: "/opt/zaloni/shared/code/ccpsst/{{ deploy_env }}"
+      dest: "/opt/zaloni/shared/code/ccpsst/{{ deploy_env }}/ccpsst.egg"
 
 # 
   # - name: Download and unarchive tar archive from artifactory
