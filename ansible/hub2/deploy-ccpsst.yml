@@ -7,9 +7,6 @@
     - "config.yml"
 
   tasks:
-  - name: Initialize Kerberos keytab for authentication
-    shell: "kinit -kt /etc/security/keytabs/zdp-one-i7f025.headless.keytab zdp-one-i7f025@DH.BOE.BANKOFENGLAND.CO.UK"
-
   - name: Create folder to store backup of the current version being used
     file:
       path: "{{ item }}"
@@ -45,5 +42,5 @@
       remote_src: yes
       mode: "0770"
 
-  # - name: Rename unarchived folder
-  #   command: "mv {{ deployment_path }}/{{ package_name }}-{{ artefact_version }} {{ deployment_path }}/{{ package_name }}"
+  - name: Rename unarchived folder
+    command: "mv {{ deployment_path }}/{{ package_name }}-{{ artefact_version }} {{ deployment_path }}/{{ package_name }}"
