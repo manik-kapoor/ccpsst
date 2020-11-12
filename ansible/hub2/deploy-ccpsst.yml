@@ -35,10 +35,11 @@
   
   - name: Download egg package from artifactory
     get_url:
+      become: yes
       url: "{{ artefact_egg_url }}"
       dest: "{{ deployment_path }}/{{ egg_package_name }}"
       mode: "0770"
-      use_proxy: yes
+      use_proxy: no
       validate_certs: no
       backup: yes
 # 
