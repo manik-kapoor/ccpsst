@@ -2,3 +2,5 @@ include app/raw_zone/resources/*.xsd
 include app/raw_zone/pre_ingestion/resources/*.json
 include app/structured_zone/manifest/resources/*.json
 include app/structured_zone/xml_ingestion/resources/*.json
+
+exclude README.md
