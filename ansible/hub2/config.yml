@@ -10,7 +10,7 @@ hive_script_input_path: "/var/lib/jenkins/workspace/DH2_CCPSST_Deploy_Dev/cicd/h
 # LZ paths vars
 project_path: "/opt/zaloni/shared/code/ccpsst/{{ deploy_env }}"
 deployment_path: "/opt/zaloni/shared/code/ccpsst/{{ deploy_env }}/Deployment"
-backup_path: "/opt/zaloni/shared/code/ccpsst/{{ deploy_env }}/Backup"
+backup_path: "/mnt/landing/{{ deploy_env }}/ccpsst/Jenkins/Backup"
 hdfs_script_output_path: "/opt/zaloni/shared/code/ccpsst/{{ deploy_env }}/Deployment/hdfs_deploy.sh"
 hive_script_output_path: "/opt/zaloni/shared/code/ccpsst/{{ deploy_env }}/Deployment/hive_deploy.hql"
 
