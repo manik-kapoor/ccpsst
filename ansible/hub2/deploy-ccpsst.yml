@@ -36,7 +36,7 @@
   - name: Download egg package from artifactory
     get_url:
       url: "{{ artefact_egg_url }}"
-      dest: "/opt/zaloni/shared/code/ccpsst/{{ deploy_env }}/Deployment/ccpsst.egg"
+      dest: "{{ deployment_path }}/{{ egg_package_name }}"
       mode: "0770"
       use_proxy: no
       validate_certs: no
