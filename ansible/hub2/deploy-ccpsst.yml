@@ -35,16 +35,15 @@
 
   - name: Download egg package from artifactory
     uri:
-      url: "https://binarycentral.boe.bankofengland.co.uk/artifactory/boe-pypi-local-repo/ccpsst-{{ artefact_version }}-py2.7.egg"
-      dest: "/opt/zaloni/shared/code/ccpsst/{{ deploy_env }}/ccpsst.egg"
+      url: "{{ artefact_egg_url }}"
+      dest: "{{ deployment_path }}/{{ egg_package_name }}"
 
-# 
-  # - name: Download and unarchive tar archive from artifactory
-  #   unarchive:
-  #     src: "{{ artefact_tar_url }}"
-  #     dest: "{{ deployment_path }}"
-  #     remote_src: yes
-  #     mode: "0770"
+  - name: Download and unarchive tar archive from artifactory
+    unarchive:
+      src: "{{ artefact_tar_url }}"
+      dest: "{{ deployment_path }}"
+      remote_src: yes
+      mode: "0770"
 
   # - name: Rename unarchived folder
   #   command: "mv {{ deployment_path }}/{{ package_name }}-{{ artefact_version }} {{ deployment_path }}/{{ package_name }}"
