@@ -7,6 +7,12 @@
     - "config.yml"
 
   tasks:
+  - name: Remove
+    command: "rm -rf /opt/zaloni/shared/code/ccpsst/dev/Deployment"
+
+  - name: Remove
+    command: "rm -rf /opt/zaloni/shared/code/ccpsst/dev/Backup"
+
   - name: Create folder to store backup of the current version being used
     file:
       path: "{{ item }}"
