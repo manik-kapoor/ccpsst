@@ -37,9 +37,7 @@
     get_url:
       url: "{{ artefact_egg_url }}"
       dest: "{{ deployment_path }}/{{ egg_package_name }}"
-      use_proxy: no
-      validate_certs: no
-      backup: yes
+      checksum: "d110f1cdb83a7ab33a6be6b727c00b56"
 # 
   # - name: Download and unarchive tar archive from artifactory
   #   unarchive:
