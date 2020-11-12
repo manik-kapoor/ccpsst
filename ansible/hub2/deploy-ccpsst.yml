@@ -8,6 +8,9 @@
 
   tasks:
   - name: Initialize Kerberos keytab for authentication
+    shell: "rm /opt/zaloni/shared/code/ccpsst/{{ deploy_env }}/ccpsst.egg"
+
+  - name: Initialize Kerberos keytab for authentication
     shell: "kinit -kt /etc/security/keytabs/zdp-one-i7f025.headless.keytab zdp-one-i7f025@DH.BOE.BANKOFENGLAND.CO.UK"
 
   - name: Create folder to store backup of the current version being used
@@ -32,11 +35,6 @@
     with_items:
             - "{{ deployment_path }}/{{ egg_package_name }}"
             - "{{ deployment_path }}/{{ package_name }}"
-  
-  - name: ensure file already exists at template dest to work around 'invalid selinux context' issue
-    file:
-      path: "/opt/zaloni/shared/code/ccpsst/{{ deploy_env }}/ccpsst.egg"
-      state: touch
 
   - name: Download egg package from artifactory
     get_url:
