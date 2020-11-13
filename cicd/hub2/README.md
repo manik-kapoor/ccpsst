@@ -42,6 +42,8 @@ A possible approach to decide which version to use on a build process can be the
 2. If it's a bug fix, it should be a Patch
 3. If it's an entirely new release (let's say a Go-Live) it should be a Major.
 
+For development purposes, it might not be necessary to increment the version. For that particular case, an option "dev-test" can be select which will skip the bumpversion step. 
+
 ### Deploy
 
 1. The Deployment process happens when the Jenkins Pipeline **Dh2_CCPSST_Deploy_Dev** is triggered.
