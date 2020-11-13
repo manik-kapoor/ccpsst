@@ -30,11 +30,6 @@
             - "{{ deployment_path }}/{{ egg_package_name }}"
             - "{{ deployment_path }}/{{ package_name }}"
 
-  - name: Download egg package from artifactory
-    uri:
-      url: "{{ artefact_egg_url }}"
-      dest: "{{ deployment_path }}/{{ egg_package_name }}"
-
   - name: Download and unarchive tar archive from artifactory
     unarchive:
       src: "{{ artefact_tar_url }}"
@@ -42,5 +37,21 @@
       remote_src: yes
       mode: "0770"
 
-  - name: Rename unarchived folder
+  - name: Rename unarchived folder to remove version number
     command: "mv {{ deployment_path }}/{{ package_name }}-{{ artefact_version }} {{ deployment_path }}/{{ package_name }}"
+
+  - name: Download egg package from artifactory
+    uri:
+      url: "{{ artefact_egg_url }}"
+      dest: "{{ deployment_path }}/{{ package_name }}/{{ egg_package_name }}"
+
+  - name: Remove unecessary files
+    file:
+      path: "{{ item }}"
+      state: absent
+    with_items:
+            - "{{ deployment_path }}/{{ package_name }}/ccpsst.egg-info"
+            - "{{ deployment_path }}/{{ package_name }}/MANIFEST.in"
+            - "{{ deployment_path }}/{{ package_name }}/PKG-INFO"
+            - "{{ deployment_path }}/{{ package_name }}/setup.cfg"
+            - "{{ deployment_path }}/{{ package_name }}/setup.py"
