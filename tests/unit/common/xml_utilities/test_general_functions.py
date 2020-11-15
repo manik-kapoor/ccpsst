@@ -245,12 +245,12 @@ class TestGeneralFunctions(unittest.TestCase):
 
     def test_validate_captured_xml_errors(self):
         # arrange
-        xml_path = "resources/invalid_new.xml"
-        xsd_path = "resources/test_ccp_liq_v1.xsd"
+        xml_path = "resources/invalid.xml"
+        xsd_path = "resources/test.xsd"
         xml_object = get_xml_object_from_raw_input(open(xml_path, 'r').read())
         xsd_object = get_xsd_object_from_xsd_contents(open(xsd_path, 'r').read())
 
-        expected = """["Error in line 5 with message Element '{urn:boe:ccp:xsd}CCPLEI': [facet 'pattern'] The value '213800DNG4MAWN176L799999999' is not accepted by the pattern '[A-Z0-9]{20,20}'.", "Error in line 5 with message Element '{urn:boe:ccp:xsd}CCPLEI': '213800DNG4MAWN176L799999999' is not a valid value of the atomic type '{urn:boe:ccp:xsd}LEI'.", "Error in line 12 with message Element '{urn:boe:ccp:xsd}EntityLEI': [facet 'pattern'] The value '00000000000000000000123456' is not accepted by the pattern '[A-Z0-9]{20,20}'.", "Error in line 12 with message Element '{urn:boe:ccp:xsd}EntityLEI': '00000000000000000000123456' is not a valid value of the atomic type '{urn:boe:ccp:xsd}LEI'.", "Error in line 29 with message Element '{urn:boe:ccp:xsd}EntityLEI': [facet 'pattern'] The value '000000000000000000019999999' is not accepted by the pattern '[A-Z0-9]{20,20}'.", "Error in line 29 with message Element '{urn:boe:ccp:xsd}EntityLEI': '000000000000000000019999999' is not a valid value of the atomic type '{urn:boe:ccp:xsd}LEI'.", "Error in line 70 with message Element '{urn:boe:ccp:xsd}CollateralType': [facet 'enumeration'] The value 'XXXXXXXXX' is not an element of the set {'CASH', 'CVM', 'GBND', 'GOLD', 'NLV', 'OTHR', 'SBND', 'GGPI'}.", "Error in line 70 with message Element '{urn:boe:ccp:xsd}CollateralType': 'XXXXXXXXX' is not a valid value of the atomic type '{urn:boe:ccp:xsd}CollateralType'.", "Error in line 86 with message Element '{urn:boe:ccp:xsd}CollateralType': [facet 'enumeration'] The value 'ABCD' is not an element of the set {'CASH', 'CVM', 'GBND', 'GOLD', 'NLV', 'OTHR', 'SBND', 'GGPI'}.", "Error in line 86 with message Element '{urn:boe:ccp:xsd}CollateralType': 'ABCD' is not a valid value of the atomic type '{urn:boe:ccp:xsd}CollateralType'.", "Error in line 103 with message Element '{urn:boe:ccp:xsd}ReverseRepoType': [facet 'enumeration'] The value 'Nagesh' is not an element of the set {'BRR', 'TRR'}.", "Error in line 103 with message Element '{urn:boe:ccp:xsd}ReverseRepoType': 'Nagesh' is not a valid value of the atomic type '{urn:boe:ccp:xsd}ReverseRepoType'."]"""
+        expected = """["Error in line 4 with message Element 'order': No matching global declaration available for the validation root."]"""
 
         # Checking whether the xml is valid against xsd or not
         self.assertEqual(False, is_xml_valid_against_xsd(xsd_object, xml_object))

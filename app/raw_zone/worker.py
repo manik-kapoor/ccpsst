@@ -115,4 +115,4 @@ def run(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, xml_
                    BEEDS_ZIP_FILE_FAILURE=MSG.BEEDS_ZIP_FILE_FAILURE, input_file_name=input_file_name,
                    XSD_VALIDATION_FAILURE_LINE2=MSG.XSD_VALIDATION_FAILURE_LINE2, xml_file_name=xml_file_name,
                    XSD_VALIDATION_FAILURE_LINE3=MSG.XSD_VALIDATION_FAILURE_LINE3)
-        exit_with_notification(email_body, sender, recipient, email_subject, send, files=[error_log_file])
+        exit_with_notification(email_body, sender, recipient, email_subject, send, file_attachment=error_log_file)

@@ -8,13 +8,10 @@ from smtplib import SMTPException
 
 from app_logger import get_logger
 
-
-
-
 class_logger = get_logger("BOE-Emailer")
 
 
-def send(sender, recipient, subject, message):
+def send(sender, recipient, subject, message, file_attachment=None):
     """
     Initialize connection and send email
 
@@ -22,10 +19,11 @@ def send(sender, recipient, subject, message):
     :param recipient: recipient
     :param subject: subject
     :param message: message
+    :param file_attachment: files to be attached
     """
     server = create_email_connection()
     send_email(sender=sender, recipients=[recipient], server=server,
-               subject=subject, message=message)
+               subject=subject, message=message, file_attachment=file_attachment)
     return close_email_server(server)
 
 

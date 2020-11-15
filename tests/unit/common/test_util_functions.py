@@ -1,5 +1,6 @@
 import unittest
 import os
+import shutil
 
 from app.common.utils import util_functions
 
@@ -36,6 +37,13 @@ class TestXMLParser(unittest.TestCase):
 
         # Check whether the content are same or not
         self.assertEquals(expected, actual)
+
+    def setUp(self):
+        pass
+
+    def tearDown(self):
+        if os.path.isfile(os.path.basename('unit_test_file.txt')):
+            os.remove(os.path.basename('unit_test_file.txt'))
 
 
 if __name__ == '__main__':
