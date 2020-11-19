@@ -7,7 +7,7 @@ from datetime import datetime
 from app.common.utils.util_functions import get_file_name_without_extension
 from app.common.utils.xml_utilities.general_functions import get_xml_object_from_raw_input, \
     get_xsd_object_from_xsd_contents, get_element_tree_from_xml_contents
-from app.common.utils.xml_utilities.validation_functions import is_xml_valid_against_xsd
+from app.common.utils.xml_utilities.validation_functions import is_xml_valid_against_xsd, get_xsd_error_log
 
 from app.common.utils import master_ingestion_log as mil
 from app.common import root
@@ -17,8 +17,9 @@ from app.common.utils.master_ingestion_log import MilStageMessage, MilStageName,
 
 from app.common.utils.error_handler import exit_with_notification
 from app.common.utils.master_ingestion_log_utils import generate_mil_fxd_fields_manifest
+from app.common.utils.util_functions import write_data_to_text_file
 
-from app.common.constants.regex_constants import XML_FILE_NAME_REGEX
+from app.common.constants.regex_constants import XML_FILE_NAME_REGEX, XSD_WARNING_PATTERN_REGEX
 from app.raw_zone import xsd_liquidity_path
 from app.raw_zone.constants.error_message import ErrorMessage as MSG
 from app.structured_zone.manifest import manifest_config_path
@@ -99,6 +100,19 @@ def run(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, xml_
         return xml_file_name, xml_hdfs_absolute_path, manifest_file_contents, manifest_hdfs_absolute_path
 
     else:
+        error_log_file = write_data_to_text_file(
+            [error for error in get_xsd_error_log(xsd) if not re.match(XSD_WARNING_PATTERN_REGEX, error)],
+            xml_file_name + '.txt')
         mil.load_ingestion_log_record(MilStageName.VALIDATION, MilStageMessage.VALIDATION_FAILURE, datetime.now(),
                                       MilStageStatus.FAILURE)
-        exit_with_notification(MSG.INVALID_XML, sender, recipient, input_file_name, send)
+        email_subject = "[{env}] - ".format(env=environment) + MSG.XSD_VALIDATION
+        email_body = '''
+        {XSD_VALIDATION_FAILURE_LINE1}
+        {BEEDS_ZIP_FILE_FAILURE}{input_file_name}
+        {XSD_VALIDATION_FAILURE_LINE2}{xml_file_name}
+        {XSD_VALIDATION_FAILURE_LINE3}
+        '''.format(XSD_VALIDATION_FAILURE_LINE1=MSG.XSD_VALIDATION_FAILURE_LINE1,
+                   BEEDS_ZIP_FILE_FAILURE=MSG.BEEDS_ZIP_FILE_FAILURE, input_file_name=input_file_name,
+                   XSD_VALIDATION_FAILURE_LINE2=MSG.XSD_VALIDATION_FAILURE_LINE2, xml_file_name=xml_file_name,
+                   XSD_VALIDATION_FAILURE_LINE3=MSG.XSD_VALIDATION_FAILURE_LINE3)
+        exit_with_notification(email_body, sender, recipient, email_subject, send, file_attachment=error_log_file)

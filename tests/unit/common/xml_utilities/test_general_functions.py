@@ -1,4 +1,5 @@
 import os
+import re
 import os.path
 import unittest
 import zipfile
@@ -6,6 +7,9 @@ from StringIO import StringIO
 from lxml import etree
 from xml.etree import ElementTree
 
+from app.common.utils.xml_utilities.validation_functions import is_xml_valid_against_xsd, get_xsd_error_log
+from app.common.constants.regex_constants import XSD_WARNING_PATTERN_REGEX
+from app.common.utils.xml_utilities.general_functions import get_xsd_object_from_xsd_contents
 from app.common.utils.util_functions import get_file_contents
 from app.common.utils.xml_utilities.general_functions import get_xml_object_from_raw_input, extract_xsd_version, \
     remove_whitespace_from_xml, save_raw_input_to_xml_file, add_new_tag_to_element_tree, \
@@ -238,3 +242,20 @@ class TestGeneralFunctions(unittest.TestCase):
 
         # assrt
         self.assertNotEqual(expected, actual)
+
+    def test_validate_captured_xml_errors(self):
+        # arrange
+        xml_path = "resources/invalid.xml"
+        xsd_path = "resources/test.xsd"
+        xml_object = get_xml_object_from_raw_input(open(xml_path, 'r').read())
+        xsd_object = get_xsd_object_from_xsd_contents(open(xsd_path, 'r').read())
+
+        expected = """["Error in line 4 with message Element 'order': No matching global declaration available for the validation root."]"""
+
+        # Checking whether the xml is valid against xsd or not
+        self.assertEqual(False, is_xml_valid_against_xsd(xsd_object, xml_object))
+
+        actual = str(
+            [error for error in get_xsd_error_log(xsd_object) if not re.match(XSD_WARNING_PATTERN_REGEX, error)])
+
+        self.assertEqual(actual, expected)
