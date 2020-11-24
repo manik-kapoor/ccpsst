@@ -8,10 +8,9 @@ from app.common.constants.logging_constants import ZoneHeaders
 from app.common.data_access import utils_hdfs as  hdfs
 from app.common.utils.context import initialize_hive_warehouse_session
 from app.common.utils.util_functions import is_email_valid
+from app.common.utils.app_logger import get_logger
 
-
-logging.basicConfig(level=logging.INFO)
-log = logging.getLogger('CCPSST - Ingestion Pipeline')
+log = get_logger('CCPSST - Ingestion Pipeline')
 
 
 def describe_environments(args):
