@@ -26,7 +26,7 @@ def log_formatter():
     - :param workflow_instance_id: (optional) instance id of bedrock workflow.
     - :return:format_obj: logging.Formatter object
     """
-    return logging.Formatter('%(asctime)s - %(name)s - p%(process)s {%(pathname)s:%(lineno)d} %(levelname)s - %(message)s')
+    return logging.Formatter('%(name)s | %(asctime)s | p%(process)s {%(pathname)s:%(lineno)d} %(levelname)s | %(message)s')
 
 
 def get_logger(name):
