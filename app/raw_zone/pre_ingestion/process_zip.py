@@ -5,7 +5,6 @@ import sys
 from app.common.constants.logging_constants import ZoneHeaders
 from app.common.data_access import utils_hdfs as hdfs
 from app.common.utils import util_functions
-from app.common.utils import util_functions as uf
 from app.common.utils import zip_utils as zu
 from app.common.utils.app_logger import initialize_logging
 from app.common.utils.error_handler import exit_with_notification
@@ -31,9 +30,9 @@ def run(arguments, json_config, zip_file_name):
     Extracts both the manifest and xml files and uploads both to HDFS
     """
     log.info('Start processing zip %s' % zip_file_name)
-    is_file_downloaded = uf.is_file_downloaded(arguments.input_file)
+    is_file_downloaded = util_functions.is_file_downloaded(arguments.input_file)
 
-    send_email = uf.is_email_valid(email_list=[arguments.recipient_email, arguments.sender_email])
+    send_email = util_functions.is_email_valid(email_list=[arguments.recipient_email, arguments.sender_email])
     log.info('Are emails valid: %s' % str(send_email))
 
     log.info('Checking if zip file is valid')
