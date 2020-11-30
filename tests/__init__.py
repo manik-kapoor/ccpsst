@@ -83,10 +83,9 @@ session = SparkSession.builder \
         .config("hive.exec.dynamic.partition.mode", "nonstrict") \
         .config("spark.sql.orc.impl", "native") \
         .config("spark.sql.hive.convertMetastoreOrc", "true") \
-        .config("spark.sql.crossJoin.enabled","true") \
-        .config("hive.tez.container.size","1024") \
-        .config("spark.sql.hive.llap", "false") \
-        .config("hive.execution.mode","container") \
+        .config("spark.sql.crossJoin.enabled", "true") \
+        .config("hive.tez.container.size", "1024") \
+        .config("spark.sql.hive.hiveserver2.jdbc.url", "jdbc:hive2://localhost:10000/") \
         .enableHiveSupport() \
         .getOrCreate()
 

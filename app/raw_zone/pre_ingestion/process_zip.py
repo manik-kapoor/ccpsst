@@ -1,21 +1,17 @@
 import logging
-import sys
 import os
+import sys
 
-from app.raw_zone.pre_ingestion.extract_files import extract_manifest_and_xml
-from app.common.utils import util_functions
 from app.common.constants.logging_constants import ZoneHeaders
 from app.common.data_access import utils_hdfs as hdfs
+from app.common.utils import util_functions
 from app.common.utils import util_functions as uf
 from app.common.utils import zip_utils as zu
+from app.common.utils.app_logger import initialize_logging
 from app.common.utils.error_handler import exit_with_notification
-from app.common.utils.app_logger import initialize_logger
-from app.raw_zone.pre_ingestion import arguments
 from app.raw_zone.constants.error_message import ErrorMessage
-
-
-pre_ingestion_logger = 'CCP-SST - Raw Zone - Pre-Ingestion'
-log = logging.getLogger(pre_ingestion_logger)
+from app.raw_zone.pre_ingestion import arguments
+from app.raw_zone.pre_ingestion.extract_files import extract_manifest_and_xml
 
 
 def describe_environment(arguments):
@@ -80,7 +76,6 @@ def run(arguments, json_config, zip_file_name):
                                   manifest_file_name=manifest_file_name,
                                   xml_hdfs_path=arguments.xml_hdfs_path, xml_file_name=xml_file_name,
                                   manifest_etl_path=manifest_path, xml_etl_path=xml_path):
-
         exit_with_notification(message=ErrorMessage.EXTRACTION_FAILURE, send_email=send_email,
                                recipient=arguments.recipient_email, sender=arguments.sender_email,
                                subject=zip_file_name)
@@ -115,7 +110,8 @@ def _validate_hdfs_file_upload(manifest_hdfs_path, manifest_file_name, xml_hdfs_
 
 if __name__ == '__main__':
     arguments = arguments.get_options(sys.argv)
-    log = initialize_logger(log_location=arguments.log_location, logger_name=pre_ingestion_logger)
+    initialize_logging(spark_app_name='Pre-Ingestion', local_log_path=arguments.log_location)
+    log = logging.getLogger('Execution')
     describe_environment(arguments)
     json_config = util_functions.load_json_file_as_dict(arguments.json_config)
     file_name = util_functions.get_file_basename(arguments.input_file)

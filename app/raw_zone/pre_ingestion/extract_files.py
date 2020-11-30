@@ -12,7 +12,7 @@ from app.common.utils.xml_utilities.general_functions import get_tag_value, get_
 from app.constants.operators import BLANK_STRING, RETURN_DETAILS
 from app.raw_zone.constants.error_message import ErrorMessage
 
-log = logging.getLogger('CCP-SST - Raw Zone - Pre-Ingestion')
+log = logging.getLogger('Execution')
 
 
 def extract_manifest_and_xml(arguments, json_config, send_email, zip_file, zip_file_name):
