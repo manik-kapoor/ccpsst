@@ -20,7 +20,7 @@ def get_logger(name=generic_logger_name):
     - :return: logger, simple logging object
     """
     logger = logging.getLogger(name)
-    formatter = log_formatter(spark_app_name=generic_logger_name)
+    formatter = log_formatter(spark_app_name=name)
     handler = console_handler(formatter) 
     logger.addHandler(handler)
     return logger
