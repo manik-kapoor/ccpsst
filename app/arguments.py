@@ -25,6 +25,7 @@ def get_options(args):
         "--currency-table currency_table"
         "--fx-rates-table fx_rates_table"
         "--cz-database cz_database"
+        "--local-log-path"
     )
 
     parser.add_option(
@@ -169,6 +170,14 @@ def get_options(args):
         dest="cz_database",
         help="The FX Rates table name",
         type="string"
+    )
+
+    parser.add_option(
+        "--local-log-path",
+        dest="local_log_path",
+        help="The path to the local log path to be created",
+        type="string",
+        default="."
     )
 
     (options, args) = parser.parse_args(args=args)

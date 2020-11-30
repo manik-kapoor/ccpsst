@@ -8,9 +8,7 @@ from app.common.constants.logging_constants import ZoneHeaders
 from app.common.data_access import utils_hdfs as  hdfs
 from app.common.utils.context import initialize_hive_warehouse_session
 from app.common.utils.util_functions import is_email_valid
-from app.common.utils.app_logger import get_logger
-
-log = get_logger('CCPSST - Ingestion Pipeline')
+from app.common.utils.app_logger import initialize_logging
 
 
 def describe_environments(args):
@@ -128,11 +126,13 @@ if __name__ == '__main__':
     from app.refined_zone import pipeline as refined_zone
     from app.consume_zone import pipeline as consume_zone
     from app import CCP_SST
-    from app.common import master_ingestion_log as mil
+    from app.common.utils import master_ingestion_log as mil
 
     args = get_options(args=sys.argv)
+    initialize_logging(args.app_name, args.local_log_path, log_level=logging.INFO)
+    log  = logging.getLogger('Execution')
     describe_environments(args=args)
-    hc = initialize_hive_warehouse_session(args.app_name)
+    hc = initialize_hive_warehouse_session(args)
     sc = hc.session().sparkContext
     run(hive_context=hc, arguments=args)
 

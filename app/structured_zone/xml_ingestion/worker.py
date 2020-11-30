@@ -11,7 +11,7 @@ from app.structured_zone.xml_ingestion.constants.error_message import ExceptionM
 from app.structured_zone.xml_ingestion.transform import transform_reporting_header, transform_submission
 from app.structured_zone.xml_ingestion.validation import is_lei_missing, check_duplicate_submission
 
-log = logging.getLogger('CCPSST - Ingestion Pipeline')
+log = logging.getLogger('Execution')
 
 
 def etl(hc, xml_path, config, input_file_name, manifest_file_contents, database, ingestion_id, ref_database, party,
@@ -59,8 +59,8 @@ def etl(hc, xml_path, config, input_file_name, manifest_file_contents, database,
 
             if len(submission_tables_partitions) > 0:
                 write_dataframe_to_hive_table(df, database, submission['table'], HIVE_APPEND,
-                                          partitions=submission_tables_partitions)
+                                          partitions=submission_tables_partitions, cache_df=True)
             else:
-                write_dataframe_to_hive_table(df, database, submission['table'], HIVE_APPEND)
+                write_dataframe_to_hive_table(df, database, submission['table'], HIVE_APPEND, cache_df=True)
         else:
             log.info(MSG.SKIP_TABLE_STRUCTURED + submission['table'])

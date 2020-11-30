@@ -114,6 +114,7 @@ def initialize_logging(spark_app_name,
         for handler in [log_file_handler, console_print_handler]:
             for logger in loggers:
                 logger.addHandler(handler)
+                logger.propagate = False
         return state_logger, exec_logger
 
     return (

@@ -1,10 +1,7 @@
-import os
-
 from pyspark.sql.session import SparkSession
 from pyspark_llap import HiveWarehouseSession
 from pyspark import SparkConf, SparkContext, HiveContext
 
-from tests import _external_libraries
 
 def initialize_spark_context(arguments):
     """
@@ -13,7 +10,7 @@ def initialize_spark_context(arguments):
     """
     conf = SparkConf().setAppName(arguments.app_name)
     sc = SparkContext.getOrCreate(conf=conf)
-    sc.setLogLevel(arguments.log_level if arguments.log_level else "INFO")
+    sc.setLogLevel('INFO')
     return sc
 
 
@@ -24,11 +21,6 @@ def initialize_hive_warehouse_session(arguments):
     :param arguments: arguments object to pass on
     :return: hive warehouse session
     """
-    jars = _external_libraries(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../external-jars"))
-
-    os.environ["PYSPARK_SUBMIT_ARGS"] = "--jars '" + jars + "' " + \
-                                        "--conf 'spark.driver.extraJavaOptions=-Dderby.system.home=/home/" + os.getenv('USER') + \
-                                        "' pyspark-shell"
     conf = SparkConf().setAppName(arguments.app_name)
     session = SparkSession.builder \
         .config(conf=conf) \
@@ -38,6 +30,8 @@ def initialize_hive_warehouse_session(arguments):
         .config("spark.sql.hive.convertMetastoreOrc", "true") \
         .config("hive.stats.fetch.partition.stats", "true") \
         .config("hive.compute.query.using.stats", "true") \
+        .config("spark.sql.crossJoin.enabled","true") \
+        .config("spark.sql.hive.llap","true") \
         .enableHiveSupport() \
         .getOrCreate()
     hws = HiveWarehouseSession.session(session).build()
