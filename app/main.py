@@ -1,6 +1,7 @@
 import json
 import logging
 import sys
+import os
 from datetime import datetime
 
 from app.common.constants.date_formats import DATE_FILENAME_FORMAT
@@ -107,10 +108,10 @@ def run(hive_context, arguments):
         send=send
     )
 
-    log_filename = '_'.join(
-        [xml_file_name, sc.applicationId, datetime.now().strftime(DATE_FILENAME_FORMAT)]) + '.log'
-    hdfs.copy_yarn_logs_to_hdfs(sc.applicationId, target_path=arguments.logs_hdfs_path,
-                                target_filename=log_filename)
+    log_filename = '_'.join([xml_file_name, sc.applicationId, start_time])
+    os.rename(os.path.join(arguments.local_log_path, start_time), log_filename)
+    hdfs.put_file(os.path.join(arguments.local_log_path, log_filename), arguments.logs_hdfs_path, remove_local=True)
+
     log.info('Finished pipeline. Removing files from HDFS')
     hdfs.remove_file(manifest_hdfs_path)
     hdfs.remove_file(xml_hdfs_path)
@@ -129,7 +130,8 @@ if __name__ == '__main__':
     from app.common.utils import master_ingestion_log as mil
 
     args = get_options(args=sys.argv)
-    initialize_logging(args.app_name, args.local_log_path, log_level=logging.INFO)
+    start_time = datetime.now().strftime(DATE_FILENAME_FORMAT) + '.log'
+    initialize_logging(args.app_name, args.local_log_path, log_filename=start_time, log_level=logging.INFO)
     log  = logging.getLogger('Execution')
     describe_environments(args=args)
     hc = initialize_hive_warehouse_session(args)
