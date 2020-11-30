@@ -1,8 +1,5 @@
-import logging
 from optparse import OptionParser
 from optparse import OptionValueError
-
-log = logging.getLogger('CCPSST - Structured Zone - Argument Parser')
 
 
 def get_options(args):
