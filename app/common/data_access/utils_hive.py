@@ -1,14 +1,15 @@
-from itertools import dropwhile
 import re
+from itertools import dropwhile
+
 from pyspark.sql import functions as F
 from pyspark.sql.window import Window
 from pyspark_llap import HIVE_WAREHOUSE_CONNECTOR
 
+from app.common.constants.constants import HIVE_ORC_FORMAT
+from app.common.utils.app_logger import get_logger
 from app.common.utils.utils_collections import cartesian_product_over_dictionary, order_by_key, \
     combine_elements_by_key
-from app.common.constants.constants import HIVE_ORC_FORMAT
 from app.common.utils.utils_spark import is_table_exists
-from app.common.utils.app_logger import get_logger
 
 class_logger = get_logger("BOE-UtilsHive")
 
@@ -30,14 +31,10 @@ def write_dataframe_to_hive_table(df, database_name, table_name, write_mode, fil
     if cache_df:
         df.cache.createOrReplaceTempView("cached_{0}_{1}".format(database_name, table_name))
     if partitions:
-        df.write.save(format=HIVE_WAREHOUSE_CONNECTOR, \
-                      mode=write_mode, \
-                      partitionBy=partitions, \
+        df.write.save(format=HIVE_WAREHOUSE_CONNECTOR, mode=write_mode, partitionBy=partitions,
                       table=get_table_name(database_name, table_name))
     else:
-        df.write.save(format=HIVE_WAREHOUSE_CONNECTOR, \
-                      mode=write_mode, \
-                      table=get_table_name(database_name, table_name))
+        df.write.save(format=HIVE_WAREHOUSE_CONNECTOR, mode=write_mode, table=get_table_name(database_name, table_name))
 
 
 def read_dataframe_from_hive_table(hc, database_name, table_name, columns=None, read_cached_version=False):
