@@ -59,8 +59,8 @@ def etl(hc, xml_path, config, input_file_name, manifest_file_contents, database,
 
             if len(submission_tables_partitions) > 0:
                 write_dataframe_to_hive_table(df, database, submission['table'], HIVE_APPEND,
-                                          partitions=submission_tables_partitions, cache_df=True)
+                                              partitions=submission_tables_partitions)
             else:
-                write_dataframe_to_hive_table(df, database, submission['table'], HIVE_APPEND, cache_df=True)
+                write_dataframe_to_hive_table(df, database, submission['table'], HIVE_APPEND)
         else:
             log.info(MSG.SKIP_TABLE_STRUCTURED + submission['table'])

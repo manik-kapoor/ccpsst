@@ -1,24 +1,24 @@
 import logging
 import sys
 
-from app.common.utils.utils_spark import is_dataframe_non_empty, reorder_columns_according_to_table
-from app.common.utils.util_functions import is_email_valid
-from app.common.constants.logging_constants import ZoneHeaders
-from app.common.data_access.utils_hive import get_table_partitions
 from pyspark.sql import functions as F
 
 from app.common.constants.constants import HIVE_APPEND
-from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
+from app.common.constants.logging_constants import ZoneHeaders
 from app.common.data_access.utils_hive import get_table_name, write_dataframe_to_hive_table
+from app.common.data_access.utils_hive import get_table_partitions
 from app.common.data_access.utils_hive import read_dataframe_from_hive_table
 from app.common.utils.context import initialize_hive_warehouse_session
-from app.common.utils.master_ingestion_log import MilStageStatus, MilStageName, MilStageMessage
 from app.common.utils.error_handler import exit_with_notification
-from app.constants.messages import EmailMessage as msg
-
+from app.common.utils.master_ingestion_log import MilStageStatus, MilStageName, MilStageMessage
+from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
+from app.common.utils.util_functions import is_email_valid
+from app.common.utils.utils_spark import is_dataframe_non_empty, reorder_columns_according_to_table
+from app.constants.messages import EmailMessage as msg
 from app.refined_zone import reporting_header_table, submission_tables
 from app.refined_zone.arguments import get_options
+from app.refined_zone.constants.error_message import ExceptionMessage as MSG
 from app.refined_zone.etl.refined_table import RefinedTable
 from app.refined_zone.manager import TableManager
 from app.refined_zone.tables.country_codes import CountryCodesTable as count_codes
@@ -27,8 +27,6 @@ from app.refined_zone.tables.fxrates import FXRates as f
 from app.refined_zone.tables.party import PartyTable as p
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as tbl
 from app.refined_zone.validations import check_dataframe_count
-from app.refined_zone.constants.error_message import ExceptionMessage as MSG
-
 
 log = logging.getLogger('Execution')
 
@@ -117,8 +115,7 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
 
         rh_df_rz = reporting_header.transform(rh_df, party)
         check_dataframe_count(hc, rh_df, rh_df_rz, reporting_header.table, mil_df, ref_database, mil_table_name,
-                              sender_email, recipient_email, input_file_name,
-                              send)
+                              sender_email, recipient_email, input_file_name, send)
         rh_df_rz = reorder_columns_according_to_table(hc, rh_df_rz, get_table_name(rz_database, reporting_header_table))
         dfs = {reporting_header.table: (rh_df_rz, reporting_header)}
         ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
@@ -126,7 +123,7 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
         for table in submission_tables:
             instance = manager.get_table_instance(RefinedTable(hc, sz_database, rz_database, table))
             log.info('Starting ETL process for table ' + instance.table)
-            df = instance.extract(read_cached_version=True)
+            df = instance.extract()
             df = df.filter((F.col(tbl.CCP_LEI) == ccp_from_filename_dict['CCP_LEI']) &
                            (F.col(tbl.REFERENCE) == ccp_from_filename_dict['REFERENCE']) &
                            (F.col(tbl.VERSION) == ccp_from_filename_dict['VERSION']))
@@ -145,7 +142,7 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
                 log.info(MSG.SKIP_TABLE_REFINED + instance.table)
 
         for df, instance in dfs.values():
-            instance.load(df, get_table_partitions(hc, rz_database, instance.table), cache_df=True)
+            instance.load(df, get_table_partitions(hc, rz_database, instance.table))
 
         mil_df = update_mil(mil_df, MilStageName.REFINED, MilStageMessage.HIVE_SUCCESS, MilStageStatus.SUCCESS)
 

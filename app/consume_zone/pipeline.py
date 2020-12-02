@@ -51,7 +51,7 @@ def read_refined_tables(hc, rz_database, cz_database, input_file_name, tables):
     ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
     for table in tables:
         log.info('Starting Consume Zone pipeline for table ' + table)
-        df = read_dataframe_from_hive_table(hc, rz_database, table, read_cached_version=True)
+        df = read_dataframe_from_hive_table(hc, rz_database, table)
         df = df.filter((F.col(LqReportingHeaderTable.CCP_LEI) == ccp_from_filename_dict['CCP_LEI']) &
                        (F.col(LqReportingHeaderTable.REFERENCE) == ccp_from_filename_dict['REFERENCE']) &
                        (F.col(LqReportingHeaderTable.VERSION) == ccp_from_filename_dict['VERSION']))
@@ -94,7 +94,7 @@ def run_consume(hc, rz_database, cz_database, ref_database, mil_table_name, inpu
         dfs = read_refined_tables(hc, rz_database, cz_database, input_file_name, tables_list)
         for df, table in dfs:
             write_dataframe_to_hive_table(df, cz_database, table, HIVE_APPEND,
-                                          partitions=get_table_partitions(hc, cz_database, table), cache_df=True)
+                                          partitions=get_table_partitions(hc, cz_database, table))
 
         mil_df = update_mil(mil_df, MilStageName.CONSUME, MilStageMessage.HIVE_SUCCESS, MilStageStatus.SUCCESS)
 

@@ -1,55 +1,49 @@
-import re
 from itertools import dropwhile
-
+import re
 from pyspark.sql import functions as F
 from pyspark.sql.window import Window
 from pyspark_llap import HIVE_WAREHOUSE_CONNECTOR
 
-from app.common.constants.constants import HIVE_ORC_FORMAT
-from app.common.utils.app_logger import get_logger
 from app.common.utils.utils_collections import cartesian_product_over_dictionary, order_by_key, \
     combine_elements_by_key
+from app.common.constants.constants import HIVE_ORC_FORMAT
 from app.common.utils.utils_spark import is_table_exists
+from app.common.utils.app_logger import get_logger
 
 class_logger = get_logger("BOE-UtilsHive")
 
 
-def write_dataframe_to_hive_table(df, database_name, table_name, write_mode, file_format=HIVE_ORC_FORMAT,
-                                  partitions=None, cache_df=False):
+def write_dataframe_to_hive_table(df, database_name, table_name, write_mode, partitions=None):
     """
     Writes a dataframe to a table in hive.
     :param df: The dataframe.
     :param database_name: The name of the target database in hive.
     :param table_name: The name of the target tables in hive.
     :param write_mode: Whether to overwrite or append to the tables.
-    :param file_format: File format to be written
     :param partitions: List of Partitions
-    :param cache_df: cache dataframe in the memory
     :return:
     """
     class_logger.info('Writing dataframe into table %s' % table_name)
-    if cache_df:
-        df.cache.createOrReplaceTempView("cached_{0}_{1}".format(database_name, table_name))
     if partitions:
-        df.write.save(format=HIVE_WAREHOUSE_CONNECTOR, mode=write_mode, partitionBy=partitions,
+        df.write.save(format=HIVE_WAREHOUSE_CONNECTOR,
+                      mode=write_mode,
+                      partitionBy=partitions,
                       table=get_table_name(database_name, table_name))
     else:
-        df.write.save(format=HIVE_WAREHOUSE_CONNECTOR, mode=write_mode, table=get_table_name(database_name, table_name))
+        df.write.save(format=HIVE_WAREHOUSE_CONNECTOR,
+                      mode=write_mode,
+                      table=get_table_name(database_name, table_name))
 
 
-def read_dataframe_from_hive_table(hc, database_name, table_name, columns=None, read_cached_version=False):
+def read_dataframe_from_hive_table(hc, database_name, table_name, columns=None):
     """
     Reads a dataframe from a table in hive.
     :param hc: The hive context.
     :param database_name: The name of the target database in hive.
     :param table_name: The name of the target table in hive.
     :param columns: Columns to select. If None, returns a dataframe with all the columns
-    :param read_cached_version: read cached data frame, name is prefixed with cached_ for the original table name
     :return:
     """
-    if read_cached_version:
-        return hc.table("cached_{0}_{1}".format(database_name, table_name)).select(columns) if columns else hc.table(
-            "cached_{0}_{1}".format(database_name, table_name))
 
     return hc.table(get_table_name(database_name, table_name)).select(columns) if columns else hc.table(
         get_table_name(database_name, table_name))
