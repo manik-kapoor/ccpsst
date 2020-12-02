@@ -5,8 +5,8 @@ from app.refined_zone.tables.clearing_members_accounts import ClearingMemberAcco
 
 def add_columns_from_clearing_members_accounts(df_b, df_tb_enriched):
     """
-    Adds the derived columns :[defaultfund,clearingservice,clearingmember_lei,edm_clearingmember_fullname,
-    edm_clearingmember_ultimateparent_fullname,account_type,otheraccount_type] from ti_lq_clearingmembersaccounts_1 (
+    Adds the derived columns :[defaultfund,clearingservice,clearingmember_lei,edm_clearingmember_full_name,
+    edm_clearingmember_ultimateparent_full_name,account_type,otheraccount_type] from ti_lq_clearingmembersaccounts_1 (
     dataframe df_b) into dataframe df_tb_enriched and returns the enriched dataframe.
 
     It does it by joining the dataframe df_b with dataframe df_tb_enriched, to be written into the refined zone hive
