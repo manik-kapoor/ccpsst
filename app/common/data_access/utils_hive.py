@@ -6,7 +6,6 @@ from pyspark_llap import HIVE_WAREHOUSE_CONNECTOR
 
 from app.common.utils.utils_collections import cartesian_product_over_dictionary, order_by_key, \
     combine_elements_by_key
-from app.common.constants.constants import HIVE_ORC_FORMAT
 from app.common.utils.utils_spark import is_table_exists
 from app.common.utils.app_logger import get_logger
 
