@@ -21,8 +21,7 @@ from app.consume_zone import tables_list
 from app.consume_zone.arguments import get_options
 from app.consume_zone.constants.error_message import ExceptionMessage as MSG
 
-logging.basicConfig(level=logging.INFO)
-log = logging.getLogger('CCPSST - Consume Zone')
+log = logging.getLogger('Execution')
 
 
 def describe_environments(args):
@@ -86,7 +85,6 @@ def run_consume(hc, rz_database, cz_database, ref_database, mil_table_name, inpu
     :param send: Flag to control email notification
     """
     log.info('Starting Consume Zone ETL Pipeline')
-    send = is_email_valid([sender_email, recipient_email])
 
     mil_df = get_master_ingestion_log(hc, ref_database, mil_table_name, input_file_name, MilStageName.CONSUME,
                                       MilStageName.REFINED, sender_email, recipient_email,

@@ -6,34 +6,31 @@ from pyspark_llap import HIVE_WAREHOUSE_CONNECTOR
 
 from app.common.utils.utils_collections import cartesian_product_over_dictionary, order_by_key, \
     combine_elements_by_key
-from app.common.constants.constants import HIVE_ORC_FORMAT
 from app.common.utils.utils_spark import is_table_exists
 from app.common.utils.app_logger import get_logger
 
 class_logger = get_logger("BOE-UtilsHive")
 
 
-def write_dataframe_to_hive_table(df, database_name, table_name, write_mode, file_format=HIVE_ORC_FORMAT,
-                                  partitions=None):
+def write_dataframe_to_hive_table(df, database_name, table_name, write_mode, partitions=None):
     """
     Writes a dataframe to a table in hive.
     :param df: The dataframe.
     :param database_name: The name of the target database in hive.
     :param table_name: The name of the target tables in hive.
     :param write_mode: Whether to overwrite or append to the tables.
-    :param file_format: File format to be written
     :param partitions: List of Partitions
     :return:
     """
     class_logger.info('Writing dataframe into table %s' % table_name)
     if partitions:
-         df.write.save(format=HIVE_WAREHOUSE_CONNECTOR, \
-                       mode=write_mode, \
-                       partitionBy=partitions, \
-                       table=get_table_name(database_name, table_name))
+        df.write.save(format=HIVE_WAREHOUSE_CONNECTOR,
+                      mode=write_mode,
+                      partitionBy=partitions,
+                      table=get_table_name(database_name, table_name))
     else:
-        df.write.save(format=HIVE_WAREHOUSE_CONNECTOR, \
-                      mode=write_mode, \
+        df.write.save(format=HIVE_WAREHOUSE_CONNECTOR,
+                      mode=write_mode,
                       table=get_table_name(database_name, table_name))
 
 

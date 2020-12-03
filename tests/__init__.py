@@ -70,7 +70,6 @@ def bootstrap_test_spark_sql_context(sc=None, conf=None):
 
 
 jars = _external_libraries(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../external-jars"))
-hwc_jar = "/usr/hdp/current/hive_warehouse_connector/hive-warehouse-connector-assembly-1.0.0.3.1.4.0-315.jar"
 
 os.environ["PYSPARK_SUBMIT_ARGS"] = "--jars '" + jars + "' " + \
                                         "--conf 'spark.driver.extraJavaOptions=-Dderby.system.home=/home/" + os.getenv('USER') +\
@@ -83,10 +82,9 @@ session = SparkSession.builder \
         .config("hive.exec.dynamic.partition.mode", "nonstrict") \
         .config("spark.sql.orc.impl", "native") \
         .config("spark.sql.hive.convertMetastoreOrc", "true") \
-        .config("spark.sql.crossJoin.enabled","true") \
-        .config("hive.tez.container.size","1024") \
-        .config("spark.sql.hive.llap", "false") \
-        .config("hive.execution.mode","container") \
+        .config("spark.sql.crossJoin.enabled", "true") \
+        .config("hive.tez.container.size", "1024") \
+        .config("spark.sql.hive.hiveserver2.jdbc.url", "jdbc:hive2://localhost:10000/") \
         .enableHiveSupport() \
         .getOrCreate()
 

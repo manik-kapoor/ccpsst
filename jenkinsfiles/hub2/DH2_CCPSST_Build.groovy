@@ -24,7 +24,7 @@ pipeline {
                 script {
                     GITSCM_REPO="https://almplatform.boe.bankofengland.co.uk/tfs/TechnologyCollection/CCP-StressTesting/_git/CCP-StressTesting-Hub2"
                     GIT_BRANCH=params.RELEASE_BRANCH
-                    JENKINS_GIT_CREDS_ID = "324387-boe-creds"
+                    JENKINS_GIT_CREDS_ID = "jen_ul_tfs_artif_conn-boe-creds"
                     git(poll: false, changelog: true, credentialsId: "${JENKINS_GIT_CREDS_ID}", url: "${GITSCM_REPO}", branch: "${GIT_BRANCH}")
                     }
               }

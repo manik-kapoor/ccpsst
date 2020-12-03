@@ -13,7 +13,7 @@ from app.structured_zone.manifest.manifest_parser import extract_values_from_xml
 from app.common.utils.utils_spark import rename_columns, reorder_columns_according_to_table, cast_columns, \
     add_column_to_dataframe, add_hashed_column_to_dataframe, add_time_column_to_dataframe
 
-log = logging.getLogger('CCPSST - Structured Zone - XML File Ingestion')
+log = logging.getLogger('Execution')
 
 
 def transform_reporting_header(hc, df, config, input_file_name, manifest_file_content, columns_to_add, database, table,

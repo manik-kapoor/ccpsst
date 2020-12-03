@@ -1,12 +1,7 @@
 # import the utils_paths module as the "code-under-test" ("cut" for short)
 import app.common.data_access.utils_hdfs as c_u_t
-import subprocess
-import os
 from app.common.utils.shell_interface import execute_terminal_command
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
-
-hdfs_target_path = '/tmp/yarnlogs'
-file_name = 'yarnlog.txt'
 
 
 class TestUtilsPaths(EtlFrameworkSparkTestCase):
@@ -70,22 +65,3 @@ class TestUtilsPaths(EtlFrameworkSparkTestCase):
                 commands=["hdfs", "dfs", "-rm", "-r", "-skipTrash", test_folder])
 
         self.assertTrue(result, "should have created " + test_file_path)
-
-    def test_copy_logs_to_hdfs(self):
-        # arrange
-        c_u_t.copy_yarn_logs_to_hdfs('application_1572528559237_88799', hdfs_target_path, file_name)
-        actual = subprocess.call("hdfs dfs -test -f  {0}/{1}".format(hdfs_target_path, file_name), shell=True)
-        expected = 0
-
-        # assert
-        self.assertEqual(expected, actual)
-
-    def setUp(self):
-        if 0 != subprocess.call('hdfs dfs -test -d {0}'.format(hdfs_target_path), shell=True):
-            subprocess.call('hdfs dfs -mkdir -p {0}'.format(hdfs_target_path), shell=True)
-
-    def tearDown(self):
-        if 0 == subprocess.call('hdfs dfs -test -d {0}'.format(hdfs_target_path), shell=True):
-            subprocess.call('hdfs dfs -rm -r -f {0}'.format(hdfs_target_path), shell=True)
-        if os.path.isfile(file_name):
-            os.remove(file_name)
