@@ -24,6 +24,6 @@ class CCPMemberEntities(RefinedTable):
 
         df = party.join_submission_table(df, party_df, TBL,
                                          input_column_name=TBL.ENTITY_LEI,
-                                         output_full_name=TBL.EDM_ENTITY_FULLNAME,
-                                         output_parent_name=TBL.EDM_ULTIMATEPARENT_FULLNAME)
+                                         output_full_name=TBL.EDM_ENTITY_FULL_NAME,
+                                         output_parent_name=TBL.EDM_ULTIMATEPARENT_FULL_NAME)
         return df

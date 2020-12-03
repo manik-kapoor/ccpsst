@@ -53,7 +53,7 @@ then transformation logic is skipped and no data is written into the Refined zon
 ### Party 
 
 As mentioned in the overview section, one of the transformations added in the refined zone is the joining of the reporting header and most of the submission tables (except ti_lq_operationalrequirements_1 and ti_lq_physicalsettlements_1)
-with party data to get the columns *edm_ccp_name* (reporting header), *edm_entity_fullname* and *edm_ultimateparent_fullname* (submission tables).
+with party data to get the columns *edm_ccp_name* (reporting header), *edm_entity_full_name* and *edm_ultimateparent_full_name* (submission tables).
 
 The resulting dataframes should only be written into hive once all the transformations are applied to all the tables.
 ### Currency Codes

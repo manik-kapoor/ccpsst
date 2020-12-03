@@ -47,12 +47,12 @@ TBLPROPERTIES (
 	
 CREATE TABLE IF NOT EXISTS ti_lq_ccpmemberentities_1
 (
-entity_fullname								  string   
+entity_full_name								  string
 ,entity_lei									  string 
-,edm_entity_fullname                          string  comment 'LEI Full_name from EDM - MOSR DB Party table in HUB'  
-,ultimateparent_fullname					  string   
+,edm_entity_full_name                          string  comment 'LEI Full_name from EDM - MOSR DB Party table in HUB'
+,ultimateparent_full_name					  string
 ,ultimateparent_lei							  string
-,edm_ultimateparent_fullname                  string  comment 'LEI Full_name from EDM - MOSR DB Party table in HUB'   
+,edm_ultimateparent_full_name                  string  comment 'LEI Full_name from EDM - MOSR DB Party table in HUB'
 ,clearingmember_flag						  boolean  
 ,investment_agent_flag						  boolean  
 ,investment_counterparty_flag				  boolean  
@@ -133,8 +133,8 @@ defaultfund                                        string         comment "From 
 ,collateral_country_iso_code_exists_edm            boolean        comment "Check in EDM Country table True if countrycode exists False if not"
 ,collateral_maturity_date		                   date
 ,collateral_custodian_lei		                   string
-,edm_collateral_custodian_fullname                 string         comment "from EDM Party Fullname get the data from Table A"
-,edm_collateral_custodian_ultimateparent_fullname  string          comment "from EDM Party Fullname get the data from Table A"
+,edm_collateral_custodian_full_name                 string         comment "from EDM Party Fullname get the data from Table A"
+,edm_collateral_custodian_ultimateparent_full_name  string          comment "from EDM Party Fullname get the data from Table A"
 ,collateral_iso_currency		                   string
 ,collateral_iso_currency_exists_edm                string         comment "Check on EDM Currency True if Currecnt exists False if not"
 ,collateral_market_value		                   decimal(38,2)  

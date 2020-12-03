@@ -1,7 +1,7 @@
 class DefaultFundContributionRefined(object):
     CLEARINGMEMBER_LEI = 'clearingmember_lei'
-    EDM_CLEARINGMEMBER_FULLNAME = 'edm_clearingmember_full_name'
-    EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULLNAME = 'edm_clearingmember_ultimateparent_full_name'
+    EDM_CLEARINGMEMBER_FULL_NAME = 'edm_clearingmember_full_name'
+    EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULL_NAME = 'edm_clearingmember_ultimateparent_full_name'
     ISO_CURRENCY = 'iso_currency'
     ISO_CURRENCY_EXISTS_EDM = 'iso_currency_exists_edm'
     DEFAULTFUND = 'defaultfund'

@@ -20,7 +20,7 @@ def add_columns_from_clearing_members_accounts(df_b, df_tb_enriched):
     :return: dataframe
     """
     new_columns = [tbl_b.DEFAULTFUND, tbl_b.CLEARINGSERVICE, tbl_b.CLEARINGMEMBER_LEI,
-                   tbl_b.EDM_CLEARINGMEMBER_FULLNAME, tbl_b.EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULLNAME,
+                   tbl_b.EDM_CLEARINGMEMBER_FULL_NAME, tbl_b.EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULL_NAME,
                    tbl_b.ACCOUNT_TYPE, tbl_b.OTHERACCOUNT_TYPE, tbl_b.ACCOUNT_ID]
 
     grpd_df_b = df_b.select(new_columns).distinct()
