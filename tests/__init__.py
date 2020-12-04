@@ -78,7 +78,6 @@ os.environ["PYSPARK_SUBMIT_ARGS"] = "--jars '" + jars + "' " + \
 
 conf = SparkConf().setAppName("ETL-UnitTesting")
 session = SparkSession.builder \
-        .master("yarn") \
         .config(conf=conf) \
         .config("hive.exec.dynamic.partition", "true") \
         .config("hive.exec.dynamic.partition.mode", "nonstrict") \
@@ -86,9 +85,8 @@ session = SparkSession.builder \
         .config("spark.sql.hive.convertMetastoreOrc", "true") \
         .config("spark.sql.crossJoin.enabled","true") \
         .config("hive.tez.container.size","1024") \
-        .config("spark.sql.hive.llap", "true") \
-        .config("spark.sql.hive.hiveserver2.jdbc.url","jdbc:hive2://tvms-dhp-dl-wbh0001.dh.boe.bankofengland.co.uk:2181/;serviceDiscoveryMode=zooKeeper;zooKeeperNamespace=hiveserver2-interactive") \
-        .config("spark.hadoop.hive.llap.daemon.service.hosts", "@llap0") \
+        .config("spark.sql.hive.llap", "false") \
+        .config("hive.execution.mode","container") \
         .enableHiveSupport() \
         .getOrCreate()
 
