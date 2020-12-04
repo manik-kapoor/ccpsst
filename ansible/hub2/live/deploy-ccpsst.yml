@@ -1,5 +1,5 @@
 ---
-- hosts: dh2-live
+- hosts: dh2_live
   become: true
   gather_facts: true
   vars_files:
