@@ -1,6 +1,6 @@
 USE ${hiveconf:ccpsst_sz_db};
 
-CREATE TABLE IF NOT EXISTS ti_lq_reportingheader_1(
+CREATE TABLE IF NOT EXISTS ti_cr_reportingheader_1(
 ccp_lei	                string         comment 'LEI ID of CCP',
 ccp_name	        	string         comment 'LEI Name  of CCP',
 reporting_period_start	date           comment 'Stress test period Start date',

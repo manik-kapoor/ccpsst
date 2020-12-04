@@ -15,6 +15,7 @@ from pyspark.sql import functions as F
 from pyspark.sql import types as T
 
 from app.common.constants import regex_constants as regex
+from app.common.constants.constants import DATASET_NAME_LOC
 from app.common.utils.error_handler import error_exit_program
 from app.common.constants.date_formats import BEDROCK_MASTER_FORMAT, ISO_8601_UTC
 from app.common.constants.regex_constants import BOE_EMAIL_REGEX
@@ -671,6 +672,7 @@ def extract_ccp_identity_from_filename(submission_file_name):
     ccp_from_filename_dict = {
         'CCP_LEI': re.search(regex.CCPLEI_REGEX, submission_file_name).groups()[0],
         'REFERENCE': re.findall(regex.REFERENCE_REGEX, submission_file_name)[0],
+        'DATASET_NAME': submission_file_name.split('_')[DATASET_NAME_LOC],
         'VERSION': int(re.search(regex.VERSION_REGEX, submission_file_name).groups()[0])
     }
 

@@ -35,7 +35,7 @@ def etl(hc, xml_path, config, input_file_name, manifest_file_contents, database,
 
     header_df = read_xml_as_dataframe(hc, xml_path, tag)
     party_df = read_dataframe_from_hive_table(hc, ref_database, party)
-    check_duplicate_submission(hc, database, table, input_file_name, sender_email, recipient_email, send)
+    check_duplicate_submission(hc, database, input_file_name, sender_email, recipient_email, send)
     header_df = transform_reporting_header(hc, header_df, config, input_file_name, manifest_file_contents,
                                            columns_to_add, database, table, ingestion_id)
     if is_lei_missing(header_df, party_df):
