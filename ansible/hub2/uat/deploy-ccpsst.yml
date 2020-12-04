@@ -1,5 +1,5 @@
 ---
-- hosts: cli0001
+- hosts: dh2_uat
   become: true
   gather_facts: true
   become_user: "zdp-one-i7f025"
