@@ -12,7 +12,7 @@ from app.common.utils.app_logger import get_logger
 class_logger = get_logger("BOE-UtilsHive")
 
 
-def write_dataframe_to_hive_table(df, database_name, table_name, write_mode, partitions=None):
+def write_dataframe_to_hive_table(df, database_name, table_name, write_mode, partitions=None, cache_df=False):
     """
     Writes a dataframe to a table in hive.
     :param df: The dataframe.
@@ -20,9 +20,12 @@ def write_dataframe_to_hive_table(df, database_name, table_name, write_mode, par
     :param table_name: The name of the target tables in hive.
     :param write_mode: Whether to overwrite or append to the tables.
     :param partitions: List of Partitions
+    :param cache_df: cache dataframe in the memory
     :return:
     """
     class_logger.info('Writing dataframe into table %s' % table_name)
+    if cache_df:
+        df.cache.createOrReplaceTempView("cached_{0}_{1}".format(database_name, table_name))
     if partitions:
         df.write.save(format=HIVE_WAREHOUSE_CONNECTOR,
                       mode=write_mode,
@@ -34,15 +37,19 @@ def write_dataframe_to_hive_table(df, database_name, table_name, write_mode, par
                       table=get_table_name(database_name, table_name))
 
 
-def read_dataframe_from_hive_table(hc, database_name, table_name, columns=None):
+def read_dataframe_from_hive_table(hc, database_name, table_name, columns=None, read_cached_version=False):
     """
     Reads a dataframe from a table in hive.
     :param hc: The hive context.
     :param database_name: The name of the target database in hive.
     :param table_name: The name of the target table in hive.
     :param columns: Columns to select. If None, returns a dataframe with all the columns
+    :param read_cached_version: read cached data frame, name is prefixed with cached_ for the original table name
     :return:
     """
+    if read_cached_version:
+        return hc.table("cached_{0}_{1}".format(database_name, table_name)).select(columns) if columns else hc.table(
+            "cached_{0}_{1}".format(database_name, table_name))
 
     return hc.table(get_table_name(database_name, table_name)).select(columns) if columns else hc.table(
         get_table_name(database_name, table_name))
