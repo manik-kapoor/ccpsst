@@ -6,9 +6,8 @@
   # become_user: "zdp-one-i7f025"
   vars_files:
     - "config.yml"
-
+    
   tasks:
-  - name
   - name: Create folder to store backup of the current version being used
     file:
       path: "{{ item }}"
