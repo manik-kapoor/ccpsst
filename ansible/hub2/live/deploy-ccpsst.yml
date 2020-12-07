@@ -1,5 +1,5 @@
 ---
-- hosts: dhu-ll-cli-0001
+- hosts: dhu-cli-0001
   become: true
   gather_facts: true
   become_user: "zdp-one-s638b8"
