@@ -25,7 +25,7 @@ def write_dataframe_to_hive_table(df, database_name, table_name, write_mode, par
     """
     class_logger.info('Writing dataframe into table %s' % table_name)
     if cache_df:
-        df.cache.createOrReplaceTempView("cached_{0}_{1}".format(database_name, table_name))
+        df.cache().createOrReplaceTempView("cached_{0}_{1}".format(database_name, table_name))
     if partitions:
         df.write.save(format=HIVE_WAREHOUSE_CONNECTOR,
                       mode=write_mode,
