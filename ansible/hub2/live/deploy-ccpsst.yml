@@ -1,9 +1,9 @@
 ---
-- hosts: dhc-cli-0001
+- hosts: dhu-ll-0001
   become: true
   gather_facts: true
-  become_user: "zdp-one-s638b8"
-  # become_user: "zdp-one-i7f025"
+  # become_user: "zdp-one-s638b8"
+  become_user: "zdp-one-i7f025"
   vars_files:
     - "config.yml"
 
