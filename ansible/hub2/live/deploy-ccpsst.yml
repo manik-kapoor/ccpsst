@@ -1,5 +1,5 @@
 ---
-- hosts: dh2_live
+- hosts: dh2_uat
   become: true
   gather_facts: true
   # become_user: "zdp-one-s638b8"
@@ -8,6 +8,7 @@
     - "config.yml"
 
   tasks:
+  - name
   - name: Create folder to store backup of the current version being used
     file:
       path: "{{ item }}"
