@@ -1,6 +1,6 @@
 ---
 - hosts: dh2_uat
-  become: true
+  # become: true
   gather_facts: true
   # become_user: "zdp-one-s638b8"
   # become_user: "zdp-one-i7f025"
