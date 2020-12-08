@@ -25,8 +25,8 @@ from app.raw_zone.constants.error_message import ErrorMessage as MSG
 from app.structured_zone.manifest import manifest_config_path
 from app.structured_zone.manifest.manifest_parser import extract_values_from_xml_as_dict
 
-logging.basicConfig(level=logging.INFO)
-log = logging.getLogger('CCPSST - Ingestion Pipeline')
+
+log = logging.getLogger('Execution')
 
 
 def run(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, xml_hdfs_path, sender, recipient, send):

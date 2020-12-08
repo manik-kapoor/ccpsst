@@ -3,8 +3,6 @@ import os
 import sys
 from datetime import datetime
 
-from app.common.constants.date_formats import LOG_FORMAT
-
 logging.basicConfig()
 
 generic_logger_name = "unnamed_logger"
@@ -13,33 +11,17 @@ generic_logger_name = "unnamed_logger"
 def get_logger(name=generic_logger_name):
     """
     Return a logger with the specified name, creating it if necessary. The default value for the log name is
-    "generic_alfred_logger".
+    "unnamed_logger".
 
     Only outputs log to Stream/Console, hence otherwise please use the initialize_logging() method for logging to
     file logs.
 
-    - :param name: name of logging object (to be printed as a part of log output). Default="generic_alfred_logger"
+    - :param name: name of logging object (to be printed as a part of log output). Default="unnamed_logger"
     - :return: logger, simple logging object
     """
     logger = logging.getLogger(name)
-
-    logger.addHandler(console_handler(log_formatter()))
-
-    return logger
-
-
-def initialize_logger(log_location, logger_name, log_level=logging.INFO):
-    """
-    Initialize logger and writes the output to a specific location
-    :param log_location: Log location
-    :param logger_name: Logger name
-    :param log_level: Log level
-    :return: Logger
-    """
-    logger = get_logger(logger_name)
-    logger.setLevel(log_level)
-    formatter = logging.Formatter(LOG_FORMAT)
-    handler = file_handler(formatter, log_location)
+    formatter = log_formatter(spark_app_name=name)
+    handler = console_handler(formatter) 
     logger.addHandler(handler)
     return logger
 
@@ -114,6 +96,7 @@ def initialize_logging(spark_app_name,
         for handler in [log_file_handler, console_print_handler]:
             for logger in loggers:
                 logger.addHandler(handler)
+                logger.propagate = False
         return state_logger, exec_logger
 
     return (
