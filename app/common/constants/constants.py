@@ -17,6 +17,5 @@ GBP = 'GBP'
 USER_PERMISSIONS = '775'
 
 # Submission file constants
-DATASET_NAME_LOC = 2
 LQ_DATASET_NAME = 'Liquidity'
 CR_DATASET_NAME = 'Credit'
