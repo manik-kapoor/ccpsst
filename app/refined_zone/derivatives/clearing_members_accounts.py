@@ -5,8 +5,8 @@ from app.refined_zone.tables.clearing_members_accounts import ClearingMemberAcco
 
 def add_columns_from_clearing_members_accounts(df_b, df_tb_enriched):
     """
-    Adds the derived columns :[defaultfund,clearingservice,clearingmember_lei,edm_clearingmember_fullname,
-    edm_clearingmember_ultimateparent_fullname,account_type,otheraccount_type] from ti_lq_clearingmembersaccounts_1 (
+    Adds the derived columns :[defaultfund,clearingservice,clearingmember_lei,edm_clearingmember_full_name,
+    edm_clearingmember_ultimateparent_full_name,account_type,otheraccount_type] from ti_lq_clearingmembersaccounts_1 (
     dataframe df_b) into dataframe df_tb_enriched and returns the enriched dataframe.
 
     It does it by joining the dataframe df_b with dataframe df_tb_enriched, to be written into the refined zone hive
@@ -20,7 +20,7 @@ def add_columns_from_clearing_members_accounts(df_b, df_tb_enriched):
     :return: dataframe
     """
     new_columns = [tbl_b.DEFAULTFUND, tbl_b.CLEARINGSERVICE, tbl_b.CLEARINGMEMBER_LEI,
-                   tbl_b.EDM_CLEARINGMEMBER_FULLNAME, tbl_b.EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULLNAME,
+                   tbl_b.EDM_CLEARINGMEMBER_FULL_NAME, tbl_b.EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULL_NAME,
                    tbl_b.ACCOUNT_TYPE, tbl_b.OTHERACCOUNT_TYPE, tbl_b.ACCOUNT_ID]
 
     grpd_df_b = df_b.select(new_columns).distinct()

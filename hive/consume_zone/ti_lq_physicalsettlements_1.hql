@@ -5,8 +5,8 @@ CREATE TABLE IF NOT EXISTS ti_lq_physicalsettlements_1
 defaultfund                                        string         comment "From Table B"
 ,clearingservice                                   string         comment "From Table B"
 ,clearingmember_lei                                string         comment "From Table B"
-,edm_clearingmember_fullname                       string         comment "From Table B"
-,edm_clearingmember_ultimateparent_fullname        string         comment "From Table B"
+,edm_clearingmember_full_name                       string         comment "From Table B"
+,edm_clearingmember_ultimateparent_full_name        string         comment "From Table B"
 ,account_type                                      string         comment "From Table B"
 ,otheraccount_type                                 string         comment "From Table B"
 ,settlement_date				                   date
@@ -45,4 +45,4 @@ ccp_lei					string comment "this is from reportingheader table"
 stored as orc
 TBLPROPERTIES (
     'orc.compress'='SNAPPY'
-	'orc.bloom.filter.columns'='edm_ccp_name,file_name,edm_clearingmember_ultimateparent_fullname');
+	'orc.bloom.filter.columns'='edm_ccp_name,file_name,edm_clearingmember_ultimateparent_full_name');

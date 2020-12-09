@@ -5,8 +5,8 @@ CREATE TABLE IF NOT EXISTS ti_lq_clearingmembersaccounts_1
  defaultfund						              string
 ,clearingservice					          string
 ,clearingmember_lei					          string
-,edm_clearingmember_fullname                  string           comment 'EDM Party table Full Name' 
-,edm_clearingmember_ultimateparent_fullname   string           comment 'EDM Party table Full Name'
+,edm_clearingmember_full_name                  string           comment 'EDM Party table Full Name'
+,edm_clearingmember_ultimateparent_full_name   string           comment 'EDM Party table Full Name'
 ,account_type						          string           
 ,otheraccount_type					          string           
 ,account_id							          string           

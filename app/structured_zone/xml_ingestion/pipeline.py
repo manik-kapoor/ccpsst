@@ -11,8 +11,7 @@ from app.common.utils.util_functions import is_email_valid
 from app.structured_zone import xml_config_path
 from app.structured_zone.xml_ingestion.constants.error_message import ExceptionMessage as MSG
 
-logging.basicConfig(level=logging.INFO)
-log = logging.getLogger('CCPSST - Structured Zone - XML File Ingestion')
+log = logging.getLogger('Execution')
 
 
 def describe_environments(args):
