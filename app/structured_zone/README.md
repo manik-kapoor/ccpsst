@@ -87,6 +87,7 @@ While reading data from the XML file if any of the above tag is unavailable, the
 ### Optional Submission tables/tags
 
 Not all the 10 submission tables/tags are mandatory. As defined in the xsd, there are 6 optional tags in XML file:
+
 1.CollateralReceived
 2.ReverseRepoInvestments
 3.OtherInvestments
@@ -99,8 +100,16 @@ While reading data from the XML file if any of the above tag is unavailable, the
 
 ### Validation
 
-Before the actual ingestion starts, there is a validation in place to check if the CCP LEI tag that the Reporting Header contains exists in the Party reference table. If there is no entries
-in the Party table for that particular LEI and Reporting Period Start, the pipeline should be interrupted.
+1.Before the actual ingestion starts, there is a validation in place to check if the XML file (submission file) is already ingested in the system, this is done by looking for a matching record in the reporting header table. 
+The match is performed based on the values of CCP_LEI,REFERENCE and VERSION, although the reporting header table differs based on the dataset in question. 
+i.e for Liquidity dataset table 'ti_lq_reportingheader_1' is used while for Credit dataset table 'ti_cr_reportingheader_1' is used.
+
+If the dataset value is neither Liquidity nor Credit, then an invalid dataset error is raised and the application is stopped.
+
+2.Another validation makes sure that a matching CCP Name should be found in party data for the corresponding CCP_LEI and reporting_period_start date in reporting header data. 
+If not, the pipeline should be interrupted.
+
+
 
 ### Tests
 

@@ -42,6 +42,7 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
         expected_value = {
             "CCP_LEI": "213800DNG4MAWN176L79",
             "REFERENCE": "BTL329190",
+            'DATASET_NAME':"Liquidity",
             "VERSION": 5
         }
         actual_value = extract_ccp_identity_from_filename(xml_file_name)

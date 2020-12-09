@@ -1,25 +1,23 @@
+import itertools
+import json
 import logging
+import math
 import os.path
 import re
+import shutil
 import time
 import uuid
-import json
-import math
-import shutil
-import itertools
 import zipfile
-from datetime import datetime, timedelta
 from collections import defaultdict
+from datetime import datetime, timedelta
 
 from pyspark.sql import functions as F
 from pyspark.sql import types as T
 
 from app.common.constants import regex_constants as regex
-from app.common.constants.constants import DATASET_NAME_LOC
-from app.common.utils.error_handler import error_exit_program
 from app.common.constants.date_formats import BEDROCK_MASTER_FORMAT, ISO_8601_UTC
 from app.common.constants.regex_constants import BOE_EMAIL_REGEX
-
+from app.common.utils.error_handler import error_exit_program
 
 log = logging.getLogger("BOE-UtilFunctions")
 
@@ -672,7 +670,8 @@ def extract_ccp_identity_from_filename(submission_file_name):
     ccp_from_filename_dict = {
         'CCP_LEI': re.search(regex.CCPLEI_REGEX, submission_file_name).groups()[0],
         'REFERENCE': re.findall(regex.REFERENCE_REGEX, submission_file_name)[0],
-        'DATASET_NAME': submission_file_name.split('_')[DATASET_NAME_LOC],
+        'DATASET_NAME': '' if re.search(regex.DATASET_REGEX, submission_file_name) is None else
+        re.search(regex.DATASET_REGEX, submission_file_name).groups()[0],
         'VERSION': int(re.search(regex.VERSION_REGEX, submission_file_name).groups()[0])
     }
 

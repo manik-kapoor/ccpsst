@@ -49,22 +49,19 @@ def check_duplicate_submission(hc, database_name, submission_file_name, sender_e
     :return:
     """
     ccp_from_filename_dict = extract_ccp_identity_from_filename(submission_file_name)
-    if ccp_from_filename_dict['DATASET_NAME']==LQ_DATASET_NAME:
-        rh_df = read_dataframe_from_hive_table(hc, database_name, lq_reporting_header_table, columns=None)
-        rh_df = rh_df.filter((F.col(LqReportingHeaderTable.CCP_LEI) == ccp_from_filename_dict['CCP_LEI']) &
-                             (F.col(LqReportingHeaderTable.REFERENCE) == ccp_from_filename_dict['REFERENCE']) &
-                             (F.col(LqReportingHeaderTable.VERSION) == ccp_from_filename_dict['VERSION']))
-    elif ccp_from_filename_dict['DATASET_NAME']==CR_DATASET_NAME:
-        rh_df = read_dataframe_from_hive_table(hc, database_name, cr_reporting_header_table, columns=None)
-        rh_df = rh_df.filter((F.col(LqReportingHeaderTable.CCP_LEI) == ccp_from_filename_dict['CCP_LEI']) &
-                             (F.col(LqReportingHeaderTable.REFERENCE) == ccp_from_filename_dict['REFERENCE']) &
-                             (F.col(LqReportingHeaderTable.VERSION) == ccp_from_filename_dict['VERSION']))
+
+    if ccp_from_filename_dict['DATASET_NAME'] == LQ_DATASET_NAME:
+        rh_df = read_dataframe_from_hive_table(hc, database_name, lq_reporting_header_table)
+    elif ccp_from_filename_dict['DATASET_NAME'] == CR_DATASET_NAME:
+        rh_df = read_dataframe_from_hive_table(hc, database_name, cr_reporting_header_table)
     else:
         exit_with_notification(submission_file_name + MSG.DATASET_NAME_INVALID, sender_email, recipient_email,
                                submission_file_name, send)
 
+    rh_df = rh_df.filter((F.col(LqReportingHeaderTable.CCP_LEI) == ccp_from_filename_dict['CCP_LEI']) &
+                         (F.col(LqReportingHeaderTable.REFERENCE) == ccp_from_filename_dict['REFERENCE']) &
+                         (F.col(LqReportingHeaderTable.VERSION) == ccp_from_filename_dict['VERSION']))
+
     if rh_df.count() > 0:
         exit_with_notification(submission_file_name + MSG.DUPLICATE_SUBMISSION, sender_email, recipient_email,
                                submission_file_name, send)
-
-
