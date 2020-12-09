@@ -48,6 +48,7 @@ def read_dataframe_from_hive_table(hc, database_name, table_name, columns=None, 
     :return:
     """
     if read_cached_version:
+        class_logger.info("Reading cached dataframe cached_{0}_{1}".format(database_name, table_name))
         return hc.table("cached_{0}_{1}".format(database_name, table_name)).select(columns) if columns else hc.table(
             "cached_{0}_{1}".format(database_name, table_name))
 
