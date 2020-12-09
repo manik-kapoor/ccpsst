@@ -5,8 +5,8 @@ CREATE TABLE IF NOT EXISTS ti_lq_cashpaymentsreceipts_1
 defaultfund                                              string         comment "From Table B"
 ,clearingservice                                         string         comment "From Table B"
 ,clearingmember_lei                                      string         comment "From Table B"
-,edm_clearingmember_fullname                             string         comment "From Table B"
-,edm_clearingmember_ultimateparent_fullname              string         comment "From Table B"
+,edm_clearingmember_full_name                             string         comment "From Table B"
+,edm_clearingmember_ultimateparent_full_name              string         comment "From Table B"
 ,account_type                                            string         comment "From Table B"
 ,otheraccount_type                                       string         comment "From Table B"
 ,payment_receipt_date			                         date
@@ -47,12 +47,12 @@ TBLPROPERTIES (
 	
 CREATE TABLE IF NOT EXISTS ti_lq_ccpmemberentities_1
 (
-entity_fullname								  string   
+entity_full_name								  string
 ,entity_lei									  string 
-,edm_entity_fullname                          string  comment 'LEI Full_name from EDM - MOSR DB Party table in HUB'  
-,ultimateparent_fullname					  string   
+,edm_entity_full_name                          string  comment 'LEI Full_name from EDM - MOSR DB Party table in HUB'
+,ultimateparent_full_name					  string
 ,ultimateparent_lei							  string
-,edm_ultimateparent_fullname                  string  comment 'LEI Full_name from EDM - MOSR DB Party table in HUB'   
+,edm_ultimateparent_full_name                  string  comment 'LEI Full_name from EDM - MOSR DB Party table in HUB'
 ,clearingmember_flag						  boolean  
 ,investment_agent_flag						  boolean  
 ,investment_counterparty_flag				  boolean  
@@ -86,8 +86,8 @@ CREATE TABLE IF NOT EXISTS ti_lq_clearingmembersaccounts_1
  defaultfund						              string
 ,clearingservice					          string
 ,clearingmember_lei					          string
-,edm_clearingmember_fullname                  string           comment 'EDM Party table Full Name' 
-,edm_clearingmember_ultimateparent_fullname   string           comment 'EDM Party table Full Name'
+,edm_clearingmember_full_name                  string           comment 'EDM Party table Full Name'
+,edm_clearingmember_ultimateparent_full_name   string           comment 'EDM Party table Full Name'
 ,account_type						          string           
 ,otheraccount_type					          string           
 ,account_id							          string           
@@ -121,8 +121,8 @@ CREATE TABLE IF NOT EXISTS ti_lq_collateralreceived_1
 defaultfund                                        string         comment "From Table B"
 ,clearingservice                                   string         comment "From Table B"
 ,clearingmember_lei                                string         comment "From Table B"
-,edm_clearingmember_fullname                       string         comment "From Table B"
-,edm_clearingmember_ultimateparent_fullname        string         comment "From Table B"
+,edm_clearingmember_full_name                       string         comment "From Table B"
+,edm_clearingmember_ultimateparent_full_name        string         comment "From Table B"
 ,account_type                                      string         comment "From Table B"
 ,otheraccount_type                                 string         comment "From Table B"
 ,account_id						                   string
@@ -133,8 +133,8 @@ defaultfund                                        string         comment "From 
 ,collateral_country_iso_code_exists_edm            boolean        comment "Check in EDM Country table True if countrycode exists False if not"
 ,collateral_maturity_date		                   date
 ,collateral_custodian_lei		                   string
-,edm_collateral_custodian_fullname                 string         comment "from EDM Party Fullname get the data from Table A"
-,edm_collateral_custodian_ultimateparent_fullname  string          comment "from EDM Party Fullname get the data from Table A"
+,edm_collateral_custodian_full_name                 string         comment "from EDM Party Fullname get the data from Table A"
+,edm_collateral_custodian_ultimateparent_full_name  string          comment "from EDM Party Fullname get the data from Table A"
 ,collateral_iso_currency		                   string
 ,collateral_iso_currency_exists_edm                string         comment "Check on EDM Currency True if Currecnt exists False if not"
 ,collateral_market_value		                   decimal(38,2)  
@@ -168,8 +168,8 @@ TBLPROPERTIES (
 CREATE TABLE IF NOT EXISTS ti_lq_defaultfundcontribution_1
 (
 clearingmember_lei				              string
-,edm_clearingmember_fullname                  string
-,edm_clearingmember_ultimateparent_fullname   string
+,edm_clearingmember_full_name                  string
+,edm_clearingmember_ultimateparent_full_name   string
 ,iso_currency					              string
 ,iso_currency_exists_edm                       boolean
 ,defaultfund					              string
@@ -304,8 +304,8 @@ CREATE TABLE IF NOT EXISTS ti_lq_physicalsettlements_1
 defaultfund                                        string         comment "From Table B"
 ,clearingservice                                   string         comment "From Table B"
 ,clearingmember_lei                                string         comment "From Table B"
-,edm_clearingmember_fullname                       string         comment "From Table B"
-,edm_clearingmember_ultimateparent_fullname        string         comment "From Table B"
+,edm_clearingmember_full_name                       string         comment "From Table B"
+,edm_clearingmember_ultimateparent_full_name        string         comment "From Table B"
 ,account_type                                      string         comment "From Table B"
 ,otheraccount_type                                 string         comment "From Table B"
 ,settlement_date				                   date

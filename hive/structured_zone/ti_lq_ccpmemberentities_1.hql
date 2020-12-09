@@ -2,9 +2,9 @@ USE ${hiveconf:ccpsst_sz_db};
 
 CREATE TABLE IF NOT EXISTS ti_lq_ccpmemberentities_1
 (
-entity_fullname								  string   
+entity_full_name								  string
 ,entity_lei									  string   
-,ultimateparent_fullname					  string   
+,ultimateparent_full_name					  string
 ,ultimateparent_lei							  string   
 ,clearingmember_flag						  boolean  
 ,investment_agent_flag						  boolean  

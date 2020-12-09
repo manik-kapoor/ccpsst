@@ -1,8 +1,6 @@
 ---
-- hosts: cli0001
-  become: true
+- hosts: dh2_uat
   gather_facts: true
-  become_user: "zdp-one-i7f025"
   vars_files:
     - "config.yml"
 

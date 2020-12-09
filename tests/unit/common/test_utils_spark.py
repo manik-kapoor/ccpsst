@@ -1862,18 +1862,18 @@ class TestUtilsSpark(EtlFrameworkSparkTestCase):
         self.assertTrue(is_dataframe_non_empty(df))
 
     def test_compare_record_count_of_two_dataframes_match(self):
-        table_1 = [('defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_fullname',
-                    'edm_clearingmember_ultimateparent_fullname', 'account_type', 'other_account_type',
+        table_1 = [('defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_full_name',
+                    'edm_clearingmember_ultimateparent_full_name', 'account_type', 'other_account_type',
                     '5555555', 'CMECE_Liquidity_2020-08-21T195301_BTL3254981_V2')]
-        table_2 = [('defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_fullname',
-                    'edm_clearingmember_ultimateparent_fullname', 'account_type', 'other_account_type',
+        table_2 = [('defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_full_name',
+                    'edm_clearingmember_ultimateparent_full_name', 'account_type', 'other_account_type',
                     '5555555', 'CMECE_Liquidity_2020-08-21T195301_BTL3254981_V2')]
         fields = [
             StructField('DEFAULTFUND', StringType()),
             StructField('CLEARINGSERVICE', StringType()),
             StructField('CLEARINGMEMBER_LEI', StringType()),
-            StructField('EDM_CLEARINGMEMBER_FULLNAME', StringType()),
-            StructField('EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULLNAME', StringType()),
+            StructField('EDM_CLEARINGMEMBER_FULL_NAME', StringType()),
+            StructField('EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULL_NAME', StringType()),
             StructField('ACCOUNT_TYPE', StringType()),
             StructField('OTHERACCOUNT_TYPE', StringType()),
             StructField('ACCOUNT_ID', StringType()),
@@ -1890,22 +1890,22 @@ class TestUtilsSpark(EtlFrameworkSparkTestCase):
         self.assertEqual(expected_result, actual_result)
 
     def test_compare_record_count_of_two_dataframes_mismatch(self):
-        table_1 = [('defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_fullname',
-                    'edm_clearingmember_ultimateparent_fullname', 'account_type', 'other_account_type',
+        table_1 = [('defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_full_name',
+                    'edm_clearingmember_ultimateparent_full_name', 'account_type', 'other_account_type',
                     '5555555', 'CMECE_Liquidity_2020-08-21T195301_BTL3254981_V2')]
-        table_2 = [('defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_fullname',
-                    'edm_clearingmember_ultimateparent_fullname', 'account_type', 'other_account_type',
+        table_2 = [('defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_full_name',
+                    'edm_clearingmember_ultimateparent_full_name', 'account_type', 'other_account_type',
                     '5555555', 'CMECE_Liquidity_2020-08-21T195301_BTL3254981_V2'),
-                   ('defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_fullname',
-                    'edm_clearingmember_ultimateparent_fullname', 'account_type', 'other_account_type',
+                   ('defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_full_name',
+                    'edm_clearingmember_ultimateparent_full_name', 'account_type', 'other_account_type',
                     '5555555', 'CMECE_Liquidity_2020-08-21T195301_BTL3254981_V2')
                    ]
         fields = [
             StructField('DEFAULTFUND', StringType()),
             StructField('CLEARINGSERVICE', StringType()),
             StructField('CLEARINGMEMBER_LEI', StringType()),
-            StructField('EDM_CLEARINGMEMBER_FULLNAME', StringType()),
-            StructField('EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULLNAME', StringType()),
+            StructField('EDM_CLEARINGMEMBER_FULL_NAME', StringType()),
+            StructField('EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULL_NAME', StringType()),
             StructField('ACCOUNT_TYPE', StringType()),
             StructField('OTHERACCOUNT_TYPE', StringType()),
             StructField('ACCOUNT_ID', StringType()),
