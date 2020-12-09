@@ -124,6 +124,7 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
             instance = manager.get_table_instance(RefinedTable(hc, sz_database, rz_database, table))
             log.info('Starting ETL process for table ' + instance.table)
             df = instance.extract(read_cached_version=True)
+            log.info('Structured zone table has been read ' + instance.table)
             df = df.filter((F.col(tbl.CCP_LEI) == ccp_from_filename_dict['CCP_LEI']) &
                            (F.col(tbl.REFERENCE) == ccp_from_filename_dict['REFERENCE']) &
                            (F.col(tbl.VERSION) == ccp_from_filename_dict['VERSION']))
