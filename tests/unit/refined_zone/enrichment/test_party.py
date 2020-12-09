@@ -93,8 +93,8 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
         expected_fields = [
             StructField(tbl_a.ENTITY_LEI, StringType()),
             StructField(tbl_a.REPORTING_PERIOD_START, DateType()),
-            StructField(tbl_a.EDM_ENTITY_FULLNAME, StringType()),
-            StructField(tbl_a.EDM_ULTIMATEPARENT_FULLNAME, StringType())
+            StructField(tbl_a.EDM_ENTITY_FULL_NAME, StringType()),
+            StructField(tbl_a.EDM_ULTIMATEPARENT_FULL_NAME, StringType())
         ]
 
         expected_schema = StructType(expected_fields)
@@ -108,7 +108,7 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
 
         # Actual dataframe
         actual = party.join_submission_table(df, self.party_df, tbl_a, tbl_a.ENTITY_LEI,
-                                             tbl_a.EDM_ENTITY_FULLNAME, tbl_a.EDM_ULTIMATEPARENT_FULLNAME)
+                                             tbl_a.EDM_ENTITY_FULL_NAME, tbl_a.EDM_ULTIMATEPARENT_FULL_NAME)
 
         self.assertDataFrameEqual(expected, actual)
 
@@ -131,8 +131,8 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
         expected_fields = [
             StructField(tbl_b.CLEARINGMEMBER_LEI, StringType()),
             StructField(tbl_b.REPORTING_PERIOD_START, DateType()),
-            StructField(tbl_b.EDM_CLEARINGMEMBER_FULLNAME, StringType()),
-            StructField(tbl_b.EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULLNAME, StringType())
+            StructField(tbl_b.EDM_CLEARINGMEMBER_FULL_NAME, StringType()),
+            StructField(tbl_b.EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULL_NAME, StringType())
         ]
 
         expected_schema = StructType(expected_fields)
@@ -145,8 +145,8 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
 
         # Actual dataframe
         actual = party.join_submission_table(df, self.party_df, tbl_b, tbl_b.CLEARINGMEMBER_LEI,
-                                             tbl_b.EDM_CLEARINGMEMBER_FULLNAME,
-                                             tbl_b.EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULLNAME)
+                                             tbl_b.EDM_CLEARINGMEMBER_FULL_NAME,
+                                             tbl_b.EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULL_NAME)
 
         self.assertDataFrameEqual(expected, actual)
 
@@ -170,8 +170,8 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
         expected_fields = [
             StructField(tbl_c.COLLATERAL_CUSTODIAN_LEI, StringType()),
             StructField(tbl_c.REPORTING_PERIOD_START, DateType()),
-            StructField(tbl_c.EDM_COLLATERAL_CUSTODIAN_FULLNAME, StringType()),
-            StructField(tbl_c.EDM_COLLATERAL_CUSTODIAN_ULTIMATEPARENT_FULLNAME, StringType())
+            StructField(tbl_c.EDM_COLLATERAL_CUSTODIAN_FULL_NAME, StringType()),
+            StructField(tbl_c.EDM_COLLATERAL_CUSTODIAN_ULTIMATEPARENT_FULL_NAME, StringType())
         ]
 
         expected_schema = StructType(expected_fields)
@@ -185,8 +185,8 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
 
         # Actual dataframe
         actual = party.join_submission_table(df, self.party_df, tbl_c, tbl_c.COLLATERAL_CUSTODIAN_LEI,
-                                             tbl_c.EDM_COLLATERAL_CUSTODIAN_FULLNAME,
-                                             tbl_c.EDM_COLLATERAL_CUSTODIAN_ULTIMATEPARENT_FULLNAME)
+                                             tbl_c.EDM_COLLATERAL_CUSTODIAN_FULL_NAME,
+                                             tbl_c.EDM_COLLATERAL_CUSTODIAN_ULTIMATEPARENT_FULL_NAME)
 
         self.assertDataFrameEqual(expected, actual)
 
@@ -471,8 +471,8 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
         expected_fields = [
             StructField(tbl_i.CLEARINGMEMBER_LEI, StringType()),
             StructField(tbl_i.REPORTING_PERIOD_START, DateType()),
-            StructField(tbl_i.EDM_CLEARINGMEMBER_FULLNAME, StringType()),
-            StructField(tbl_i.EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULLNAME, StringType())
+            StructField(tbl_i.EDM_CLEARINGMEMBER_FULL_NAME, StringType()),
+            StructField(tbl_i.EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULL_NAME, StringType())
         ]
 
         expected_schema = StructType(expected_fields)
@@ -487,8 +487,8 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
         # Actual dataframe
         actual = party.join_submission_table(df, self.party_df, tbl_i,
                                              tbl_i.CLEARINGMEMBER_LEI,
-                                             tbl_i.EDM_CLEARINGMEMBER_FULLNAME,
-                                             tbl_i.EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULLNAME)
+                                             tbl_i.EDM_CLEARINGMEMBER_FULL_NAME,
+                                             tbl_i.EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULL_NAME)
 
         self.assertDataFrameEqual(expected, actual)
 

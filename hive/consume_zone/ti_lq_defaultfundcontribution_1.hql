@@ -3,8 +3,8 @@ USE ${hiveconf:ccpsst_rz_db};
 CREATE TABLE IF NOT EXISTS ti_lq_defaultfundcontribution_1
 (
 clearingmember_lei				              string
-,edm_clearingmember_fullname                  string
-,edm_clearingmember_ultimateparent_fullname   string
+,edm_clearingmember_full_name                  string
+,edm_clearingmember_ultimateparent_full_name   string
 ,iso_currency					              string
 ,iso_currency_exists_edm                       boolean
 ,defaultfund					              string

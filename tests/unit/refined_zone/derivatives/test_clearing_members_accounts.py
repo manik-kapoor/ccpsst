@@ -17,15 +17,15 @@ class TestClearingmembersaccountsDerivation(EtlFrameworkSparkTestCase):
 
     @classmethod
     def setUp(self):
-        self.table_b_data = [('defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_fullname',
-                              'edm_clearingmember_ultimateparent_fullname', 'account_type', 'other_account_type',
+        self.table_b_data = [('defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_full_name',
+                              'edm_clearingmember_ultimateparent_full_name', 'account_type', 'other_account_type',
                               '5555555', 'CMECE_Liquidity_2020-08-21T195301_BTL3254981_V2')]
         self.new_fields = [
             StructField(tbl_g.DEFAULTFUND, StringType()),
             StructField(tbl_g.CLEARINGSERVICE, StringType()),
             StructField(tbl_g.CLEARINGMEMBER_LEI, StringType()),
-            StructField(tbl_g.EDM_CLEARINGMEMBER_FULLNAME, StringType()),
-            StructField(tbl_g.EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULLNAME, StringType()),
+            StructField(tbl_g.EDM_CLEARINGMEMBER_FULL_NAME, StringType()),
+            StructField(tbl_g.EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULL_NAME, StringType()),
             StructField(tbl_g.ACCOUNT_TYPE, StringType()),
             StructField(tbl_g.OTHERACCOUNT_TYPE, StringType())]
 
@@ -33,8 +33,8 @@ class TestClearingmembersaccountsDerivation(EtlFrameworkSparkTestCase):
             StructField(tbl_b.DEFAULTFUND, StringType()),
             StructField(tbl_b.CLEARINGSERVICE, StringType()),
             StructField(tbl_b.CLEARINGMEMBER_LEI, StringType()),
-            StructField(tbl_b.EDM_CLEARINGMEMBER_FULLNAME, StringType()),
-            StructField(tbl_b.EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULLNAME, StringType()),
+            StructField(tbl_b.EDM_CLEARINGMEMBER_FULL_NAME, StringType()),
+            StructField(tbl_b.EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULL_NAME, StringType()),
             StructField(tbl_b.ACCOUNT_TYPE, StringType()),
             StructField(tbl_b.OTHERACCOUNT_TYPE, StringType()),
             StructField(tbl_b.ACCOUNT_ID, StringType()),
@@ -64,8 +64,8 @@ class TestClearingmembersaccountsDerivation(EtlFrameworkSparkTestCase):
             StructField(tbl_c.COLLATERAL_COUNTRY_ISO_CODE_EXISTS_EDM, BooleanType()),
             StructField(tbl_c.COLLATERAL_MATURITY_DATE, DateType()),
             StructField(tbl_c.COLLATERAL_CUSTODIAN_LEI, StringType()),
-            StructField(tbl_c.EDM_COLLATERAL_CUSTODIAN_FULLNAME, StringType()),
-            StructField(tbl_c.EDM_COLLATERAL_CUSTODIAN_ULTIMATEPARENT_FULLNAME, StringType()),
+            StructField(tbl_c.EDM_COLLATERAL_CUSTODIAN_FULL_NAME, StringType()),
+            StructField(tbl_c.EDM_COLLATERAL_CUSTODIAN_ULTIMATEPARENT_FULL_NAME, StringType()),
             StructField(tbl_c.COLLATERAL_ISO_CURRENCY, StringType()),
             StructField(tbl_c.COLLATERAL_ISO_CURRENCY_EXISTS_EDM, StringType()),
             StructField(tbl_c.COLLATERAL_MARKET_VALUE, DecimalType()),
@@ -95,8 +95,8 @@ class TestClearingmembersaccountsDerivation(EtlFrameworkSparkTestCase):
         table_c_df = session.createDataFrame(data, schema)
 
         expected_data = [(
-            'defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_fullname',
-            'edm_clearingmember_ultimateparent_fullname', 'account_type', 'other_account_type', '5555555', 'OTHR',
+            'defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_full_name',
+            'edm_clearingmember_ultimateparent_full_name', 'account_type', 'other_account_type', '5555555', 'OTHR',
             'collateral_type_other', '0', 'AAA', False,
             datetime.strptime('1957-08-13', '%Y-%m-%d'), '0', None, None, 'AAA', 'False', Decimal('0.0'),
             Decimal('0.0'), False, Decimal('0.0'), Decimal('0.0'), Decimal('0.0'), 'CM',
@@ -159,8 +159,8 @@ class TestClearingmembersaccountsDerivation(EtlFrameworkSparkTestCase):
         table_f_df = session.createDataFrame(data, schema)
 
         expected_data = [(
-            'defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_fullname',
-            'edm_clearingmember_ultimateparent_fullname', 'account_type', 'other_account_type',
+            'defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_full_name',
+            'edm_clearingmember_ultimateparent_full_name', 'account_type', 'other_account_type',
             datetime.strptime('1957-08-13', '%Y-%m-%d'), '5555555',
             'OTHR', 'Receive Cash', 'AAA', False,
             'true', '0', None, None, 'true', '0', None, None, 2, Decimal('0.0'), None, None, None,
@@ -225,8 +225,8 @@ class TestClearingmembersaccountsDerivation(EtlFrameworkSparkTestCase):
         table_f_df = session.createDataFrame(data, schema)
 
         expected_data = [(
-            'defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_fullname',
-            'edm_clearingmember_ultimateparent_fullname', 'account_type', 'other_account_type',
+            'defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_full_name',
+            'edm_clearingmember_ultimateparent_full_name', 'account_type', 'other_account_type',
             datetime.strptime('1957-08-13', '%Y-%m-%d'), '5555555',
             '0', 'String', 'AAA', False, 'AAA', False, 'RECEIVE', Decimal('0.0'), None, None, None,
             Decimal('0.0'), None, None, None, 2, Decimal('0.0'), None,

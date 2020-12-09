@@ -24,8 +24,8 @@ class DefaultFundContribution(RefinedTable):
 
         df = party.join_submission_table(df, party_df, TBL,
                                          input_column_name=TBL.CLEARINGMEMBER_LEI,
-                                         output_full_name=TBL.EDM_CLEARINGMEMBER_FULLNAME,
-                                         output_parent_name=TBL.EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULLNAME)
+                                         output_full_name=TBL.EDM_CLEARINGMEMBER_FULL_NAME,
+                                         output_parent_name=TBL.EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULL_NAME)
 
         df = currency_codes.join_submission_table(df, currency_codes_df, TBL,
                                                   TBL.ISO_CURRENCY,

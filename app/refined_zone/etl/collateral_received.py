@@ -28,8 +28,8 @@ class CollateralReceived(RefinedTable):
 
         df = party.join_submission_table(df, party_df, TBL,
                                          input_column_name=TBL.COLLATERAL_CUSTODIAN_LEI,
-                                         output_full_name=TBL.EDM_COLLATERAL_CUSTODIAN_FULLNAME,
-                                         output_parent_name=TBL.EDM_COLLATERAL_CUSTODIAN_ULTIMATEPARENT_FULLNAME)
+                                         output_full_name=TBL.EDM_COLLATERAL_CUSTODIAN_FULL_NAME,
+                                         output_parent_name=TBL.EDM_COLLATERAL_CUSTODIAN_ULTIMATEPARENT_FULL_NAME)
 
         # Currency And Country codes
         df = currency_codes.join_submission_table(df, currency_codes_df, TBL,

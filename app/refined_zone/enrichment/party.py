@@ -27,7 +27,7 @@ def join_reporting_header(df, party):
 def join_submission_table(df, party, submission_table_refined, input_column_name, output_full_name, output_parent_name):
     """
     Joins the party table with the submission table filtered by the input file name. Two new columns are added:
-    'edm_entity_fullname', which is the result of the first left join and  'edm_ultimateparent_name' which is uses
+    'edm_entity_full_name', which is the result of the first left join and  'edm_ultimateparent_name' which is uses
     the ultimate parent column value to find the corresponding parent name.
 
 

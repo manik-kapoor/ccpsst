@@ -5,8 +5,8 @@ CREATE TABLE IF NOT EXISTS ti_lq_cashpaymentsreceipts_1
 defaultfund                                              string         comment "From Table B"
 ,clearingservice                                         string         comment "From Table B"
 ,clearingmember_lei                                      string         comment "From Table B"
-,edm_clearingmember_fullname                             string         comment "From Table B"
-,edm_clearingmember_ultimateparent_fullname              string         comment "From Table B"
+,edm_clearingmember_full_name                             string         comment "From Table B"
+,edm_clearingmember_ultimateparent_full_name              string         comment "From Table B"
 ,account_type                                            string         comment "From Table B"
 ,otheraccount_type                                       string         comment "From Table B"
 ,payment_receipt_date			                         date
