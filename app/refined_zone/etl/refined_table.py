@@ -17,10 +17,12 @@ class RefinedTable:
         """
         Returns a dataframe from the Hive table attribute
         """
-        return read_dataframe_from_hive_table(self.hc, self.sz_database, self.table, read_cached_version)
+        return read_dataframe_from_hive_table(self.hc, self.sz_database, self.table,
+                                              read_cached_version=read_cached_version)
 
     def load(self, df, partitions=None, cache_df=False):
         """
         Writes the transformed dataframe into the Hive table attribute
         """
-        return write_dataframe_to_hive_table(df, self.rz_database, self.table, HIVE_APPEND, partitions=partitions, cache_df=cache_df)
+        return write_dataframe_to_hive_table(df, self.rz_database, self.table, HIVE_APPEND, partitions=partitions,
+                                             cache_df=cache_df)

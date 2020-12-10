@@ -40,7 +40,7 @@ def etl(hc, xml_path, config, input_file_name, manifest_file_contents, database,
                                            columns_to_add, database, table, ingestion_id)
     if is_lei_missing(header_df, party_df):
         load_ingestion_log_record(MilStageName.STRUCTURED, MilStageMessage.HIVE_FAILURE, datetime.now(),
-                                 MilStageStatus.FAILURE)
+                                  MilStageStatus.FAILURE)
         exit_with_notification(MSG.NO_MATCHING_LEI, sender_email, recipient_email, input_file_name, send)
 
     header_df.cache()
@@ -59,7 +59,7 @@ def etl(hc, xml_path, config, input_file_name, manifest_file_contents, database,
 
             if len(submission_tables_partitions) > 0:
                 write_dataframe_to_hive_table(df, database, submission['table'], HIVE_APPEND,
-                                          partitions=submission_tables_partitions, cache_df=True)
+                                              partitions=submission_tables_partitions, cache_df=True)
             else:
                 write_dataframe_to_hive_table(df, database, submission['table'], HIVE_APPEND, cache_df=True)
         else:
