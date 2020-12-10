@@ -123,8 +123,8 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
         for table in submission_tables:
             instance = manager.get_table_instance(RefinedTable(hc, sz_database, rz_database, table))
             log.info('Starting ETL process for table ' + instance.table)
-            #df = instance.extract(read_cached_version=True)
-            df = instance.extract()
+            df = instance.extract(read_cached_version=True)
+            #df = instance.extract()
             log.info('Structured zone table has been read ' + instance.table)
             df = df.filter((F.col(tbl.CCP_LEI) == ccp_from_filename_dict['CCP_LEI']) &
                            (F.col(tbl.REFERENCE) == ccp_from_filename_dict['REFERENCE']) &
@@ -154,6 +154,7 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
         log.info('Finished Refined Zone pipeline')
 
     except Exception as e:
+        raise
         log.error(MilStageName.REFINED + msg.INGESTION_FAILED + str(e))
         mil_df = update_mil(mil_df, MilStageName.REFINED, MilStageMessage.HIVE_FAILURE, MilStageStatus.FAILURE)
         write_dataframe_to_hive_table(mil_df, ref_database, mil_table_name, HIVE_APPEND,
