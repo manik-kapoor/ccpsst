@@ -51,6 +51,21 @@ def create_email_connection(address="dhp-ll-mai0001.dh.boe.bankofengland.co.uk",
                 check_if_string_represents_int(string=port)
         )
 
+    def not_none(param):
+        """
+        Checks if a parameter is not None and writes to log if false
+
+        - :param param: Input parameter to check
+        - :return: True if not None and false if None
+        """
+
+        if param is not None:
+            return True
+        else:
+            log.error("Error: Input must be different from None")
+            return False
+
+
     def make_connection():
         """
         Method that creates an SMTP object that will be used to send emails.
