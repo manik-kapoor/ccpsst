@@ -27,7 +27,7 @@ def send(sender, recipient, subject, message, file_attachment=None):
     return close_email_server(server)
 
 
-def create_email_connection(address="10.66.15.25", port="25"):
+def create_email_connection(address="dhp-ll-mai0001.dh.boe.bankofengland.co.uk", port="25"):
     """
     Method that creates an SMTP object that will be used to send emails.
 

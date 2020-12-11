@@ -10,8 +10,8 @@ BOE_EMAIL_REGEX = ".*\?*(@bankofengland.co.uk)$"
 XML_FOLDER_NAME_REGEX = "^{folder}\/.*"
 
 # XML Submission regex
-REFERENCE_REGEX = "(?<=[Credit|Liquidity]_[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{6}_).+?(?=\_V{1})+"
-VERSION_REGEX = "[Credit|Liquidity]_[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{6}_[\w]*_V([0-9]+)"
+REFERENCE_REGEX = "(?<=[CCPSSTC|CCPSSTL]_[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{6}_).+?(?=\_V{1})+"
+VERSION_REGEX = "[CCPSSTC|CCPSSTL]_[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{6}_[\w]*_V([0-9]+)"
 CCPLEI_REGEX = "_([A-Z0-9]{20,20})_"
 DATASET_REGEX="_(CCPSSTC|CCPSSTL)_"
 
@@ -21,4 +21,4 @@ XSD_WARNING_PATTERN_REGEX=r"Error\sin\sline\s\d+\s.*:\sWarning:"
 # Column name parser regex
 COLUMN_NAME_REGEX = "@\((\w.*?)\)"
 
-XML_FILE_NAME_REGEX = "(CMECE|ICEU|LMEC|LHCL)_[A-Z0-9]{20,20}_(Liquidity|Credit)_[0-9]{4}-[0-9]{2}-\w*"
+XML_FILE_NAME_REGEX = "(CMECE|ICEU|LMEC|LHCL)_[A-Z0-9]{20,20}_(CCPSSTL|CCPSSTC)_[0-9]{4}-[0-9]{2}-\w*"

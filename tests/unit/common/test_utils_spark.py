@@ -1859,10 +1859,10 @@ class TestUtilsSpark(EtlFrameworkSparkTestCase):
     def test_compare_record_count_of_two_dataframes_match(self):
         table_1 = [('defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_full_name',
                     'edm_clearingmember_ultimateparent_full_name', 'account_type', 'other_account_type',
-                    '5555555', 'CMECE_Liquidity_2020-08-21T195301_BTL3254981_V2')]
+                    '5555555', 'CMECE_CCPSSTL_2020-08-21T195301_BTL3254981_V2')]
         table_2 = [('defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_full_name',
                     'edm_clearingmember_ultimateparent_full_name', 'account_type', 'other_account_type',
-                    '5555555', 'CMECE_Liquidity_2020-08-21T195301_BTL3254981_V2')]
+                    '5555555', 'CMECE_CCPSSTL_2020-08-21T195301_BTL3254981_V2')]
         fields = [
             StructField('DEFAULTFUND', StringType()),
             StructField('CLEARINGSERVICE', StringType()),
@@ -1887,13 +1887,13 @@ class TestUtilsSpark(EtlFrameworkSparkTestCase):
     def test_compare_record_count_of_two_dataframes_mismatch(self):
         table_1 = [('defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_full_name',
                     'edm_clearingmember_ultimateparent_full_name', 'account_type', 'other_account_type',
-                    '5555555', 'CMECE_Liquidity_2020-08-21T195301_BTL3254981_V2')]
+                    '5555555', 'CMECE_CCPSSTL_2020-08-21T195301_BTL3254981_V2')]
         table_2 = [('defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_full_name',
                     'edm_clearingmember_ultimateparent_full_name', 'account_type', 'other_account_type',
-                    '5555555', 'CMECE_Liquidity_2020-08-21T195301_BTL3254981_V2'),
+                    '5555555', 'CMECE_CCPSSTL_2020-08-21T195301_BTL3254981_V2'),
                    ('defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_full_name',
                     'edm_clearingmember_ultimateparent_full_name', 'account_type', 'other_account_type',
-                    '5555555', 'CMECE_Liquidity_2020-08-21T195301_BTL3254981_V2')
+                    '5555555', 'CMECE_CCPSSTL_2020-08-21T195301_BTL3254981_V2')
                    ]
         fields = [
             StructField('DEFAULTFUND', StringType()),

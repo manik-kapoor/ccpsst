@@ -238,7 +238,7 @@ class TestGeneralFunctions(unittest.TestCase):
         zip_file_name = "test_SPV_90001_2020-09-30_10-10-10.zip"
         actual = generate_xml_filename(json_config, manifest_element_tree, zip_file_name, zip_file, '', '', False)
 
-        expected = "test_SPV_90001_2020-09-30_10-10-10.zip_CCPStressTesting_123456789ABCDEFGHIJK_Liquidity_2020-10-15T133642_CCPSST0001_V1.xml"
+        expected = "test_SPV_90001_2020-09-30_10-10-10.zip_CCPStressTesting_123456789ABCDEFGHIJK_CCPSSTL_2020-10-15T133642_CCPSST0001_V1.xml"
 
         # assrt
         self.assertNotEqual(expected, actual)
