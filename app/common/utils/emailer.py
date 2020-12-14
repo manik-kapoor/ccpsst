@@ -1,11 +1,10 @@
-from app.common.utils.util_functions import *
 import smtplib
 import os
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from socket import error as SocketError
 from smtplib import SMTPException
-
+from app.common.utils.util_functions import check_if_string_represents_int, not_none, not_empty
 from app_logger import get_logger
 
 class_logger = get_logger("BOE-Emailer")
@@ -51,35 +50,6 @@ def create_email_connection(address="dhp-ll-mai0001.dh.boe.bankofengland.co.uk",
                 check_if_string_represents_int(string=port)
         )
 
-    def not_empty(param):
-        """
-        Checks if a parameter is not empty and writes to log if false
-
-        - :param param: Input parameter to check
-        - :return: True if not empty and false if empty
-        """
-
-        if len(param) != 0:
-            return True
-        else:
-            log.error("Error: Input must not be empty")
-            return False
-
-    def not_none(param):
-        """
-        Checks if a parameter is not None and writes to log if false
-
-        - :param param: Input parameter to check
-        - :return: True if not None and false if None
-        """
-
-        if param is not None:
-            return True
-        else:
-            log.error("Error: Input must be different from None")
-            return False
-
-
     def make_connection():
         """
         Method that creates an SMTP object that will be used to send emails.
@@ -104,7 +74,7 @@ def create_email_connection(address="dhp-ll-mai0001.dh.boe.bankofengland.co.uk",
         raise Exception("Function create_email_connection input(s) not in compliance with function requirements.")
 
 
-def send_email(sender, recipients, server, subject, message, file_attachment=None):
+def  send_email(sender, recipients, server, subject, message, file_attachment=None):
     """
     Method to send an email with or without a file attachment.
 
