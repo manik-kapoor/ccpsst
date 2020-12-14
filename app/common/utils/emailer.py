@@ -51,6 +51,20 @@ def create_email_connection(address="dhp-ll-mai0001.dh.boe.bankofengland.co.uk",
                 check_if_string_represents_int(string=port)
         )
 
+    def not_empty(param):
+        """
+        Checks if a parameter is not empty and writes to log if false
+
+        - :param param: Input parameter to check
+        - :return: True if not empty and false if empty
+        """
+
+        if len(param) != 0:
+            return True
+        else:
+            log.error("Error: Input must not be empty")
+            return False
+
     def not_none(param):
         """
         Checks if a parameter is not None and writes to log if false
