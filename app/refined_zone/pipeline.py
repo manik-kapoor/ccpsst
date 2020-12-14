@@ -152,7 +152,6 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
         log.info('Finished Refined Zone pipeline')
 
     except Exception as e:
-        raise
         log.error(MilStageName.REFINED + msg.INGESTION_FAILED + str(e))
         mil_df = update_mil(mil_df, MilStageName.REFINED, MilStageMessage.HIVE_FAILURE, MilStageStatus.FAILURE)
         write_dataframe_to_hive_table(mil_df, ref_database, mil_table_name, HIVE_APPEND,

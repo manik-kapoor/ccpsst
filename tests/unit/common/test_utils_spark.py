@@ -511,8 +511,6 @@ class TestUtilsSpark(EtlFrameworkSparkTestCase):
 
     def test_union_different_schema_dataframes_given_two_dataframes_with_different_columns_and_types_should_return_unioned_dataframe(
             self):
-        # df1 = self.sparkSession.read.json(os.path.join(my_path, "resources/utils_spark/double_values.json"))
-        # df2 = self.sparkSession.read.json(os.path.join(my_path, "resources/utils_spark/boolean_values.json"))
         df1 = self.sparkSession.read.json(os.path.join("resources/utils_spark/double_values.json"))
         df2 = self.sparkSession.read.json(os.path.join("resources/utils_spark/boolean_values.json"))
 
