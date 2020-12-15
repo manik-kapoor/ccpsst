@@ -123,7 +123,7 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
         for table in submission_tables:
             instance = manager.get_table_instance(RefinedTable(hc, sz_database, rz_database, table))
             log.info('Starting ETL process for table ' + instance.table)
-            df = instance.extract()
+            df = instance.extract(read_cached_version=True)
             df = df.filter((F.col(tbl.CCP_LEI) == ccp_from_filename_dict['CCP_LEI']) &
                            (F.col(tbl.REFERENCE) == ccp_from_filename_dict['REFERENCE']) &
                            (F.col(tbl.VERSION) == ccp_from_filename_dict['VERSION']))
@@ -142,7 +142,7 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
                 log.info(MSG.SKIP_TABLE_REFINED + instance.table)
 
         for df, instance in dfs.values():
-            instance.load(df, get_table_partitions(hc, rz_database, instance.table))
+            instance.load(df, get_table_partitions(hc, rz_database, instance.table), cache_df=True)
 
         mil_df = update_mil(mil_df, MilStageName.REFINED, MilStageMessage.HIVE_SUCCESS, MilStageStatus.SUCCESS)
 

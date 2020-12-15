@@ -36,7 +36,7 @@ def describe_environments(args):
     log.info("recipient_email:                                          %s" % args.recipient_email)
 
 
-def read_refined_tables(hc, rz_database, cz_database, input_file_name, tables):
+def read_refined_tables(hc, rz_database, cz_database, input_file_name, tables, read_cached_version=False):
     """
     Method to read Refined zone tables , filter data on the basis of file name and check the columns matching
     with consume zone table schema.
@@ -45,13 +45,14 @@ def read_refined_tables(hc, rz_database, cz_database, input_file_name, tables):
     :param cz_database: Consume Zone database
     :param input_file_name: input file name
     :param tables: List of all tables
+    :param read_cached_version: read cached refined table
     :return List of dataframes and table name
     """
     dfs = []
     ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
     for table in tables:
         log.info('Starting Consume Zone pipeline for table ' + table)
-        df = read_dataframe_from_hive_table(hc, rz_database, table)
+        df = read_dataframe_from_hive_table(hc, rz_database, table, read_cached_version=read_cached_version)
         df = df.filter((F.col(LqReportingHeaderTable.CCP_LEI) == ccp_from_filename_dict['CCP_LEI']) &
                        (F.col(LqReportingHeaderTable.REFERENCE) == ccp_from_filename_dict['REFERENCE']) &
                        (F.col(LqReportingHeaderTable.VERSION) == ccp_from_filename_dict['VERSION']))
@@ -91,7 +92,7 @@ def run_consume(hc, rz_database, cz_database, ref_database, mil_table_name, inpu
                                       send)
 
     try:
-        dfs = read_refined_tables(hc, rz_database, cz_database, input_file_name, tables_list)
+        dfs = read_refined_tables(hc, rz_database, cz_database, input_file_name, tables_list, read_cached_version=True)
         for df, table in dfs:
             write_dataframe_to_hive_table(df, cz_database, table, HIVE_APPEND,
                                           partitions=get_table_partitions(hc, cz_database, table))
