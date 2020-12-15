@@ -1,10 +1,11 @@
-from app.common.utils.util_functions import check_if_string_represents_int, not_none, not_empty
-import smtplib
 import os
+import smtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
-from socket import error as SocketError
 from smtplib import SMTPException
+from socket import error as SocketError
+
+from app.common.utils.util_functions import check_if_string_represents_int, not_none, not_empty
 from app_logger import get_logger
 
 class_logger = get_logger("BOE-Emailer")
