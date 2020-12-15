@@ -59,7 +59,6 @@ class TestUtilsSpark(EtlFrameworkSparkTestCase):
     def tearDownClass(cls):
         cls.sc.stop()
 
-
     @staticmethod
     def create_dataframe(self):
         data = [
@@ -75,7 +74,6 @@ class TestUtilsSpark(EtlFrameworkSparkTestCase):
 
         df = self.sparkSession.createDataFrame(data, schema)
         return df
-
 
     def get_test_json_dataframe(self, json={"string": "string3", "int": 3, "array": [3, 6, 9],
                                             "dict": {"key": "value3", "extra_key": "extra_value3"}}):
@@ -93,6 +91,13 @@ class TestUtilsSpark(EtlFrameworkSparkTestCase):
     def get_set_ins_flat_df(self, json_path):
         path = os.path.join(my_path, "resources/utils_spark/" + json_path)
         return self.sparkSession.read.json(path)
+
+    def test_cache_dataframe_as_temp_table(self):
+        df = self.sc.parallelize([['name1', 'name2', 'name3'], ['name3', 'name4', 'name5']]).toDF(('col1', 'col2',
+                                                                                                   'col3'))
+        df.cache().createOrReplaceTempView("test")
+        actual = self.sparkSession.table("test").storageLevel.useMemory
+        self.assertEqual(True, actual)
 
     def test_drop_columns_should_return_dataframe_without_name_column(self):
         column_to_drop = 'dict'
@@ -506,8 +511,6 @@ class TestUtilsSpark(EtlFrameworkSparkTestCase):
 
     def test_union_different_schema_dataframes_given_two_dataframes_with_different_columns_and_types_should_return_unioned_dataframe(
             self):
-        #df1 = self.sparkSession.read.json(os.path.join(my_path, "resources/utils_spark/double_values.json"))
-        #df2 = self.sparkSession.read.json(os.path.join(my_path, "resources/utils_spark/boolean_values.json"))
         df1 = self.sparkSession.read.json(os.path.join("resources/utils_spark/double_values.json"))
         df2 = self.sparkSession.read.json(os.path.join("resources/utils_spark/boolean_values.json"))
 
@@ -607,7 +610,8 @@ class TestUtilsSpark(EtlFrameworkSparkTestCase):
         self.define_table_from_json_file(
             json_path=os.path.join("resources/utils_spark/test_util_functions_spark_fca_solo_dual.json"),
             table="fca_solo_dual")
-        df = self.sparkSession.read.json(os.path.join("resources/utils_spark/test_util_functions_spark_set_ins_flat.json"))
+        df = self.sparkSession.read.json(
+            os.path.join("resources/utils_spark/test_util_functions_spark_set_ins_flat.json"))
         field_to_get = "is_dual_solo"
         actual = set(join_with_table(dataframe=df, hive_warehouse_session=self.hive_warehouse_session, sc=self.sc,
                                      left_field_to_join="SttlmIntlrIdLEI",
@@ -654,7 +658,7 @@ class TestUtilsSpark(EtlFrameworkSparkTestCase):
     def test_is_table_exists_given_an_existing_table_name_it_should_return_true(self):
         table_name = "fx_rates"
         self.define_table_from_json_file(
-            json_path=os.path.join( "resources/utils_spark/test_util_functions_spark_fx_rates.json"),
+            json_path=os.path.join("resources/utils_spark/test_util_functions_spark_fx_rates.json"),
             table=table_name)
         database = "test_db"
         actual = is_table_exists(hive_warehouse_session=self.hive_warehouse_session, database=database,
@@ -676,13 +680,13 @@ class TestUtilsSpark(EtlFrameworkSparkTestCase):
 
     def test_is_column_null_give_dataframe_with_a_null_column_should_return_true(self):
         df = self.sparkSession.read.json(
-            os.path.join( "resources/utils_spark/null_column_values.json"))
+            os.path.join("resources/utils_spark/null_column_values.json"))
         actual = is_column_null(dataframe=df, column="third")
         self.assertTrue(actual)
 
     def test_is_column_null_give_dataframe_with_a_null_column_should_return_false(self):
         df = self.sparkSession.read.json(
-            os.path.join( "resources/utils_spark/null_column_values.json"))
+            os.path.join("resources/utils_spark/null_column_values.json"))
         actual = is_column_null(dataframe=df, column="id")
         self.assertFalse(actual)
 
@@ -1544,8 +1548,6 @@ class TestUtilsSpark(EtlFrameworkSparkTestCase):
 
         self.assertDataFrameEqual(actual, expected)
 
-
-
     def test_move_spark_column_to_first_place(self):
         schema = StructType([
             StructField("ruleset_name", StringType(), False),
@@ -1653,7 +1655,7 @@ class TestUtilsSpark(EtlFrameworkSparkTestCase):
                         )
                         stored as orc
                         """ % (
-        database, tmp_table)
+            database, tmp_table)
         self.hive_warehouse_session.executeUpdate(sql)
         data = [('wbv1', "tg_db1")]
 
@@ -1663,7 +1665,8 @@ class TestUtilsSpark(EtlFrameworkSparkTestCase):
         ])
         df = self.sparkSession.createDataFrame(data, schema)
 
-        actual = get_columns_from_table_missing_from_dataframe(hive_warehouse_session=self.hive_warehouse_session, table=tmp_table, dataframe=df)
+        actual = get_columns_from_table_missing_from_dataframe(hive_warehouse_session=self.hive_warehouse_session,
+                                                               table=tmp_table, dataframe=df)
         expected = [('column_3', StringType()), ('column_4', StringType())]
 
         self.assertEquals(expected, actual)
@@ -1694,9 +1697,9 @@ class TestUtilsSpark(EtlFrameworkSparkTestCase):
 
         df = self.sparkSession.createDataFrame(data, schema)
         actual_df = add_column_with_regex(df=df,
-                                                      column_name='submission_date',
-                                                      value='filename',
-                                                      regex='(\\d{4}-\\d{2}-\\d{2}T\\d{2}\\d{2}\\d{2})')
+                                          column_name='submission_date',
+                                          value='filename',
+                                          regex='(\\d{4}-\\d{2}-\\d{2}T\\d{2}\\d{2}\\d{2})')
 
         self.assertDataFrameEqual(expected_df, actual_df)
 
@@ -1915,6 +1918,7 @@ class TestUtilsSpark(EtlFrameworkSparkTestCase):
         actual_result = compare_row_count(df1, df2)
 
         self.assertEqual(expected_result, actual_result)
+
 
 if __name__ == "main":
     unittest.main
