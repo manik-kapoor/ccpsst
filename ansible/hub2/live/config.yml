@@ -14,8 +14,8 @@ hdfs_script_output_path: "/mnt/landing/{{ deploy_env }}/ccpsst/Jenkins/hdfs_depl
 hive_script_output_path: "/mnt/landing/{{ deploy_env }}/ccpsst/Jenkins/hive_deploy.hql"
 
 # Artifactory Vars
-artefact_egg_url: "https://binarycentral.boe.bankofengland.co.uk/artifactory/boe-pypi-local-repo/ccpsst-{{ artefact_version }}-py2.7.egg"
-artefact_tar_url: "https://binarycentral.boe.bankofengland.co.uk/artifactory/boe-pypi-local-repo/ccpsst-{{ artefact_version }}.tar.gz"
+artefact_egg_url: "https://binarycentral.boe.bankofengland.co.uk/artifactory/boe-pypi-local-repo/ccpsst/ccpsst-{{ artefact_version }}-py2.7.egg"
+artefact_tar_url: "https://binarycentral.boe.bankofengland.co.uk/artifactory/boe-pypi-local-repo/ccpsst/ccpsst-{{ artefact_version }}.tar.gz"
 timestamp: "{{ lookup('pipe', 'date +%Y-%m-%dT%H-%M-%S') }}"
 egg_package_name: "ccpsst.egg"
 package_name: "ccpsst"
