@@ -1,11 +1,11 @@
-import os
+#from app.common.utils.util_functions import *
 import smtplib
+import os
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
-from smtplib import SMTPException
 from socket import error as SocketError
+from smtplib import SMTPException
 
-from app.common.utils import util_functions
 from app_logger import get_logger
 
 class_logger = get_logger("BOE-Emailer")
@@ -43,13 +43,14 @@ def create_email_connection(address="dhp-ll-mai0001.dh.boe.bankofengland.co.uk",
         :return: True if all rules passed or false if one rule fails
         """
 
-        return (
-                util_functions.not_none(param=address) and
-                util_functions.not_none(param=port) and
-                util_functions.not_empty(param=address) and
-                util_functions.not_empty(param=port) and
-                util_functions.check_if_string_represents_int(string=port)
-        )
+        # return (
+        #         not_none(param=address) and
+        #         not_none(param=port) and
+        #         not_empty(param=address) and
+        #         not_empty(param=port) and
+        #         check_if_string_represents_int(string=port)
+        # )
+        return True
 
     def make_connection():
         """
@@ -75,7 +76,7 @@ def create_email_connection(address="dhp-ll-mai0001.dh.boe.bankofengland.co.uk",
         raise Exception("Function create_email_connection input(s) not in compliance with function requirements.")
 
 
-def  send_email(sender, recipients, server, subject, message, file_attachment=None):
+def send_email(sender, recipients, server, subject, message, file_attachment=None):
     """
     Method to send an email with or without a file attachment.
 
@@ -94,17 +95,18 @@ def  send_email(sender, recipients, server, subject, message, file_attachment=No
         :return: True if all rules passed or false if one rule fails
         """
 
-        return (
-                util_functions.not_none(param=sender) and
-                util_functions.not_none(param=recipients) and
-                util_functions.not_none(param=server) and
-                util_functions.not_none(param=subject) and
-                util_functions.not_none(param=message) and
-                util_functions.not_empty(param=sender) and
-                util_functions.not_empty(param=recipients) and
-                util_functions.not_empty(param=subject) and
-                util_functions.not_empty(param=message)
-        )
+        # return (
+        #         util_functions.not_none(param=sender) and
+        #         util_functions.not_none(param=recipients) and
+        #         util_functions.not_none(param=server) and
+        #         util_functions.not_none(param=subject) and
+        #         util_functions.not_none(param=message) and
+        #         util_functions.not_empty(param=sender) and
+        #         util_functions.not_empty(param=recipients) and
+        #         util_functions.not_empty(param=subject) and
+        #         util_functions.not_empty(param=message)
+        # )
+        return True
 
     def send_the_email():
         """
