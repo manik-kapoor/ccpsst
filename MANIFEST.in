@@ -3,7 +3,7 @@ include app/raw_zone/pre_ingestion/resources/*.json
 include app/raw_zone/pre_ingestion/scripts/*.sh
 include app/structured_zone/manifest/resources/*.json
 include app/structured_zone/xml_ingestion/resources/*.json
-hive/drop_partitions.hql
+include hive/drop_partitions.hql
 
 
 exclude README.md
