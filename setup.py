@@ -3,7 +3,7 @@ from setuptools import setup, find_packages
 setup(
     name='ccpsst',
     version='0.0.1',
-    packages=find_packages(include=['app', 'app.*', 'hive']),
+    packages=find_packages(include=['app', 'app.*', 'hive.*']),
     url='https://@almplatform.boe.bankofengland.co.uk/tfs/TechnologyCollection/_git/CCP-StressTesting',
     license='bank',
     author='bank',
