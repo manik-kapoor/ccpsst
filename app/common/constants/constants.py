@@ -15,3 +15,7 @@ BOE = 'BOE'
 GBP = 'GBP'
 
 USER_PERMISSIONS = '775'
+
+# Submission file constants
+LQ_DATASET_NAME = 'CCPSSTL'
+CR_DATASET_NAME = 'CCPSSTC'

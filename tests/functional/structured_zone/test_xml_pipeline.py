@@ -46,13 +46,13 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
         manifest_file_contents = get_file_contents(input_file_path)
 
         etl(hws, submissions, load_json_file_as_dict(config),
-            'CMECE_B111111111111A111111_Liquidity_2020-02-01T000000_BTL3254981_V1.xml',
+            'CMECE_B111111111111A111111_CCPSSTL_2020-02-01T000000_BTL3254981_V1.xml',
             manifest_file_contents, database, 'exec_id', ref_database, party_table, '', '', False)
 
         expected_header_data = [
             ('F0000000000000000000', 'String', datetime.strptime('1957-08-13', '%Y-%m-%d'),
              datetime.strptime('1957-08-13', '%Y-%m-%d'),
-             'CMECE_B111111111111A111111_Liquidity_2020-02-01T000000_BTL3254981_V1.xml',
+             'CMECE_B111111111111A111111_CCPSSTL_2020-02-01T000000_BTL3254981_V1.xml',
              datetime.now(),
              '12345', 'BTL3254981', 2, 'exec_id')
         ]
@@ -82,12 +82,12 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
 
         data = [
             ('F0000000000000000000', 'AAA', 'String', Decimal(0),
-             'CMECE_B111111111111A111111_Liquidity_2020-02-01T000000_BTL3254981_V1.xml',
+             'CMECE_B111111111111A111111_CCPSSTL_2020-02-01T000000_BTL3254981_V1.xml',
              datetime.now(), '1234', datetime.strptime('1957-08-13', '%Y-%m-%d'),
              datetime.strptime('1957-08-13', '%Y-%m-%d'),
              'F0000000000000000000', 'BTL3254981', 2),
             ('F0000000000000000001', 'AAA', 'String', Decimal(0),
-             'CMECE_B111111111111A111111_Liquidity_2020-02-01T000000_BTL3254981_V1.xml',
+             'CMECE_B111111111111A111111_CCPSSTL_2020-02-01T000000_BTL3254981_V1.xml',
              datetime.now(), '1234',
              datetime.strptime('1957-08-13', '%Y-%m-%d'), datetime.strptime('1957-08-13', '%Y-%m-%d'),
              'F0000000000000000000', 'BTL3254981', 2)
