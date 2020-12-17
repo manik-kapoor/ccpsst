@@ -1,6 +1,8 @@
 -- Structured Zone
 use ${hivevar:sz_db};
 
+delete from ti_lq_reportingheader_1 where ccp_lei='${hivevar:ccp_lei}' and reference='${hivevar:reference}' and version=${hivevar:version};
+
 alter table ti_lq_cashpaymentsreceipts_1 drop if exists partition(ccp_lei='${hivevar:ccp_lei}', reference='${hivevar:reference}', version=${hivevar:version}) purge;
 msck repair table ti_lq_cashpaymentsreceipts_1;
 analyze table ti_lq_cashpaymentsreceipts_1 partition(ccp_lei, reference, version) compute statistics;
@@ -44,6 +46,8 @@ analyze table ti_lq_reverserepoinvestments_1 partition(ccp_lei, reference, versi
 -- Refined Zone
 use ${hivevar:rz_db};
 
+delete from ti_lq_reportingheader_1 where ccp_lei='${hivevar:ccp_lei}' and reference='${hivevar:reference}' and version=${hivevar:version};
+
 alter table ti_lq_cashpaymentsreceipts_1 drop if exists partition(ccp_lei='${hivevar:ccp_lei}', reference='${hivevar:reference}', version=${hivevar:version}) purge;
 msck repair table ti_lq_cashpaymentsreceipts_1;
 analyze table ti_lq_cashpaymentsreceipts_1 partition(ccp_lei, reference, version) compute statistics;
@@ -86,6 +90,8 @@ analyze table ti_lq_reverserepoinvestments_1 partition(ccp_lei, reference, versi
 
 -- Consume Zone
 use ${hivevar:cz_db};
+
+delete from ti_lq_reportingheader_1 where ccp_lei='${hivevar:ccp_lei}' and reference='${hivevar:reference}' and version=${hivevar:version};
 
 alter table ti_lq_cashpaymentsreceipts_1 drop if exists partition(ccp_lei='${hivevar:ccp_lei}', reference='${hivevar:reference}', version=${hivevar:version}) purge;
 msck repair table ti_lq_cashpaymentsreceipts_1;
