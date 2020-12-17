@@ -3,7 +3,7 @@ USE ${hiveconf:ccpsst_sz_db};
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_energy_other_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
 ,product_class            string            COMMENT "Product class of the instrument/contract"
-,transaction_type         string            COMMENT "Energy transaction type"
+,transaction_type         string            COMMENT "Transaction Type"
 ,sub_product              string            COMMENT "sub-product/product name"
 ,delivery_type            string            COMMENT "Cash or physical delivery"
 ,maturity_bucket          string            COMMENT "The maturity bucket of the instrument as per instructions"
