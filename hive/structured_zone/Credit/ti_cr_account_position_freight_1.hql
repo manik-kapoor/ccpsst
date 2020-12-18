@@ -6,7 +6,7 @@ account_id             string          COMMENT "Unique identifier for each accou
 ,product_class          string          COMMENT "Product class of the instrument/contract"
 ,transaction_type       string          COMMENT "Transaction Type"
 ,sub_product            string          COMMENT "sub-product/product name"
-,delivary_type          string          COMMENT "Cash or physical delivery"
+,delivery_type          string          COMMENT "Cash or physical delivery"
 ,maturity_bucket        string          COMMENT "The maturity bucket of the instrument as per instructions"
 ,value_type             string          COMMENT "absolute position value or sensitivity"
 ,value                  decimal(38,2)   COMMENT "Value according to value type"
