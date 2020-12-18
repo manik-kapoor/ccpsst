@@ -1,10 +1,9 @@
-from app.common.utils.util_functions import *
-import smtplib
 import os
+import smtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
-from socket import error as SocketError
 from smtplib import SMTPException
+from socket import error as SocketError
 
 from app_logger import get_logger
 
@@ -35,44 +34,16 @@ def create_email_connection(address="dhp-ll-mai0001.dh.boe.bankofengland.co.uk",
     :param port: Port of the smtp server
     :return: The SMTP server object from the smtplib python library
     """
-
-    def validate_inputs():
-        """
-        Runs a set of validation rules on inputs before execution
-
-        :return: True if all rules passed or false if one rule fails
-        """
-
-        return (
-                not_none(param=address) and
-                not_none(param=port) and
-                not_empty(param=address) and
-                not_empty(param=port) and
-                check_if_string_represents_int(string=port)
-        )
-
-    def make_connection():
-        """
-        Method that creates an SMTP object that will be used to send emails.
-
-        """
-
-        try:
-            class_logger.debug("Connecting to email server " + str(address) + " on port " + str(port))
-            return smtplib.SMTP(address, port)
-        except SocketError as e:
-            class_logger.exception("Socket.error: Unable to connect to provided address %s on port %s. Details: %s" %
-                                   (address, port, e.message))
-            raise SocketError
-        except SMTPException as e:
-            class_logger.exception("SMTPException: Unable to create SMTP object. Details: %s" % e.message)
-            raise SMTPException
-
-    if validate_inputs():
-        return make_connection()
-    else:
-        class_logger.error("Function create_email_connection input(s) not in compliance with function requirements.")
-        raise Exception("Function create_email_connection input(s) not in compliance with function requirements.")
+    try:
+        class_logger.debug("Connecting to email server " + str(address) + " on port " + str(port))
+        return smtplib.SMTP(address, port)
+    except SocketError as e:
+        class_logger.exception("Socket.error: Unable to connect to provided address %s on port %s. Details: %s" %
+                               (address, port, e.message))
+        raise SocketError
+    except SMTPException as e:
+        class_logger.exception("SMTPException: Unable to create SMTP object. Details: %s" % e.message)
+        raise SMTPException
 
 
 def send_email(sender, recipients, server, subject, message, file_attachment=None):
@@ -87,56 +58,25 @@ def send_email(sender, recipients, server, subject, message, file_attachment=Non
     :param file_attachment:(optional) The file to be attached to the email
     """
 
-    def validate_inputs():
-        """
-        Runs a set of validation rules on inputs before execution
+    msg = MIMEMultipart()
+    msg['From'] = sender
+    msg['To'] = ";".join(recipients)
+    msg['Subject'] = "CCPSST - " + str(subject)
+    msg.attach(MIMEText(message, 'plain'))
 
-        :return: True if all rules passed or false if one rule fails
-        """
-
-        return (
-                not_none(param=sender) and
-                not_none(param=recipients) and
-                not_none(param=server) and
-                not_none(param=subject) and
-                not_none(param=message) and
-                not_empty(param=sender) and
-                not_empty(param=recipients) and
-                not_empty(param=subject) and
-                not_empty(param=message)
-        )
-
-    def send_the_email():
-        """
-        Method to send an email with or without a file attachment.
-
-        """
-
-        msg = MIMEMultipart()
-        msg['From'] = sender
-        msg['To'] = ";".join(recipients)
-        msg['Subject'] = "CCPSST - " + str(subject)
-        msg.attach(MIMEText(message, 'plain'))
-
-        if file_attachment:
-            attachment = MIMEText(open(file_attachment).read())
-            attachment.add_header("Content-Disposition", 'attachment', filename=os.path.basename(file_attachment))
-            msg.attach(attachment)
-        else:
-            None
-
-        class_logger.debug("Sending message - " + message + " to " + ";".join(recipients))
-        try:
-            server.sendmail(sender, recipients, msg.as_string())
-        except SMTPException as e:
-            class_logger.exception("SMTPException: %s" % e.message)
-            raise SMTPException
-
-    if validate_inputs():
-        send_the_email()
+    if file_attachment:
+        attachment = MIMEText(open(file_attachment).read())
+        attachment.add_header("Content-Disposition", 'attachment', filename=os.path.basename(file_attachment))
+        msg.attach(attachment)
     else:
-        class_logger.error("Function send_email input(s) not in compliance with function requirements.")
-        raise Exception("Function send_email input(s) not in compliance with function requirements.")
+        None
+
+    class_logger.debug("Sending message - " + message + " to " + ";".join(recipients))
+    try:
+        server.sendmail(sender, recipients, msg.as_string())
+    except SMTPException as e:
+        class_logger.exception("SMTPException: %s" % e.message)
+        raise SMTPException
 
 
 def close_email_server(email_server_obj):
