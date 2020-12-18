@@ -6,7 +6,7 @@ account_id                                string           COMMENT "The CCP shou
 ,additional_margin_or_other_type           string           COMMENT "Additional information on margin type"
 ,requirement_iso_currency                  string           COMMENT "Currency in which the margin is payable"
 ,requirement_amount                        decimal(38,2)    COMMENT "Required margin"
-,cross_default_fund_Offset                 boolean          COMMENT "Boolean indicating whether cross-DF offset is applicable"
+,cross_default_fund_offset                 boolean          COMMENT "Boolean indicating whether cross-DF offset is applicable"
 ,unique_id                                 string           COMMENT "Unique ID generated for each row in HUB"
 ,reporting_period_start                    date             COMMENT "From reportingheader format YYYY-MM-DD"
 ,reporting_period_end                      date             COMMENT "From reportingheader format YYYY-MM-DD")
