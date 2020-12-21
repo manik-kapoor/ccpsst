@@ -4,12 +4,15 @@ import sys
 import os
 from datetime import datetime
 
+from app.common.constants.constants import LQ_DATASET_NAME, CR_DATASET_NAME
 from app.common.constants.date_formats import DATE_FILENAME_FORMAT
 from app.common.constants.logging_constants import ZoneHeaders
 from app.common.data_access import utils_hdfs as  hdfs
 from app.common.utils.context import initialize_hive_warehouse_session
-from app.common.utils.util_functions import is_email_valid
+from app.common.utils.error_handler import exit_with_notification
+from app.common.utils.util_functions import is_email_valid, extract_ccp_identity_from_filename
 from app.common.utils.app_logger import initialize_logging
+from app.structured_zone.xml_ingestion.constants.error_message import ExceptionMessage as MSG
 
 
 def describe_environments(args):
@@ -57,10 +60,20 @@ def run(hive_context, arguments):
 
     log.info(ZoneHeaders.STRUCTURED_ZONE)
 
+    ccp_from_filename_dict = extract_ccp_identity_from_filename(xml_file_name)
+    if ccp_from_filename_dict['DATASET_NAME'] == LQ_DATASET_NAME:
+        config = json.loads(open_file(package_path=root, file_path=lq_xml_config_path).read())
+    elif ccp_from_filename_dict['DATASET_NAME'] == CR_DATASET_NAME:
+        config = json.loads(open_file(package_path=root, file_path=cr_xml_config_path).read())
+    else:
+        exit_with_notification(xml_file_name + MSG.DATASET_NAME_INVALID, arguments.sender_email,
+                               arguments.recipient_email,
+                               xml_file_name, send)
+
     structured_zone.etl(
         hc=hive_context,
         xml_path=xml_hdfs_path,
-        config=json.loads(open_file(package_path=root, file_path=xml_config_path).read()),
+        config=config,
         input_file_name=xml_file_name,
         manifest_file_contents=manifest_file_contents,
         database=arguments.sz_database,
@@ -123,7 +136,7 @@ if __name__ == '__main__':
     from app.arguments import get_options
     from app.raw_zone import worker as raw_zone
     from app.structured_zone.xml_ingestion import worker as structured_zone
-    from app.structured_zone import xml_config_path
+    from app.structured_zone import xml_config_path, lq_xml_config_path, cr_xml_config_path
     from app.refined_zone import pipeline as refined_zone
     from app.consume_zone import pipeline as consume_zone
     from app import CCP_SST
