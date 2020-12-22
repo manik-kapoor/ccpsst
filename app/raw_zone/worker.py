@@ -118,7 +118,7 @@ def run(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, xml_
             xml_file_name + '.txt')
         mil.load_ingestion_log_record(MilStageName.VALIDATION, MilStageMessage.VALIDATION_FAILURE, datetime.now(),
                                       MilStageStatus.FAILURE)
-        email_subject = "[{env}] - [{dname}]".format(env=environment, dname=dataset_name) + MSG.XSD_VALIDATION
+        email_subject = "[{env}] - [{dname}] - ".format(env=environment, dname=dataset_name) + MSG.XSD_VALIDATION
         email_body = '''
         {XSD_VALIDATION_FAILURE_LINE1}{dataset_name}
         {BEEDS_ZIP_FILE_FAILURE}{input_file_name}
