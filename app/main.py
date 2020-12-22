@@ -1,18 +1,16 @@
 import json
 import logging
-import sys
 import os
+import sys
 from datetime import datetime
 
 from app.common.constants.constants import LQ_DATASET_NAME, CR_DATASET_NAME
 from app.common.constants.date_formats import DATE_FILENAME_FORMAT
 from app.common.constants.logging_constants import ZoneHeaders
 from app.common.data_access import utils_hdfs as  hdfs
-from app.common.utils.context import initialize_hive_warehouse_session
-from app.common.utils.error_handler import exit_with_notification
-from app.common.utils.util_functions import is_email_valid, extract_ccp_identity_from_filename
 from app.common.utils.app_logger import initialize_logging
-from app.structured_zone.xml_ingestion.constants.error_message import ExceptionMessage as MSG
+from app.common.utils.context import initialize_hive_warehouse_session
+from app.common.utils.util_functions import is_email_valid
 
 
 def describe_environments(args):
@@ -131,7 +129,7 @@ if __name__ == '__main__':
     from app.arguments import get_options
     from app.raw_zone import worker as raw_zone
     from app.structured_zone.xml_ingestion import worker as structured_zone
-    from app.structured_zone import xml_config_path, lq_xml_config_path, cr_xml_config_path
+    from app.structured_zone import lq_xml_config_path, cr_xml_config_path
     from app.refined_zone import pipeline as refined_zone
     from app.consume_zone import pipeline as consume_zone
     from app import CCP_SST
@@ -140,7 +138,7 @@ if __name__ == '__main__':
     args = get_options(args=sys.argv)
     start_time = datetime.now().strftime(DATE_FILENAME_FORMAT) + '.log'
     initialize_logging(args.app_name, args.local_log_path, log_filename=start_time, log_level=logging.INFO)
-    log  = logging.getLogger('Execution')
+    log = logging.getLogger('Execution')
     describe_environments(args=args)
     hc = initialize_hive_warehouse_session(args)
     sc = hc.session().sparkContext
