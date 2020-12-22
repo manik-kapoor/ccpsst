@@ -7,7 +7,7 @@
       "boeccp:CCPLEI,ccp_lei",
       "boeccp:CCPName,ccp_name"
     ],
-    "table": "ti_lq_reportingheader_1",
+    "table": "ti_cr_reportingheader_1",
     "columns_to_cast": [
       "boeccp:ReportingPeriodEnd,date",
       "boeccp:ReportingPeriodStart,date"
@@ -16,13 +16,12 @@
       {
         "reference" : "@(submissionpack_reference)",
         "version" : "@(submissionpack_submissionpackversion,split,.,0)",
-        "file_name" : "@(file_name)",
-        "ingestion_id" : "@(ingestion_id)",
+        "data_file_name" : "@(data_file_name)",
         "unique_id" : "@(unique_id)",
-        "load_time" : "@(load_time)"
+        "loadtime_timestamp" : "@(loadtime_timestamp)"
       }
     ],
-    "submission_exclude_columns" :"ccp_name,ingestion_id",
+    "submission_exclude_columns" :"ccp_name,ingestion_id, data_file_name, loadtime_timestamp",
     "submission_tables_partitions" : "ccp_lei,reference,version"
   },
   "submissions": [
@@ -45,7 +44,7 @@
         "boeccp:UncommittedSecuredLiquidityProviderFlag,uncommitted_secured_liquidityprovider_flag",
         "boeccp:UncommittedUnsecuredLiquidityProviderFlag,uncommitted_unsecured_liquidityprovider_flag"
       ],
-      "table": "ti_lq_ccpmemberentities_1",
+      "table": "ti_cr_ccpmemberentities_1",
       "columns_to_cast": [
       ]
     },
@@ -68,7 +67,7 @@
         "boeccp:ProfitandLossDate,date",
         "boeccp:ProfitandLossScenarioAmount,decimal"
       ],
-      "table": "ti_lq_clearingmembersaccounts_1"
+      "table": "ti_cr_clearingmembersaccounts_1"
     },
     {
       "tag": "boeccp:CollateralReceived",
@@ -88,7 +87,7 @@
         "boeccp:ScenarioID,scenario_id",
         "boeccp:CollateralStressedScenarioValue,collateral_stressed_scenario_value"
       ],
-      "table": "ti_lq_collateralreceived_1",
+      "table": "ti_cr_collateralreceived_1",
       "columns_to_cast": [
         "boeccp:CollateralCoverValue,decimal",
         "boeccp:CollateralFirstUsableDate,date",
@@ -122,7 +121,7 @@
         "boeccp:ScenarioID,scenario_id",
         "boeccp:CollateralStressedScenarioValue,collateral_stressed_scenario_value"
       ],
-      "table": "ti_lq_reverserepoinvestments_1",
+      "table": "ti_cr_reverserepoinvestments_1",
       "columns_to_cast": [
         "boeccp:CashAmountLeg1,decimal",
         "boeccp:CashAmountLeg2,decimal",

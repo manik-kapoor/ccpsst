@@ -3,7 +3,7 @@ class ErrorMessage(object):
     ZIP_FILE_IS_CORRUPT = 'The ZIP file is ingested is corrupt'
     MISSING_FILE = 'The zip file is missing the XML or the Manifest file'
     INVALID_XML = 'The validation of the XML schema against the XSD has failed.'
-    XSD_VALIDATION_FAILURE_LINE1 = "The schema validation for the CCPSST submission failed."
+    XSD_VALIDATION_FAILURE_LINE1 = "The CCPSST submission schema validation failed for the following dataset: "
     XSD_VALIDATION_FAILURE_LINE2 = "Please find attached the errors generated from the validation of xml file : "
     XSD_VALIDATION_FAILURE_LINE3 = "Note: For the better view of attached error log, please open the attachment in  Notepad++."
     BEEDS_ZIP_FILE_FAILURE = "BEEDS distribution file : "

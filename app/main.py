@@ -47,7 +47,7 @@ def run(hive_context, arguments):
     log.info(ZoneHeaders.RAW_ZONE)
     send = is_email_valid([arguments.sender_email, arguments.recipient_email])
 
-    xml_file_name, xml_hdfs_path, manifest_file_contents, manifest_hdfs_path = raw_zone.run(
+    xml_file_name, ccp_from_filename_dict, xml_hdfs_path, manifest_file_contents, manifest_hdfs_path = raw_zone.run(
         hc=hive_context,
         environment=arguments.environment,
         ingestion_id=arguments.ingestion_id,
@@ -60,15 +60,10 @@ def run(hive_context, arguments):
 
     log.info(ZoneHeaders.STRUCTURED_ZONE)
 
-    ccp_from_filename_dict = extract_ccp_identity_from_filename(xml_file_name)
     if ccp_from_filename_dict['DATASET_NAME'] == LQ_DATASET_NAME:
         config = json.loads(open_file(package_path=root, file_path=lq_xml_config_path).read())
     elif ccp_from_filename_dict['DATASET_NAME'] == CR_DATASET_NAME:
         config = json.loads(open_file(package_path=root, file_path=cr_xml_config_path).read())
-    else:
-        exit_with_notification(xml_file_name + MSG.DATASET_NAME_INVALID, arguments.sender_email,
-                               arguments.recipient_email,
-                               xml_file_name, send)
 
     structured_zone.etl(
         hc=hive_context,
