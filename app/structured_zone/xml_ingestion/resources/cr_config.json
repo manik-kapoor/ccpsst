@@ -399,6 +399,30 @@
     },
 
 	{
+      "tag": "boeccp:AccountPositionEmissions",
+      "columns_to_rename": [
+        "boeccp:AccountID,account_id",
+        "boeccp:ISOCurrency,iso_currency",
+        "boeccp:ProductClass,product_class",
+        "boeccp:TransactionType,transaction_type",
+        "boeccp:SubProduct,sub_product",
+		"boeccp:DeliveryType,delivery_type",
+        "boeccp:MaturityBucket,maturity_bucket",
+		"boeccp:ValueType,value_type",
+		"boeccp:Value,value",
+		"boeccp:DailyAverage,daily_average",
+		"boeccp:MPORDays,mpor_days"
+      ],
+      "table": "ti_cr_account_position_emissions_1",
+      "columns_to_cast": [
+        "boeccp:Value,decimal",
+		"boeccp:DailyAverage,decimal",
+		"boeccp:MPORDays,decimal"
+      ]
+    },
+
+
+	{
       "tag": "boeccp:AccountPositionFreight",
       "columns_to_rename": [
         "boeccp:AccountID,account_id",
