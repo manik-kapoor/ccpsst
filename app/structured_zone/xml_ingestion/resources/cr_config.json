@@ -156,12 +156,12 @@
 	 {
       "tag": "boeccp:MarginRequirements",
       "columns_to_rename": [
-        "boeccp:AccountID","account_id",
-		"boeccp:MarginType","margin_type",
-		"boeccp:AdditionalMarginOrOtherType","additional_margin_or_other_type",
-		"boeccp:RequirementISOCurrency", "requirement_iso_currency",
-		"boeccp:RequirementAmount", "requirement_amount",
-		"boeccp:CrossDefaultFundOffset", "cross_default_fund_offset"
+        "boeccp:AccountID,account_id",
+		"boeccp:MarginType,margin_type",
+		"boeccp:AdditionalMarginOrOtherType,additional_margin_or_other_type",
+		"boeccp:RequirementISOCurrency, requirement_iso_currency",
+		"boeccp:RequirementAmount, requirement_amount",
+		"boeccp:CrossDefaultFundOffset, cross_default_fund_offset"
 	],
       "table": "ti_cr_margin_requirements_1",
       "columns_to_cast": [
