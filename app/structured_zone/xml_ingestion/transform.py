@@ -45,8 +45,6 @@ def transform_reporting_header(hc, df, config, input_file_name, manifest_file_co
                 df = add_column_to_dataframe(df, TBL.FILE_NAME, input_file_name)
             elif key == TBL.LOAD_TIME:
                 df = add_time_column_to_dataframe(df, TBL.LOAD_TIME, timestamp_type=True)
-            elif key == TBL.INGESTION_ID:
-                df = add_column_to_dataframe(df, TBL.INGESTION_ID, ingestion_id)
             elif key != TBL.UNIQUE_ID:
                 value = replace_values(value, values_dict)
                 df = add_column_to_dataframe(df, key, value.replace(SPACE, BLANK_STRING))

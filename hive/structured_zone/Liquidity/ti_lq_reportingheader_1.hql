@@ -5,12 +5,11 @@ ccp_lei	                string         comment 'LEI ID of CCP',
 ccp_name	        	string         comment 'LEI Name  of CCP',
 reporting_period_start	date           comment 'Stress test period Start date',
 reporting_period_end	date           comment 'Stress test period End date',
-file_name	        	string         comment "XML file name created in HUB",
-load_time	        	timestamp      comment "Execution time in HUB",
+data_file_name	        	string         comment "XML file name created in HUB",
+load_timestamp	        	timestamp      comment "Execution time in HUB",
 unique_id	        	string         comment "Unique ID generated for each row in HUB",
 reference	        	string         comment "From BEEDS manifest file- for unique idenfication of submission",
-version	                int            comment "From BEEDS manifest file tag name is submissionpackversion- for unique idenfication of submission-for each resubmission the version number incremented by 1",
-ingestion_id			string		   comment "The workflow ingestion_id ID generated for each ingestion"
+version	                int            comment "From BEEDS manifest file tag name is submissionpackversion- for unique idenfication of submission-for each resubmission the version number incremented by 1"
 )
 stored as orc
 TBLPROPERTIES (

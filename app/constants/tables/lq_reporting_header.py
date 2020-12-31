@@ -8,4 +8,3 @@ class LqReportingHeaderTable(object):
     UNIQUE_ID = 'unique_id'
     REFERENCE = 'reference'
     VERSION = 'version'
-    INGESTION_ID = 'ingestion_id'
