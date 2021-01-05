@@ -1,10 +1,8 @@
-import json
 import logging
 import os
 import sys
 from datetime import datetime
 
-from app.common.constants.constants import LQ_DATASET_NAME, CR_DATASET_NAME
 from app.common.constants.date_formats import DATE_FILENAME_FORMAT
 from app.common.constants.logging_constants import ZoneHeaders
 from app.common.data_access import utils_hdfs as  hdfs
@@ -45,7 +43,7 @@ def run(hive_context, arguments):
     log.info(ZoneHeaders.RAW_ZONE)
     send = is_email_valid([arguments.sender_email, arguments.recipient_email])
 
-    xml_file_name, ccp_from_filename_dict, xml_hdfs_path, manifest_file_contents, manifest_hdfs_path = raw_zone.run(
+    xml_file_name, config, xml_hdfs_path, manifest_file_contents, manifest_hdfs_path = raw_zone.run(
         hc=hive_context,
         environment=arguments.environment,
         ingestion_id=arguments.ingestion_id,
@@ -57,11 +55,6 @@ def run(hive_context, arguments):
         send=send)
 
     log.info(ZoneHeaders.STRUCTURED_ZONE)
-
-    if ccp_from_filename_dict['DATASET_NAME'] == LQ_DATASET_NAME:
-        config = json.loads(open_file(package_path=root, file_path=lq_xml_config_path).read())
-    elif ccp_from_filename_dict['DATASET_NAME'] == CR_DATASET_NAME:
-        config = json.loads(open_file(package_path=root, file_path=cr_xml_config_path).read())
 
     structured_zone.etl(
         hc=hive_context,
@@ -124,12 +117,9 @@ def run(hive_context, arguments):
 
 
 if __name__ == '__main__':
-    from app.common import root
-    from app.common.data_access.fs import open_file
     from app.arguments import get_options
     from app.raw_zone import worker as raw_zone
     from app.structured_zone.xml_ingestion import worker as structured_zone
-    from app.structured_zone import lq_xml_config_path, cr_xml_config_path
     from app.refined_zone import pipeline as refined_zone
     from app.consume_zone import pipeline as consume_zone
     from app import CCP_SST
