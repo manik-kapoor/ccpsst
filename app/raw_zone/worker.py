@@ -51,7 +51,7 @@ def run(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, xml_
 
     Return parameters:
     :param xml_file_name           : Name of the submission file
-    :param ccp_from_filename_dict      : Dictionary containing values, which uniquely identifies a CCP submission
+    :param config                  : Config dictionary, containing the Json config for a submission (Credit/Liquidity)
     :param xml_hdfs_absolute_path      : HDFS path to the submission file
     :param manifest_file_contents      : Contents of the manifest file
     :param manifest_hdfs_absolute_path : HDFS path to the manifest file
@@ -102,18 +102,15 @@ def run(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, xml_
     if ccp_from_filename_dict['DATASET_NAME'] == LQ_DATASET_NAME:
         dataset_name = EMAIL_LQ_DATASET_NAME
         xsd_contents = open_file(package_path=root, file_path=xsd_liquidity_path).read()
+        config = json.loads(open_file(package_path=root, file_path=lq_xml_config_path).read())
     elif ccp_from_filename_dict['DATASET_NAME'] == CR_DATASET_NAME:
         dataset_name = EMAIL_CR_DATASET_NAME
         xsd_contents = open_file(package_path=root, file_path=xsd_credit_path).read()
+        config = json.loads(open_file(package_path=root, file_path=cr_xml_config_path).read())
     else:
         exit_with_notification(xml_file_name + MSG.DATASET_NAME_INVALID, sender,
                                recipient,
                                xml_file_name, send)
-
-    if ccp_from_filename_dict['DATASET_NAME'] == LQ_DATASET_NAME:
-        config = json.loads(open_file(package_path=root, file_path=lq_xml_config_path).read())
-    elif ccp_from_filename_dict['DATASET_NAME'] == CR_DATASET_NAME:
-        config = json.loads(open_file(package_path=root, file_path=cr_xml_config_path).read())
 
     xsd = get_xsd_object_from_xsd_contents(xsd_contents)
 

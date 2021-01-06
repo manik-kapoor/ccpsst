@@ -31,7 +31,15 @@ Once the files are available on HDFS, a Post-Ingestion workflow will be triggere
 - Validates the XML schema
 - Write any success/failure entry on the Master Ingestion Log
 
-Once finished, the application will return the XML hdfs path, the manifest file contents and the xml name to be used as input for the structured, refined and consume zone applications.
+Once finished, the application will return:
+
+- the XML file name
+- the config dictionary for a particular dataset type (Liquidity/Credit)
+- XML hdfs path
+- the manifest file contents and 
+- the manifest hdfs path
+
+all these to be used as input for the structured, refined and consume zone applications.
 
 ### Pre-Ingestion Script Usage
 
