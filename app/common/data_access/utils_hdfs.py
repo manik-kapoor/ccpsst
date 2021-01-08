@@ -79,6 +79,9 @@ def execute_hdfs_command(arguments):
     :return:
     """
     process = subprocess.Popen(args=arguments, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    with process.stdout:
+        for line in iter(pipe.readline, b''):
+        class_logger.info('got line from subprocess: %r', line)
     return True if process.wait() == 0 else False
 
 
