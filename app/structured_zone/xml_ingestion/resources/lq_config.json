@@ -16,9 +16,7 @@
       {
         "reference" : "@(submissionpack_reference)",
         "version" : "@(submissionpack_submissionpackversion,split,.,0)",
-        "data_file_name" : "@(data_file_name)",
-        "unique_id" : "@(unique_id)",
-        "load_timestamp" : "@(load_timestamp)"
+        "unique_id" : "@(unique_id)"
       }
     ],
     "submission_exclude_columns" :"ccp_name,ingestion_id",

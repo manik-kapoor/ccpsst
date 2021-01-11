@@ -13,8 +13,6 @@ settlement_date						date
 ,market_value_of_noncashleg			decimal(38,2)
 ,scenario_id						int
 ,value_of_noncashleg_under_scenario	decimal(38,2)
-,file_name							string    comment "XML file name created in HUB"
-,load_time							timestamp comment "Execution time in HUB"
 ,unique_id							string    comment "Unique ID generated for each row in HUB"
 ,reporting_period_start						  date 	  comment "this is from reportingheader table - format YYYY-MM-DD"
 ,reporting_period_end				date 	  comment "this is from reportingheader table - format YYYY-MM-DD" 
