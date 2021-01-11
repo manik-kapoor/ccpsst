@@ -1,17 +1,17 @@
 import json
-import logging
+
 from app.common import root
+from app.common.constants.constants import *
 from app.common.data_access.fs import open_file
 from app.common.data_access.utils_hive import *
 from app.common.utils.column_parser import replace_values
-from app.common.constants.constants import *
-from app.constants.operators import *
+from app.common.utils.utils_spark import rename_columns, reorder_columns_according_to_table, cast_columns, \
+    add_column_to_dataframe, add_hashed_column_to_dataframe, add_time_column_to_dataframe
 from app.common.utils.xml_utilities.general_functions import get_element_tree_from_xml_contents
+from app.constants.operators import *
 from app.constants.tables.lq_reporting_header import LqReportingHeaderTable as TBL
 from app.structured_zone import complete_manifest_config_path
 from app.structured_zone.manifest.manifest_parser import extract_values_from_xml_as_dict
-from app.common.utils.utils_spark import rename_columns, reorder_columns_according_to_table, cast_columns, \
-    add_column_to_dataframe, add_hashed_column_to_dataframe, add_time_column_to_dataframe
 
 log = logging.getLogger('Execution')
 
@@ -24,6 +24,20 @@ def transform_reporting_header(hc, df, config, input_file_name, manifest_file_co
         - Casts columns to the correct data types
         - Add extra columns
         - Reorder the dataframe according to the corresponding Hive table
+
+        Input Parameters:
+            :param hc                      : Hive context
+            :param df                      : intermediary Reporting Header dataframe
+            :param config                  : Submission file configurations from the Json config file
+            :param input_file_name         : Name of the submission file (xml)
+            :param manifest_file_content   : Contents of the manifest file
+            :param columns_to_add          : Columns to be added to the intermediary reporting header dataframe
+            :param database                : Database name (dev/uat/live)
+            :param table                   : Name of the reporting header table, i.e ti_cr_reportingheader_1/ti_lq_reportingheader_1
+            :param ingestion_id            : Workflow id, propogated from bedrock for the current job
+
+        Return Parameters:
+            :param df                      : Final Reporting Header dataframe, which is fit to be written to the reporting header table
     """
     log.info('Transforming header dataframe')
     header = config['reporting_header']
@@ -45,8 +59,6 @@ def transform_reporting_header(hc, df, config, input_file_name, manifest_file_co
                 df = add_column_to_dataframe(df, TBL.FILE_NAME, input_file_name)
             elif key == TBL.LOAD_TIME:
                 df = add_time_column_to_dataframe(df, TBL.LOAD_TIME, timestamp_type=True)
-            elif key == TBL.INGESTION_ID:
-                df = add_column_to_dataframe(df, TBL.INGESTION_ID, ingestion_id)
             elif key != TBL.UNIQUE_ID:
                 value = replace_values(value, values_dict)
                 df = add_column_to_dataframe(df, key, value.replace(SPACE, BLANK_STRING))
@@ -62,10 +74,25 @@ def transform_reporting_header(hc, df, config, input_file_name, manifest_file_co
 
 def transform_submission(hc, df, header, submission, columns_to_add, submission_exclude_columns, database):
     """
-    Transforms the reporting header dataframe:
+    Transforms the submission table dataframe:
        - Renames all the columns
        - Casts columns to the correct data types
        - Joins the dataframe with the reporting header
+
+        Input Parameters:
+            :param hc                      : Hive context
+            :param df                      : Intermediary submission table dataframe
+            :param header                  : Final Reporting Header dataframe
+            :param submission              : submission value from the Json config file
+            :param columns_to_add          : Columns to be added to the intermediary submission table dataframe
+            :param database                : Database name (dev/uat/live)
+            :param submission_exclude_columns : Columns which needs to be removed after joining with the Reporting Header dataframe
+
+        Return Parameters:
+            :param df                      : Final submission table dataframe, which is fit to be written to the submission table
+
+
+
     """
     submission_table = submission['table']
     log.info('Beginning transformation for table ' + submission_table)

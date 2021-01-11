@@ -4,27 +4,26 @@ import os
 import re
 from datetime import datetime
 
-from app.common.utils.util_functions import get_file_name_without_extension
+from app.common import root
+from app.common.constants.constants import LQ_DATASET_NAME, CR_DATASET_NAME, EMAIL_LQ_DATASET_NAME, \
+    EMAIL_CR_DATASET_NAME
+from app.common.constants.regex_constants import XML_FILE_NAME_REGEX, XSD_WARNING_PATTERN_REGEX
+from app.common.data_access import utils_hdfs as hdfs
+from app.common.data_access.fs import open_file
+from app.common.utils import master_ingestion_log as mil
+from app.common.utils.error_handler import exit_with_notification
+from app.common.utils.master_ingestion_log import MilStageMessage, MilStageName, MilStageStatus
+from app.common.utils.master_ingestion_log_utils import generate_mil_fxd_fields_manifest
+from app.common.utils.util_functions import get_file_name_without_extension, extract_ccp_identity_from_filename
+from app.common.utils.util_functions import write_data_to_text_file
 from app.common.utils.xml_utilities.general_functions import get_xml_object_from_raw_input, \
     get_xsd_object_from_xsd_contents, get_element_tree_from_xml_contents
 from app.common.utils.xml_utilities.validation_functions import is_xml_valid_against_xsd, get_xsd_error_log
-
-from app.common.utils import master_ingestion_log as mil
-from app.common import root
-from app.common.data_access import utils_hdfs as hdfs
-from app.common.data_access.fs import open_file
-from app.common.utils.master_ingestion_log import MilStageMessage, MilStageName, MilStageStatus
-
-from app.common.utils.error_handler import exit_with_notification
-from app.common.utils.master_ingestion_log_utils import generate_mil_fxd_fields_manifest
-from app.common.utils.util_functions import write_data_to_text_file
-
-from app.common.constants.regex_constants import XML_FILE_NAME_REGEX, XSD_WARNING_PATTERN_REGEX
-from app.raw_zone import xsd_liquidity_path
+from app.raw_zone import xsd_liquidity_path, xsd_credit_path
 from app.raw_zone.constants.error_message import ErrorMessage as MSG
+from app.structured_zone import lq_xml_config_path, cr_xml_config_path
 from app.structured_zone.manifest import manifest_config_path
 from app.structured_zone.manifest.manifest_parser import extract_values_from_xml_as_dict
-
 
 log = logging.getLogger('Execution')
 
@@ -39,7 +38,7 @@ def run(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, xml_
     should be inserted.
 
     The function will return values used as input for the structured zone
-
+    Input parameters:
     :param hc: HiveContext
     :param environment: Environment
     :param ingestion_id: Ingestion id from Bedrock
@@ -49,6 +48,14 @@ def run(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, xml_
     :param sender: Sender email address
     :param recipient: Recipient email address
     :param send: Flag to decide whether the connection to the email
+
+    Return parameters:
+    :param xml_file_name           : Name of the submission file
+    :param config                  : Config dictionary, containing the Json config for a submission (Credit/Liquidity)
+    :param xml_hdfs_absolute_path      : HDFS path to the submission file
+    :param manifest_file_contents      : Contents of the manifest file
+    :param manifest_hdfs_absolute_path : HDFS path to the manifest file
+
     """
     manifest_file_name = get_file_name_without_extension(input_file_name) + '.manifest'
     manifest_hdfs_absolute_path = os.path.join(manifest_hdfs_path, manifest_file_name)
@@ -82,7 +89,7 @@ def run(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, xml_
     log.info('Reading the XML File: ' + xml_hdfs_absolute_path)
     xml_file_contents = hdfs.get_hdfs_file_contents(input_file=xml_hdfs_absolute_path)
     xml_object = get_xml_object_from_raw_input(xml_file_contents)
-    xsd_contents = open_file(package_path=root, file_path=xsd_liquidity_path).read()
+
     log.info('Removing zip file name from XML name')
     xml_file_name = re.search(XML_FILE_NAME_REGEX, xml_name).group()
     static_fields_dict = generate_mil_fxd_fields_manifest(ingestion_id, manifest_values, manifest_file_name,
@@ -91,13 +98,27 @@ def run(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, xml_
     mil.load_ingestion_log_record(MilStageName.INITIATION, MilStageMessage.INITIATION_SUCCESS, datetime.now(),
                                   MilStageStatus.SUCCESS)
 
+    ccp_from_filename_dict = extract_ccp_identity_from_filename(xml_file_name)
+    if ccp_from_filename_dict['DATASET_NAME'] == LQ_DATASET_NAME:
+        dataset_name = EMAIL_LQ_DATASET_NAME
+        xsd_contents = open_file(package_path=root, file_path=xsd_liquidity_path).read()
+        config = json.loads(open_file(package_path=root, file_path=lq_xml_config_path).read())
+    elif ccp_from_filename_dict['DATASET_NAME'] == CR_DATASET_NAME:
+        dataset_name = EMAIL_CR_DATASET_NAME
+        xsd_contents = open_file(package_path=root, file_path=xsd_credit_path).read()
+        config = json.loads(open_file(package_path=root, file_path=cr_xml_config_path).read())
+    else:
+        exit_with_notification(xml_file_name + MSG.DATASET_NAME_INVALID, sender,
+                               recipient,
+                               xml_file_name, send)
+
     xsd = get_xsd_object_from_xsd_contents(xsd_contents)
 
     if is_xml_valid_against_xsd(xsd, xml_object):
         log.info('The XML file is valid')
         mil.load_ingestion_log_record(MilStageName.VALIDATION, MilStageMessage.VALIDATION_SUCCESS, datetime.now(),
                                       MilStageStatus.SUCCESS)
-        return xml_file_name, xml_hdfs_absolute_path, manifest_file_contents, manifest_hdfs_absolute_path
+        return xml_file_name, config, xml_hdfs_absolute_path, manifest_file_contents, manifest_hdfs_absolute_path
 
     else:
         error_log_file = write_data_to_text_file(
@@ -105,13 +126,13 @@ def run(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, xml_
             xml_file_name + '.txt')
         mil.load_ingestion_log_record(MilStageName.VALIDATION, MilStageMessage.VALIDATION_FAILURE, datetime.now(),
                                       MilStageStatus.FAILURE)
-        email_subject = "[{env}] - ".format(env=environment) + MSG.XSD_VALIDATION
+        email_subject = "[{env}] - [{dname}] - ".format(env=environment, dname=dataset_name) + MSG.XSD_VALIDATION
         email_body = '''
-        {XSD_VALIDATION_FAILURE_LINE1}
+        {XSD_VALIDATION_FAILURE_LINE1}{dataset_name}
         {BEEDS_ZIP_FILE_FAILURE}{input_file_name}
         {XSD_VALIDATION_FAILURE_LINE2}{xml_file_name}
         {XSD_VALIDATION_FAILURE_LINE3}
-        '''.format(XSD_VALIDATION_FAILURE_LINE1=MSG.XSD_VALIDATION_FAILURE_LINE1,
+        '''.format(XSD_VALIDATION_FAILURE_LINE1=MSG.XSD_VALIDATION_FAILURE_LINE1, dataset_name=dataset_name,
                    BEEDS_ZIP_FILE_FAILURE=MSG.BEEDS_ZIP_FILE_FAILURE, input_file_name=input_file_name,
                    XSD_VALIDATION_FAILURE_LINE2=MSG.XSD_VALIDATION_FAILURE_LINE2, xml_file_name=xml_file_name,
                    XSD_VALIDATION_FAILURE_LINE3=MSG.XSD_VALIDATION_FAILURE_LINE3)

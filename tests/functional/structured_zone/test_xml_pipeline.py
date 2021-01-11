@@ -54,7 +54,7 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
              datetime.strptime('1957-08-13', '%Y-%m-%d'),
              'CMECE_B111111111111A111111_CCPSSTL_2020-02-01T000000_BTL3254981_V1.xml',
              datetime.now(),
-             '12345', 'BTL3254981', 2, 'exec_id')
+             '12345', 'BTL3254981', 2)
         ]
 
         fields = [
@@ -66,8 +66,7 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
             StructField(H_TBL.LOAD_TIME, TimestampType()),
             StructField(H_TBL.UNIQUE_ID, StringType()),
             StructField(H_TBL.REFERENCE, StringType()),
-            StructField(H_TBL.VERSION, IntegerType()),
-            StructField(H_TBL.INGESTION_ID, StringType())
+            StructField(H_TBL.VERSION, IntegerType())
         ]
 
         schema = StructType(fields)
@@ -146,8 +145,7 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
             H_TBL.LOAD_TIME,
             H_TBL.UNIQUE_ID,
             H_TBL.REFERENCE,
-            H_TBL.VERSION,
-            H_TBL.INGESTION_ID)
+            H_TBL.VERSION)
 
         hws.executeUpdate(statement)
 

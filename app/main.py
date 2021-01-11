@@ -1,15 +1,14 @@
-import json
 import logging
-import sys
 import os
+import sys
 from datetime import datetime
 
 from app.common.constants.date_formats import DATE_FILENAME_FORMAT
 from app.common.constants.logging_constants import ZoneHeaders
 from app.common.data_access import utils_hdfs as  hdfs
+from app.common.utils.app_logger import initialize_logging
 from app.common.utils.context import initialize_hive_warehouse_session
 from app.common.utils.util_functions import is_email_valid
-from app.common.utils.app_logger import initialize_logging
 
 
 def describe_environments(args):
@@ -44,7 +43,7 @@ def run(hive_context, arguments):
     log.info(ZoneHeaders.RAW_ZONE)
     send = is_email_valid([arguments.sender_email, arguments.recipient_email])
 
-    xml_file_name, xml_hdfs_path, manifest_file_contents, manifest_hdfs_path = raw_zone.run(
+    xml_file_name, config, xml_hdfs_path, manifest_file_contents, manifest_hdfs_path = raw_zone.run(
         hc=hive_context,
         environment=arguments.environment,
         ingestion_id=arguments.ingestion_id,
@@ -60,7 +59,7 @@ def run(hive_context, arguments):
     structured_zone.etl(
         hc=hive_context,
         xml_path=xml_hdfs_path,
-        config=json.loads(open_file(package_path=root, file_path=xml_config_path).read()),
+        config=config,
         input_file_name=xml_file_name,
         manifest_file_contents=manifest_file_contents,
         database=arguments.sz_database,
@@ -118,12 +117,9 @@ def run(hive_context, arguments):
 
 
 if __name__ == '__main__':
-    from app.common import root
-    from app.common.data_access.fs import open_file
     from app.arguments import get_options
     from app.raw_zone import worker as raw_zone
     from app.structured_zone.xml_ingestion import worker as structured_zone
-    from app.structured_zone import xml_config_path
     from app.refined_zone import pipeline as refined_zone
     from app.consume_zone import pipeline as consume_zone
     from app import CCP_SST
@@ -132,7 +128,7 @@ if __name__ == '__main__':
     args = get_options(args=sys.argv)
     start_time = datetime.now().strftime(DATE_FILENAME_FORMAT) + '.log'
     initialize_logging(args.app_name, args.local_log_path, log_filename=start_time, log_level=logging.INFO)
-    log  = logging.getLogger('Execution')
+    log = logging.getLogger('Execution')
     describe_environments(args=args)
     hc = initialize_hive_warehouse_session(args)
     sc = hc.session().sparkContext
