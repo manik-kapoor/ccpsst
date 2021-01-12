@@ -125,15 +125,15 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
         manifest_file_contents = get_file_contents(input_file_path)
 
         etl(hws, submissions, load_json_file_as_dict(config),
-            'CMECE_B111111111111A111111_CCPSSTL_2020-02-01T000000_BTL3254981_V1.xml',
+            'SPV_90_2020-09-14_11-56-27_CMECE_213800DNG4MAWN176L79_CCPSSTC_2020-14-11T154100_CCPSST0001_V1.xml',
             manifest_file_contents, database, ref_database, party_table, '', '', False)
 
         expected_header_data = [
-            ('F0000000000000000000', 'String', datetime.strptime('1957-08-13', '%Y-%m-%d'),
-             datetime.strptime('1957-08-13', '%Y-%m-%d'),
-             'CMECE_B111111111111A111111_CCPSSTL_2020-02-01T000000_BTL3254981_V1.xml',
+            ('213800DNG4MAWN176L79', 'String', datetime.strptime('2019-04-01', '%Y-%m-%d'),
+             datetime.strptime('2019-04-05', '%Y-%m-%d'),
+             'SPV_90_2020-09-14_11-56-27_CMECE_213800DNG4MAWN176L79_CCPSSTC_2020-14-11T154100_CCPSST0001_V1.xml',
              datetime.now(),
-             '12345', 'BTL3254981', 2)
+             '12345', 'CCPSST0001', 1)
         ]
 
         fields = [
