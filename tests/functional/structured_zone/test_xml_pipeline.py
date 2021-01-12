@@ -212,8 +212,7 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
                     %s TIMESTAMP,
                     %s STRING, 
                     %s STRING, 
-                    %s INT,
-                    %s STRING
+                    %s INT
                     ) stored as orc
                     """ % (
             database, reporting_header_table,
