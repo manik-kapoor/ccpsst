@@ -13,7 +13,6 @@ CREATE TABLE IF NOT EXISTS  ti_cr_power_of_assessment_1(
 ,reporting_period_start                                    date           COMMENT "From reportingheader format YYYY-MM-DD"
 ,reporting_period_end                                      date           COMMENT "From reportingheader format YYYY-MM-DD"
 ,edm_ccp_name                                       string )
-,edm_ccp_name
 PARTITIONED BY (
 ccp_lei                                                  string         COMMENT "From reportingheader "
 ,reference                                                string         COMMENT "From BEEDS manifest file - for unique idenfication of submission"
