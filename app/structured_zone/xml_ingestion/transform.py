@@ -16,8 +16,7 @@ from app.structured_zone.manifest.manifest_parser import extract_values_from_xml
 log = logging.getLogger('Execution')
 
 
-def transform_reporting_header(hc, df, config, input_file_name, manifest_file_content, columns_to_add, database, table,
-                               ingestion_id):
+def transform_reporting_header(hc, df, config, input_file_name, manifest_file_content, columns_to_add, database, table):
     """
     Transforms the reporting header dataframe:
         - Renames all the columns
@@ -34,7 +33,6 @@ def transform_reporting_header(hc, df, config, input_file_name, manifest_file_co
             :param columns_to_add          : Columns to be added to the intermediary reporting header dataframe
             :param database                : Database name (dev/uat/live)
             :param table                   : Name of the reporting header table, i.e ti_cr_reportingheader_1/ti_lq_reportingheader_1
-            :param ingestion_id            : Workflow id, propogated from bedrock for the current job
 
         Return Parameters:
             :param df                      : Final Reporting Header dataframe, which is fit to be written to the reporting header table

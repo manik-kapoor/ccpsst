@@ -63,7 +63,6 @@ def run(hive_context, arguments):
         input_file_name=xml_file_name,
         manifest_file_contents=manifest_file_contents,
         database=arguments.sz_database,
-        ingestion_id=arguments.ingestion_id,
         ref_database=arguments.mosr_database,
         party=arguments.party_table,
         sender_email=arguments.sender_email,

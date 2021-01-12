@@ -37,7 +37,7 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
         file_path = os.path.join(os.path.dirname(__file__), resource)
         return file_path
 
-    def test_xml_pipeline(self):
+    def test_xml_pipeline_lq(self):
         config = self.get_file_from_resources('test_xml_config.json')
         #submissions = 'file://' + self.get_file_from_resources('new_submission_data.xml')
         submissions = os.path.join('new_submission_data.xml')
@@ -47,7 +47,7 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
 
         etl(hws, submissions, load_json_file_as_dict(config),
             'CMECE_B111111111111A111111_CCPSSTL_2020-02-01T000000_BTL3254981_V1.xml',
-            manifest_file_contents, database, 'exec_id', ref_database, party_table, '', '', False)
+            manifest_file_contents, database, ref_database, party_table, '', '', False)
 
         expected_header_data = [
             ('F0000000000000000000', 'String', datetime.strptime('1957-08-13', '%Y-%m-%d'),
@@ -114,6 +114,86 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
         df = exclude_columns(df, exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME]).collect()
 
         self.assertListEqual(expected, df)
+
+
+    def test_xml_pipeline_cr(self):
+        config = self.get_file_from_resources('test_xml_config_cr.json')
+        #submissions = 'file://' + self.get_file_from_resources('new_submission_data.xml')
+        submissions = os.path.join('new_submission_data_cr.xml')
+        input_file_path = os.path.join(my_path, 'resources/test_file_cr.manifest')
+
+        manifest_file_contents = get_file_contents(input_file_path)
+
+        etl(hws, submissions, load_json_file_as_dict(config),
+            'CMECE_B111111111111A111111_CCPSSTL_2020-02-01T000000_BTL3254981_V1.xml',
+            manifest_file_contents, database, ref_database, party_table, '', '', False)
+
+        expected_header_data = [
+            ('F0000000000000000000', 'String', datetime.strptime('1957-08-13', '%Y-%m-%d'),
+             datetime.strptime('1957-08-13', '%Y-%m-%d'),
+             'CMECE_B111111111111A111111_CCPSSTL_2020-02-01T000000_BTL3254981_V1.xml',
+             datetime.now(),
+             '12345', 'BTL3254981', 2)
+        ]
+
+        fields = [
+            StructField(H_TBL.CCP_LEI, StringType()),
+            StructField(H_TBL.CCP_NAME, StringType()),
+            StructField(H_TBL.REPORTING_PERIOD_START, DateType()),
+            StructField(H_TBL.REPORTING_PERIOD_END, DateType()),
+            StructField(H_TBL.FILE_NAME, StringType()),
+            StructField(H_TBL.LOAD_TIME, TimestampType()),
+            StructField(H_TBL.UNIQUE_ID, StringType()),
+            StructField(H_TBL.REFERENCE, StringType()),
+            StructField(H_TBL.VERSION, IntegerType())
+        ]
+
+        schema = StructType(fields)
+
+        expected = session.createDataFrame(expected_header_data, schema)
+        expected = exclude_columns(expected, exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME]).collect()
+
+        df = hws.table(get_table_name(database, reporting_header_table))
+        df = exclude_columns(df, exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME]).collect()
+
+        self.assertListEqual(expected, df)
+
+        data = [
+            ('F0000000000000000000', 'AAA', 'String', Decimal(0),
+             'CMECE_B111111111111A111111_CCPSSTL_2020-02-01T000000_BTL3254981_V1.xml',
+             datetime.now(), '1234', datetime.strptime('1957-08-13', '%Y-%m-%d'),
+             datetime.strptime('1957-08-13', '%Y-%m-%d'),
+             'F0000000000000000000', 'BTL3254981', 2),
+            ('F0000000000000000001', 'AAA', 'String', Decimal(0),
+             'CMECE_B111111111111A111111_CCPSSTL_2020-02-01T000000_BTL3254981_V1.xml',
+             datetime.now(), '1234',
+             datetime.strptime('1957-08-13', '%Y-%m-%d'), datetime.strptime('1957-08-13', '%Y-%m-%d'),
+             'F0000000000000000000', 'BTL3254981', 2)
+        ]
+
+        fields = [
+            StructField(D_TBL.CLEARING_MEMBER_LEI, StringType()),
+            StructField(D_TBL.ISO_CURRENCY, StringType()),
+            StructField(D_TBL.DEFAULTFUND, StringType()),
+            StructField(D_TBL.DEFAULTFUND_CONTRIBUTION_VALUE, DecimalType(38, 2)),
+            StructField(D_TBL.FILE_NAME, StringType()),
+            StructField(D_TBL.LOAD_TIME, TimestampType()),
+            StructField(D_TBL.UNIQUE_ID, StringType()),
+            StructField(D_TBL.REPORTING_PERIOD_START, DateType()),
+            StructField(D_TBL.REPORTING_PERIOD_END, DateType()),
+            StructField(D_TBL.CCP_LEI, StringType()),
+            StructField(D_TBL.REFERENCE, StringType()),
+            StructField(D_TBL.VERSION, IntegerType())
+        ]
+
+        schema = StructType(fields)
+        expected = session.createDataFrame(data, schema)
+        expected = exclude_columns(expected, exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME]).collect()
+        df = hws.table(get_table_name(database, defaultfund_table))
+        df = exclude_columns(df, exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME]).collect()
+
+        self.assertListEqual(expected, df)
+
 
     def setUp(self):
         hws.executeUpdate("set hive.exec.dynamic.partition = true")
