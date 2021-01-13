@@ -1,17 +1,17 @@
 import re
 
 from app.common.constants.regex_constants import TABLE_NAME_REGEX
-from app.refined_zone.etl.cash_payments_receipts import CashPaymentsReceipts
-from app.refined_zone.etl.ccp_member_entities import CCPMemberEntities
-from app.refined_zone.etl.clearing_members_accounts import ClearingMembersAccounts
-from app.refined_zone.etl.collateral_received import CollateralReceived
-from app.refined_zone.etl.default_fund_contribution import DefaultFundContribution
-from app.refined_zone.etl.liquidity_facilities import LiquidityFacilities
-from app.refined_zone.etl.operational_requirements import OperationalRequirements
-from app.refined_zone.etl.other_investments import OtherInvestments
-from app.refined_zone.etl.physical_settlements import PhysicalSettlements
-from app.refined_zone.etl.reporting_header import ReportingHeader
-from app.refined_zone.etl.reverse_repo_investments import ReverseRepoInvestments
+from app.refined_zone.etl.liquidity.cash_payments_receipts import CashPaymentsReceipts
+from app.refined_zone.etl.liquidity.ccp_member_entities import CCPMemberEntities
+from app.refined_zone.etl.liquidity.clearing_members_accounts import ClearingMembersAccounts
+from app.refined_zone.etl.liquidity.collateral_received import CollateralReceived
+from app.refined_zone.etl.liquidity.default_fund_contribution import DefaultFundContribution
+from app.refined_zone.etl.liquidity.liquidity_facilities import LiquidityFacilities
+from app.refined_zone.etl.liquidity.operational_requirements import OperationalRequirements
+from app.refined_zone.etl.liquidity.other_investments import OtherInvestments
+from app.refined_zone.etl.liquidity.physical_settlements import PhysicalSettlements
+from app.refined_zone.etl.liquidity.reporting_header import ReportingHeader
+from app.refined_zone.etl.liquidity.reverse_repo_investments import ReverseRepoInvestments
 
 
 class TableManager(object):

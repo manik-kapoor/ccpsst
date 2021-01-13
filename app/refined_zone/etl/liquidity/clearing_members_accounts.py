@@ -1,24 +1,24 @@
 from app.common.utils.utils_spark import add_columns_from_other_dataframe
 from app.refined_zone.enrichment import party, currency_codes, fx_rates
 from app.refined_zone.etl.refined_table import RefinedTable
-from app.refined_zone.tables.default_fund_contribution import DefaultFundContributionRefined as TBL
+from app.refined_zone.tables.liquidity.clearing_members_accounts import ClearingMemberAccountsRefined as TBL
 
 
-class DefaultFundContribution(RefinedTable):
+class ClearingMembersAccounts(RefinedTable):
 
     def transform(self, df, rh_df, party_df=None, currency_codes_df=None, country_codes_df=None, dfs=None,
                   fx_rates_df=None):
         """
-        Applies all the transformations in the refined zone to the table I (Default Fund Contribution) dataframe
+        Applies all the transformations in the refined zone to the table B (clearing_members_accounts) dataframe
 
-        :param df: The Default Fund Contribution dataframe
+        :param df: The clearing_members_accounts dataframe
         :param rh_df: The Reporting Header dataframe
         :param party_df: The Party dataframe
         :param currency_codes_df: The currency codes dataframe
         :param country_codes_df: The country codes dataframe
         :param dfs: The list of other rz transformed dataframes
-        :param fx_rates_df: The FX Rates dataframe
-        :return Default Fund Contribution dataframe with additional columns from party, currency and fx rates EDM data.
+        :param fx_rates_df: The fx rates dataframe
+        :return clearing_members_accounts dataframe with additional columns from party, currency EDM data.
         """
         df = add_columns_from_other_dataframe(df, rh_df, [TBL.EDM_CCP_NAME])
 
@@ -28,13 +28,13 @@ class DefaultFundContribution(RefinedTable):
                                          output_parent_name=TBL.EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULL_NAME)
 
         df = currency_codes.join_submission_table(df, currency_codes_df, TBL,
-                                                  TBL.ISO_CURRENCY,
-                                                  TBL.ISO_CURRENCY_EXISTS_EDM)
+                                                  TBL.INITIALMARGIN_ISO_CURRENCY,
+                                                  TBL.INITIALMARGIN_ISO_CURRENCY_EXISTS_EDM)
 
-        df = fx_rates.join_submission_table_with_fxrates(df, fx_rates_df, TBL.ISO_CURRENCY,
+        df = fx_rates.join_submission_table_with_fxrates(df, fx_rates_df, TBL.INITIALMARGIN_ISO_CURRENCY,
                                                          TBL.EDM_FX_MID_RATE,
                                                          TBL.EDM_FX_MID_RATE_EXISTS,
-                                                         [TBL.DEFAULTFUND_CONTRIBUTION_VALUE],
-                                                         [TBL.DEFAULTFUND_CONTRIBUTION_VALUE_GBP])
+                                                         [TBL.PROFIT_AND_LOSS_SCENARIO_AMOUNT],
+                                                         [TBL.PROFIT_AND_LOSS_SCENARIO_AMOUNT_GBP])
 
         return df

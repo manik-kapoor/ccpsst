@@ -4,15 +4,15 @@ from datetime import datetime
 from pyspark.sql.types import StructType, StructField, StringType, IntegerType, DateType
 
 from app.refined_zone.enrichment import party
-from app.refined_zone.tables.ccp_member_entities import CCPMemberEntitiesRefined as tbl_a
-from app.refined_zone.tables.clearing_members_accounts import ClearingMemberAccountsRefined as tbl_b
-from app.refined_zone.tables.collateral_received import CollateralReceivedRefined as tbl_c
-from app.refined_zone.tables.reverse_repo_Investments import ReverseRepoInvestmentsRefined as tbl_d
-from app.refined_zone.tables.other_investments import OtherInvestmentsRefined as tbl_e
-from app.refined_zone.tables.cash_payments_receipts import CashPaymentsReceiptsRefined as tbl_f
-from app.refined_zone.tables.liquidity_facilities import LiquidityFacilitiesRefined as tbl_h
-from app.refined_zone.tables.default_fund_contribution import DefaultFundContributionRefined as tbl_i
-from app.refined_zone.tables.party import PartyTable as p
+from app.refined_zone.tables.liquidity.ccp_member_entities import CCPMemberEntitiesRefined as tbl_a
+from app.refined_zone.tables.liquidity.clearing_members_accounts import ClearingMemberAccountsRefined as tbl_b
+from app.refined_zone.tables.liquidity.collateral_received import CollateralReceivedRefined as tbl_c
+from app.refined_zone.tables.liquidity.reverse_repo_Investments import ReverseRepoInvestmentsRefined as tbl_d
+from app.refined_zone.tables.liquidity.other_investments import OtherInvestmentsRefined as tbl_e
+from app.refined_zone.tables.liquidity.cash_payments_receipts import CashPaymentsReceiptsRefined as tbl_f
+from app.refined_zone.tables.liquidity.liquidity_facilities import LiquidityFacilitiesRefined as tbl_h
+from app.refined_zone.tables.liquidity.default_fund_contribution import DefaultFundContributionRefined as tbl_i
+from app.refined_zone.tables.edm.party import PartyTable as p
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as r
 from tests import session as hc
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase

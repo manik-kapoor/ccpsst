@@ -4,7 +4,7 @@ from app.refined_zone.derivatives import clearing_members_accounts as cma
 from app.refined_zone.enrichment import fx_rates
 from app.refined_zone.enrichment import party, currency_codes
 from app.refined_zone.etl.refined_table import RefinedTable
-from app.refined_zone.tables.cash_payments_receipts import CashPaymentsReceiptsRefined as TBL
+from app.refined_zone.tables.liquidity.cash_payments_receipts import CashPaymentsReceiptsRefined as TBL
 
 
 class CashPaymentsReceipts(RefinedTable):

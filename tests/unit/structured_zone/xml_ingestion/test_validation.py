@@ -2,7 +2,7 @@ import unittest
 
 from pyspark.sql.types import *
 
-from app.refined_zone.tables.party import PartyTable as P_TBL
+from app.refined_zone.tables.edm.party import PartyTable as P_TBL
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as TBL
 from app.structured_zone.xml_ingestion.validation import is_lei_missing, extract_ccp_identity_from_filename
 from tests import session

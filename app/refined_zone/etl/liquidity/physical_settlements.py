@@ -3,7 +3,7 @@ from app.refined_zone import clearing_members_table
 from app.refined_zone.derivatives import clearing_members_accounts as cma
 from app.refined_zone.enrichment import currency_codes, fx_rates
 from app.refined_zone.etl.refined_table import RefinedTable
-from app.refined_zone.tables.physical_settlements import PhysicalSettlementsRefined as TBL
+from app.refined_zone.tables.liquidity.physical_settlements import PhysicalSettlementsRefined as TBL
 
 
 class PhysicalSettlements(RefinedTable):

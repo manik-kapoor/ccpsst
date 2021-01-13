@@ -1,6 +1,6 @@
 from pyspark.sql import functions as F
 
-from app.refined_zone.tables.clearing_members_accounts import ClearingMemberAccountsRefined as tbl_b
+from app.refined_zone.tables.liquidity.clearing_members_accounts import ClearingMemberAccountsRefined as tbl_b
 
 
 def add_columns_from_clearing_members_accounts(df_b, df_tb_enriched):

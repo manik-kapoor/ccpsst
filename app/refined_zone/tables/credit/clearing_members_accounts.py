@@ -1,0 +1,10 @@
+class ClearingMembersAccounts:
+    EDM_CLEARINGMEMBER_FULL_NAME = 'edm_clearingmember_full_name'
+    EDM_CLEARINGMEMBER_ULTIMATE_PARENT_FULL_NAME = 'edm_clearingmember_ultimate_parent_full_name'
+    INITIALMARGIN_ISO_CURRENCY = 'initialmargin_iso_currency'
+    INITIALMARGIN_ISO_CURRENCY_EXISTS_EDM = 'initialmargin_iso_currency_exists_edm'
+    PROFIT_AND_LOSS_SCENARIO_AMOUNT = 'profit_and_loss_scenario_amount'
+    PROFIT_AND_LOSS_SCENARIO_AMOUNT_GBP = 'profit_and_loss_scenario_amount_gbp'
+    EDM_FX_MID_RATE_EXISTS = 'edm_fx_mid_rate_exists'
+    EDM_FX_MID_RATE = 'edm_fx_mid_rate'
+    EDM_CCP_NAME = 'edm_ccp_name'

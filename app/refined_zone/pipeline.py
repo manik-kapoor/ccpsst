@@ -21,10 +21,10 @@ from app.refined_zone.arguments import get_options
 from app.refined_zone.constants.error_message import ExceptionMessage as MSG
 from app.refined_zone.etl.refined_table import RefinedTable
 from app.refined_zone.manager import TableManager
-from app.refined_zone.tables.country_codes import CountryCodesTable as count_codes
-from app.refined_zone.tables.currency_codes import CurrencyCodesTable as curr_codes
-from app.refined_zone.tables.fxrates import FXRates as f
-from app.refined_zone.tables.party import PartyTable as p
+from app.refined_zone.tables.edm.country_codes import CountryCodesTable as count_codes
+from app.refined_zone.tables.edm.currency_codes import CurrencyCodesTable as curr_codes
+from app.refined_zone.tables.edm.fxrates import FXRates as f
+from app.refined_zone.tables.edm.party import PartyTable as p
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as tbl
 from app.refined_zone.validations import check_dataframe_count
 

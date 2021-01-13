@@ -11,7 +11,7 @@ from app.common.utils.util_functions import get_file_contents
 from app.common.data_access.utils_hive import get_table_name, write_dataframe_to_hive_table
 from app.constants.tables.lq_defaultfund_contribution import LqDefaultFundContributionTable as D_TBL
 from app.constants.tables.lq_reporting_header import LqReportingHeaderTable as H_TBL
-from app.refined_zone.tables.party import PartyTable as P_TBL
+from app.refined_zone.tables.edm.party import PartyTable as P_TBL
 from app.structured_zone.xml_ingestion.worker import etl
 from cicd.utilities.hive import create_database, drop_database
 from tests import hws, session, sc

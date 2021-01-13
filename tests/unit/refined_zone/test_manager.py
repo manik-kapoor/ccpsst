@@ -1,8 +1,8 @@
 import unittest
 
-from app.refined_zone.etl.ccp_member_entities import CCPMemberEntities
+from app.refined_zone.etl.liquidity.ccp_member_entities import CCPMemberEntities
 from app.refined_zone.etl.refined_table import RefinedTable
-from app.refined_zone.etl.reporting_header import ReportingHeader
+from app.refined_zone.etl.liquidity.reporting_header import ReportingHeader
 from app.refined_zone.manager import TableManager
 
 

@@ -1,7 +1,7 @@
 from app.common.utils.utils_spark import add_columns_from_other_dataframe
 from app.refined_zone.enrichment import currency_codes
 from app.refined_zone.etl.refined_table import RefinedTable
-from app.refined_zone.tables.operational_requirements import OperationalRequirementsRefined as TBL
+from app.refined_zone.tables.liquidity.operational_requirements import OperationalRequirementsRefined as TBL
 
 
 class OperationalRequirements(RefinedTable):

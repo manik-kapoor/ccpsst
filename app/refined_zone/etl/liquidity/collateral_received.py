@@ -3,7 +3,7 @@ from app.refined_zone import clearing_members_table
 from app.refined_zone.derivatives import clearing_members_accounts as cma
 from app.refined_zone.enrichment import party, currency_codes, country_codes, fx_rates
 from app.refined_zone.etl.refined_table import RefinedTable
-from app.refined_zone.tables.collateral_received import CollateralReceivedRefined as TBL
+from app.refined_zone.tables.liquidity.collateral_received import CollateralReceivedRefined as TBL
 
 
 class CollateralReceived(RefinedTable):

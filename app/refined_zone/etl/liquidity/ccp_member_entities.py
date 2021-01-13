@@ -1,7 +1,7 @@
 from app.common.utils.utils_spark import add_columns_from_other_dataframe
 from app.refined_zone.enrichment import party
 from app.refined_zone.etl.refined_table import RefinedTable
-from app.refined_zone.tables.ccp_member_entities import CCPMemberEntitiesRefined as TBL
+from app.refined_zone.tables.liquidity.ccp_member_entities import CCPMemberEntitiesRefined as TBL
 
 
 class CCPMemberEntities(RefinedTable):
