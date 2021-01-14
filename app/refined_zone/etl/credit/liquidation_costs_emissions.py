@@ -1,0 +1,22 @@
+from app.refined_zone.etl.refined_table import RefinedTable
+
+
+class LiquidationCostsEmissions(RefinedTable):
+
+    def transform(self, df, rh_df, party_df=None, currency_codes_df=None, country_codes_df=None, dfs=None,
+                  fx_rates_df=None):
+        """
+        Applies all the transformations in the refined zone to the credit table liquidation_costs_emissions
+        dataframe
+
+        :param df: The operational requirements dataframe
+        :param rh_df: The Reporting Header dataframe
+        :param party_df: The Party dataframe
+        :param currency_codes_df: The currency codes dataframe
+        :param country_codes_df: The country codes dataframe
+        :param dfs: The list of other rz transformed dataframes
+        :param fx_rates_df: The FX Rates dataframe
+        :return operational requirements dataframe with additional columns from currency EDM data.
+        """
+
+        return df
