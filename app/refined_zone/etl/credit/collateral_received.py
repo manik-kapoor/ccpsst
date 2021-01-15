@@ -1,4 +1,9 @@
+from app.common.utils.utils_spark import add_columns_from_other_dataframe
+from app.refined_zone import clearing_members_table_credit
+from app.refined_zone.derivatives import clearing_members_accounts as cma
+from app.refined_zone.enrichment import party, currency_codes, country_codes, fx_rates
 from app.refined_zone.etl.refined_table import RefinedTable
+from app.refined_zone.tables.credit.collateral_received import CollateralReceived as TBL
 
 
 class CollateralReceivedCredit(RefinedTable):
@@ -18,5 +23,35 @@ class CollateralReceivedCredit(RefinedTable):
         :param fx_rates_df: The FX Rates dataframe
         :return operational requirements dataframe with additional columns from currency EDM data.
         """
+        df = add_columns_from_other_dataframe(df, rh_df, [TBL.EDM_CCP_NAME])
+
+        df = party.join_submission_table(df, party_df, TBL,
+                                         input_column_name=TBL.COLLATERAL_CUSTODIAN_LEI,
+                                         output_full_name=TBL.EDM_COLLATERAL_CUSTODIAN_FULL_NAME,
+                                         output_parent_name=TBL.EDM_COLLATERAL_CUSTODIAN_ULTIMATEPARENT_FULL_NAME)
+
+        # Currency And Country codes
+        df = currency_codes.join_submission_table(df, currency_codes_df, TBL,
+                                                  TBL.COLLATERAL_ISO_CURRENCY,
+                                                  TBL.COLLATERAL_ISO_CURRENCY_EXISTS_EDM)
+
+        df = country_codes.join_submission_table(df, country_codes_df, TBL,
+                                                 TBL.COLLATERAL_COUNTRY_ISO_CODE,
+                                                 TBL.COLLATERAL_COUNTRY_ISO_CODE_EXISTS_EDM)
+
+        df = cma.add_columns_from_clearing_members_accounts(dfs[clearing_members_table_credit][0], df)
+
+        # FX Rates
+        columns_to_calculate = [
+            TBL.COLLATERAL_MARKET_VALUE, TBL.COLLATERAL_COVER_VALUE, TBL.COLLATERAL_STRESSED_SCENARIO_VALUE
+        ]
+
+        output_columns = [
+            TBL.COLLATERAL_MARKET_VALUE_GBP, TBL.COLLATERAL_COVER_VALUE_GBP, TBL.COLLATERAL_STRESSED_SCENARIO_VALUE_GBP
+        ]
+
+        df = fx_rates.join_submission_table_with_fxrates(df, fx_rates_df, TBL.COLLATERAL_COUNTRY_ISO_CODE,
+                                                         TBL.EDM_FX_MID_RATE, TBL.EDM_FX_MID_RATE_EXISTS,
+                                                         columns_to_calculate, output_columns)
 
         return df

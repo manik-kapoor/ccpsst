@@ -1,2 +1,2 @@
-class LiquidationCostsEnergyOther(object):
+class LiquidationCostsEquities(object):
     EDM_CCP_NAME = 'edm_ccp_name'

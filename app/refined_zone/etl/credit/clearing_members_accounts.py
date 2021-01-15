@@ -1,4 +1,7 @@
+from app.common.utils.utils_spark import add_columns_from_other_dataframe
+from app.refined_zone.enrichment import party, currency_codes, fx_rates
 from app.refined_zone.etl.refined_table import RefinedTable
+from app.refined_zone.tables.credit.clearing_members_accounts import ClearingMembersAccounts as TBL
 
 
 class ClearingMembersAccountsCredit(RefinedTable):
@@ -18,5 +21,21 @@ class ClearingMembersAccountsCredit(RefinedTable):
         :param fx_rates_df: The FX Rates dataframe
         :return operational requirements dataframe with additional columns from currency EDM data.
         """
+        df = add_columns_from_other_dataframe(df, rh_df, [TBL.EDM_CCP_NAME])
+
+        df = party.join_submission_table(df, party_df, TBL,
+                                         input_column_name=TBL.CLEARINGMEMBER_LEI,
+                                         output_full_name=TBL.EDM_CLEARINGMEMBER_FULL_NAME,
+                                         output_parent_name=TBL.EDM_CLEARINGMEMBER_ULTIMATE_PARENT_FULL_NAME)
+
+        df = currency_codes.join_submission_table(df, currency_codes_df, TBL,
+                                                  TBL.INITIALMARGIN_ISO_CURRENCY,
+                                                  TBL.INITIALMARGIN_ISO_CURRENCY_EXISTS_EDM)
+
+        df = fx_rates.join_submission_table_with_fxrates(df, fx_rates_df, TBL.INITIALMARGIN_ISO_CURRENCY,
+                                                         TBL.EDM_FX_MID_RATE,
+                                                         TBL.EDM_FX_MID_RATE_EXISTS,
+                                                         [TBL.PROFIT_AND_LOSS_SCENARIO_AMOUNT],
+                                                         [TBL.PROFIT_AND_LOSS_SCENARIO_AMOUNT_GBP])
 
         return df

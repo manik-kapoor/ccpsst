@@ -1,4 +1,6 @@
 from app.refined_zone.etl.refined_table import RefinedTable
+from app.refined_zone.tables.credit.liquidation_costs_credit import LiquidationCostsCredit as TBL
+from app.common.utils.utils_spark import add_columns_from_other_dataframe
 
 
 class LiquidationCostsCredit(RefinedTable):
@@ -18,5 +20,6 @@ class LiquidationCostsCredit(RefinedTable):
         :param fx_rates_df: The FX Rates dataframe
         :return operational requirements dataframe with additional columns from currency EDM data.
         """
+        df = add_columns_from_other_dataframe(df, rh_df, [TBL.EDM_CCP_NAME])
 
         return df

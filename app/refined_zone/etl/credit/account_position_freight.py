@@ -1,4 +1,9 @@
 from app.refined_zone.etl.refined_table import RefinedTable
+from app.common.utils.utils_spark import add_columns_from_other_dataframe
+from app.refined_zone.tables.credit.account_position_freight import AccountPositionFreight as TBL
+from app.refined_zone.enrichment import currency_codes, fx_rates
+from app.refined_zone.derivatives import clearing_members_accounts as cma
+from app.refined_zone import clearing_members_table_credit
 
 
 class AccountPositionFreight(RefinedTable):
@@ -18,5 +23,17 @@ class AccountPositionFreight(RefinedTable):
         :param fx_rates_df: The FX Rates dataframe
         :return operational requirements dataframe with additional columns from currency EDM data.
         """
+        df = add_columns_from_other_dataframe(df, rh_df, [TBL.EDM_CCP_NAME])
+
+        df = currency_codes.join_submission_table(df, currency_codes_df, TBL,
+                                                  TBL.ISO_CURRENCY,
+                                                  TBL.ISO_CURRENCY_EXISTS_EDM)
+
+        df = cma.add_columns_from_clearing_members_accounts(dfs[clearing_members_table_credit][0], df)
+
+        df = fx_rates.join_submission_table_with_fxrates(df, fx_rates_df, TBL.ISO_CURRENCY,
+                                                         TBL.EDM_FX_MID_RATE, TBL.EDM_FX_MID_RATE_EXISTS,
+                                                         [TBL.VALUE],
+                                                         [TBL.VALUE_GBP])
 
         return df

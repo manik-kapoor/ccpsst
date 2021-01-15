@@ -1,5 +1,6 @@
 reporting_header_table = 'ti_lq_reportingheader_1'
 clearing_members_table = 'ti_lq_clearingmembersaccounts_1'
+clearing_members_table_credit = 'ti_cr_clearingmembersaccounts_1'
 
 submission_tables = [
     "ti_lq_ccpmemberentities_1",

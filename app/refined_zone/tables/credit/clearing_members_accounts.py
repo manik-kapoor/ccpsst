@@ -1,6 +1,12 @@
 class ClearingMembersAccounts:
+    DEFAULTFUND = 'defaultfund'
+    CLEARINGSERVICE = 'clearingservice'
+    CLEARINGMEMBER_LEI = 'clearingmember_lei'
     EDM_CLEARINGMEMBER_FULL_NAME = 'edm_clearingmember_full_name'
     EDM_CLEARINGMEMBER_ULTIMATE_PARENT_FULL_NAME = 'edm_clearingmember_ultimate_parent_full_name'
+    ACCOUNT_TYPE = 'account_type'
+    OTHERACCOUNT_TYPE = 'otheraccount_type'
+    ACCOUNT_ID = 'account_id'
     INITIALMARGIN_ISO_CURRENCY = 'initialmargin_iso_currency'
     INITIALMARGIN_ISO_CURRENCY_EXISTS_EDM = 'initialmargin_iso_currency_exists_edm'
     PROFIT_AND_LOSS_SCENARIO_AMOUNT = 'profit_and_loss_scenario_amount'
