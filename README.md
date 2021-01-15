@@ -37,12 +37,11 @@ The Spark application available in the consume_zone package is responsible for t
 
 This application is located at `app/consume_zone`.
 
-### Validation Results Processor
+### Drop Partitions
 
-This application runs after each execution of Complex Validation, transforming the validation results to populate the
-submission sign-off table in the structured zone.
-
-This application is located at `app/validation_results_processor`.
+While running the pipeline, if any failure occurs and we need to re-submit a zip file for the ingestion, it might be needed to
+drop the corresponding partition. For that we can use the ZDP workflow "<env>_ccpsst_lq_drop_partition" and edit the Hive Variables
+ccp_lei, reference and version to match the partition that we want to drop.
 
 ## CICD
 

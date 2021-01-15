@@ -1,6 +1,6 @@
 USE ${hiveconf:ccpsst_sz_db};
 
-CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_emmisions_1 (
+CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_emissions_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
 ,product_class          string          COMMENT "Product class of the instrument/contract"
 ,transaction_type       string          COMMENT "Transaction Type"
