@@ -52,7 +52,6 @@ if __name__ == '__main__':
             input_file_name=arguments.input_file_name,
             manifest_file_contents=manifest_file_contents,
             database=arguments.target_database,
-            ingestion_id=arguments.ingestion_id,
             ref_database=arguments.ref_database,
             party=arguments.party_table,
             sender_email=arguments.sender_email,

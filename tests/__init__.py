@@ -76,17 +76,35 @@ os.environ["PYSPARK_SUBMIT_ARGS"] = "--jars '" + jars + "' " + \
                                         "' pyspark-shell"
 
 conf = SparkConf().setAppName("ETL-UnitTesting")
+# session = SparkSession.builder \
+#         .config(conf=conf) \
+#         .config("hive.exec.dynamic.partition", "true") \
+#         .config("hive.exec.dynamic.partition.mode", "nonstrict") \
+#         .config("spark.sql.orc.impl", "native") \
+#         .config("spark.sql.hive.convertMetastoreOrc", "true") \
+#         .config("spark.sql.hive.llap", "true")\
+#         .config("spark.hadoop.hive.llap.daemon.service.hosts", "@llap0")\
+#         .config("spark.sql.crossJoin.enabled", "true") \
+#         .config("hive.tez.container.size", "1024") \
+#         .config("spark.sql.hive.hiveserver2.jdbc.url", "jdbc:hive2://localhost:10000/") \
+#         .enableHiveSupport() \
+#         .getOrCreate()
+
 session = SparkSession.builder \
-        .config(conf=conf) \
-        .config("hive.exec.dynamic.partition", "true") \
-        .config("hive.exec.dynamic.partition.mode", "nonstrict") \
-        .config("spark.sql.orc.impl", "native") \
-        .config("spark.sql.hive.convertMetastoreOrc", "true") \
-        .config("spark.sql.crossJoin.enabled", "true") \
-        .config("hive.tez.container.size", "1024") \
-        .config("spark.sql.hive.hiveserver2.jdbc.url", "jdbc:hive2://localhost:10000/") \
-        .enableHiveSupport() \
-        .getOrCreate()
+    .config(conf=conf) \
+    .config("hive.exec.dynamic.partition", "true") \
+    .config("hive.exec.dynamic.partition.mode", "nonstrict") \
+    .config("spark.sql.orc.impl", "native") \
+    .config("spark.sql.hive.convertMetastoreOrc", "true") \
+    .config("spark.sql.crossJoin.enabled", "true") \
+    .config("hive.tez.container.size", "1024") \
+    .config("spark.sql.hive.llap", "true") \
+    .config("spark.sql.hive.hiveserver2.jdbc.url", "jdbc:hive2://tvms-dhp-dl-wbh0001.dh.boe.bankofengland.co.uk:2181/;serviceDiscoveryMode=zooKeeper;zooKeeperNamespace=hiveserver2-interactive") \
+    .config("spark.hadoop.hive.llap.daemon.service.hosts", "@llap0") \
+    .enableHiveSupport() \
+    .getOrCreate()
+
+
 
 hws = HiveWarehouseSession.session(session).build()
 sc = session.sparkContext

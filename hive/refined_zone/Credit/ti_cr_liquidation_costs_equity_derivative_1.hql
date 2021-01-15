@@ -1,0 +1,24 @@
+USE ${hiveconf:ccpsst_sz_db};
+
+CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_equity_derivative_1 (
+iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
+,product_class          string          COMMENT "Product class of the instrument/contract"
+,sub_product            string          COMMENT "sub-product/product name"
+,isin_or_index          string          COMMENT "ISIN or index"
+,value_type             string          COMMENT "absolute position value or sensitivity"
+,liquidation_cost_0_25_da int   COMMENT "Liquidation costs in bp for 25% of daily average"
+,liquidation_cost_0_50_da int   COMMENT "Liquidation costs in bp for 50% of daily average"
+,liquidation_cost_1_00_da int   COMMENT "Liquidation costs in bp for 100% of daily average"
+,liquidation_cost_2_00_da int   COMMENT "Liquidation costs in bp for 200% of daily average"
+,liquidation_cost_5_00_da int   COMMENT "Liquidation costs in bp for 500% of daily average"
+,unique_id              string          COMMENT "Unique ID generated for each row in "
+,reporting_period_start date            COMMENT "From reportingheader format YYYY-MM-DD"
+,reporting_period_end   date            COMMENT "From reportingheader format YYYY-MM-DD"
+,edm_ccp_name             string )
+PARTITIONED BY (
+ccp_lei               string          COMMENT "From reportingheader "
+,reference             string          COMMENT "From BEEDS manifest file - for unique idenfication of submission"
+,version               int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
+stored as orc
+TBLPROPERTIES (
+"orc.compress"="SNAPPY");

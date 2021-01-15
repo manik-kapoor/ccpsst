@@ -1,0 +1,10 @@
+class CrSkinthegameTable(object):
+    DEFAULTFUND = 'defaultfund'
+    CLEARINGSERVICE = 'clearingservice'
+    ISO_CURRENCY = 'iso_currency'
+    SITG_AMOUNT = 'sitg_amount'
+    REPORTING_PERIOD_START = 'reporting_period_start'
+    REPORTING_PERIOD_END = 'reporting_period_end'
+    CCP_LEI = 'ccp_lei'
+    REFERENCE = 'reference'
+    VERSION = 'version'
