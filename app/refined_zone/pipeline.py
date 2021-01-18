@@ -2,8 +2,7 @@ import logging
 
 from pyspark.sql import functions as F
 
-from app.common.constants.constants import HIVE_APPEND
-from app.common.constants.logging_constants import ZoneHeaders
+from app.common.constants.constants import HIVE_APPEND, LQ_DATASET_NAME, CR_DATASET_NAME
 from app.common.data_access.utils_hive import get_table_name, write_dataframe_to_hive_table
 from app.common.data_access.utils_hive import get_table_partitions
 from app.common.data_access.utils_hive import read_dataframe_from_hive_table
@@ -13,14 +12,15 @@ from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from app.common.utils.utils_spark import is_dataframe_non_empty, reorder_columns_according_to_table
 from app.constants.messages import EmailMessage as msg
-from app.refined_zone import reporting_header_table, submission_tables
+from app.refined_zone import *
 from app.refined_zone.constants.error_message import ExceptionMessage as MSG
 from app.refined_zone.etl.refined_table import RefinedTable
 from app.refined_zone.manager import TableManager
-from app.refined_zone.tables.edm.country_codes import CountryCodesTable as count_codes
-from app.refined_zone.tables.edm.currency_codes import CurrencyCodesTable as curr_codes
-from app.refined_zone.tables.edm.fxrates import FXRates as f
-from app.refined_zone.tables.edm.party import PartyTable as p
+from app.refined_zone.tables.enrichment.country_codes import CountryCodesTable as count_codes
+from app.refined_zone.tables.enrichment.currency_codes import CurrencyCodesTable as curr_codes
+from app.refined_zone.tables.enrichment.ccp import CCPTable as CCP
+from app.refined_zone.tables.enrichment.fxrates import FXRates as f
+from app.refined_zone.tables.enrichment.party import PartyTable as p
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as tbl
 from app.refined_zone.validations import check_dataframe_count
 
@@ -45,15 +45,35 @@ def _load_reference_tables(hive_context, database, tables, reporting_period_star
     reference_tables = [
         read_dataframe_from_hive_table(hc=hive_context, database_name=database, table_name=table,
                                        columns=subset).filter(
-            F.to_date(p.LOADTIME_TIMESTAMP) == reporting_period_start_date[0])
+            F.to_date(p.LOADTIME_TIMESTAMP) == reporting_period_start_date)
         for table, subset in zip(tables, ref_columns)
     ]
 
     return reference_tables
 
 
+def _load_ccp(hws, database, table, reporting_header_data):
+    """
+    Loads the CCP Dataframe and filters it by the reporting header data (CCP LEI and Reporting Period End)
+    :param hws: HiveWarehouseSession
+    :param database: CCP Database Name
+    :param table: CCP Table Name
+    :param reporting_header_data: Reporting Header dictionary
+    :return: CCP Dataframe
+    """
+    lei = reporting_header_data[tbl.CCP_LEI]
+    reporting_period_end = reporting_header_data[tbl.REPORTING_PERIOD_END]
+
+    log.info('Loading ccp data filtered by LEI ' + lei + ' and reporting date ' + reporting_period_end)
+
+    columns = [CCP.CCP, CCP.LEIID, CCP.REPORTINGDATE]
+    ccp_df = read_dataframe_from_hive_table(hws, database, table, columns)
+    ccp_df = ccp_df.where(ccp_df[CCP.CCP] == lei & ccp_df[CCP.REPORTINGDATE] == reporting_period_end)
+    return ccp_df
+
+
 def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_table_name, party, country, currency,
-                fx_rates, input_file_name, sender_email, recipient_email, ccp_database,  ccp_table, send):
+                fx_rates, input_file_name, sender_email, recipient_email, ccp_database, ccp_table, send):
     """
     ETL process for each of the submission tables and the reporting header table.
 
@@ -71,21 +91,23 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
                                       MilStageName.STRUCTURED, sender_email, recipient_email, send)
 
     try:
+        ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
+        dataset = ccp_from_filename_dict['DATASET_NAME']
+        reporting_header_table = reporting_header_table_lq if dataset == LQ_DATASET_NAME else reporting_header_table_cr
         manager = TableManager()
 
-        reporting_header = manager.get_table_instance(
-            RefinedTable(hc, sz_database, rz_database, reporting_header_table))
+        reporting_header = manager.get_table_instance(RefinedTable(hc, sz_database, rz_database, reporting_header_table))
         rh_df = reporting_header.extract()
 
         log.info('Filtering reporting header data frame by filename')
         rh_df = rh_df.filter(F.col(tbl.FILE_NAME) == input_file_name)
 
-        reporting_period_start_date = rh_df.select(F.col(tbl.REPORTING_PERIOD_START)).first()
-        log.info("Reporting period start date: " + str(reporting_period_start_date))
+        reporting_header_data = rh_df.first()
+        log.info("Reporting period start date: " + str(reporting_header_data[tbl.REPORTING_PERIOD_START]))
 
         reference_tables = [party, country, currency, fx_rates, ]
         party, country, currency, fx_rates, = _load_reference_tables(hc, mosr_database, reference_tables,
-                                                                     reporting_period_start_date)
+                                                                     reporting_header_data[tbl.REPORTING_PERIOD_START])
 
         log.info("Number of records of Party dataframe: " + str(party.count()))
         log.info("Number of records of Country Codes dataframe: " + str(country.count()))
@@ -97,7 +119,8 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
                               sender_email, recipient_email, input_file_name, send)
         rh_df_rz = reorder_columns_according_to_table(hc, rh_df_rz, get_table_name(rz_database, reporting_header_table))
         dfs = {reporting_header.table: (rh_df_rz, reporting_header)}
-        ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
+
+        ccp, submission_tables = _get_tables_for_dataset(ccp_database, dataset, ccp_table, hc, reporting_header_data)
 
         for table in submission_tables:
             instance = manager.get_table_instance(RefinedTable(hc, sz_database, rz_database, table))
@@ -138,3 +161,24 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
         log.info("Refined zone failure entry has inserted in Master Ingestion Log, exiting the process")
         exit_with_notification(MilStageName.REFINED + msg.INGESTION_FAILED, sender_email, recipient_email,
                                input_file_name, send)
+
+
+def _get_tables_for_dataset(hws, ccp_database, ccp_table, dataset, reporting_header_data):
+    """
+    Returns the corresponding subset of tables to run the refined zone based on the dataset name (Liquidity/Credit).
+    If the dataset is credit, then it will also load the ccp data necessary for the enrichment of the credit dataset.
+
+    :param hws: HiveWarehouseSession object
+    :param ccp_database: CCP Database name
+    :param ccp_table: CCP Table name
+    :param dataset: Dataset name
+    :param reporting_header_data: Reporting header data dictionary
+    :return: ccp dataframe or none and submission tables list
+    """
+    if dataset == CR_DATASET_NAME:
+        ccp = _load_ccp(hws, ccp_database, ccp_table, reporting_header_data)
+        submission_tables = credit_tables
+    else:
+        ccp = None
+        submission_tables = liquidity_tables
+    return ccp, submission_tables

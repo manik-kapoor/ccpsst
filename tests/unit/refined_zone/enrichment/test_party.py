@@ -12,7 +12,7 @@ from app.refined_zone.tables.liquidity.other_investments import OtherInvestments
 from app.refined_zone.tables.liquidity.cash_payments_receipts import CashPaymentsReceiptsRefined as tbl_f
 from app.refined_zone.tables.liquidity.liquidity_facilities import LiquidityFacilitiesRefined as tbl_h
 from app.refined_zone.tables.liquidity.default_fund_contribution import DefaultFundContributionRefined as tbl_i
-from app.refined_zone.tables.edm.party import PartyTable as p
+from app.refined_zone.tables.enrichment.party import PartyTable as p
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as r
 from tests import session as hc
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase

@@ -8,7 +8,7 @@ from app.refined_zone.tables.liquidity.collateral_received import CollateralRece
 from app.refined_zone.tables.liquidity.reverse_repo_Investments import ReverseRepoInvestmentsRefined as tbl_d
 from app.refined_zone.tables.liquidity.other_investments import OtherInvestmentsRefined as tbl_e
 from app.refined_zone.tables.liquidity.liquidity_facilities import LiquidityFacilitiesRefined as tbl_h
-from app.refined_zone.tables.edm.country_codes import CountryCodesTable as count_codes
+from app.refined_zone.tables.enrichment.country_codes import CountryCodesTable as count_codes
 from tests import session
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 

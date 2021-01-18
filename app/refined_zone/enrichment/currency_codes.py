@@ -1,5 +1,5 @@
 from pyspark.sql import functions as F
-from app.refined_zone.tables.edm.currency_codes import CurrencyCodesTable as curr_codes
+from app.refined_zone.tables.enrichment.currency_codes import CurrencyCodesTable as curr_codes
 
 
 def join_submission_table(df, currency_codes_df, submission_table_refined,

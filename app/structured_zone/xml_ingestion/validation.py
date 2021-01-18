@@ -5,7 +5,7 @@ from app.common.data_access.utils_hive import read_dataframe_from_hive_table
 from app.common.utils.error_handler import exit_with_notification
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from app.constants.tables.lq_reporting_header import LqReportingHeaderTable
-from app.refined_zone.tables.edm.party import PartyTable as P_TBL
+from app.refined_zone.tables.enrichment.party import PartyTable as P_TBL
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as TBL
 from app.structured_zone.xml_ingestion.constants.error_message import ExceptionMessage as MSG
 from app.structured_zone.xml_ingestion.tables import lq_reporting_header_table, cr_reporting_header_table

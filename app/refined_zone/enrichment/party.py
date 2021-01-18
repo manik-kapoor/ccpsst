@@ -1,6 +1,6 @@
 from pyspark.sql import functions as F
 
-from app.refined_zone.tables.edm.party import PartyTable as p
+from app.refined_zone.tables.enrichment.party import PartyTable as p
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as r
 
 

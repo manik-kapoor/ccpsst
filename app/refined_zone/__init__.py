@@ -1,8 +1,7 @@
-reporting_header_table = 'ti_lq_reportingheader_1'
+# Liquidity
+reporting_header_table_lq = 'ti_lq_reportingheader_1'
 clearing_members_table = 'ti_lq_clearingmembersaccounts_1'
-clearing_members_table_credit = 'ti_cr_clearingmembersaccounts_1'
-
-submission_tables = [
+liquidity_tables = [
     "ti_lq_ccpmemberentities_1",
     "ti_lq_clearingmembersaccounts_1",
     "ti_lq_collateralreceived_1",
@@ -13,5 +12,12 @@ submission_tables = [
     "ti_lq_liquidityfacilities_1",
     "ti_lq_defaultfundcontribution_1",
     "ti_lq_operationalrequirements_1",
+]
 
+
+# Credit
+reporting_header_table_cr = 'ti_cr_reportingheader_1'
+clearing_members_table_lq = 'ti_cr_clearingmembersaccounts_1'
+credit_tables = [
+    "ti_cr_account_position_bonds_1"
 ]

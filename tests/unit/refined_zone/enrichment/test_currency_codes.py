@@ -13,7 +13,7 @@ from app.refined_zone.tables.liquidity.physical_settlements import PhysicalSettl
 from app.refined_zone.tables.liquidity.liquidity_facilities import LiquidityFacilitiesRefined as tbl_h
 from app.refined_zone.tables.liquidity.default_fund_contribution import DefaultFundContributionRefined as tbl_i
 from app.refined_zone.tables.liquidity.operational_requirements import OperationalRequirementsRefined as tbl_j
-from app.refined_zone.tables.edm.currency_codes import CurrencyCodesTable as curr_codes
+from app.refined_zone.tables.enrichment.currency_codes import CurrencyCodesTable as curr_codes
 from tests import session as hc
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 

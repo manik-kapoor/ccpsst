@@ -1,7 +1,7 @@
 from pyspark.sql import functions as F
 
 from app.common.constants.constants import BOE, GBP
-from app.refined_zone.tables.edm.fxrates import FXRates as FX_TBL
+from app.refined_zone.tables.enrichment.fxrates import FXRates as FX_TBL
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as TBL
 
 
