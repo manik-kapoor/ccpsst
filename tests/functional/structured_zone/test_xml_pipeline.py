@@ -23,7 +23,7 @@ ref_database = "test_ref_database"
 reporting_header_table = 'ti_lq_reportingheader_1'
 reporting_header_table_cr = 'ti_cr_reportingheader_1'
 defaultfund_table = 'ti_lq_defaultfundcontribution_1'
-skininthegame_table= 'ti_cr_skininthegame_1'
+skininthegame_table = 'ti_cr_skininthegame_1'
 my_path = os.path.abspath(os.path.dirname(__file__))
 party_table = 'test_party'
 
@@ -42,7 +42,7 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
 
     def test_xml_pipeline_lq(self):
         config = self.get_file_from_resources('test_xml_config.json')
-        #submissions = 'file://' + self.get_file_from_resources('new_submission_data.xml')
+        # submissions = 'file://' + self.get_file_from_resources('new_submission_data.xml')
         submissions = os.path.join('new_submission_data.xml')
         input_file_path = os.path.join(my_path, 'resources/test_file.manifest')
 
@@ -121,7 +121,7 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
 
     def test_xml_pipeline_cr(self):
         config = self.get_file_from_resources('test_xml_config_cr.json')
-        #submissions = 'file://' + self.get_file_from_resources('new_submission_data.xml')
+        # submissions = 'file://' + self.get_file_from_resources('new_submission_data.xml')
         submissions = os.path.join('new_submission_data_cr.xml')
         input_file_path = os.path.join(my_path, 'resources/test_file_cr.manifest')
 
@@ -162,7 +162,8 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
         self.assertListEqual(expected, df)
 
         data = [
-            ('A', 'A', 'AAA', Decimal(0), datetime.strptime('1957-08-13', '%Y-%m-%d'), datetime.strptime('1957-08-13', '%Y-%m-%d'),
+            ('A', 'A', 'AAA', Decimal(0), datetime.strptime('1957-08-13', '%Y-%m-%d'),
+             datetime.strptime('1957-08-13', '%Y-%m-%d'),
              '213800DNG4MAWN176L79', 'CCPSST0001', 1),
             ('B', 'A', 'AAA', Decimal(0), datetime.strptime('1957-08-13', '%Y-%m-%d'),
              datetime.strptime('1957-08-13', '%Y-%m-%d'),
@@ -197,14 +198,14 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
 
         statement = """
                     CREATE TABLE IF NOT EXISTS %s.%s (
-                    %s STRING, 
-                    %s STRING, 
-                    %s DATE, 
-                    %s DATE, 
-                    %s STRING, 
+                    %s STRING,
+                    %s STRING,
+                    %s DATE,
+                    %s DATE,
+                    %s STRING,
                     %s TIMESTAMP,
-                    %s STRING, 
-                    %s STRING, 
+                    %s STRING,
+                    %s STRING,
                     %s INT
                     ) stored as orc
                     """ % (
@@ -223,14 +224,14 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
 
         statement = """
                      CREATE TABLE IF NOT EXISTS %s.%s (
-                     %s STRING, 
-                     %s STRING, 
-                     %s DATE, 
-                     %s DATE, 
-                     %s STRING, 
+                     %s STRING,
+                     %s STRING,
+                     %s DATE,
+                     %s DATE,
+                     %s STRING,
                      %s TIMESTAMP,
-                     %s STRING, 
-                     %s STRING, 
+                     %s STRING,
+                     %s STRING,
                      %s INT
                      ) stored as orc
                      """ % (
@@ -248,8 +249,8 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
 
         statement = """
                     CREATE TABLE IF NOT EXISTS %s.%s (
-                    %s STRING, %s STRING, 
-                    %s STRING, %s DECIMAL(38,2), 
+                    %s STRING, %s STRING,
+                    %s STRING, %s DECIMAL(38,2),
                     %s STRING, %s TIMESTAMP,
                     %s STRING, %s DATE, %s DATE)
 
@@ -277,8 +278,8 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
 
         statement = """
                      CREATE TABLE IF NOT EXISTS %s.%s (
-                     %s STRING, %s STRING, 
-                     %s STRING, %s DECIMAL(38,2), 
+                     %s STRING, %s STRING,
+                     %s STRING, %s DECIMAL(38,2),
                      %s DATE, %s DATE)
 
                      PARTITIONED BY (
@@ -304,7 +305,7 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
 
         statement = """
                     CREATE TABLE IF NOT EXISTS %s.%s (
-                    %s STRING, %s TIMESTAMP 
+                    %s STRING, %s TIMESTAMP
                     ) stored as orc
                     """ % (
             ref_database, party_table,
@@ -315,7 +316,8 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
         schema = StructType([StructField(P_TBL.LEI, StringType()),
                              StructField(P_TBL.LOADTIME_TIMESTAMP, TimestampType())])
         party_df = session.createDataFrame(
-            [('F0000000000000000000', datetime.strptime('1957-08-13 00:00:00', '%Y-%m-%d %H:%M:%S'))], schema)
+            [('F0000000000000000000', datetime.strptime('1957-08-13 00:00:00', '%Y-%m-%d %H:%M:%S')),
+             ('213800DNG4MAWN176L79', datetime.strptime('1957-08-13 00:00:00', '%Y-%m-%d %H:%M:%S'))], schema)
         write_dataframe_to_hive_table(party_df, ref_database, party_table, HIVE_OVERWRITE)
 
     def tearDown(self):
@@ -323,6 +325,5 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
         drop_database(hws, database)
         drop_database(hws, ref_database)
 
-
-if __name__ == '__main__':
-    unittest.main()
+    if __name__ == '__main__':
+        unittest.main()
