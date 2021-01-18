@@ -89,6 +89,8 @@ def run(hive_context, arguments):
         input_file_name=xml_file_name,
         sender_email=arguments.sender_email,
         recipient_email=arguments.recipient_email,
+        ccp_database=arguments.ccp_database,
+        ccp_table=arguments.ccp_table,
         send=send
     )
 

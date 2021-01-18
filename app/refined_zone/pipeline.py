@@ -1,5 +1,4 @@
 import logging
-import sys
 
 from pyspark.sql import functions as F
 
@@ -8,16 +7,13 @@ from app.common.constants.logging_constants import ZoneHeaders
 from app.common.data_access.utils_hive import get_table_name, write_dataframe_to_hive_table
 from app.common.data_access.utils_hive import get_table_partitions
 from app.common.data_access.utils_hive import read_dataframe_from_hive_table
-from app.common.utils.context import initialize_hive_warehouse_session
 from app.common.utils.error_handler import exit_with_notification
 from app.common.utils.master_ingestion_log import MilStageStatus, MilStageName, MilStageMessage
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
-from app.common.utils.util_functions import is_email_valid
 from app.common.utils.utils_spark import is_dataframe_non_empty, reorder_columns_according_to_table
 from app.constants.messages import EmailMessage as msg
 from app.refined_zone import reporting_header_table, submission_tables
-from app.refined_zone.arguments import get_options
 from app.refined_zone.constants.error_message import ExceptionMessage as MSG
 from app.refined_zone.etl.refined_table import RefinedTable
 from app.refined_zone.manager import TableManager
@@ -29,23 +25,6 @@ from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined
 from app.refined_zone.validations import check_dataframe_count
 
 log = logging.getLogger('Execution')
-
-
-def describe_environments(args):
-    log.info(ZoneHeaders.REFINED_ZONE)
-    log.info("app_name:                                                 %s" % args.app_name)
-    log.info("sz_database:                                              %s" % args.sz_database)
-    log.info("rz_database:                                              %s" % args.rz_database)
-    log.info("mosr_database:                                            %s" % args.mosr_database)
-    log.info("ref_database:                                             %s" % args.ref_database)
-    log.info("mil_table_name:                                           %s" % args.mil_table_name)
-    log.info("party_table:                                              %s" % args.party_table)
-    log.info("fx_rates_table:                                           %s" % args.fx_rates_table)
-    log.info("country_table:                                            %s" % args.country_table)
-    log.info("currency_table:                                           %s" % args.currency_table)
-    log.info("input_file_name:                                          %s" % args.input_file_name)
-    log.info("sender_email:                                             %s" % args.sender_email)
-    log.info("recipient_email:                                          %s" % args.recipient_email)
 
 
 def _load_reference_tables(hive_context, database, tables, reporting_period_start_date):
@@ -74,7 +53,7 @@ def _load_reference_tables(hive_context, database, tables, reporting_period_star
 
 
 def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_table_name, party, country, currency,
-                fx_rates, input_file_name, sender_email, recipient_email, send):
+                fx_rates, input_file_name, sender_email, recipient_email, ccp_database,  ccp_table, send):
     """
     ETL process for each of the submission tables and the reporting header table.
 
@@ -159,28 +138,3 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
         log.info("Refined zone failure entry has inserted in Master Ingestion Log, exiting the process")
         exit_with_notification(MilStageName.REFINED + msg.INGESTION_FAILED, sender_email, recipient_email,
                                input_file_name, send)
-
-
-if __name__ == '__main__':
-    arguments = get_options(sys.argv)
-    describe_environments(arguments)
-    hc = initialize_hive_warehouse_session(arguments.app_name)
-
-    run_refined(
-        hc=hc,
-        sz_database=arguments.sz_database,
-        rz_database=arguments.rz_database,
-        mosr_database=arguments.mosr_database,
-        ref_database=arguments.ref_database,
-        mil_table_name=arguments.mil_table_name,
-        party=arguments.party_table,
-        country=arguments.country_table,
-        currency=arguments.currency_table,
-        fx_rates=arguments.fx_rates_table,
-        input_file_name=arguments.input_file_name,
-        sender_email=arguments.sender_email,
-        recipient_email=arguments.recipient_email,
-        send=is_email_valid([arguments.sender_email, arguments.recipient_email])
-    )
-
-    sys.exit()

@@ -44,7 +44,6 @@ from app.refined_zone.etl.credit.liquidation_costs_metals import LiquidationCost
 from app.refined_zone.etl.credit.margin_requirements import MarginRequirements
 from app.refined_zone.etl.credit.power_of_assessment import PowerOfAssessment
 from app.refined_zone.etl.credit.reporting_header import ReportingHeaderCredit
-from app.refined_zone.etl.credit.reverse_repo_investments import ReverseRepoInvestments
 from app.refined_zone.etl.credit.skininthegame import SkinInTheGame
 
 
@@ -82,10 +81,6 @@ class TableManager(object):
     @staticmethod
     def run_lq_otherinvestments(hc, sz_database, rz_database, table):
         return OtherInvestments(hc, sz_database, rz_database, table)
-
-    @staticmethod
-    def run_lq_reverserepoinvestments(hc, sz_database, rz_database, table):
-        return ReverseRepoInvestments(hc, sz_database, rz_database, table)
 
     @staticmethod
     def run_lq_cashpaymentsreceipts(hc, sz_database, rz_database, table):
