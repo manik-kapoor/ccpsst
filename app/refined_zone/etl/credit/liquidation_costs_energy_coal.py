@@ -6,7 +6,7 @@ from app.common.utils.utils_spark import add_columns_from_other_dataframe
 class LiquidationCostsEnergyCoal(RefinedTable):
 
     def transform(self, df, rh_df, party_df=None, currency_codes_df=None, country_codes_df=None, dfs=None,
-                  fx_rates_df=None):
+                  fx_rates_df=None, ccp_df=None):
         """
         Applies all the transformations in the refined zone to the credit table liquidation_costs_energy_coal
         dataframe

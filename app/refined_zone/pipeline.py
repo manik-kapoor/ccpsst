@@ -66,7 +66,7 @@ def _load_ccp(hws, database, table, reporting_header_data):
 
     log.info('Loading ccp data filtered by LEI ' + lei + ' and reporting date ' + reporting_period_end)
 
-    columns = [CCP.CCP, CCP.LEIID, CCP.REPORTINGDATE]
+    columns = [CCP.CCP, CCP.LEIID, CCP.REPORTINGDATE, CCP.CREDITQUALITY]
     ccp_df = read_dataframe_from_hive_table(hws, database, table, columns)
     ccp_df = ccp_df.where(ccp_df[CCP.CCP] == lei & ccp_df[CCP.REPORTINGDATE] == reporting_period_end)
     return ccp_df
@@ -96,7 +96,8 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
         reporting_header_table = reporting_header_table_lq if dataset == LQ_DATASET_NAME else reporting_header_table_cr
         manager = TableManager()
 
-        reporting_header = manager.get_table_instance(RefinedTable(hc, sz_database, rz_database, reporting_header_table))
+        reporting_header = manager.get_table_instance(
+            RefinedTable(hc, sz_database, rz_database, reporting_header_table))
         rh_df = reporting_header.extract()
 
         log.info('Filtering reporting header data frame by filename')
@@ -132,9 +133,8 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
 
             df.cache()
             if is_dataframe_non_empty(df):
-                df_rz = instance.transform(df, rh_df_rz, party_df=party, currency_codes_df=currency,
-                                           country_codes_df=country,
-                                           dfs=dfs, fx_rates_df=fx_rates)
+                df_rz = instance.transform(df=df, rh_df=rh_df_rz, party_df=party, currency_codes_df=currency,
+                                           country_codes_df=country, dfs=dfs, fx_rates_df=fx_rates, ccp_df=ccp)
                 check_dataframe_count(hc, df, df_rz, instance.table, mil_df, ref_database, mil_table_name, sender_email,
                                       recipient_email, input_file_name, send)
                 df_rz = reorder_columns_according_to_table(hc, df_rz, get_table_name(rz_database, table),

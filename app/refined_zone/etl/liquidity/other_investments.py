@@ -7,7 +7,7 @@ from app.refined_zone.tables.liquidity.other_investments import OtherInvestments
 class OtherInvestments(RefinedTable):
 
     def transform(self, df, rh_df, party_df=None, currency_codes_df=None, country_codes_df=None, dfs=None,
-                  fx_rates_df=None):
+                  fx_rates_df=None, ccp_df=None):
         """
         Applies all the transformations in the refined zone to the table E (other investments) dataframe
 
@@ -18,6 +18,7 @@ class OtherInvestments(RefinedTable):
         :param country_codes_df: The country codes dataframe
         :param dfs: The list of other rz transformed dataframes
         :param fx_rates_df: The FX Rates dataframe
+        :param ccp_df: The CCP Dataframe
         :return other investments dataframe with additional columns from party, currency and country EDM data.
         """
         df = add_columns_from_other_dataframe(df, rh_df, [TBL.EDM_CCP_NAME])

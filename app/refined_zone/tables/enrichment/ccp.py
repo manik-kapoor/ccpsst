@@ -5,3 +5,4 @@ class CCPTable(object):
     CCP = 'ccp'
     REPORTINGDATE = 'reportingdate'
     VERSION = 'version'
+    CREDITQUALITY = "creditquality"

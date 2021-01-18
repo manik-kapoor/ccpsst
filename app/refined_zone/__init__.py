@@ -17,7 +17,7 @@ liquidity_tables = [
 
 # Credit
 reporting_header_table_cr = 'ti_cr_reportingheader_1'
-clearing_members_table_lq = 'ti_cr_clearingmembersaccounts_1'
+clearing_members_table_cr = 'ti_cr_clearingmembersaccounts_1'
 credit_tables = [
     "ti_cr_account_position_bonds_1"
 ]

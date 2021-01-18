@@ -1,5 +1,5 @@
 from app.common.utils.utils_spark import add_columns_from_other_dataframe
-from app.refined_zone import clearing_members_table_credit
+from app.refined_zone import clearing_members_table_cr
 from app.refined_zone.derivatives import clearing_members_accounts as cma
 from app.refined_zone.enrichment import party, currency_codes, country_codes, fx_rates
 from app.refined_zone.etl.refined_table import RefinedTable
@@ -9,7 +9,7 @@ from app.refined_zone.tables.credit.collateral_received import CollateralReceive
 class CollateralReceivedCredit(RefinedTable):
 
     def transform(self, df, rh_df, party_df=None, currency_codes_df=None, country_codes_df=None, dfs=None,
-                  fx_rates_df=None):
+                  fx_rates_df=None, ccp_df=None):
         """
         Applies all the transformations in the refined zone to the credit table Collateral Received
         dataframe
@@ -39,7 +39,7 @@ class CollateralReceivedCredit(RefinedTable):
                                                  TBL.COLLATERAL_COUNTRY_ISO_CODE,
                                                  TBL.COLLATERAL_COUNTRY_ISO_CODE_EXISTS_EDM)
 
-        df = cma.add_columns_from_clearing_members_accounts(dfs[clearing_members_table_credit][0], df)
+        df = cma.add_columns_from_clearing_members_accounts(dfs[clearing_members_table_cr][0], df)
 
         # FX Rates
         columns_to_calculate = [
