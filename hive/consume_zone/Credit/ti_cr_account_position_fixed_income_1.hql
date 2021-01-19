@@ -33,4 +33,4 @@ ccp_lei                                             string          COMMENT  "Fr
 stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
-'orc.bloom.filter.columns'='edm_ccp_name,sub_asset_class');
+'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,sub_asset_class');

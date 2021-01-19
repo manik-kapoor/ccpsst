@@ -34,4 +34,4 @@ ccp_lei                                             string          COMMENT "Fro
 stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
-'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product');
+'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,transaction_type,sub_product');
