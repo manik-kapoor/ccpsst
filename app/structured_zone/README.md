@@ -1,9 +1,7 @@
 # Central Counterparty Supervisory Stress Testing (CCP-SST) - Structured Zone
-
-The structured zone package contains all the logic to ingest the XML submission data and the Manifest file. Both the files should have a different Spark application responsible for any transformation prior to the ingestion of both the files into the corresponding Hive tables.
+The structured zone package contains all the logic to ingest the XML submission data and the Manifest file from both dataset types (Liquidity/Credit). Both the files should have a different Spark application responsible for any transformation prior to the ingestion of both the files into the corresponding Hive tables.
 
 ## Manifest file
-
 The main logic for the ingestion of the manifest file is defined at ```etl_framework/structured_zone/manifest/worker.py``` where the ETL process happens.
 
 ### Extract
@@ -30,10 +28,34 @@ Besides the tags/attributes mentioned, there's also a need to add extra columns 
 
 ## XML file
 
-The main logic for the ingestion of the submission data is defined at ```etl_framework/structured_zone/xml_ingestion/worker.py```.
-Basically, every XML received will be responsible to populate 11 different tables (10 submission tables and 1 table for the reporting header).
-Along with XML submission data, additional columns can be added in each tables. Inclusion of these column is handled by json file. It makes the ingestion framework generic for same set of rules and input data.
-To make it as generic as possible - and also to make it easier to test - we defined a JSON config file (available at ```etl_framework/structured_zone/xml_ingestion/resources/config.json```) which contains below main keys:
+Data itself can belongs to a dataset type, i.e Liquidity, Credit.
+
+The main logic for the ingestion of the submission data is defined at ```etl_framework/structured_zone/xml_ingestion/worker.py```. This logic works well for both dataset types, the logic is able to accommodate for processing of both types of datasets based on a key configuation file (available at ```etl_framework/structured_zone/xml_ingestion/resources/lq/cr_config.json```). 
+
+This key config, which contains the correct configurations required for processing a particular dataset type is set in the 'raw zone - post ingestion' process and is sent as an input to the run method of the structured zone in the main.py module.
+#### For Liquidity Dataset
+Every liquidity XML received will be responsible to populate 11 different tables (10 submission tables and 1 table for the reporting header, named as ti_lq_reportingheader_1).
+
+##### Optional Submission tables/tags
+Not all the 10 submission tables/tags are mandatory. As defined in the xsd, there are 6 optional tags in XML file:
+- 1.CollateralReceived
+- 2.ReverseRepoInvestments
+- 3.OtherInvestments
+- 4.PhysicalSettlements
+- 5.LiquidityFacilities
+- 6.OperationalRequirements
+
+While reading data from the XML file if any of the above tag is unavailable, then transformation logic is skipped and no data is written into the Structured zone table for the corresponding tag.
+
+
+#### For Credit Dataset
+Every credit XML received will be responsible to populate 34 different tables (33 submission tables and 1 table for the reporting header, named as ti_cr_reportingheader_1).
+
+
+For all the dataset types, along with XML submission data, additional columns can be added in each tables. Inclusion of these column is handled by json file. It makes the ingestion framework generic for same set of rules and input data.
+To make it as generic as possible - and also to make it easier to test - we use the key config file for each of the dataset type (Liquidity/Credit) (available at ```etl_framework/structured_zone/xml_ingestion/resources/lq/cr_config.json```) 
+
+which contains below main keys:
 
 - **tag**
 
@@ -68,35 +90,6 @@ Submission table partitioned on these column.
 
 For each submission, we also join some of the reporting header dataframe columns, including the Reference and Version which
 are extract from the file name using regex patterns (defined at ```etl_framework/common/constants/regex_constants.py```).
-
-
-### Optional Submission tables/tags
-
-Not all the 10 submission tables/tags are mandatory. As defined in the xsd, there are 6 optional tags in XML file:
-1.CollateralReceived
-2.ReverseRepoInvestments
-3.OtherInvestments
-4.PhysicalSettlements
-5.LiquidityFacilities
-6.OperationalRequirements
-
-While reading data from the XML file if any of the above tag is unavailable, then transformation logic is skipped and no data is written into the Structured zone table for the corresponding tag.
-
-
-
-### Optional Submission tables/tags
-
-Not all the 10 submission tables/tags are mandatory. As defined in the xsd, there are 6 optional tags in XML file:
-
-1.CollateralReceived
-2.ReverseRepoInvestments
-3.OtherInvestments
-4.PhysicalSettlements
-5.LiquidityFacilities
-6.OperationalRequirements
-
-While reading data from the XML file if any of the above tag is unavailable, then transformation logic is skipped and no data is written into the Structured zone table for the corresponding tag.
-
 
 ### Validation
 

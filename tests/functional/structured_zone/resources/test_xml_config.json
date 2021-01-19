@@ -16,13 +16,12 @@
       {
         "reference" : "@(submissionpack_reference)",
         "version" : "@(submissionpack_submissionpackversion,split,.,0)",
-        "file_name" : "@(file_name)",
-        "ingestion_id" : "@(ingestion_id)",
+        "data_file_name" : "@(data_file_name)",
         "unique_id" : "@(unique_id)",
-        "load_time" : "@(load_time)"
+        "load_timestamp" : "@(load_timestamp)"
       }
     ],
-    "submission_exclude_columns" :"ccp_name,ingestion_id",
+    "submission_exclude_columns" :"ccp_name",
     "submission_tables_partitions" : "ccp_lei,reference,version"
   },
   "submissions": [

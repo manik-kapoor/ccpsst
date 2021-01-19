@@ -1,12 +1,10 @@
-import logging
-from app.common.data_access.utils_hive import *
-from app.common.utils.master_ingestion_log import *
 from app.common.constants.constants import HIVE_APPEND, TMP_JOIN
-from app.constants.operators import COMMA
+from app.common.data_access.utils_hive import *
 from app.common.utils.error_handler import exit_with_notification
+from app.common.utils.master_ingestion_log import *
 from app.common.utils.utils_spark import add_column_to_dataframe, is_dataframe_non_empty
-
 from app.common.utils.xml_utilities.transformation_functions import read_xml_as_dataframe
+from app.constants.operators import COMMA
 from app.structured_zone.xml_ingestion.constants.error_message import ExceptionMessage as MSG
 from app.structured_zone.xml_ingestion.transform import transform_reporting_header, transform_submission
 from app.structured_zone.xml_ingestion.validation import is_lei_missing, check_duplicate_submission
@@ -14,7 +12,7 @@ from app.structured_zone.xml_ingestion.validation import is_lei_missing, check_d
 log = logging.getLogger('Execution')
 
 
-def etl(hc, xml_path, config, input_file_name, manifest_file_contents, database, ingestion_id, ref_database, party,
+def etl(hc, xml_path, config, input_file_name, manifest_file_contents, database, ref_database, party,
         sender_email, recipient_email, send):
     """
     ETL Pipeline for the submission data.
@@ -37,7 +35,7 @@ def etl(hc, xml_path, config, input_file_name, manifest_file_contents, database,
     party_df = read_dataframe_from_hive_table(hc, ref_database, party)
     check_duplicate_submission(hc, database, input_file_name, sender_email, recipient_email, send)
     header_df = transform_reporting_header(hc, header_df, config, input_file_name, manifest_file_contents,
-                                           columns_to_add, database, table, ingestion_id)
+                                           columns_to_add, database, table)
     if is_lei_missing(header_df, party_df):
         load_ingestion_log_record(MilStageName.STRUCTURED, MilStageMessage.HIVE_FAILURE, datetime.now(),
                                   MilStageStatus.FAILURE)
