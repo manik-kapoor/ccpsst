@@ -21,7 +21,7 @@
         "load_timestamp" : "@(load_timestamp)"
       }
     ],
-    "submission_exclude_columns" :"ccp_name,ingestion_id, data_file_name, load_timestamp",
+    "submission_exclude_columns" :"ccp_name, data_file_name, load_timestamp",
     "submission_tables_partitions" : "ccp_lei,reference,version"
   },
   "submissions": [
@@ -743,7 +743,7 @@
 		"boeccp:LiquidationCost5_00DA,liquidation_cost_5_00_da"
 
       ],
-      "table": "ti_cr_liquidation_costs_emmisions_1",
+      "table": "ti_cr_liquidation_costs_emissions_1",
       "columns_to_cast": [
         "boeccp:LiquidationCost0_25DA,integer",
 		"boeccp:LiquidationCost0_50DA,integer",
