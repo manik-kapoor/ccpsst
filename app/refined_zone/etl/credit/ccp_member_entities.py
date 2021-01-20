@@ -1,4 +1,7 @@
 from app.refined_zone.etl.refined_table import RefinedTable
+from app.common.utils.utils_spark import add_columns_from_other_dataframe
+from app.refined_zone.enrichment import ccp, party
+from app.refined_zone.tables.credit.ccp_member_entities import CCPMemberEntities as TBL
 
 
 class CCPMemberEntitiesCredit(RefinedTable):
@@ -19,5 +22,13 @@ class CCPMemberEntitiesCredit(RefinedTable):
         :param ccp_df: The CCP Dataframe
         :return operational requirements dataframe with additional columns from currency EDM data.
         """
+        df = add_columns_from_other_dataframe(df, rh_df, [TBL.EDM_CCP_NAME])
+        df = ccp.join_ccp_dataframe(df, ccp_df)
+        df = party.join_submission_table(df, party_df, TBL,
+                                         input_column_name=TBL.ENTITY_LEI,
+                                         output_full_name=TBL.EDM_ENTITY_FULLNAME,
+                                         output_parent_name=TBL.EDM_ULTIMATEPARENT_FULLNAME,
+                                         credit=True,
+                                         credit_output_column=TBL.EDM_LEGAL_JURISDICTION)
 
         return df

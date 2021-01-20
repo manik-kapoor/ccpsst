@@ -6,5 +6,5 @@ class CCPMemberEntities(object):
     ULTIMATEPARENT_LEI = 'ultimateparent_lei'
     EDM_ULTIMATEPARENT_FULLNAME = 'edm_ultimateparent_fullname'
     EDM_LEGAL_JURISDICTION = 'edm_legal_jurisdiction'
-    ccp_cm_credit_rating = 'ccp_cm_credit_rating'
+    CCP_CM_CREDIT_RATING = 'ccp_cm_credit_rating'
     EDM_CCP_NAME = 'edm_ccp_name'
