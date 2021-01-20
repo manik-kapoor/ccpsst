@@ -19,7 +19,7 @@
         "unique_id" : "@(unique_id)"
       }
     ],
-    "submission_exclude_columns" :"ccp_name,ingestion_id",
+    "submission_exclude_columns" :"ccp_name",
     "submission_tables_partitions" : "ccp_lei,reference,version"
   },
   "submissions": [

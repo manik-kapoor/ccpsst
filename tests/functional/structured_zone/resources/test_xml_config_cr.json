@@ -21,7 +21,7 @@
         "load_timestamp" : "@(load_timestamp)"
       }
     ],
-    "submission_exclude_columns" :"ccp_name,ingestion_id, data_file_name, load_timestamp",
+    "submission_exclude_columns" :"ccp_name, data_file_name, load_timestamp",
     "submission_tables_partitions" : "ccp_lei,reference,version"
   },
   "submissions": [
