@@ -140,13 +140,13 @@ class TestEDMCountryCodes(EtlFrameworkSparkTestCase):
 
         expected_schema = StructType([StructField(tbl_h.COLLATERAL_PROVIDED_ISO_COUNTRYCODE, StringType()),
                                       StructField(tbl_h.REPORTING_PERIOD_START, DateType()),
-                                      StructField(tbl_h.COLLATERAL_PROVIDED_ISO_COUNTRYCODE_EXITS_EDM, BooleanType(),
+                                      StructField(tbl_h.COLLATERAL_PROVIDED_ISO_COUNTRYCODE_EXISTS_EDM, BooleanType(),
                                                   False)])
 
         expected_df = session.createDataFrame(expected_data, expected_schema)
         actual_df = country_codes.join_submission_table(df, self.country_codes_df,
                                                         tbl_h, tbl_h.COLLATERAL_PROVIDED_ISO_COUNTRYCODE,
-                                                        tbl_h.COLLATERAL_PROVIDED_ISO_COUNTRYCODE_EXITS_EDM)
+                                                        tbl_h.COLLATERAL_PROVIDED_ISO_COUNTRYCODE_EXISTS_EDM)
 
         self.assertDataFrameEqual(expected_df, actual_df)
 
