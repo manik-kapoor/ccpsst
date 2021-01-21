@@ -8,3 +8,5 @@ class CCPMemberEntities(object):
     EDM_LEGAL_JURISDICTION = 'edm_legal_jurisdiction'
     CCP_CM_CREDIT_RATING = 'ccp_cm_credit_rating'
     EDM_CCP_NAME = 'edm_ccp_name'
+    REPORTING_PERIOD_START = 'reporting_period_start'
+    REPORTING_PERIOD_END = 'reporting_period_end'

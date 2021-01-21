@@ -6,3 +6,5 @@ class SkininTheGame(object):
     EDM_FX_MID_RATE = 'edm_fx_mid_rate'
     EDM_FX_MID_RATE_EXISTS = 'edm_fx_mid_rate_exists'
     EDM_CCP_NAME = 'edm_ccp_name'
+    REPORTING_PERIOD_START = 'reporting_period_start'
+    REPORTING_PERIOD_END = 'reporting_period_end'

@@ -36,7 +36,7 @@ def _load_reference_tables(hive_context, database, tables, reporting_period_star
     log.info('Loading reference data')
 
     ref_columns = [
-        [p.FULL_NAME, p.ULTIMATE_PARENT, p.LEI, p.LOADTIME_TIMESTAMP, p.EDM_PARTY_IDENTIFIER],
+        [p.FULL_NAME, p.ULTIMATE_PARENT, p.LEI, p.LOADTIME_TIMESTAMP, p.EDM_PARTY_IDENTIFIER, p.LEGAL_JURISDICTION],
         [count_codes.LOADTIME_TIMESTAMP, count_codes.ISO_3_DIGIT_CODE],
         [curr_codes.CURRENCY_CODE, curr_codes.LOADTIME_TIMESTAMP],
         [f.DATA_PROVIDER, f.BASE_CURRENCY_CODE, f.PRICE_DATE, f.QUOTE_CURRENCY_CODE, f.MID_PRICE, f.LOADTIME_TIMESTAMP]
@@ -68,7 +68,7 @@ def _load_ccp(hws, database, table, reporting_header_data):
 
     columns = [CCP.CCP, CCP.LEIID, CCP.REPORTINGDATE, CCP.CREDITQUALITY]
     ccp_df = read_dataframe_from_hive_table(hws, database, table, columns)
-    ccp_df = ccp_df.where(ccp_df[CCP.CCP] == lei & ccp_df[CCP.REPORTINGDATE] == reporting_period_end)
+    ccp_df = ccp_df.where((ccp_df[CCP.CCP] == lei) & (ccp_df[CCP.REPORTINGDATE] == reporting_period_end))
     return ccp_df
 
 
@@ -87,12 +87,13 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
     """
     log.info('Starting Refined Zone ETL Pipeline')
     log.info("Checking if MIL table has suceess entry for structured zone.")
-    mil_df = get_master_ingestion_log(hc, ref_database, mil_table_name, input_file_name, MilStageName.REFINED,
-                                      MilStageName.STRUCTURED, sender_email, recipient_email, send)
+    # mil_df = get_master_ingestion_log(hc, ref_database, mil_table_name, input_file_name, MilStageName.REFINED,
+    #                                   MilStageName.STRUCTURED, sender_email, recipient_email, send)
 
     try:
         ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
         dataset = ccp_from_filename_dict['DATASET_NAME']
+
         reporting_header_table = reporting_header_table_lq if dataset == LQ_DATASET_NAME else reporting_header_table_cr
         manager = TableManager()
 
@@ -100,7 +101,7 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
         rh_df = reporting_header.extract()
 
         log.info('Filtering reporting header data frame by filename')
-        rh_df = rh_df.filter(F.col(tbl.FILE_NAME) == input_file_name)
+        rh_df = rh_df.filter(F.col('data_file_name') == input_file_name)
 
         reporting_header_data = rh_df.first()
         log.info("Reporting period start date: " + str(reporting_header_data[tbl.REPORTING_PERIOD_START]))
@@ -115,17 +116,20 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
         log.info("Number of records of FX Rates dataframe: " + str(fx_rates.count()))
 
         rh_df_rz = reporting_header.transform(rh_df, party)
-        check_dataframe_count(hc, rh_df, rh_df_rz, reporting_header.table, mil_df, ref_database, mil_table_name,
-                              sender_email, recipient_email, input_file_name, send)
+        # check_dataframe_count(hc, rh_df, rh_df_rz, reporting_header.table, mil_df, ref_database, mil_table_name,
+        #                       sender_email, recipient_email, input_file_name, send)
         rh_df_rz = reorder_columns_according_to_table(hc, rh_df_rz, get_table_name(rz_database, reporting_header_table))
+        rh_df_rz.show()
+
         dfs = {reporting_header.table: (rh_df_rz, reporting_header)}
 
-        ccp, submission_tables = _get_tables_for_dataset(ccp_database, dataset, ccp_table, hc, reporting_header_data)
+        ccp, submission_tables = _get_tables_for_dataset(hc, ccp_database, ccp_table, dataset, reporting_header_data)
 
         for table in submission_tables:
             instance = manager.get_table_instance(RefinedTable(hc, sz_database, rz_database, table))
             log.info('Starting ETL process for table ' + instance.table)
-            df = instance.extract(read_cached_version=True)
+            df = instance.extract(read_cached_version=False)
+
             df = df.filter((F.col(tbl.CCP_LEI) == ccp_from_filename_dict['CCP_LEI']) &
                            (F.col(tbl.REFERENCE) == ccp_from_filename_dict['REFERENCE']) &
                            (F.col(tbl.VERSION) == ccp_from_filename_dict['VERSION']))
@@ -134,8 +138,8 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
             if is_dataframe_non_empty(df):
                 df_rz = instance.transform(df=df, rh_df=rh_df_rz, party_df=party, currency_codes_df=currency,
                                            country_codes_df=country, dfs=dfs, fx_rates_df=fx_rates, ccp_df=ccp)
-                check_dataframe_count(hc, df, df_rz, instance.table, mil_df, ref_database, mil_table_name, sender_email,
-                                      recipient_email, input_file_name, send)
+                # check_dataframe_count(hc, df, df_rz, instance.table, mil_df, ref_database, mil_table_name, sender_email,
+                #                       recipient_email, input_file_name, send)
                 df_rz = reorder_columns_according_to_table(hc, df_rz, get_table_name(rz_database, table),
                                                            fail_on_schema=False)
                 dfs[instance.table] = (df_rz, instance)
@@ -143,20 +147,20 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
                 log.info(MSG.SKIP_TABLE_REFINED + instance.table)
 
         for df, instance in dfs.values():
-            instance.load(df, get_table_partitions(hc, rz_database, instance.table), cache_df=True)
+            instance.load(df, get_table_partitions(hc, rz_database, instance.table), cache_df=False)
 
-        mil_df = update_mil(mil_df, MilStageName.REFINED, MilStageMessage.HIVE_SUCCESS, MilStageStatus.SUCCESS)
-
-        write_dataframe_to_hive_table(mil_df, ref_database, mil_table_name, HIVE_APPEND,
-                                      partitions=get_table_partitions(hc, ref_database, mil_table_name))
+        # mil_df = update_mil(mil_df, MilStageName.REFINED, MilStageMessage.HIVE_SUCCESS, MilStageStatus.SUCCESS)
+        #
+        # write_dataframe_to_hive_table(mil_df, ref_database, mil_table_name, HIVE_APPEND,
+        #                               partitions=get_table_partitions(hc, ref_database, mil_table_name))
         log.info("Refined zone success entry has inserted in Master Ingestion Log")
         log.info('Finished Refined Zone pipeline')
 
     except Exception as e:
         log.error(MilStageName.REFINED + msg.INGESTION_FAILED + str(e))
-        mil_df = update_mil(mil_df, MilStageName.REFINED, MilStageMessage.HIVE_FAILURE, MilStageStatus.FAILURE)
-        write_dataframe_to_hive_table(mil_df, ref_database, mil_table_name, HIVE_APPEND,
-                                      partitions=get_table_partitions(hc, ref_database, mil_table_name))
+        # mil_df = update_mil(mil_df, MilStageName.REFINED, MilStageMessage.HIVE_FAILURE, MilStageStatus.FAILURE)
+        # write_dataframe_to_hive_table(mil_df, ref_database, mil_table_name, HIVE_APPEND,
+        #                               partitions=get_table_partitions(hc, ref_database, mil_table_name))
         log.info("Refined zone failure entry has inserted in Master Ingestion Log, exiting the process")
         exit_with_notification(MilStageName.REFINED + msg.INGESTION_FAILED, sender_email, recipient_email,
                                input_file_name, send)

@@ -5,3 +5,5 @@ class PowerOfAssessment(object):
     EDM_CLEARINGMEMBER_FULL_NAME = 'edm_clearingmember_full_name'
     EDM_CLEARINGMEMBER_ULTIMATE_PARENT_FULL_NAME = 'edm_clearingmember_ultimate_parent_full_name'
     EDM_CCP_NAME = 'edm_ccp_name'
+    REPORTING_PERIOD_START = 'reporting_period_start'
+    REPORTING_PERIOD_END = 'reporting_period_end'

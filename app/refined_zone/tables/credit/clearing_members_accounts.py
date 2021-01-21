@@ -1,4 +1,4 @@
-class ClearingMembersAccounts:
+class ClearingMembersAccounts(object):
     DEFAULTFUND = 'defaultfund'
     CLEARINGSERVICE = 'clearingservice'
     CLEARINGMEMBER_LEI = 'clearingmember_lei'
@@ -14,3 +14,5 @@ class ClearingMembersAccounts:
     EDM_FX_MID_RATE_EXISTS = 'edm_fx_mid_rate_exists'
     EDM_FX_MID_RATE = 'edm_fx_mid_rate'
     EDM_CCP_NAME = 'edm_ccp_name'
+    REPORTING_PERIOD_START = 'reporting_period_start'
+    REPORTING_PERIOD_END = 'reporting_period_end'

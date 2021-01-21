@@ -23,12 +23,12 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
     @classmethod
     def setUp(cls):
         cls.data = [
-            (300078321, '213800UC9Y217JGUQ791', 'CME', 'Party name 1', '2020-01-01 18:37:24', 300055783),
-            (300055783, '213800LG4U725KXYFF25', 'Nex', 'Party name 1', '2020-01-01 18:37:24', None),
-            (500000000, '512392UC9Y217JGUQ791', 'OWI', 'Party name 1', '2020-01-01 18:37:24', 122222222),
-            (122222222, '90910930819ISIJIJE12', 'IDE', 'Party name 1', '2020-01-01 18:37:24', None),
-            (122222221, '90910930819ISIJIJE11', 'IDE', 'Party name 1', '2020-01-01 18:37:24', 122222221),
-            (122222111, '90910930819ISIJIJE13', 'Nex', 'Party name 1', '2020-01-01 18:37:24', 122221111)
+            (300078321, '213800UC9Y217JGUQ791', 'CME', 'Party name 1', '2020-01-01 18:37:24', 300055783, 'legal_1'),
+            (300055783, '213800LG4U725KXYFF25', 'Nex', 'Party name 1', '2020-01-01 18:37:24', None, 'legal_2'),
+            (500000000, '512392UC9Y217JGUQ791', 'OWI', 'Party name 1', '2020-01-01 18:37:24', 122222222, 'legal_3'),
+            (122222222, '90910930819ISIJIJE12', 'IDE', 'Party name 1', '2020-01-01 18:37:24', None, 'legal_4'),
+            (122222221, '90910930819ISIJIJE11', 'IDE', 'Party name 1', '2020-01-01 18:37:24', 122222221, 'legal_5'),
+            (122222111, '90910930819ISIJIJE13', 'Nex', 'Party name 1', '2020-01-01 18:37:24', 122221111, 'legal_6')
         ]
 
         cls.fields = [
@@ -38,6 +38,7 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
             StructField(p.FILE_NAME, StringType()),
             StructField(p.LOADTIME_TIMESTAMP, StringType()),
             StructField(p.ULTIMATE_PARENT, IntegerType()),
+            StructField(p.LEGAL_JURISDICTION, StringType())
 
         ]
 
@@ -109,7 +110,6 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
         # Actual dataframe
         actual = party.join_submission_table(df, self.party_df, tbl_a, tbl_a.ENTITY_LEI,
                                              tbl_a.EDM_ENTITY_FULL_NAME, tbl_a.EDM_ULTIMATEPARENT_FULL_NAME)
-
         self.assertDataFrameEqual(expected, actual)
 
     def test_join_clearing_members_accounts(self):

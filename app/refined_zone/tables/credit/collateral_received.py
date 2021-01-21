@@ -24,4 +24,7 @@ class CollateralReceived(object):
     COLLATERAL_STRESSED_SCENARIO_VALUE = 'collateral_stressed_scenario_value'
     COLLATERAL_STRESSED_SCENARIO_VALUE_GBP = 'collateral_stressed_scenario_value_gbp'
     EDM_CCP_NAME = 'edm_ccp_name'
+    REPORTING_PERIOD_START = 'reporting_period_start'
+    REPORTING_PERIOD_END = 'reporting_period_end'
+
 

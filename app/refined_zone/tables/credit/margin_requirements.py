@@ -14,3 +14,5 @@ class MarginRequirements(object):
     EDM_FX_MID_RATE = 'edm_fx_mid_rate'
     REQUIREMENT_AMOUNT_GBP = 'requirement_amount_gbp'
     EDM_CCP_NAME = 'edm_ccp_name'
+    REPORTING_PERIOD_START = 'reporting_period_start'
+    REPORTING_PERIOD_END = 'reporting_period_end'

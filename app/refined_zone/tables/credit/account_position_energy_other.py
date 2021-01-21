@@ -14,3 +14,5 @@ class AccountPositionEnergyOther(object):
     VALUE_GBP = 'value_gbp'
     EDM_CCP_NAME = 'edm_ccp_name'
     VALUE = 'value'
+    REPORTING_PERIOD_START = 'reporting_period_start'
+    REPORTING_PERIOD_END = 'reporting_period_end'
