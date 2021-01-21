@@ -82,7 +82,7 @@ session = SparkSession.builder \
     .config("spark.sql.hive.convertMetastoreOrc", "true") \
     .config("spark.sql.crossJoin.enabled", "true") \
     .config("spark.sql.hive.llap", "true") \
-    .config("spark.sql.hive.hiveserver2.jdbc.url", "jdbc:hive2://dhu-ul-hmr-0003.dh.boe.bankofengland.co.uk:2181/;serviceDiscoveryMode=zooKeeper;zooKeeperNamespace=hiveserver2-interactive") \
+    .config("spark.sql.hive.hiveserver2.jdbc.url", "jdbc:hive2://dhu-ul-wbh0002.dh.boe.bankofengland.co.uk:2181/;serviceDiscoveryMode=zooKeeper;zooKeeperNamespace=hiveserver2-interactive") \
     .config("spark.hadoop.hive.llap.daemon.service.hosts", "@llap0") \
     .enableHiveSupport() \
     .getOrCreate()

@@ -64,7 +64,7 @@ def _load_ccp(hws, database, table, reporting_header_data):
     lei = reporting_header_data[tbl.CCP_LEI]
     reporting_period_end = reporting_header_data[tbl.REPORTING_PERIOD_END]
 
-    log.info('Loading ccp data filtered by LEI ' + lei + ' and reporting date ' + reporting_period_end)
+    log.info('Loading ccp data filtered by LEI ' + str(lei) + ' and reporting date ' + str(reporting_period_end))
 
     columns = [CCP.CCP, CCP.LEIID, CCP.REPORTINGDATE, CCP.CREDITQUALITY]
     ccp_df = read_dataframe_from_hive_table(hws, database, table, columns)
@@ -96,8 +96,7 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
         reporting_header_table = reporting_header_table_lq if dataset == LQ_DATASET_NAME else reporting_header_table_cr
         manager = TableManager()
 
-        reporting_header = manager.get_table_instance(
-            RefinedTable(hc, sz_database, rz_database, reporting_header_table))
+        reporting_header = manager.get_table_instance(RefinedTable(hc, sz_database, rz_database, reporting_header_table))
         rh_df = reporting_header.extract()
 
         log.info('Filtering reporting header data frame by filename')
@@ -178,6 +177,7 @@ def _get_tables_for_dataset(hws, ccp_database, ccp_table, dataset, reporting_hea
     if dataset == CR_DATASET_NAME:
         ccp = _load_ccp(hws, ccp_database, ccp_table, reporting_header_data)
         submission_tables = credit_tables
+        log.info("Number of records of CCP dataframe: " + str(ccp.count()))
     else:
         ccp = None
         submission_tables = liquidity_tables
