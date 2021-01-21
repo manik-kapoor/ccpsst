@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS  ti_cr_clearingmembersaccounts_1(
 ,clearingservice                              string          COMMENT "The CCPs unique internal identifier for the clearing service. Where the default fund covers a single clearing service, report the same internal identifier for the default funds"
 ,clearingmember_lei                           string          COMMENT "The LEI of the clearing member"
 ,edm_clearingmember_full_name                 string          COMMENT "Clearing Member Full name from EDM party table"
-,edm_clearingmember_ultimate_parent_full_name string          COMMENT "Clearing Member Ultimate parent Full name from EDM party table"
+,edm_clearingmember_ultimateparent_full_name string          COMMENT "Clearing Member Ultimate parent Full name from EDM party table"
 ,account_type                                 string          COMMENT "The type of clearing account"
 ,otheraccount_type                            string          COMMENT "Additional information on account type"
 ,account_id                                   string          COMMENT "Unique identifier for each account, of each clearing member, in each clearing service"
