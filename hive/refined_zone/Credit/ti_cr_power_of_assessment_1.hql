@@ -3,7 +3,7 @@ USE ${hiveconf:ccpsst_rz_db};
 CREATE TABLE IF NOT EXISTS  ti_cr_power_of_assessment_1(
  clearing_member_lei                                       string
 ,edm_clearing_member_full_name                             string
-,edm_clearing_member_ultipmate_parent_full_name            string
+,edm_clearing_member_ultipmateparent_full_name            string
 ,default_fund                                              string
 ,clearing_service                                          string
 ,percentage_of_df_callable_per_one_member_default          int            COMMENT "Percentage of DF callable per default"
