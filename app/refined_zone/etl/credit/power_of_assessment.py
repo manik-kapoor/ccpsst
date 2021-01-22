@@ -1,4 +1,7 @@
 from app.refined_zone.etl.refined_table import RefinedTable
+from app.common.utils.utils_spark import add_columns_from_other_dataframe
+from app.refined_zone.tables.credit.power_of_assessment import PowerOfAssessment as TBL
+from app.refined_zone.enrichment import party
 
 
 class PowerOfAssessment(RefinedTable):
@@ -19,5 +22,10 @@ class PowerOfAssessment(RefinedTable):
         :param ccp_df: The CCP Dataframe
         :return operational requirements dataframe with additional columns from currency EDM data.
         """
+        df = add_columns_from_other_dataframe(df, rh_df, [TBL.EDM_CCP_NAME])
+        df = party.join_submission_table(df, party_df, TBL,
+                                         input_column_name=TBL.CLEARINGMEMBER_LEI,
+                                         output_full_name=TBL.EDM_CLEARINGMEMBER_FULL_NAME,
+                                         output_parent_name=TBL.EDM_CLEARINGMEMBER_ULTIMATE_PARENT_FULL_NAME)
 
         return df
