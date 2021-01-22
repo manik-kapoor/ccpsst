@@ -28,7 +28,7 @@ from app.structured_zone.manifest.manifest_parser import extract_values_from_xml
 log = logging.getLogger('Execution')
 
 
-def run(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, xml_hdfs_path, sender, recipient, send):
+def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, xml_hdfs_path, sender, recipient, send):
     """
     Function to extract the XML file name, validate the XML schema and initialize MIl. If any of the files are not
     available on HDFS, or the XML schema validation fails, the application should be interrupted and an entry to the MIL
@@ -49,12 +49,12 @@ def run(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, xml_
     :param recipient: Recipient email address
     :param send: Flag to decide whether the connection to the email
 
-    Return parameters:
-    :param xml_file_name           : Name of the submission file
-    :param config                  : Config dictionary, containing the Json config for a submission (Credit/Liquidity)
-    :param xml_hdfs_absolute_path      : HDFS path to the submission file
-    :param manifest_file_contents      : Contents of the manifest file
-    :param manifest_hdfs_absolute_path : HDFS path to the manifest file
+    :returns
+    - xml_file_name: Name of the submission file
+    - config: Config dictionary, containing the Json config for a submission (Credit/Liquidity)
+    - xml_hdfs_absolute_path: HDFS path to the submission file
+    - manifest_file_contents: Contents of the manifest file
+    - manifest_hdfs_absolute_path: HDFS path to the manifest file
 
     """
     manifest_file_name = get_file_name_without_extension(input_file_name) + '.manifest'
@@ -108,9 +108,8 @@ def run(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, xml_
         xsd_contents = open_file(package_path=root, file_path=xsd_credit_path).read()
         config = json.loads(open_file(package_path=root, file_path=cr_xml_config_path).read())
     else:
-        exit_with_notification(xml_file_name + MSG.DATASET_NAME_INVALID, sender,
-                               recipient,
-                               xml_file_name, send)
+        msg = MSG.DATASET_NAME_INVALID % ccp_from_filename_dict['DATASET_NAME']
+        exit_with_notification(msg, sender, recipient, xml_file_name, send)
 
     xsd = get_xsd_object_from_xsd_contents(xsd_contents)
 

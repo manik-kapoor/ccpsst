@@ -32,6 +32,8 @@ def describe_environments(args):
     log.info("currency_table:                                               %s" % args.currency_table)
     log.info("fx_rates_table:                                               %s" % args.fx_rates_table)
     log.info("cz_database:                                                  %s" % args.cz_database)
+    log.info("ccp_database:                                                 %s" % args.ccp_database)
+    log.info("ccp_table:                                                    %s" % args.ccp_table)
 
 
 def run(hive_context, arguments):
@@ -43,7 +45,7 @@ def run(hive_context, arguments):
     log.info(ZoneHeaders.RAW_ZONE)
     send = is_email_valid([arguments.sender_email, arguments.recipient_email])
 
-    xml_file_name, config, xml_hdfs_path, manifest_values, manifest_hdfs_path = raw_zone.run(
+    xml_file_name, config, xml_hdfs_path, manifest_values, manifest_hdfs_path = raw_zone.run_raw(
         hc=hive_context,
         environment=arguments.environment,
         ingestion_id=arguments.ingestion_id,
@@ -56,7 +58,7 @@ def run(hive_context, arguments):
 
     log.info(ZoneHeaders.STRUCTURED_ZONE)
 
-    structured_zone.etl(
+    structured_zone.run_structured(
         hc=hive_context,
         xml_path=xml_hdfs_path,
         config=config,

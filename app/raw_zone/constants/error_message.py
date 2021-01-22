@@ -16,3 +16,4 @@ class ErrorMessage(object):
     FILE_NOT_AVAILABLE = 'The file %s is not available on HDFS to be processed'
     EXTRACTION_FAILURE = 'Something went wrong with the extraction of the files. Either the files are stuck in the ' \
                          'ETL folder or they were not uploaded to HDFS.'
+    DATASET_NAME_INVALID = 'The manifest file contains an invalid dataset: %s.'

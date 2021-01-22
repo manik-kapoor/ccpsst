@@ -13,14 +13,14 @@ from app.structured_zone.xml_ingestion.validation import is_lei_missing, check_d
 log = logging.getLogger('Execution')
 
 
-def etl(hc, xml_path, config, input_file_name, manifest_values, database, ref_database, party,
-        sender_email, recipient_email, send):
+def run_structured(hc, xml_path, config, input_file_name, manifest_values, database, ref_database, party,
+                   sender_email, recipient_email, send):
     """
     ETL Pipeline for the submission data.
         - Reads the XML and transforms it into a dataframe
         - Validates if the LEI that the reporting header exists in the party table. If not, the pipeline is interrupted.
-        - Applies every transformation needed based on the JSON config file
-        - Writes the contents into 11 different tables (reporting header and 10 submission tables)
+        - Applies every transformation needed based on the JSON config file for either Liquidity or Credit submission
+        - Writes the contents into all the different tables (reporting header and 10 submission tables) according to the dataset
         - Joins the reporting header with the submission columns by using a temporary column
     """
     try:
