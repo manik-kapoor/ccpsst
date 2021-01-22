@@ -1,7 +1,7 @@
 class PowerOfAssessment(object):
     DEFAULT_FUND = 'defaultfund'
     CLEARING_SERVICE = 'clearingservice'
-    CLEARINGMEMBER_LEI = 'clearingmember_lei'
+    CLEARINGMEMBER_LEI = 'clearing_member_lei'
     EDM_CLEARINGMEMBER_FULL_NAME = 'edm_clearingmember_full_name'
     EDM_CLEARINGMEMBER_ULTIMATE_PARENT_FULL_NAME = 'edm_clearingmember_ultimate_parent_full_name'
     EDM_CCP_NAME = 'edm_ccp_name'
