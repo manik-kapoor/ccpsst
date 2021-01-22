@@ -35,7 +35,7 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
 
         fields = [
             StructField(cr.CCP_LEI, StringType()),
-            StructField(rh.FILE_NAME, StringType()),
+            StructField('data_file_name', StringType()),
             StructField(rh.REPORTING_PERIOD_START, DateType()),
             StructField(rh.REPORTING_PERIOD_END, DateType()),
             StructField(cr.COLLATERAL_CUSTODIAN_LEI, StringType()),
@@ -166,7 +166,7 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
             StructField(tbl_b.ACCOUNT_TYPE, StringType()),
             StructField(tbl_b.OTHERACCOUNT_TYPE, StringType()),
             StructField(tbl_b.ACCOUNT_ID, StringType()),
-            StructField(tbl_b.FILE_NAME, StringType())
+            StructField('data_file_name', StringType())
         ]
 
         schema = StructType(fields)
@@ -216,7 +216,7 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
             StructField(cr.ACCOUNT_TYPE, StringType()),
             StructField(cr.OTHERACCOUNT_TYPE, StringType()),
             StructField(cr.CCP_LEI, StringType()),
-            StructField(cr.FILE_NAME, StringType()),
+            StructField('data_file_name', StringType()),
             StructField(cr.REPORTING_PERIOD_START, DateType()),
             StructField(cr.REPORTING_PERIOD_END, DateType()),
             StructField(cr.COLLATERAL_CUSTODIAN_LEI, StringType()),
@@ -246,6 +246,8 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
                                                                                   self.get_currency_codes(),
                                                                                   self.get_country_codes(),
                                                                                   self.get_clearing_members_dataframe(),
-                                                                                  self.get_fx_rates()
-                                                                                  )
+                                                                                  self.get_fx_rates())
+        # expected.show()
+        # actual.show()
+        # self.assertTrue(False)
         self.assertDataFrameEqual(expected, actual)
