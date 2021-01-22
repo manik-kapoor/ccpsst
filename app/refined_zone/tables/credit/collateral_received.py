@@ -8,7 +8,7 @@ class CollateralReceived(object):
     OTHERACCOUNT_TYPE = 'otheraccount_type'
     ACCOUNT_ID = 'account_id'
     COLLATERAL_ISIN = 'collateral_isin'
-    COLLATERAL_COUNTRY_ISO_CODE = ' collateral_country_iso_code'
+    COLLATERAL_COUNTRY_ISO_CODE = 'collateral_country_iso_code'
     COLLATERAL_COUNTRY_ISO_CODE_EXISTS_EDM = 'collateral_country_iso_code_exists_edm'
     COLLATERAL_CUSTODIAN_LEI = 'collateral_custodian_lei'
     EDM_COLLATERAL_CUSTODIAN_FULL_NAME = 'edm_collateral_custodian_full_name'
