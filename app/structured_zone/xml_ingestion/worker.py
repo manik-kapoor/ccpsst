@@ -12,7 +12,7 @@ from app.structured_zone.xml_ingestion.validation import is_lei_missing, check_d
 log = logging.getLogger('Execution')
 
 
-def etl(hc, xml_path, config, input_file_name, manifest_file_contents, database, ref_database, party,
+def etl(hc, xml_path, config, input_file_name, manifest_values, database, ref_database, party,
         sender_email, recipient_email, send):
     """
     ETL Pipeline for the submission data.
@@ -34,7 +34,7 @@ def etl(hc, xml_path, config, input_file_name, manifest_file_contents, database,
     header_df = read_xml_as_dataframe(hc, xml_path, tag)
     party_df = read_dataframe_from_hive_table(hc, ref_database, party)
     check_duplicate_submission(hc, database, input_file_name, sender_email, recipient_email, send)
-    header_df = transform_reporting_header(hc, header_df, config, input_file_name, manifest_file_contents,
+    header_df = transform_reporting_header(hc, header_df, config, input_file_name, manifest_values,
                                            columns_to_add, database, table)
     if is_lei_missing(header_df, party_df):
         load_ingestion_log_record(MilStageName.STRUCTURED, MilStageMessage.HIVE_FAILURE, datetime.now(),

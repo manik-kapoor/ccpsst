@@ -43,7 +43,7 @@ def run(hive_context, arguments):
     log.info(ZoneHeaders.RAW_ZONE)
     send = is_email_valid([arguments.sender_email, arguments.recipient_email])
 
-    xml_file_name, config, xml_hdfs_path, manifest_file_contents, manifest_hdfs_path = raw_zone.run(
+    xml_file_name, config, xml_hdfs_path, manifest_values, manifest_hdfs_path = raw_zone.run(
         hc=hive_context,
         environment=arguments.environment,
         ingestion_id=arguments.ingestion_id,
@@ -61,7 +61,7 @@ def run(hive_context, arguments):
         xml_path=xml_hdfs_path,
         config=config,
         input_file_name=xml_file_name,
-        manifest_file_contents=manifest_file_contents,
+        manifest_values=manifest_values,
         database=arguments.sz_database,
         ref_database=arguments.mosr_database,
         party=arguments.party_table,

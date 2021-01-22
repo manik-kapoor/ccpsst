@@ -118,7 +118,7 @@ def run(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, xml_
         log.info('The XML file is valid')
         mil.load_ingestion_log_record(MilStageName.VALIDATION, MilStageMessage.VALIDATION_SUCCESS, datetime.now(),
                                       MilStageStatus.SUCCESS)
-        return xml_file_name, config, xml_hdfs_absolute_path, manifest_file_contents, manifest_hdfs_absolute_path
+        return xml_file_name, config, xml_hdfs_absolute_path, manifest_values, manifest_hdfs_absolute_path
 
     else:
         error_log_file = write_data_to_text_file(
