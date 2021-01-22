@@ -83,6 +83,10 @@ class TableManager(object):
         return OtherInvestments(hc, sz_database, rz_database, table)
 
     @staticmethod
+    def run_lq_reverserepoinvestments(hc, sz_database, rz_database, table):
+        return ReverseRepoInvestments(hc, sz_database, rz_database, table)
+
+    @staticmethod
     def run_lq_cashpaymentsreceipts(hc, sz_database, rz_database, table):
         return CashPaymentsReceipts(hc, sz_database, rz_database, table)
 
@@ -183,7 +187,7 @@ class TableManager(object):
         return LiquidationCostsEmissions(hc, sz_database, rz_database, table)
 
     @staticmethod
-    def run_cr_liquidation_costs_energy_credit(hc, sz_database, rz_database, table):
+    def run_cr_liquidation_costs_energy_coal(hc, sz_database, rz_database, table):
         return LiquidationCostsEnergyCoal(hc, sz_database, rz_database, table)
 
     @staticmethod
@@ -229,10 +233,6 @@ class TableManager(object):
     @staticmethod
     def run_cr_reportingheader(hc, sz_database, rz_database, table):
         return ReportingHeaderCredit(hc, sz_database, rz_database, table)
-
-    @staticmethod
-    def run_cr_reverserepoinvestments(hc, sz_database, rz_database, table):
-        return ReverseRepoInvestments(hc, sz_database, rz_database, table)
 
     @staticmethod
     def run_cr_skininthegame(hc, sz_database, rz_database, table):
