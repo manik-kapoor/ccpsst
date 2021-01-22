@@ -70,9 +70,6 @@ def run(hive_context, arguments):
         send=send
     )
 
-    mil.load_ingestion_log_record(mil.MilStageName.STRUCTURED, mil.MilStageMessage.HIVE_SUCCESS, datetime.now(),
-                                  mil.MilStageStatus.SUCCESS)
-
     log.info(ZoneHeaders.REFINED_ZONE)
 
     refined_zone.run_refined(
@@ -124,7 +121,6 @@ if __name__ == '__main__':
     from app.refined_zone import pipeline as refined_zone
     from app.consume_zone import pipeline as consume_zone
     from app import CCP_SST
-    from app.common.utils import master_ingestion_log as mil
 
     args = get_options(args=sys.argv)
     start_time = datetime.now().strftime(DATE_FILENAME_FORMAT) + '.log'
