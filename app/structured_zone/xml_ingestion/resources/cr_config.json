@@ -96,46 +96,7 @@
         "boeccp:CollateralStressedScenarioValue,decimal"
       ]
     },
-    {
-      "tag": "boeccp:ReverseRepoInvestments",
-      "columns_to_rename": [
-        "boeccp:UniqueInstrumentID,unique_instrument_id",
-        "boeccp:ReverseRepoTradeID,reverserepo_trade_id",
-        "boeccp:ReverseRepoType,reverserepo_type",
-        "boeccp:ReverseRepoCollateralType,reverserepo_collateral_type",
-        "boeccp:ReverseRepoCounterpartyLEI,reverserepo_counterparty_lei",
-        "boeccp:ReverseRepoInvestmentAgentNAFlag,reverserepo_investmentagent_na_flag",
-        "boeccp:ReverseRepoInvestmentAgentLEI,reverserepo_investmentagent_lei",
-        "boeccp:SettlementStatusFlag,settlement_status_flag",
-        "boeccp:SettlementDateLeg1,settlement_dateleg_1",
-        "boeccp:SettlementDateLeg2,settlement_dateleg_2",
-        "boeccp:CashISOCurrency,cash_iso_currency",
-        "boeccp:CashAmountLeg1,cash_amountleg_1",
-        "boeccp:CashAmountLeg2,cash_amountleg_2",
-        "boeccp:CollateralISIN,collateral_isin",
-        "boeccp:CollateralMaturityDate,collateral_maturity_date",
-        "boeccp:CollateralISOCountryCode,collateral_iso_country_code",
-        "boeccp:CollateralISOCurrency,collateral_iso_currency",
-        "boeccp:CollateralMarketValue,collateral_market_value",
-        "boeccp:CollateralCustodianLEI,collateral_custodian_lei",
-        "boeccp:ScenarioID,scenario_id",
-        "boeccp:CollateralStressedScenarioValue,collateral_stressed_scenario_value"
-      ],
-      "table": "ti_cr_reverserepoinvestments_1",
-      "columns_to_cast": [
-        "boeccp:CashAmountLeg1,decimal",
-        "boeccp:CashAmountLeg2,decimal",
-        "boeccp:CollateralMarketValue,decimal",
-        "boeccp:CollateralMaturityDate,date",
-        "boeccp:CollateralStressedScenarioValue,decimal",
-        "boeccp:ScenarioID,integer",
-        "boeccp:SettlementDateLeg1,date",
-        "boeccp:SettlementDateLeg2,date",
-        "boeccp:UniqueInstrumentID,integer",
-        "boeccp:ReverseRepoInvestmentAgentNAFlag,string"
-      ]
-    },
-
+    
     {
       "tag": "boeccp:SkinInTheGame",
 
@@ -151,7 +112,7 @@
       "columns_to_cast": [
         "boeccp:SITGAmount,decimal"
       ]
-},
+    },
 
 	 {
       "tag": "boeccp:MarginRequirements",
@@ -321,6 +282,7 @@
         "boeccp:ISOCurrency,iso_currency",
         "boeccp:ProductClass,product_class",
         "boeccp:SubProduct,sub_product",
+		"boeccp:BondMaturity,bond_maturity",
 		"boeccp:ISIN,isin",
         "boeccp:ValueType,value_type",
 		"boeccp:Value,value",
@@ -329,7 +291,8 @@
       ],
       "table": "ti_cr_account_position_bonds_1",
       "columns_to_cast": [
-        "boeccp:Value,decimal",
+        "boeccp:BondMaturity,date",
+		"boeccp:Value,decimal",
 		"boeccp:DailyAverage,decimal",
 		"boeccp:MPORDays,decimal"
       ]
@@ -362,6 +325,7 @@
         "boeccp:ISOCurrency,iso_currency",
         "boeccp:ProductClass,product_class",
         "boeccp:SubProduct,sub_product",
+		"boeccp:MarketCapitalisation,market_capitalisation",
 		"boeccp:ISINOrIndex,isin_or_index",
 		"boeccp:ValueType,value_type",
 		"boeccp:Value,value",
@@ -486,11 +450,11 @@
       ],
       "table": "ti_cr_liquidation_costs_fixed_income_1",
       "columns_to_cast": [
-        "boeccp:LiquidationCost0_25DA,integer",
-		"boeccp:LiquidationCost0_50DA,integer",
-		"boeccp:LiquidationCost1_00DA,integer",
-		"boeccp:LiquidationCost2_00DA,integer",
-		"boeccp:LiquidationCost5_00DA,integer"
+        "boeccp:LiquidationCost0_25DA,decimal",
+		"boeccp:LiquidationCost0_50DA,decimal",
+		"boeccp:LiquidationCost1_00DA,decimal",
+		"boeccp:LiquidationCost2_00DA,decimal",
+		"boeccp:LiquidationCost5_00DA,decimal"
       ]
     },
 
@@ -514,11 +478,11 @@
       ],
       "table": "ti_cr_liquidation_costs_energy_coal_1",
       "columns_to_cast": [
-        "boeccp:LiquidationCost0_25DA,integer",
-		"boeccp:LiquidationCost0_50DA,integer",
-		"boeccp:LiquidationCost1_00DA,integer",
-		"boeccp:LiquidationCost2_00DA,integer",
-		"boeccp:LiquidationCost5_00DA,integer"
+        "boeccp:LiquidationCost0_25DA,decimal",
+		"boeccp:LiquidationCost0_50DA,decimal",
+		"boeccp:LiquidationCost1_00DA,decimal",
+		"boeccp:LiquidationCost2_00DA,decimal",
+		"boeccp:LiquidationCost5_00DA,decimal"
       ]
     },
 
@@ -541,11 +505,11 @@
       ],
       "table": "ti_cr_liquidation_costs_energy_oil_1",
       "columns_to_cast": [
-        "boeccp:LiquidationCost0_25DA,integer",
-		"boeccp:LiquidationCost0_50DA,integer",
-		"boeccp:LiquidationCost1_00DA,integer",
-		"boeccp:LiquidationCost2_00DA,integer",
-		"boeccp:LiquidationCost5_00DA,integer"
+        "boeccp:LiquidationCost0_25DA,decimal",
+		"boeccp:LiquidationCost0_50DA,decimal",
+		"boeccp:LiquidationCost1_00DA,decimal",
+		"boeccp:LiquidationCost2_00DA,decimal",
+		"boeccp:LiquidationCost5_00DA,decimal"
       ]
     },
 
@@ -568,11 +532,11 @@
       ],
       "table": "ti_cr_liquidation_costs_energy_other_1",
       "columns_to_cast": [
-        "boeccp:LiquidationCost0_25DA,integer",
-		"boeccp:LiquidationCost0_50DA,integer",
-		"boeccp:LiquidationCost1_00DA,integer",
-		"boeccp:LiquidationCost2_00DA,integer",
-		"boeccp:LiquidationCost5_00DA,integer"
+        "boeccp:LiquidationCost0_25DA,decimal",
+		"boeccp:LiquidationCost0_50DA,decimal",
+		"boeccp:LiquidationCost1_00DA,decimal",
+		"boeccp:LiquidationCost2_00DA,decimal",
+		"boeccp:LiquidationCost5_00DA,decimal"
       ]
     },
 	{
@@ -594,11 +558,11 @@
       ],
       "table": "ti_cr_liquidation_costs_metals_1",
       "columns_to_cast": [
-        "boeccp:LiquidationCost0_25DA,integer",
-		"boeccp:LiquidationCost0_50DA,integer",
-		"boeccp:LiquidationCost1_00DA,integer",
-		"boeccp:LiquidationCost2_00DA,integer",
-		"boeccp:LiquidationCost5_00DA,integer"
+        "boeccp:LiquidationCost0_25DA,decimal",
+		"boeccp:LiquidationCost0_50DA,decimal",
+		"boeccp:LiquidationCost1_00DA,decimal",
+		"boeccp:LiquidationCost2_00DA,decimal",
+		"boeccp:LiquidationCost5_00DA,decimal"
       ]
     },
 
@@ -619,11 +583,11 @@
       ],
       "table": "ti_cr_liquidation_costs_equities_1",
       "columns_to_cast": [
-        "boeccp:LiquidationCost0_25DA,integer",
-		"boeccp:LiquidationCost0_50DA,integer",
-		"boeccp:LiquidationCost1_00DA,integer",
-		"boeccp:LiquidationCost2_00DA,integer",
-		"boeccp:LiquidationCost5_00DA,integer"
+        "boeccp:LiquidationCost0_25DA,decimal",
+		"boeccp:LiquidationCost0_50DA,decimal",
+		"boeccp:LiquidationCost1_00DA,decimal",
+		"boeccp:LiquidationCost2_00DA,decimal",
+		"boeccp:LiquidationCost5_00DA,decimal"
       ]
     },
 	{
@@ -633,6 +597,7 @@
         "boeccp:ProductClass,product_class",
         "boeccp:SubProduct,sub_product",
 		"boeccp:ISIN,isin",
+		"boeccp:BondMaturity,bond_maturity",
 		"boeccp:ValueType,value_type",
 		"boeccp:LiquidationCost0_25DA,liquidation_cost_0_25_da",
 		"boeccp:LiquidationCost0_50DA,liquidation_cost_0_50_da",
@@ -643,11 +608,12 @@
       ],
       "table": "ti_cr_liquidation_costs_bonds_1",
       "columns_to_cast": [
-        "boeccp:LiquidationCost0_25DA,integer",
-		"boeccp:LiquidationCost0_50DA,integer",
-		"boeccp:LiquidationCost1_00DA,integer",
-		"boeccp:LiquidationCost2_00DA,integer",
-		"boeccp:LiquidationCost5_00DA,integer"
+        "boeccp:BondMaturity,date",
+		"boeccp:LiquidationCost0_25DA,decimal",
+		"boeccp:LiquidationCost0_50DA,decimal",
+		"boeccp:LiquidationCost1_00DA,decimal",
+		"boeccp:LiquidationCost2_00DA,decimal",
+		"boeccp:LiquidationCost5_00DA,decimal"
       ]
     },
 	{
@@ -668,11 +634,11 @@
       ],
       "table": "ti_cr_liquidation_costs_fx_1",
       "columns_to_cast": [
-        "boeccp:LiquidationCost0_25DA,integer",
-		"boeccp:LiquidationCost0_50DA,integer",
-		"boeccp:LiquidationCost1_00DA,integer",
-		"boeccp:LiquidationCost2_00DA,integer",
-		"boeccp:LiquidationCost5_00DA,integer"
+        "boeccp:LiquidationCost0_25DA,decimal",
+		"boeccp:LiquidationCost0_50DA,decimal",
+		"boeccp:LiquidationCost1_00DA,decimal",
+		"boeccp:LiquidationCost2_00DA,decimal",
+		"boeccp:LiquidationCost5_00DA,decimal"
       ]
     },
 
@@ -682,6 +648,7 @@
         "boeccp:ISOCurrency,iso_currency",
         "boeccp:ProductClass,product_class",
 		"boeccp:SubProduct,sub_product",
+		"boeccp:MarketCapitalisation,market_capitalisation",
 		"boeccp:ISINOrIndex,isin_or_index",
 		"boeccp:ValueType,value_type",
 		"boeccp:LiquidationCost0_25DA,liquidation_cost_0_25_da",
@@ -693,11 +660,11 @@
       ],
       "table": "ti_cr_liquidation_costs_equity_derivative_1",
       "columns_to_cast": [
-        "boeccp:LiquidationCost0_25DA,integer",
-		"boeccp:LiquidationCost0_50DA,integer",
-		"boeccp:LiquidationCost1_00DA,integer",
-		"boeccp:LiquidationCost2_00DA,integer",
-		"boeccp:LiquidationCost5_00DA,integer"
+        "boeccp:LiquidationCost0_25DA,decimal",
+		"boeccp:LiquidationCost0_50DA,decimal",
+		"boeccp:LiquidationCost1_00DA,decimal",
+		"boeccp:LiquidationCost2_00DA,decimal",
+		"boeccp:LiquidationCost5_00DA,decimal"
       ]
     },
 	{
@@ -719,11 +686,11 @@
       ],
       "table": "ti_cr_liquidation_costs_agricultural_1",
       "columns_to_cast": [
-        "boeccp:LiquidationCost0_25DA,integer",
-		"boeccp:LiquidationCost0_50DA,integer",
-		"boeccp:LiquidationCost1_00DA,integer",
-		"boeccp:LiquidationCost2_00DA,integer",
-		"boeccp:LiquidationCost5_00DA,integer"
+        "boeccp:LiquidationCost0_25DA,decimal",
+		"boeccp:LiquidationCost0_50DA,decimal",
+		"boeccp:LiquidationCost1_00DA,decimal",
+		"boeccp:LiquidationCost2_00DA,decimal",
+		"boeccp:LiquidationCost5_00DA,decimal"
       ]
     },
 {
@@ -745,11 +712,11 @@
       ],
       "table": "ti_cr_liquidation_costs_emissions_1",
       "columns_to_cast": [
-        "boeccp:LiquidationCost0_25DA,integer",
-		"boeccp:LiquidationCost0_50DA,integer",
-		"boeccp:LiquidationCost1_00DA,integer",
-		"boeccp:LiquidationCost2_00DA,integer",
-		"boeccp:LiquidationCost5_00DA,integer"
+        "boeccp:LiquidationCost0_25DA,decimal",
+		"boeccp:LiquidationCost0_50DA,decimal",
+		"boeccp:LiquidationCost1_00DA,decimal",
+		"boeccp:LiquidationCost2_00DA,decimal",
+		"boeccp:LiquidationCost5_00DA,decimal"
       ]
     },
 	{
@@ -771,11 +738,11 @@
       ],
       "table": "ti_cr_liquidation_costs_freight_1",
       "columns_to_cast": [
-        "boeccp:LiquidationCost0_25DA,integer",
-		"boeccp:LiquidationCost0_50DA,integer",
-		"boeccp:LiquidationCost1_00DA,integer",
-		"boeccp:LiquidationCost2_00DA,integer",
-		"boeccp:LiquidationCost5_00DA,integer"
+        "boeccp:LiquidationCost0_25DA,decimal",
+		"boeccp:LiquidationCost0_50DA,decimal",
+		"boeccp:LiquidationCost1_00DA,decimal",
+		"boeccp:LiquidationCost2_00DA,decimal",
+		"boeccp:LiquidationCost5_00DA,decimal"
       ]
     },
 	{
@@ -797,11 +764,11 @@
       ],
       "table": "ti_cr_liquidation_costs_credit_1",
       "columns_to_cast": [
-        "boeccp:LiquidationCost0_25DA,integer",
-		"boeccp:LiquidationCost0_50DA,integer",
-		"boeccp:LiquidationCost1_00DA,integer",
-		"boeccp:LiquidationCost2_00DA,integer",
-		"boeccp:LiquidationCost5_00DA,integer"
+        "boeccp:LiquidationCost0_25DA,decimal",
+		"boeccp:LiquidationCost0_50DA,decimal",
+		"boeccp:LiquidationCost1_00DA,decimal",
+		"boeccp:LiquidationCost2_00DA,decimal",
+		"boeccp:LiquidationCost5_00DA,decimal"
       ]
     }
   ]

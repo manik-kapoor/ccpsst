@@ -5,7 +5,7 @@ defaultfund                                        string           COMMENT "Fro
 ,clearingservice                                    string          COMMENT "From table Clearing member Accounts - The CCPs unique internal identifier for the clearing service. Where the default fund covers a single clearing service, report the same internal identifier for the default funds"
 ,clearingmember_lei                                 string          COMMENT "From table Clearing member Accounts - The LEI of the clearing member"
 ,edm_clearingmember_full_name                       string          COMMENT "From table Clearing member Accounts - Clearing Member Full name from EDM party table"
-,edm_clearingmember_ultimate_parentfull_name       string          COMMENT "From table Clearing member Accounts - Clearing Member Ultimate parent Full name from EDM party table"
+,edm_clearingmember_ultimateparent_full_name       string          COMMENT "From table Clearing member Accounts - Clearing Member Ultimate parent Full name from EDM party table"
 ,account_type                                       string          COMMENT "From table Clearing member Accounts - The type of clearing account"
 ,otheraccount_type                                  string          COMMENT "From table Clearing member Accounts - Additional information on account type"
 ,account_id                                         string          COMMENT "The CCP should provide a unique identifier for each account,of each clearing member,in each clearing service"

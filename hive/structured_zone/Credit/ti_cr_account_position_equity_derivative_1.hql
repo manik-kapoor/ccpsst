@@ -5,6 +5,7 @@ account_id             string          COMMENT "Unique identifier for each accou
 ,iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
 ,product_class          string          COMMENT "Product class of the instrument/contract"
 ,sub_product            string          COMMENT "sub-product/product name"
+,market_capitalisation  string          COMMENT "Size of capitalizsation"
 ,isin_or_index          string          COMMENT "ISIN or index"
 ,value_type             string          COMMENT "absolute position value or sensitivity"
 ,value                  decimal(38,2)   COMMENT "Value according to value type"

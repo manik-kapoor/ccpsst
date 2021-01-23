@@ -29,4 +29,4 @@ ccp_lei string COMMENT "From reportingheader"
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY",
-'orc.bloom.filter.columns'='edm_ccp_name,margin_type');
+'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,,edm_clearingmember_ultimateparent_full_name,margin_type');

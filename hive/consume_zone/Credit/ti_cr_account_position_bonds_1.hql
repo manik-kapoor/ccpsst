@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS  ti_cr_account_position_bonds_1 (
 ,product_class                                      string          COMMENT "Product class of the instrument/contract"
 ,sub_product                                        string          COMMENT "sub-product/product name"
 ,isin                                               string          COMMENT "ISIN"
+,bond_maturity                                      date          COMMENT "date of bond maturity"
 ,value_type                                         string          COMMENT "absolute position value or sensitivity"
 ,value                                              decimal(38,2)   COMMENT "Value according to value type"
 ,edm_fx_mid_rate_exists                             boolean          COMMENT "True if fxmidrate exists in EDM fxrates else False"
@@ -32,4 +33,4 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
-'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimate_parent_full_name,sub_product');
+'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,sub_product');

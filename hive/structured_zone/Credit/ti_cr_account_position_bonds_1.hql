@@ -6,6 +6,7 @@ account_id             string          COMMENT "Unique identifier for each accou
 ,product_class          string          COMMENT "Product class of the instrument/contract"
 ,sub_product            string          COMMENT "sub-product/product name"
 ,isin                   string          COMMENT "ISIN"
+,bond_maturity          date          COMMENT "date of bond maturity"
 ,value_type             string          COMMENT "absolute position value or sensitivity"
 ,value                  decimal(38,2)   COMMENT "Value according to value type"
 ,daily_average          decimal(38,2)   COMMENT "Daily average value/sensitivity traded as per instructions"

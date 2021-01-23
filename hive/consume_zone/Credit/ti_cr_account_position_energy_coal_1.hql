@@ -33,4 +33,4 @@ ccp_lei                                             string          COMMENT "thi
 stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
-'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimate_parent_full_name,transaction_type,sub_product');
+'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,transaction_type,sub_product');
