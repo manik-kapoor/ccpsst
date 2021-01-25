@@ -26,11 +26,6 @@ class AccountPositionEmissions(RefinedTable):
         """
         df = add_columns_from_other_dataframe(df, rh_df, [TBL.EDM_CCP_NAME])
 
-        df = party.join_submission_table(df, party_df, TBL,
-                                         input_column_name=TBL.CLEARINGMEMBER_LEI,
-                                         output_full_name=TBL.EDM_CLEARINGMEMBER_FULL_NAME,
-                                         output_parent_name=TBL.EDM_CLEARINGMEMBER_ULTIMATE_PARENT_FULL_NAME)
-
         df = currency_codes.join_submission_table(df, currency_codes_df, TBL,
                                                   TBL.ISO_CURRENCY,
                                                   TBL.ISO_CURRENCY_EXISTS_EDM)
