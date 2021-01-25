@@ -28,4 +28,4 @@ ccp_lei                                       string          COMMENT "From repo
 stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
-'orc.bloom.filter.columns'='edm_ccp_name,defaultfund');
+'orc.bloom.filter.columns'='edm_ccp_name,defaultfund',edm_clearingmember_ultimateparent_full_name);

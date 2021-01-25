@@ -31,4 +31,4 @@ ccp_lei                                     string    COMMENT "From reportinghea
 stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
-'orc.bloom.filter.columns'='edm_ccp_name');
+'orc.bloom.filter.columns'='edm_ccp_name',edm_ultimateparent_fullname);
