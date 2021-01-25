@@ -3,7 +3,7 @@ class AccountPositionMetals(object):
     CLEARING_SERVICE = 'clearingservice'
     CLEARINGMEMBER_LEI = 'clearingmember_lei'
     EDM_CLEARINGMEMBER_FULL_NAME = 'edm_clearingmember_full_name'
-    EDM_CLEARINGMEMBER_ULTIMATE_PARENT_FULL_NAME = 'edm_clearingmember_ultimate_parent_full_name'
+    EDM_CLEARINGMEMBER_ULTIMATE_PARENT_FULL_NAME = 'edm_clearingmember_ultimateparent_full_name'
     ACCOUNT_TYPE = 'account_type'
     OTHERACCOUNT_TYPE = 'otheraccount_type'
     ACCOUNT_ID = 'account_id'
