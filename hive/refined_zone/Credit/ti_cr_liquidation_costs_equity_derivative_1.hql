@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_equity_derivative_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
 ,product_class          string          COMMENT "Product class of the instrument/contract"
 ,sub_product            string          COMMENT "sub-product/product name"
+,market_capitalisation  string          COMMENT "Size of capitalisation"
 ,isin_or_index          string          COMMENT "ISIN or index"
 ,value_type             string          COMMENT "absolute position value or sensitivity"
 ,liquidation_cost_0_25_da decimal(38,2)   COMMENT "Liquidation costs in bp for 25% of daily average"
