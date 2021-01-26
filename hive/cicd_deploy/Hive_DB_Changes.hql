@@ -208,9 +208,9 @@ liquidity_facilities_id				             string
 ,iso_currency_obtained				             string
 ,iso_currency_obtained_exists_edm		         boolean
 ,cash_iso_currency_provided			             string
-,cash_iso_currency_provided_exists_edm	         string
+,cash_iso_currency_provided_exists_edm	         boolean
 ,collateral_provided_iso_countrycode             string
-,collateral_provided_iso_countrycode_exits_edm  string
+,collateral_provided_iso_countrycode_exists_edm  string
 ,exclusive							             boolean
 ,liquidity_amount_gbp					         decimal(38,2)
 ,file_name						                 string    comment "XML file name created in HUB"

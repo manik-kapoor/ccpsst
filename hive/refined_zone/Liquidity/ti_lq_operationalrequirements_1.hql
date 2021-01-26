@@ -11,7 +11,6 @@ payment_name			string
 ,edm_fx_mid_rate		decimal(38,12)
 ,edm_fx_mid_rate_exists	boolean		comment "TRUE if edm_fx_mid_rate got a value, FALSE otherwise"
 ,currency_amount_gbp	decimal(38,2),load_time				timestamp comment "Execution time in HUB"
-,file_name				string    comment "XML file name created in HUB"
 ,unique_id				string    comment "Unique ID generated for each row in HUB"
 ,reporting_period_start						  date 	  comment "this is from reportingheader table - format YYYY-MM-DD"
 ,reporting_period_end	date 	   comment "this is from reportingheader table - format YYYY-MM-DD" 

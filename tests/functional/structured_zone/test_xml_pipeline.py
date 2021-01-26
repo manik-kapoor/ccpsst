@@ -47,9 +47,8 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
         file_path = os.path.join(os.path.dirname(__file__), resource)
         return file_path
 
-    def test_xml_pipeline_lq(self):
+    def test_xml_pipeline(self):
         config = self.get_file_from_resources('test_xml_config.json')
-        # submissions = 'file://' + self.get_file_from_resources('new_submission_data.xml')
         submissions = os.path.join('new_submission_data.xml')
         input_file_path = os.path.join(my_path, 'resources/test_file.manifest')
         manifest_file_contents = get_file_contents(input_file_path)
@@ -83,24 +82,22 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
 
         schema = StructType(fields)
 
-        expected = session.createDataFrame(expected_header_data, schema)
-        expected = exclude_columns(expected, exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME]).collect()
+        expected_lq_rh_data = session.createDataFrame(expected_header_data, schema)
+        expected_lq_rh_data = exclude_columns(expected_lq_rh_data, exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME]).collect()
 
         df = hws.table(get_table_name(database, reporting_header_table))
         df = exclude_columns(df, exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME]).collect()
 
-        self.assertListEqual(expected, df)
+        self.assertListEqual(expected_lq_rh_data, df)
 
         data = [
             ('F0000000000000000000', 'AAA', 'String', Decimal(0),
-             'CMECE_B111111111111A111111_CCPSSTL_2020-02-01T000000_BTL3254981_V1.xml',
-             datetime.now(), '1234', datetime.strptime('1957-08-13', '%Y-%m-%d'),
+             '1234', datetime.strptime('1957-08-13', '%Y-%m-%d'),
              datetime.strptime('1957-08-13', '%Y-%m-%d'),
              'F0000000000000000000', 'BTL3254981', 2),
             ('F0000000000000000001', 'AAA', 'String', Decimal(0),
-             'CMECE_B111111111111A111111_CCPSSTL_2020-02-01T000000_BTL3254981_V1.xml',
-             datetime.now(), '1234',
-             datetime.strptime('1957-08-13', '%Y-%m-%d'), datetime.strptime('1957-08-13', '%Y-%m-%d'),
+             '1234', datetime.strptime('1957-08-13', '%Y-%m-%d'),
+             datetime.strptime('1957-08-13', '%Y-%m-%d'),
              'F0000000000000000000', 'BTL3254981', 2)
         ]
 
@@ -109,8 +106,6 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
             StructField(D_TBL.ISO_CURRENCY, StringType()),
             StructField(D_TBL.DEFAULTFUND, StringType()),
             StructField(D_TBL.DEFAULTFUND_CONTRIBUTION_VALUE, DecimalType(38, 2)),
-            StructField(D_TBL.FILE_NAME, StringType()),
-            StructField(D_TBL.LOAD_TIME, TimestampType()),
             StructField(D_TBL.UNIQUE_ID, StringType()),
             StructField(D_TBL.REPORTING_PERIOD_START, DateType()),
             StructField(D_TBL.REPORTING_PERIOD_END, DateType()),
@@ -120,16 +115,15 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        expected = session.createDataFrame(data, schema)
-        expected = exclude_columns(expected, exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME]).collect()
+        expected_lq_df_data = session.createDataFrame(data, schema)
+        expected_lq_df_data = exclude_columns(expected_lq_df_data, exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME]).collect()
         df = hws.table(get_table_name(database, defaultfund_table))
         df = exclude_columns(df, exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME]).collect()
 
-        self.assertListEqual(expected, df)
+        self.assertListEqual(expected_lq_df_data, df)
 
     def test_xml_pipeline_cr(self):
         config = self.get_file_from_resources('test_xml_config_cr.json')
-        # submissions = 'file://' + self.get_file_from_resources('new_submission_data.xml')
         submissions = os.path.join('new_submission_data_cr.xml')
         input_file_path = os.path.join(my_path, 'resources/test_file_cr.manifest')
         manifest_file_contents = get_file_contents(input_file_path)
@@ -163,13 +157,13 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
 
         schema = StructType(fields)
 
-        expected = session.createDataFrame(expected_header_data, schema)
-        expected = exclude_columns(expected, exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME]).collect()
+        expected_cr_rh_data = session.createDataFrame(expected_header_data, schema)
+        expected_cr_rh_data = exclude_columns(expected_cr_rh_data, exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME]).collect()
 
         df = hws.table(get_table_name(database, reporting_header_table_cr))
         df = exclude_columns(df, exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME]).collect()
 
-        self.assertListEqual(expected, df)
+        self.assertListEqual(expected_cr_rh_data, df)
 
         data = [
             ('A', 'A', 'AAA', Decimal(0), datetime.strptime('1957-08-13', '%Y-%m-%d'),
@@ -193,11 +187,10 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        expected = session.createDataFrame(data, schema).collect()
+        expected_cr_skin_data = session.createDataFrame(data, schema).collect()
         df = hws.table(get_table_name(database, skininthegame_table)).collect()
 
-        self.assertListEqual(expected, df)
-
+        self.assertListEqual(expected_cr_skin_data, df)
 
     def setUp(self):
         hws.executeUpdate("set hive.exec.dynamic.partition = true")
@@ -261,7 +254,6 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
                     CREATE TABLE IF NOT EXISTS %s.%s (
                     %s STRING, %s STRING,
                     %s STRING, %s DECIMAL(38,2),
-                    %s STRING, %s TIMESTAMP,
                     %s STRING, %s DATE, %s DATE)
 
                     PARTITIONED BY (
@@ -275,8 +267,6 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
             D_TBL.ISO_CURRENCY,
             D_TBL.DEFAULTFUND,
             D_TBL.DEFAULTFUND_CONTRIBUTION_VALUE,
-            D_TBL.FILE_NAME,
-            D_TBL.LOAD_TIME,
             D_TBL.UNIQUE_ID,
             D_TBL.REPORTING_PERIOD_START,
             D_TBL.REPORTING_PERIOD_END,
@@ -335,5 +325,6 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
         drop_database(hws, database)
         drop_database(hws, ref_database)
 
-    if __name__ == '__main__':
-        unittest.main()
+
+if __name__ == '__main__':
+    unittest.main()

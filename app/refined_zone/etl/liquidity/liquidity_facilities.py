@@ -38,5 +38,5 @@ class LiquidityFacilities(RefinedTable):
 
         df = country_codes.join_submission_table(df, country_codes_df, TBL,
                                                  TBL.COLLATERAL_PROVIDED_ISO_COUNTRYCODE,
-                                                 TBL.COLLATERAL_PROVIDED_ISO_COUNTRYCODE_EXITS_EDM)
+                                                 TBL.COLLATERAL_PROVIDED_ISO_COUNTRYCODE_EXISTS_EDM)
         return df

@@ -13,6 +13,7 @@ defaultfund                                        string          COMMENT "From
 ,iso_currency_exists_edm                            boolean         COMMENT "Boolean value for Currency exists i n EDM"
 ,product_class                                      string          COMMENT "Product class of the instrument/contract"
 ,sub_product                                        string          COMMENT "sub-product/product name"
+,market_capitalisation                              string          COMMENT "Size of capitalisation"
 ,isin_or_index                                      string          COMMENT "ISIN or index"
 ,value_type                                         string          COMMENT "absolute position value or sensitivity"
 ,value                                              decimal(38,2)   COMMENT "Value according to value type"
@@ -32,4 +33,4 @@ ccp_lei                                             string          COMMENT "Fro
 stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
-'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimate_parent_full_name,sub_product');
+'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,sub_product');

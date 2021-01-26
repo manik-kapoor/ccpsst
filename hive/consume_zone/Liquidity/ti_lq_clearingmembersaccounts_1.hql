@@ -18,8 +18,6 @@ CREATE TABLE IF NOT EXISTS ti_lq_clearingmembersaccounts_1
 ,edm_fx_mid_rate                              decimal(38,12)   comment 'If currcny exists in EDM fxrate get the mid_rate else NULL'
 ,profit_and_loss_scenario_amount_gbp          decimal(38,2)    comment 'if currecny exists in EDM fxrate then profit_and_loss_scenario_amount * edm_fx_mid_rate'
 ,profit_and_loss_date				          date
-,file_name							          string           comment 'XML file name created in HUB'
-,load_time							          timestamp        comment 'Execution time in HUB'
 ,unique_id							          string           comment 'Unique ID generated for each row in HUB'
 ,reporting_period_start				          date 	           comment 'this is from reportingheader table - format YYYY-MM-DD'
 ,reporting_period_end				          date 	           comment 'this is from reportingheader table - format YYYY-MM-DD'
