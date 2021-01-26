@@ -20,7 +20,7 @@ defaultfund                                        string         comment "From 
 ,edm_collateral_custodian_full_name                 string         comment "from EDM Party Fullname get the data from Table A"
 ,edm_collateral_custodian_ultimateparent_full_name  string          comment "from EDM Party Fullname get the data from Table A"
 ,collateral_iso_currency		                   string
-,collateral_iso_currency_exists_edm                string         comment "Check on EDM Currency True if Currecnt exists False if not"
+,collateral_iso_currency_exists_edm                boolean         comment "Check on EDM Currency True if Currecnt exists False if not"
 ,collateral_market_value		                   decimal(38,2)  
 ,collateral_cover_value			                   decimal(38,2)
 ,edm_fx_mid_rate_exists                            boolean         comment 'check in EDM fx_rates if currecy exists - True if exixts else False'
@@ -32,8 +32,6 @@ defaultfund                                        string         comment "From 
 ,scenario_id					                   int
 ,collateral_stressed_scenario_value	               decimal(38,2)
 ,collateral_stressed_scenario_value_gbp            decimal(38,2)  comment 'if currecny exists in EDM fxrate then collateral_stressed_scenario_value * edm_fx_mid_rate else NULL'
-,file_name									       string          comment "XML file name created in HUB"
-,load_time									       timestamp       comment "Execution time in HUB"
 ,unique_id									       string          comment "Unique ID generated for each row in HUB"
 ,reporting_period_start						       date 	       comment "this is from reportingheader table - format YYYY-MM-DD"
 ,reporting_period_end						       date 	       comment "this is from reportingheader table - format YYYY-MM-DD" 

@@ -24,8 +24,6 @@ CREATE TABLE IF NOT EXISTS ti_lq_otherinvestments_1
 ,scenario_id						                    int
 ,investment_stressed_scenario_value	                    decimal(38,2)
 ,investment_stressed_scenario_value_gbp                 decimal(38,2)   comment 'if currecny exists in EDM fxrate then investment_stressed_scenario_value * edm_fx_mid_rate'
-,file_name							                    string    comment "XML file name created in HUB"
-,load_time							                    timestamp comment "Execution time in HUB"
 ,unique_id							                    string    comment "Unique ID generated for each row in HUB"
 ,reporting_period_start				                    date 	  comment "this is from reportingheader table - format YYYY-MM-DD"
 ,reporting_period_end				                    date 	  comment "this is from reportingheader table - format YYYY-MM-DD" 
