@@ -1,5 +1,5 @@
 from pyspark.sql import functions as F
-from app.refined_zone.tables.country_codes import CountryCodesTable as count_codes
+from app.refined_zone.tables.enrichment.country_codes import CountryCodesTable as count_codes
 
 
 def join_submission_table(df, country_codes_df, submission_table_refined,

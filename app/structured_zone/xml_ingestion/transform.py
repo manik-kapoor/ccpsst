@@ -1,22 +1,15 @@
-import json
-
-from app.common import root
 from app.common.constants.constants import *
-from app.common.data_access.fs import open_file
 from app.common.data_access.utils_hive import *
 from app.common.utils.column_parser import replace_values
 from app.common.utils.utils_spark import rename_columns, reorder_columns_according_to_table, cast_columns, \
     add_column_to_dataframe, add_hashed_column_to_dataframe, add_time_column_to_dataframe
-from app.common.utils.xml_utilities.general_functions import get_element_tree_from_xml_contents
 from app.constants.operators import *
 from app.constants.tables.lq_reporting_header import LqReportingHeaderTable as TBL
-from app.structured_zone import complete_manifest_config_path
-from app.structured_zone.manifest.manifest_parser import extract_values_from_xml_as_dict
 
 log = logging.getLogger('Execution')
 
 
-def transform_reporting_header(hc, df, config, input_file_name, manifest_file_content, columns_to_add, database, table):
+def transform_reporting_header(hc, df, config, input_file_name, manifest_values, columns_to_add, database, table):
     """
     Transforms the reporting header dataframe:
         - Renames all the columns
@@ -29,7 +22,7 @@ def transform_reporting_header(hc, df, config, input_file_name, manifest_file_co
             :param df                      : intermediary Reporting Header dataframe
             :param config                  : Submission file configurations from the Json config file
             :param input_file_name         : Name of the submission file (xml)
-            :param manifest_file_content   : Contents of the manifest file
+            :param manifest_values         : Contents of the manifest file as dictionary
             :param columns_to_add          : Columns to be added to the intermediary reporting header dataframe
             :param database                : Database name (dev/uat/live)
             :param table                   : Name of the reporting header table, i.e ti_cr_reportingheader_1/ti_lq_reportingheader_1
@@ -44,12 +37,6 @@ def transform_reporting_header(hc, df, config, input_file_name, manifest_file_co
     df = cast_columns(df, header['columns_to_cast'])
     df = rename_columns(df, header['columns_to_rename'])
 
-    manifest_element_tree = get_element_tree_from_xml_contents(manifest_file_content)
-    manifest_config = json.loads(open_file(package_path=root, file_path=complete_manifest_config_path).read())
-    values_dict = extract_values_from_xml_as_dict(manifest_element_tree, manifest_config, 'tag_value',
-                                                  'path_to_tag', 'tag_name',
-                                                  'column_name')
-
     # Adds extra columns
     if columns_to_add:
         for key, value in columns_to_add[0].iteritems():
@@ -58,7 +45,7 @@ def transform_reporting_header(hc, df, config, input_file_name, manifest_file_co
             elif key == TBL.LOAD_TIME:
                 df = add_time_column_to_dataframe(df, TBL.LOAD_TIME, timestamp_type=True)
             elif key != TBL.UNIQUE_ID:
-                value = replace_values(value, values_dict)
+                value = replace_values(value, manifest_values)
                 df = add_column_to_dataframe(df, key, value.replace(SPACE, BLANK_STRING))
 
         if TBL.UNIQUE_ID in columns_to_add[0]:

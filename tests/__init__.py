@@ -75,6 +75,12 @@ os.environ["PYSPARK_SUBMIT_ARGS"] = "--jars '" + jars + "' " + \
                                         "--conf 'spark.driver.extraJavaOptions=-Dderby.system.home=/home/" + os.getenv('USER') +\
                                         "' pyspark-shell"
 
+if "TEST_JDBC_CONN" in os.environ:
+    jdbc = os.environ["TEST_JDBC_CONN"]
+else:
+    host = os.environ["HOSTNAME"]
+    jdbc = "jdbc:hive2://" + host + ":2181/;serviceDiscoveryMode=zooKeeper;zooKeeperNamespace=hiveserver2-interactive"
+
 conf = SparkConf().setAppName("ETL-UnitTesting")
 session = SparkSession.builder \
     .config(conf=conf) \
@@ -82,7 +88,7 @@ session = SparkSession.builder \
     .config("spark.sql.hive.convertMetastoreOrc", "true") \
     .config("spark.sql.crossJoin.enabled", "true") \
     .config("spark.sql.hive.llap", "true") \
-    .config("spark.sql.hive.hiveserver2.jdbc.url", "jdbc:hive2://dhu-ul-wbh0002.dh.boe.bankofengland.co.uk:2181/;serviceDiscoveryMode=zooKeeper;zooKeeperNamespace=hiveserver2-interactive") \
+    .config("spark.sql.hive.hiveserver2.jdbc.url", jdbc) \
     .config("spark.hadoop.hive.llap.daemon.service.hosts", "@llap0") \
     .enableHiveSupport() \
     .getOrCreate()

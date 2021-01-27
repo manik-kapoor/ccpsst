@@ -2,8 +2,8 @@
 
 ## Overview
 
-The refined zone pipeline will be responsible for applying any business logic to transform the data available in the structured zone tables and/or joining with Reference Data .
-At the moment, we expect this pipeline to be joined with Party data, Currency and Country codes and FX rates.
+The refined zone pipeline will be responsible for applying any business logic to transform the data available in the structured zone tables and/or joining with Reference Data.
+The pipeline will run for both Liquidity and Credit datasets depending on what file is being submitted.
 
 ## Pipeline
 
@@ -27,7 +27,7 @@ While looping through and reading each of the submission tables from structured 
 2.REFERENCE
 3.VERSION
 
-These attributes are extracted from the submission file name, and the data for each of the 10 submission tables and 1 reporting_header table is filtered based on these attributes.
+These attributes are extracted from the submission file name, and the data for each of the submission tables and the reporting_header table is filtered based on these attributes.
 Since all the submission tables are partitioned on these same attributes, the filter(ation) process is quite performance friendly.
 
 
@@ -78,6 +78,11 @@ For the FX Rates we need to calculate the amount in GBP that the submission file
 and multiply by the column 'mid_price' whenever the data provider is BoE.
 
 The main logic is defined is ```app/refined_zone/enrichment/fx_rates.py```
+
+### FX Rates - Credit only
+
+For the CCP data we need to get the credit quality for the particular LEI. This value will come from the table boe_env_ccp.tstg_clearingm_member.
+The main logic is defined is ```app/refined_zone/enrichment/ccp.py```
 
 ### Master Ingestion log
 Master ingestion log table has used from Reference database. It keeps track of ingestion activity within submission data flows across zones.

@@ -4,15 +4,15 @@ from datetime import datetime
 from pyspark.sql.types import StructType, StructField, StringType, IntegerType, DateType
 
 from app.refined_zone.enrichment import party
-from app.refined_zone.tables.ccp_member_entities import CCPMemberEntitiesRefined as tbl_a
-from app.refined_zone.tables.clearing_members_accounts import ClearingMemberAccountsRefined as tbl_b
-from app.refined_zone.tables.collateral_received import CollateralReceivedRefined as tbl_c
-from app.refined_zone.tables.reverse_repo_Investments import ReverseRepoInvestmentsRefined as tbl_d
-from app.refined_zone.tables.other_investments import OtherInvestmentsRefined as tbl_e
-from app.refined_zone.tables.cash_payments_receipts import CashPaymentsReceiptsRefined as tbl_f
-from app.refined_zone.tables.liquidity_facilities import LiquidityFacilitiesRefined as tbl_h
-from app.refined_zone.tables.default_fund_contribution import DefaultFundContributionRefined as tbl_i
-from app.refined_zone.tables.party import PartyTable as p
+from app.refined_zone.tables.liquidity.ccp_member_entities import CCPMemberEntitiesRefined as tbl_a
+from app.refined_zone.tables.liquidity.clearing_members_accounts import ClearingMemberAccountsRefined as tbl_b
+from app.refined_zone.tables.liquidity.collateral_received import CollateralReceivedRefined as tbl_c
+from app.refined_zone.tables.liquidity.reverse_repo_Investments import ReverseRepoInvestmentsRefined as tbl_d
+from app.refined_zone.tables.liquidity.other_investments import OtherInvestmentsRefined as tbl_e
+from app.refined_zone.tables.liquidity.cash_payments_receipts import CashPaymentsReceiptsRefined as tbl_f
+from app.refined_zone.tables.liquidity.liquidity_facilities import LiquidityFacilitiesRefined as tbl_h
+from app.refined_zone.tables.liquidity.default_fund_contribution import DefaultFundContributionRefined as tbl_i
+from app.refined_zone.tables.enrichment.party import PartyTable as p
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as r
 from tests import session as hc
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
@@ -23,12 +23,12 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
     @classmethod
     def setUp(cls):
         cls.data = [
-            (300078321, '213800UC9Y217JGUQ791', 'CME', 'Party name 1', '2020-01-01 18:37:24', 300055783),
-            (300055783, '213800LG4U725KXYFF25', 'Nex', 'Party name 1', '2020-01-01 18:37:24', None),
-            (500000000, '512392UC9Y217JGUQ791', 'OWI', 'Party name 1', '2020-01-01 18:37:24', 122222222),
-            (122222222, '90910930819ISIJIJE12', 'IDE', 'Party name 1', '2020-01-01 18:37:24', None),
-            (122222221, '90910930819ISIJIJE11', 'IDE', 'Party name 1', '2020-01-01 18:37:24', 122222221),
-            (122222111, '90910930819ISIJIJE13', 'Nex', 'Party name 1', '2020-01-01 18:37:24', 122221111)
+            (300078321, '213800UC9Y217JGUQ791', 'CME', 'Party name 1', '2020-01-01 18:37:24', 300055783, 'legal_1'),
+            (300055783, '213800LG4U725KXYFF25', 'Nex', 'Party name 1', '2020-01-01 18:37:24', None, 'legal_2'),
+            (500000000, '512392UC9Y217JGUQ791', 'OWI', 'Party name 1', '2020-01-01 18:37:24', 122222222, 'legal_3'),
+            (122222222, '90910930819ISIJIJE12', 'IDE', 'Party name 1', '2020-01-01 18:37:24', None, 'legal_4'),
+            (122222221, '90910930819ISIJIJE11', 'IDE', 'Party name 1', '2020-01-01 18:37:24', 122222221, 'legal_5'),
+            (122222111, '90910930819ISIJIJE13', 'Nex', 'Party name 1', '2020-01-01 18:37:24', 122221111, 'legal_6')
         ]
 
         cls.fields = [
@@ -38,6 +38,7 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
             StructField(p.FILE_NAME, StringType()),
             StructField(p.LOADTIME_TIMESTAMP, StringType()),
             StructField(p.ULTIMATE_PARENT, IntegerType()),
+            StructField(p.LEGAL_JURISDICTION, StringType())
 
         ]
 
@@ -109,7 +110,6 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
         # Actual dataframe
         actual = party.join_submission_table(df, self.party_df, tbl_a, tbl_a.ENTITY_LEI,
                                              tbl_a.EDM_ENTITY_FULL_NAME, tbl_a.EDM_ULTIMATEPARENT_FULL_NAME)
-
         self.assertDataFrameEqual(expected, actual)
 
     def test_join_clearing_members_accounts(self):

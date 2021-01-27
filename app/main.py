@@ -32,6 +32,8 @@ def describe_environments(args):
     log.info("currency_table:                                               %s" % args.currency_table)
     log.info("fx_rates_table:                                               %s" % args.fx_rates_table)
     log.info("cz_database:                                                  %s" % args.cz_database)
+    log.info("ccp_database:                                                 %s" % args.ccp_database)
+    log.info("ccp_table:                                                    %s" % args.ccp_table)
 
 
 def run(hive_context, arguments):
@@ -43,7 +45,7 @@ def run(hive_context, arguments):
     log.info(ZoneHeaders.RAW_ZONE)
     send = is_email_valid([arguments.sender_email, arguments.recipient_email])
 
-    xml_file_name, config, xml_hdfs_path, manifest_file_contents, manifest_hdfs_path = raw_zone.run(
+    xml_file_name, config, xml_hdfs_path, manifest_values, manifest_hdfs_path = raw_zone.run_raw(
         hc=hive_context,
         environment=arguments.environment,
         ingestion_id=arguments.ingestion_id,
@@ -56,12 +58,12 @@ def run(hive_context, arguments):
 
     log.info(ZoneHeaders.STRUCTURED_ZONE)
 
-    structured_zone.etl(
+    structured_zone.run_structured(
         hc=hive_context,
         xml_path=xml_hdfs_path,
         config=config,
         input_file_name=xml_file_name,
-        manifest_file_contents=manifest_file_contents,
+        manifest_values=manifest_values,
         database=arguments.sz_database,
         ref_database=arguments.mosr_database,
         party=arguments.party_table,
@@ -69,9 +71,6 @@ def run(hive_context, arguments):
         recipient_email=arguments.recipient_email,
         send=send
     )
-
-    mil.load_ingestion_log_record(mil.MilStageName.STRUCTURED, mil.MilStageMessage.HIVE_SUCCESS, datetime.now(),
-                                  mil.MilStageStatus.SUCCESS)
 
     log.info(ZoneHeaders.REFINED_ZONE)
 
@@ -89,6 +88,8 @@ def run(hive_context, arguments):
         input_file_name=xml_file_name,
         sender_email=arguments.sender_email,
         recipient_email=arguments.recipient_email,
+        ccp_database=arguments.ccp_database,
+        ccp_table=arguments.ccp_table,
         send=send
     )
 
@@ -122,7 +123,6 @@ if __name__ == '__main__':
     from app.refined_zone import pipeline as refined_zone
     from app.consume_zone import pipeline as consume_zone
     from app import CCP_SST
-    from app.common.utils import master_ingestion_log as mil
 
     args = get_options(args=sys.argv)
     start_time = datetime.now().strftime(DATE_FILENAME_FORMAT) + '.log'

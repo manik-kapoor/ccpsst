@@ -1,3 +1,4 @@
+import json
 import os
 import unittest
 from datetime import datetime
@@ -5,16 +6,21 @@ from decimal import Decimal
 
 from pyspark.sql.types import *
 
+from app.common import root
 from app.common.constants.constants import HIVE_OVERWRITE
+from app.common.data_access.fs import open_file
 from app.common.data_access.utils_hive import get_table_name, write_dataframe_to_hive_table
 from app.common.utils.core_spark import exclude_columns
 from app.common.utils.util_functions import get_file_contents
 from app.common.utils.util_functions import load_json_file_as_dict
+from app.common.utils.xml_utilities.general_functions import get_element_tree_from_xml_contents
 from app.constants.tables.cr_skininthegame import CrSkinthegameTable as C_TBL
 from app.constants.tables.lq_defaultfund_contribution import LqDefaultFundContributionTable as D_TBL
 from app.constants.tables.lq_reporting_header import LqReportingHeaderTable as H_TBL
-from app.refined_zone.tables.party import PartyTable as P_TBL
-from app.structured_zone.xml_ingestion.worker import etl
+from app.refined_zone.tables.enrichment.party import PartyTable as P_TBL
+from app.structured_zone import complete_manifest_config_path
+from app.structured_zone.manifest.manifest_parser import extract_values_from_xml_as_dict
+from app.structured_zone.xml_ingestion.worker import run_structured
 from cicd.utilities.hive import create_database, drop_database
 from tests import hws, session, sc
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
@@ -45,12 +51,14 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
         config = self.get_file_from_resources('test_xml_config.json')
         submissions = os.path.join('new_submission_data.xml')
         input_file_path = os.path.join(my_path, 'resources/test_file.manifest')
-
         manifest_file_contents = get_file_contents(input_file_path)
+        manifest_element_tree = get_element_tree_from_xml_contents(manifest_file_contents)
+        manifest_config = json.loads(open_file(package_path=root, file_path=complete_manifest_config_path).read())
+        values_dict = extract_values_from_xml_as_dict(manifest_element_tree, manifest_config, 'tag_value', 'path_to_tag', 'tag_name', 'column_name')
 
-        etl(hws, submissions, load_json_file_as_dict(config),
+        run_structured(hws, submissions, load_json_file_as_dict(config),
             'CMECE_B111111111111A111111_CCPSSTL_2020-02-01T000000_BTL3254981_V1.xml',
-            manifest_file_contents, database, ref_database, party_table, '', '', False)
+                       values_dict, database, ref_database, party_table, '', '', False)
 
         expected_header_data = [
             ('F0000000000000000000', 'String', datetime.strptime('1957-08-13', '%Y-%m-%d'),
@@ -114,14 +122,18 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
 
         self.assertListEqual(expected_lq_df_data, df)
 
+    def test_xml_pipeline_cr(self):
         config = self.get_file_from_resources('test_xml_config_cr.json')
         submissions = os.path.join('new_submission_data_cr.xml')
         input_file_path = os.path.join(my_path, 'resources/test_file_cr.manifest')
         manifest_file_contents = get_file_contents(input_file_path)
+        manifest_element_tree = get_element_tree_from_xml_contents(manifest_file_contents)
+        manifest_config = json.loads(open_file(package_path=root, file_path=complete_manifest_config_path).read())
+        values_dict = extract_values_from_xml_as_dict(manifest_element_tree, manifest_config, 'tag_value', 'path_to_tag', 'tag_name', 'column_name')
 
-        etl(hws, submissions, load_json_file_as_dict(config),
+        run_structured(hws, submissions, load_json_file_as_dict(config),
             'SPV_90_2020-09-14_11-56-27_CMECE_213800DNG4MAWN176L79_CCPSSTC_2020-14-11T154100_CCPSST0001_V1.xml',
-            manifest_file_contents, database, ref_database, party_table, '', '', False)
+                       values_dict, database, ref_database, party_table, '', '', False)
 
         expected_header_data = [
             ('213800DNG4MAWN176L79', 'String', datetime.strptime('1957-08-13', '%Y-%m-%d'),
@@ -313,5 +325,6 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
         drop_database(hws, database)
         drop_database(hws, ref_database)
 
-    if __name__ == '__main__':
-        unittest.main()
+
+if __name__ == '__main__':
+    unittest.main()

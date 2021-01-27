@@ -24,6 +24,8 @@ def get_options(args):
         "--country-table country_table"
         "--currency-table currency_table"
         "--fx-rates-table fx_rates_table"
+        "--ccp-database ccp_database"
+        "--ccp-table ccp_table"
         "--cz-database cz_database"
         "--local-log-path"
     )
@@ -180,6 +182,20 @@ def get_options(args):
         default="."
     )
 
+    parser.add_option(
+        "--ccp-database",
+        dest="ccp_database",
+        help="The CCP Database name",
+        type="string"
+    )
+
+    parser.add_option(
+        "--ccp-table",
+        dest="ccp_table",
+        help="The CCP Table name name",
+        type="string"
+    )
+
     (options, args) = parser.parse_args(args=args)
 
     required = [
@@ -198,7 +214,9 @@ def get_options(args):
         options.country_table,
         options.currency_table,
         options.fx_rates_table,
-        options.cz_database
+        options.cz_database,
+        options.ccp_database,
+        options.ccp_table
     ]
 
     if any([r is None for r in required]):

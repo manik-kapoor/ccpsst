@@ -1,6 +1,6 @@
 from pyspark.sql import functions as F
 
-from app.refined_zone.tables.party import PartyTable as p
+from app.refined_zone.tables.enrichment.party import PartyTable as p
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as r
 
 
@@ -24,23 +24,24 @@ def join_reporting_header(df, party):
     return df
 
 
-def join_submission_table(df, party, submission_table_refined, input_column_name, output_full_name, output_parent_name):
+def join_submission_table(df, party, submission_table_refined, input_column_name, output_full_name, output_parent_name,
+                          credit=False, credit_output_column=None):
     """
     Joins the party table with the submission table filtered by the input file name. Two new columns are added:
-    'edm_entity_full_name', which is the result of the first left join and  'edm_ultimateparent_name' which is uses
+    'edm_entity_fullname', which is the result of the first left join and  'edm_ultimateparent_name' which is uses
     the ultimate parent column value to find the corresponding parent name.
 
 
     :param df: Submission table dataframe
     :param party: Party dataframe
-    :param submission_table_refined:
-    :param input_column_name:
-    :param output_full_name:
-    :param output_parent_name:
+    :param submission_table_refined: Submission table
+    :param input_column_name: Input column for join
+    :param output_full_name: EDM Full Name output column name
+    :param output_parent_name:EDM Parent Name output column name
+    :param credit: False if it's a liquidity dataset, true for credit
+    :param credit_output_column: Output extra column name for credit dataset
     :return: df with new full name columns from party data
     """
-    party = party.select(p.FULL_NAME, p.ULTIMATE_PARENT, p.LEI, p.LOADTIME_TIMESTAMP, p.EDM_PARTY_IDENTIFIER)
-
     condition_1 = [
         F.col(input_column_name) == F.col(p.LEI),
         F.col(submission_table_refined.REPORTING_PERIOD_START) == F.to_date(p.LOADTIME_TIMESTAMP)
@@ -60,7 +61,13 @@ def join_submission_table(df, party, submission_table_refined, input_column_name
         F.col(alias + p.LOADTIME_TIMESTAMP) == F.col(p.LOADTIME_TIMESTAMP)
     ]
 
-    df = filtered_df.join(party, condition_2, 'left').select(
-        df.columns + [output_full_name, party[p.FULL_NAME].alias(output_parent_name)])
+    if credit:
+        party_output_columns = [output_full_name, party[p.FULL_NAME].alias(output_parent_name),
+                                party[p.LEGAL_JURISDICTION].alias(credit_output_column)]
+
+    else:
+        party_output_columns = [output_full_name, party[p.FULL_NAME].alias(output_parent_name)]
+
+    df = filtered_df.join(party, condition_2, 'left').select(df.columns + party_output_columns)
 
     return df

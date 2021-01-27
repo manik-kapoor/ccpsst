@@ -4,16 +4,16 @@ from datetime import datetime
 from pyspark.sql.types import StructType, StructField, StringType, DateType, BooleanType
 
 from app.refined_zone.enrichment import currency_codes
-from app.refined_zone.tables.clearing_members_accounts import ClearingMemberAccountsRefined as tbl_b
-from app.refined_zone.tables.collateral_received import CollateralReceivedRefined as tbl_c
-from app.refined_zone.tables.reverse_repo_Investments import ReverseRepoInvestmentsRefined as tbl_d
-from app.refined_zone.tables.other_investments import OtherInvestmentsRefined as tbl_e
-from app.refined_zone.tables.cash_payments_receipts import CashPaymentsReceiptsRefined as tbl_f
-from app.refined_zone.tables.physical_settlements import PhysicalSettlementsRefined as tbl_g
-from app.refined_zone.tables.liquidity_facilities import LiquidityFacilitiesRefined as tbl_h
-from app.refined_zone.tables.default_fund_contribution import DefaultFundContributionRefined as tbl_i
-from app.refined_zone.tables.operational_requirements import OperationalRequirementsRefined as tbl_j
-from app.refined_zone.tables.currency_codes import CurrencyCodesTable as curr_codes
+from app.refined_zone.tables.liquidity.clearing_members_accounts import ClearingMemberAccountsRefined as tbl_b
+from app.refined_zone.tables.liquidity.collateral_received import CollateralReceivedRefined as tbl_c
+from app.refined_zone.tables.liquidity.reverse_repo_Investments import ReverseRepoInvestmentsRefined as tbl_d
+from app.refined_zone.tables.liquidity.other_investments import OtherInvestmentsRefined as tbl_e
+from app.refined_zone.tables.liquidity.cash_payments_receipts import CashPaymentsReceiptsRefined as tbl_f
+from app.refined_zone.tables.liquidity.physical_settlements import PhysicalSettlementsRefined as tbl_g
+from app.refined_zone.tables.liquidity.liquidity_facilities import LiquidityFacilitiesRefined as tbl_h
+from app.refined_zone.tables.liquidity.default_fund_contribution import DefaultFundContributionRefined as tbl_i
+from app.refined_zone.tables.liquidity.operational_requirements import OperationalRequirementsRefined as tbl_j
+from app.refined_zone.tables.enrichment.currency_codes import CurrencyCodesTable as curr_codes
 from tests import session as hc
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
