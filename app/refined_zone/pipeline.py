@@ -54,7 +54,7 @@ def _load_reference_tables(hive_context, database, tables, reporting_period_star
 
 def _load_ccp(hws, database, table, reporting_header_data):
     """
-    Loads the CCP Dataframe and filters it by the reporting header data (CCP LEI and Reporting Period End)
+    Loads the CCP Dataframe and filters it by the reporting header data (CCP Name and Reporting Period End)
     :param hws: HiveWarehouseSession
     :param database: CCP Database Name
     :param table: CCP Table Name
