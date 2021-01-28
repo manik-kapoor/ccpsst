@@ -61,14 +61,14 @@ def _load_ccp(hws, database, table, reporting_header_data):
     :param reporting_header_data: Reporting Header dictionary
     :return: CCP Dataframe
     """
-    lei = reporting_header_data[tbl.CCP_LEI]
+    ccp_name = reporting_header_data[tbl.CCP_NAME]
     reporting_period_end = reporting_header_data[tbl.REPORTING_PERIOD_END]
 
-    log.info('Loading ccp data filtered by LEI ' + str(lei) + ' and reporting date ' + str(reporting_period_end))
+    log.info('Loading ccp data filtered by CCP ' + str(ccp_name) + ' and reporting date ' + str(reporting_period_end))
 
     columns = [CCP.CCP, CCP.LEIID, CCP.REPORTINGDATE, CCP.CREDITQUALITY]
     ccp_df = read_dataframe_from_hive_table(hws, database, table, columns)
-    ccp_df = ccp_df.where((ccp_df[CCP.CCP] == lei) & (ccp_df[CCP.REPORTINGDATE] == reporting_period_end))
+    ccp_df = ccp_df.where((ccp_df[CCP.CCP] == ccp_name) & (ccp_df[CCP.REPORTINGDATE] == reporting_period_end))
     return ccp_df
 
 
