@@ -38,11 +38,11 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
         self.assertTrue(is_lei_missing(rh_df, party))
 
     def test_extract_ccp_identity_from_filename(self):
-        xml_file_name = 'CMECE_213800DNG4MAWN176L79_CCPSSTL_2020-09-14T131313_BTL329190_V5.xml'
+        xml_file_name = 'CMECE_213800DNG4MAWN176L79_CCPSTL_2020-09-14T131313_BTL329190_V5.xml'
         expected_value = {
             "CCP_LEI": "213800DNG4MAWN176L79",
             "REFERENCE": "BTL329190",
-            'DATASET_NAME':"CCPSSTL",
+            'DATASET_NAME':"CCPSTL",
             "VERSION": 5
         }
         actual_value = extract_ccp_identity_from_filename(xml_file_name)

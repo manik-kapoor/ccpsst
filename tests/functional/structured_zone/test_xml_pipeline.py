@@ -57,13 +57,13 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
         values_dict = extract_values_from_xml_as_dict(manifest_element_tree, manifest_config, 'tag_value', 'path_to_tag', 'tag_name', 'column_name')
 
         run_structured(hws, submissions, load_json_file_as_dict(config),
-            'CMECE_B111111111111A111111_CCPSSTL_2020-02-01T000000_BTL3254981_V1.xml',
+            'CMECE_B111111111111A111111_CCPSTL_2020-02-01T000000_BTL3254981_V1.xml',
                        values_dict, database, ref_database, party_table, '', '', False)
 
         expected_header_data = [
             ('F0000000000000000000', 'String', datetime.strptime('1957-08-13', '%Y-%m-%d'),
              datetime.strptime('1957-08-13', '%Y-%m-%d'),
-             'CMECE_B111111111111A111111_CCPSSTL_2020-02-01T000000_BTL3254981_V1.xml',
+             'CMECE_B111111111111A111111_CCPSTL_2020-02-01T000000_BTL3254981_V1.xml',
              datetime.now(),
              '12345', 'BTL3254981', 2)
         ]
@@ -132,13 +132,13 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
         values_dict = extract_values_from_xml_as_dict(manifest_element_tree, manifest_config, 'tag_value', 'path_to_tag', 'tag_name', 'column_name')
 
         run_structured(hws, submissions, load_json_file_as_dict(config),
-            'SPV_90_2020-09-14_11-56-27_CMECE_213800DNG4MAWN176L79_CCPSSTC_2020-14-11T154100_CCPSST0001_V1.xml',
+            'SPV_90_2020-09-14_11-56-27_CMECE_213800DNG4MAWN176L79_CCPSTC_2020-14-11T154100_CCPSST0001_V1.xml',
                        values_dict, database, ref_database, party_table, '', '', False)
 
         expected_header_data = [
             ('213800DNG4MAWN176L79', 'String', datetime.strptime('1957-08-13', '%Y-%m-%d'),
              datetime.strptime('1957-08-13', '%Y-%m-%d'),
-             'SPV_90_2020-09-14_11-56-27_CMECE_213800DNG4MAWN176L79_CCPSSTC_2020-14-11T154100_CCPSST0001_V1.xml',
+             'SPV_90_2020-09-14_11-56-27_CMECE_213800DNG4MAWN176L79_CCPSTC_2020-14-11T154100_CCPSST0001_V1.xml',
              datetime.now(),
              '12345', 'CCPSST0001', 1)
         ]
