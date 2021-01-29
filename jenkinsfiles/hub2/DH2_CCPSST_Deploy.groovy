@@ -21,9 +21,9 @@ pipeline {
     environment {
         ANSIBLE_VERSION = "ansible"
         ANSIBLE_VERBOSE = "-v"
-        ANSIBLE_DEPLOY_PLAYBOOK = "ansible/hub2/uat/deploy-ccpsst.yml"
-        ANSIBLE_DEPLOY_HDFS_PLAYBOOK = "ansible/hub2/uat/deploy-hdfs.yml"
-        ANSIBLE_DEPLOY_HIVE_PLAYBOOK = "ansible/hub2/uat/deploy-hive.yml"
+        ANSIBLE_DEPLOY_PLAYBOOK = "ansible/hub2/${DEPLOY_ENVIRONMENT}/deploy-ccpsst.yml"
+        ANSIBLE_DEPLOY_HDFS_PLAYBOOK = "ansible/hub2/${DEPLOY_ENVIRONMENT}/deploy-hdfs.yml"
+        ANSIBLE_DEPLOY_HIVE_PLAYBOOK = "ansible/hub2/${DEPLOY_ENVIRONMENT}/deploy-hive.yml"
     }
 
     stages {
