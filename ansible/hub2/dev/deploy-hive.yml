@@ -1,5 +1,5 @@
 ---
-- hosts: dh2_uat
+- hosts: dh2_dev
   gather_facts: true
   vars_files:
     - "config.yml"
