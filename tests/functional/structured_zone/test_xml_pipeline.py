@@ -3,12 +3,12 @@ import os
 import unittest
 from datetime import datetime
 from decimal import Decimal
-from app.common.utils.master_ingestion_log_utils import generate_mil_fxd_fields_manifest
 
 from pyspark.sql.types import *
+from app.common.utils.master_ingestion_log_utils import generate_mil_fxd_fields_manifest
+from app.common.utils.master_ingestion_log import *
 
 from app.common import root
-from app.common.utils.master_ingestion_log import *
 from app.common.constants.constants import HIVE_OVERWRITE
 from app.common.data_access.fs import open_file
 from app.common.data_access.utils_hive import get_table_name, write_dataframe_to_hive_table
@@ -30,9 +30,10 @@ from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 database = "test_structured_zone"
 ref_database = "test_ref_database_lq"
 reporting_header_table = 'ti_lq_reportingheader_1'
-reporting_header_table_cr = 'ti_cr_reportingheader_1'
 defaultfund_table = 'ti_lq_defaultfundcontribution_1'
 skininthegame_table = 'ti_cr_skininthegame_1'
+reporting_header_table_cr = 'ti_cr_reportingheader_1'
+
 my_path = os.path.abspath(os.path.dirname(__file__))
 party_table = 'test_party'
 mil_table = "master_ingetion_log"
@@ -71,13 +72,17 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
         submissions = os.path.join('new_submission_data.xml')
         manifest_files_dict = self.get_manifest_values_as_dict(os.path.join(my_path, 'resources/' + manifest_file_name))
         self.initialize_mil(manifest_file_name, file_name)
+        static_fields_dict = generate_mil_fxd_fields_manifest('1234', None, manifest_file_name, file_name)
+        initialize('liquidity_test', hws, static_fields_dict, database=ref_database, table=mil_table)
 
-        run_structured(hws, submissions, load_json_file_as_dict(config), file_name, manifest_files_dict, database,
-                       ref_database, party_table, '', '', False)
+        run_structured(hws, submissions, load_json_file_as_dict(config),
+            'CMECE_B111111111111A111111_CCPSSTL_2020-02-01T000000_BTL3254981_V1.xml',
+                       manifest_files_dict, database, ref_database, party_table, '', '', False)
 
         expected_header_data = [
             ('F0000000000000000000', 'String', datetime.strptime('1957-08-13', '%Y-%m-%d'),
-             datetime.strptime('1957-08-13', '%Y-%m-%d'), file_name,
+             datetime.strptime('1957-08-13', '%Y-%m-%d'),
+             'CMECE_B111111111111A111111_CCPSSTL_2020-02-01T000000_BTL3254981_V1.xml',
              datetime.now(),
              '12345', 'BTL3254981', 2)
         ]
@@ -99,6 +104,7 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
         expected_lq_rh_data = session.createDataFrame(expected_header_data, schema)
 
         df = hws.table(get_table_name(database, reporting_header_table))
+
         self.assertDataFrameEqual(expected_lq_rh_data, df, exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME])
 
         data = [
@@ -126,79 +132,11 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
+
         expected_lq_df_data = session.createDataFrame(data, schema)
         df = hws.table(get_table_name(database, defaultfund_table))
 
         self.assertDataFrameEqual(expected_lq_df_data, df, exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME])
-
-    def test_xml_pipeline_cr(self):
-        file_name = 'SPV_90_2020-09-14_11-56-27_CMECE_213800DNG4MAWN176L79_CCPSSTC_2020-14-11T154100_CCPSST0001_V1.xml'
-        manifest_file_name = 'test_file_cr.manifest'
-        config = self.get_file_from_resources('test_xml_config_cr.json')
-        submissions = os.path.join('new_submission_data_cr.xml')
-        manifest_files_dict = self.get_manifest_values_as_dict(os.path.join(my_path, 'resources/' + manifest_file_name))
-        self.initialize_mil(manifest_file_name, file_name)
-
-        run_structured(hws, submissions, load_json_file_as_dict(config),
-                       file_name, manifest_files_dict, database, ref_database, party_table, '', '', False)
-
-        expected_header_data = [
-            ('213800DNG4MAWN176L79', 'String', datetime.strptime('1957-08-13', '%Y-%m-%d'),
-             datetime.strptime('1957-08-13', '%Y-%m-%d'),
-             file_name,
-             datetime.now(),
-             '12345', 'CCPSST0001', 1)
-        ]
-
-        fields = [
-            StructField(H_TBL.CCP_LEI, StringType()),
-            StructField(H_TBL.CCP_NAME, StringType()),
-            StructField(H_TBL.REPORTING_PERIOD_START, DateType()),
-            StructField(H_TBL.REPORTING_PERIOD_END, DateType()),
-            StructField(H_TBL.FILE_NAME, StringType()),
-            StructField(H_TBL.LOAD_TIME, TimestampType()),
-            StructField(H_TBL.UNIQUE_ID, StringType()),
-            StructField(H_TBL.REFERENCE, StringType()),
-            StructField(H_TBL.VERSION, IntegerType())
-        ]
-
-        schema = StructType(fields)
-
-        expected_cr_rh_data = session.createDataFrame(expected_header_data, schema)
-        # expected_cr_rh_data = exclude_columns(expected_cr_rh_data,
-        #                                       exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME]).collect()
-
-        df = hws.table(get_table_name(database, reporting_header_table_cr))
-        # df = exclude_columns(df, exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME]).collect()
-
-        self.assertDataFrameEqual(expected_cr_rh_data, df, exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME])
-
-        data = [
-            ('A', 'A', 'AAA', Decimal(0), datetime.strptime('1957-08-13', '%Y-%m-%d'),
-             datetime.strptime('1957-08-13', '%Y-%m-%d'),
-             '213800DNG4MAWN176L79', 'CCPSST0001', 1),
-            ('B', 'A', 'AAA', Decimal(0), datetime.strptime('1957-08-13', '%Y-%m-%d'),
-             datetime.strptime('1957-08-13', '%Y-%m-%d'),
-             '213800DNG4MAWN176L79', 'CCPSST0001', 1)
-        ]
-
-        fields = [
-            StructField(C_TBL.DEFAULTFUND, StringType()),
-            StructField(C_TBL.CLEARINGSERVICE, StringType()),
-            StructField(C_TBL.ISO_CURRENCY, StringType()),
-            StructField(C_TBL.SITG_AMOUNT, DecimalType(38, 2)),
-            StructField(C_TBL.REPORTING_PERIOD_START, DateType()),
-            StructField(C_TBL.REPORTING_PERIOD_END, DateType()),
-            StructField(C_TBL.CCP_LEI, StringType()),
-            StructField(C_TBL.REFERENCE, StringType()),
-            StructField(C_TBL.VERSION, IntegerType())
-        ]
-
-        schema = StructType(fields)
-        expected_cr_skin_data = session.createDataFrame(data, schema)
-        df = hws.table(get_table_name(database, skininthegame_table))
-
-        self.assertDataFrameEqual(expected_cr_skin_data, df)
 
     def setUp(self):
         hws.executeUpdate("set hive.exec.dynamic.partition = true")
@@ -230,6 +168,56 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
             H_TBL.UNIQUE_ID,
             H_TBL.REFERENCE,
             H_TBL.VERSION)
+
+        hws.executeUpdate(statement)
+
+        statement = """
+                             CREATE TABLE IF NOT EXISTS %s.%s (
+                             %s STRING,
+                             %s STRING,
+                             %s DATE,
+                             %s DATE,
+                             %s STRING,
+                             %s TIMESTAMP,
+                             %s STRING,
+                             %s STRING,
+                             %s INT
+                             ) stored as orc
+                             """ % (
+            database, reporting_header_table_cr,
+            H_TBL.CCP_LEI,
+            H_TBL.CCP_NAME,
+            H_TBL.REPORTING_PERIOD_START,
+            H_TBL.REPORTING_PERIOD_END,
+            H_TBL.FILE_NAME,
+            H_TBL.LOAD_TIME,
+            H_TBL.UNIQUE_ID,
+            H_TBL.REFERENCE,
+            H_TBL.VERSION)
+        hws.executeUpdate(statement)
+
+        statement = """
+                     CREATE TABLE IF NOT EXISTS %s.%s (
+                     %s STRING, %s STRING,
+                     %s STRING, %s DECIMAL(38,2),
+                     %s DATE, %s DATE)
+
+                     PARTITIONED BY (
+                         %s STRING,
+                         %s STRING,
+                         %s INT
+                     ) stored as orc
+                     """ % (
+            database, skininthegame_table,
+            C_TBL.DEFAULTFUND,
+            C_TBL.CLEARINGSERVICE,
+            C_TBL.ISO_CURRENCY,
+            C_TBL.SITG_AMOUNT,
+            C_TBL.REPORTING_PERIOD_START,
+            C_TBL.REPORTING_PERIOD_END,
+            C_TBL.CCP_LEI,
+            C_TBL.REFERENCE,
+            C_TBL.VERSION)
 
         hws.executeUpdate(statement)
 
@@ -279,15 +267,15 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
         write_dataframe_to_hive_table(party_df, ref_database, party_table, HIVE_OVERWRITE)
 
         statement = """CREATE TABLE IF NOT EXISTS %s.%s (
-                        %s STRING, %s STRING, %s STRING, %s TIMESTAMP,
-                        %s STRING, %s STRING, %s STRING,%s STRING, %s TIMESTAMP,
-                        %s STRING, %s STRING, %s STRING,%s STRING, %s STRING, %s STRING, %s STRING, %s TIMESTAMP,
-                        %s STRING)
-                        PARTITIONED BY (
-                         %s STRING,
-                         %s STRING
-                        ) stored as orc
-                    """ % (
+                                %s STRING, %s STRING, %s STRING, %s TIMESTAMP,
+                                %s STRING, %s STRING, %s STRING,%s STRING, %s TIMESTAMP,
+                                %s STRING, %s STRING, %s STRING,%s STRING, %s STRING, %s STRING, %s STRING, %s TIMESTAMP,
+                                %s STRING)
+                                PARTITIONED BY (
+                                 %s STRING,
+                                 %s STRING
+                                ) stored as orc
+                            """ % (
             ref_database, mil_table, MasterIngestionLogTable.INGESTION_ID,
             MasterIngestionLogTable.STAGE_NAME,
             MasterIngestionLogTable.STAGE_MESSAGE,
@@ -311,60 +299,10 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
 
         hws.executeUpdate(statement)
 
-        statement = """
-                             CREATE TABLE IF NOT EXISTS %s.%s (
-                             %s STRING,
-                             %s STRING,
-                             %s DATE,
-                             %s DATE,
-                             %s STRING,
-                             %s TIMESTAMP,
-                             %s STRING,
-                             %s STRING,
-                             %s INT
-                             ) stored as orc
-                             """ % (
-            database, reporting_header_table_cr,
-            H_TBL.CCP_LEI,
-            H_TBL.CCP_NAME,
-            H_TBL.REPORTING_PERIOD_START,
-            H_TBL.REPORTING_PERIOD_END,
-            H_TBL.FILE_NAME,
-            H_TBL.LOAD_TIME,
-            H_TBL.UNIQUE_ID,
-            H_TBL.REFERENCE,
-            H_TBL.VERSION)
-        hws.executeUpdate(statement)
-
-        statement = """
-                             CREATE TABLE IF NOT EXISTS %s.%s (
-                             %s STRING, %s STRING,
-                             %s STRING, %s DECIMAL(38,2),
-                             %s DATE, %s DATE)
-
-                             PARTITIONED BY (
-                                 %s STRING,
-                                 %s STRING,
-                                 %s INT
-                             ) stored as orc
-                             """ % (
-            database, skininthegame_table,
-            C_TBL.DEFAULTFUND,
-            C_TBL.CLEARINGSERVICE,
-            C_TBL.ISO_CURRENCY,
-            C_TBL.SITG_AMOUNT,
-            C_TBL.REPORTING_PERIOD_START,
-            C_TBL.REPORTING_PERIOD_END,
-            C_TBL.CCP_LEI,
-            C_TBL.REFERENCE,
-            C_TBL.VERSION)
-
-        hws.executeUpdate(statement)
-
     def tearDown(self):
+        sc.stop()
         drop_database(hws, database)
         drop_database(hws, ref_database)
-        sc.stop()
 
 
 if __name__ == '__main__':
