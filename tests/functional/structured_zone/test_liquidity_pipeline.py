@@ -39,7 +39,7 @@ party_table = 'test_party'
 mil_table = "master_ingetion_log"
 
 
-class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
+class TestStructuredZoneLiquidityPipeline(EtlFrameworkSparkTestCase):
     """
     Test case for the ingestion of the XML submission data.
     The test runs with a small subset of a config file.
@@ -72,19 +72,14 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
         submissions = os.path.join('new_submission_data.xml')
         manifest_files_dict = self.get_manifest_values_as_dict(os.path.join(my_path, 'resources/' + manifest_file_name))
         self.initialize_mil(manifest_file_name, file_name)
-        static_fields_dict = generate_mil_fxd_fields_manifest('1234', None, manifest_file_name, file_name)
-        initialize('liquidity_test', hws, static_fields_dict, database=ref_database, table=mil_table)
 
-        run_structured(hws, submissions, load_json_file_as_dict(config),
-            'CMECE_B111111111111A111111_CCPSSTL_2020-02-01T000000_BTL3254981_V1.xml',
-                       manifest_files_dict, database, ref_database, party_table, '', '', False)
+        run_structured(hws, submissions, load_json_file_as_dict(config), file_name,manifest_files_dict,
+                       database, ref_database, party_table, '', '', False)
 
         expected_header_data = [
             ('F0000000000000000000', 'String', datetime.strptime('1957-08-13', '%Y-%m-%d'),
              datetime.strptime('1957-08-13', '%Y-%m-%d'),
-             'CMECE_B111111111111A111111_CCPSSTL_2020-02-01T000000_BTL3254981_V1.xml',
-             datetime.now(),
-             '12345', 'BTL3254981', 2)
+             file_name, datetime.now(), '12345', 'BTL3254981', 2)
         ]
 
         fields = [

@@ -48,27 +48,35 @@ class TestStructuredZoneCreditPipeline(EtlFrameworkSparkTestCase):
         file_path = os.path.join(os.path.dirname(__file__), resource)
         return file_path
 
+    @staticmethod
+    def get_manifest_values_as_dict(manifest_path):
+        manifest_file_contents = get_file_contents(manifest_path)
+        manifest_element_tree = get_element_tree_from_xml_contents(manifest_file_contents)
+        manifest_config = json.loads(open_file(package_path=root, file_path=complete_manifest_config_path).read())
+        values_dict = extract_values_from_xml_as_dict(manifest_element_tree, manifest_config, 'tag_value',
+                                                      'path_to_tag', 'tag_name', 'column_name')
+        return values_dict
+
+    @staticmethod
+    def initialize_mil(manifest_file_name, file_name):
+        static_fields_dict = generate_mil_fxd_fields_manifest('1234', None, manifest_file_name, file_name)
+        initialize('credit_test', hws, static_fields_dict, database=ref_database, table=mil_table)
+
     def test_xml_pipeline_cr(self):
         config = self.get_file_from_resources('test_xml_config_cr.json')
         submissions = os.path.join('new_submission_data_cr.xml')
-        input_file_path = os.path.join(my_path, 'resources/test_file_cr.manifest')
-        manifest_file_contents = get_file_contents(input_file_path)
-        manifest_element_tree = get_element_tree_from_xml_contents(manifest_file_contents)
-        manifest_config = json.loads(open_file(package_path=root, file_path=complete_manifest_config_path).read())
-        values_dict = extract_values_from_xml_as_dict(manifest_element_tree, manifest_config, 'tag_value', 'path_to_tag', 'tag_name', 'column_name')
-        static_fields_dict = generate_mil_fxd_fields_manifest('1234', None, 'test_file_cr.manifest',
-                                                              'SPV_90_2020-09-14_11-56-27_CMECE_213800DNG4MAWN176L79_CCPSSTC_2020-14-11T154100_CCPSST0001_V1.xml')
-        initialize('credit_test', hws, static_fields_dict, database=ref_database, table=mil_table)
-        run_structured(hws, submissions, load_json_file_as_dict(config),
-            'SPV_90_2020-09-14_11-56-27_CMECE_213800DNG4MAWN176L79_CCPSSTC_2020-14-11T154100_CCPSST0001_V1.xml',
-                       values_dict, database, ref_database, party_table, '', '', False)
+        manifest_file_name = 'test_file_cr.manifest'
+        file_name = 'SPV_90_2020-09-14_11-56-27_CMECE_213800DNG4MAWN176L79_CCPSSTC_2020-14-11T154100_CCPSST0001_V1.xml'
+        manifest_files_dict = self.get_manifest_values_as_dict(os.path.join(my_path, 'resources/' + manifest_file_name))
+        self.initialize_mil(manifest_file_name, file_name)
+
+        run_structured(hws, submissions, load_json_file_as_dict(config),file_name,
+                       manifest_files_dict, database, ref_database, party_table, '', '', False)
 
         expected_header_data = [
             ('213800DNG4MAWN176L79', 'String', datetime.strptime('1957-08-13', '%Y-%m-%d'),
              datetime.strptime('1957-08-13', '%Y-%m-%d'),
-             'SPV_90_2020-09-14_11-56-27_CMECE_213800DNG4MAWN176L79_CCPSSTC_2020-14-11T154100_CCPSST0001_V1.xml',
-             datetime.now(),
-             '12345', 'CCPSST0001', 1)
+             file_name, datetime.now(), '12345', 'CCPSST0001', 1)
         ]
 
         fields = [
