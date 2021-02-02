@@ -42,10 +42,10 @@
       <formSets>
         <formSet ID="20" guid="b98eb06a-dfbc-4d5d-af86-174cb2fe56a9" version="2">
           <names>
-            <name language="en-GB">CCPSSTC</name>
+            <name language="en-GB">CCPSTC</name>
           </names>
           <labels>
-            <label language="en-GB">CCPSSTC</label>
+            <label language="en-GB">CCPSTC</label>
           </labels>
           <mappedSchema ID="20" guid="44054714-4fbd-4e48-8d9c-f463efcda7af" version="1" name="CSDR" />
           <schemaDataXMLFileName>S20.xml</schemaDataXMLFileName>
@@ -62,7 +62,7 @@
           <schemaDataXMLFileName>S17.xml</schemaDataXMLFileName>
         </formSet>
       </formSets>
-          <XMLFileName>SPV_90_2020-09-14_11-56-27_CMECE_213800DNG4MAWN176L79_CCPSSTC_2020-14-11T154100_CCPSST0001_V1.xml</XMLFileName>
+          <XMLFileName>SPV_90_2020-09-14_11-56-27_CMECE_213800DNG4MAWN176L79_CCPSTC_2020-14-11T154100_CCPSST0001_V1.xml</XMLFileName>
     </submissionPack>
   </submissionPackDistribution>
 </manifest>

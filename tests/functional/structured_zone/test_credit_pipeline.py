@@ -1,23 +1,21 @@
 import json
 import os
 import unittest
-from datetime import datetime
 from decimal import Decimal
 
 from pyspark.sql.types import *
-from app.common.utils.master_ingestion_log_utils import generate_mil_fxd_fields_manifest
-from app.common.utils.master_ingestion_log import *
 
 from app.common import root
 from app.common.constants.constants import HIVE_OVERWRITE
 from app.common.data_access.fs import open_file
-from app.common.data_access.utils_hive import get_table_name, write_dataframe_to_hive_table
+from app.common.data_access.utils_hive import get_table_name
 from app.common.utils.core_spark import exclude_columns
+from app.common.utils.master_ingestion_log import *
+from app.common.utils.master_ingestion_log_utils import generate_mil_fxd_fields_manifest
 from app.common.utils.util_functions import get_file_contents
 from app.common.utils.util_functions import load_json_file_as_dict
 from app.common.utils.xml_utilities.general_functions import get_element_tree_from_xml_contents
 from app.constants.tables.cr_skininthegame import CrSkinthegameTable as C_TBL
-from app.constants.tables.lq_defaultfund_contribution import LqDefaultFundContributionTable as D_TBL
 from app.constants.tables.lq_reporting_header import LqReportingHeaderTable as H_TBL
 from app.refined_zone.tables.enrichment.party import PartyTable as P_TBL
 from app.structured_zone import complete_manifest_config_path
@@ -66,11 +64,11 @@ class TestStructuredZoneCreditPipeline(EtlFrameworkSparkTestCase):
         config = self.get_file_from_resources('test_xml_config_cr.json')
         submissions = os.path.join('new_submission_data_cr.xml')
         manifest_file_name = 'test_file_cr.manifest'
-        file_name = 'SPV_90_2020-09-14_11-56-27_CMECE_213800DNG4MAWN176L79_CCPSSTC_2020-14-11T154100_CCPSST0001_V1.xml'
+        file_name = 'SPV_90_2020-09-14_11-56-27_CMECE_213800DNG4MAWN176L79_CCPSTC_2020-14-11T154100_CCPSST0001_V1.xml'
         manifest_files_dict = self.get_manifest_values_as_dict(os.path.join(my_path, 'resources/' + manifest_file_name))
         self.initialize_mil(manifest_file_name, file_name)
 
-        run_structured(hws, submissions, load_json_file_as_dict(config),file_name,
+        run_structured(hws, submissions, load_json_file_as_dict(config), file_name,
                        manifest_files_dict, database, ref_database, party_table, '', '', False)
 
         expected_header_data = [
@@ -94,7 +92,8 @@ class TestStructuredZoneCreditPipeline(EtlFrameworkSparkTestCase):
         schema = StructType(fields)
 
         expected_cr_rh_data = session.createDataFrame(expected_header_data, schema)
-        expected_cr_rh_data = exclude_columns(expected_cr_rh_data, exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME]).collect()
+        expected_cr_rh_data = exclude_columns(expected_cr_rh_data,
+                                              exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME]).collect()
 
         df = hws.table(get_table_name(database, reporting_header_table_cr))
         df = exclude_columns(df, exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME]).collect()
