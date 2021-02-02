@@ -4,7 +4,7 @@ from app.refined_zone.etl.refined_table import RefinedTable
 from app.refined_zone.tables.credit.default_fund_contribution import DefaultFundContributionRefined as TBL
 
 
-class DefaultFundContribution(RefinedTable):
+class DefaultFundContributionCredit(RefinedTable):
 
     def transform(self, df, rh_df, party_df=None, currency_codes_df=None, country_codes_df=None, dfs=None,
                   fx_rates_df=None, ccp_df=None):
