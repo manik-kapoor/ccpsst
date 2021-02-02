@@ -1,6 +1,6 @@
 pipeline {
 
-    agent any
+    agent {label 'master'}
     options {
         timestamps()
         timeout(time: 30, unit: 'MINUTES')
@@ -9,7 +9,7 @@ pipeline {
     }
 
     parameters {
-        choice(name: 'DEPLOY_ENVIRONMENT', choices: ['dev','systest','uat'], description: 'Please select the target environment for deployment')
+        choice(name: 'DEPLOY_ENVIRONMENT', choices: ['dev','systest','uat'], description: 'Please select the target environment for CCPSST deployment')
         string(name: 'ARTEFACT_VERSION', defaultValue: '0.0.1', description: 'Artifactory version to deploy (e.g 1.0.0)')
         choice(name: 'DEPLOY_HIVE', choices: ['No','Yes'], description: 'Please select \'Yes\' if you want to deploy Hive changes')
         choice(name: 'DEPLOY_HDFS', choices: ['No','Yes'], description: 'Please select \'Yes\' if you want to deploy HDFS changes')
@@ -21,9 +21,9 @@ pipeline {
     environment {
         ANSIBLE_VERSION = "ansible"
         ANSIBLE_VERBOSE = "-v"
-        ANSIBLE_DEPLOY_PLAYBOOK = "ansible/hub2/uat/deploy-ccpsst.yml"
-        ANSIBLE_DEPLOY_HDFS_PLAYBOOK = "ansible/hub2/uat/deploy-hdfs.yml"
-        ANSIBLE_DEPLOY_HIVE_PLAYBOOK = "ansible/hub2/uat/deploy-hive.yml"
+        ANSIBLE_DEPLOY_PLAYBOOK = "ansible/hub2/${DEPLOY_ENVIRONMENT}/deploy-ccpsst.yml"
+        ANSIBLE_DEPLOY_HDFS_PLAYBOOK = "ansible/hub2/${DEPLOY_ENVIRONMENT}/deploy-hdfs.yml"
+        ANSIBLE_DEPLOY_HIVE_PLAYBOOK = "ansible/hub2/${DEPLOY_ENVIRONMENT}/deploy-hive.yml"
     }
 
     stages {
