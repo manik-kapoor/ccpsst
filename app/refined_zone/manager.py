@@ -28,6 +28,7 @@ from app.refined_zone.etl.credit.account_position_metals import AccountPositionM
 from app.refined_zone.etl.credit.ccp_member_entities import CCPMemberEntitiesCredit
 from app.refined_zone.etl.credit.clearing_members_accounts import ClearingMembersAccountsCredit
 from app.refined_zone.etl.credit.collateral_received import CollateralReceivedCredit
+from app.refined_zone.etl.credit.default_fund_contribution import DefaultFundContribution
 from app.refined_zone.etl.credit.liquidation_costs_agricultural import LiquidationCostsAgricultural
 from app.refined_zone.etl.credit.liquidation_costs_bonds import LiquidationCostsBonds
 from app.refined_zone.etl.credit.liquidation_costs_credit import LiquidationCostsCredit

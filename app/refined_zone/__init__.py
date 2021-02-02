@@ -35,6 +35,7 @@ credit_tables = [
     "ti_cr_account_position_fx_1",
     "ti_cr_account_position_metals_1",
     "ti_cr_collateralreceived_1",
+    "ti_cr_defaultfundcontribution_1",
     "ti_cr_liquidation_costs_agricultural_1",
     "ti_cr_liquidation_costs_bonds_1",
     "ti_cr_liquidation_costs_credit_1",
