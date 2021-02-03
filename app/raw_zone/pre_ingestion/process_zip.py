@@ -11,7 +11,8 @@ from app.common.utils.error_handler import exit_with_notification
 from app.raw_zone.constants.error_message import ErrorMessage
 from app.raw_zone.pre_ingestion import arguments
 from app.raw_zone.pre_ingestion.extract_files import extract_manifest_and_xml
-
+from app.common.utils.ccpsst_email_builder import *
+from app.common.constants.constants import PRE_INGESTION
 
 def describe_environment(arguments):
     log.info(ZoneHeaders.RAW_ZONE)
@@ -22,6 +23,7 @@ def describe_environment(arguments):
     log.info("sender_email:                 %s" % arguments.sender_email)
     log.info("recipient_email:              %s" % arguments.recipient_email)
     log.info("log_location                  %s" % arguments.log_location)
+    log.info("environment                   %s" % arguments.environment)
 
 
 def run(arguments, json_config, zip_file_name):
@@ -38,20 +40,20 @@ def run(arguments, json_config, zip_file_name):
     log.info('Checking if zip file is valid')
     is_file_healthy = util_functions.check_zip_file_integrity(
         arguments.input_file) if is_file_downloaded else exit_with_notification(
-        message=ErrorMessage.DOWNLOAD_NOT_COMPLETE,
+        message=build_email_message('CCPSST', arguments.input_file, ErrorMessage.DOWNLOAD_NOT_COMPLETE),
         send_email=send_email,
         recipient=arguments.recipient_email,
         sender=arguments.sender_email,
-        subject=zip_file_name)
+        subject=build_email_subject(arguments.environment, 'CCPSST', PRE_INGESTION))
 
     log.info('Getting zip file object from input file')
     zip_file = zu.get_source_zip_file(
         arguments.input_file) if is_file_healthy else exit_with_notification(
-        message=ErrorMessage.ZIP_FILE_IS_CORRUPT,
+        message=build_email_message('CCPSST', arguments.input_file, ErrorMessage.ZIP_FILE_IS_CORRUPT),
         send_email=send_email,
         recipient=arguments.recipient_email,
         sender=arguments.sender_email,
-        subject=zip_file_name)
+        subject=build_email_subject(arguments.environment, 'CCPSST', PRE_INGESTION))
 
     log.info('Checking if zip file contains the manifest and xml files')
 
@@ -75,9 +77,12 @@ def run(arguments, json_config, zip_file_name):
                                   manifest_file_name=manifest_file_name,
                                   xml_hdfs_path=arguments.xml_hdfs_path, xml_file_name=xml_file_name,
                                   manifest_etl_path=manifest_path, xml_etl_path=xml_path):
-        exit_with_notification(message=ErrorMessage.EXTRACTION_FAILURE, send_email=send_email,
+
+        subject = build_email_subject(arguments.environment, 'CCPSST', PRE_INGESTION)
+        message = build_email_message('CCPSST', arguments.input_file, ErrorMessage.EXTRACTION_FAILURE)
+        exit_with_notification(message=message, send_email=send_email,
                                recipient=arguments.recipient_email, sender=arguments.sender_email,
-                               subject=zip_file_name)
+                               subject=subject)
 
 
 def _validate_hdfs_file_upload(manifest_hdfs_path, manifest_file_name, xml_hdfs_path, xml_file_name, manifest_etl_path,

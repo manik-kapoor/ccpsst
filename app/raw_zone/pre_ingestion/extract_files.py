@@ -11,6 +11,8 @@ from app.common.utils.xml_utilities.general_functions import get_tag_value, get_
     add_new_tag_to_element_tree, pretty_print_xml_object
 from app.constants.operators import BLANK_STRING, RETURN_DETAILS
 from app.raw_zone.constants.error_message import ErrorMessage
+from app.common.utils.ccpsst_email_builder import *
+from app.common.constants.constants import PRE_INGESTION
 
 log = logging.getLogger('Execution')
 
@@ -48,11 +50,11 @@ def extract_manifest_and_xml(arguments, json_config, send_email, zip_file, zip_f
         return new_xml_file_name, manifest_file_name
     else:
         log.error(ErrorMessage.MISSING_FILE)
-        exit_with_notification(message=ErrorMessage.MISSING_FILE,
+        exit_with_notification(message=build_email_message('CCPSST', arguments.input_file, ErrorMessage.MISSING_FILE),
                                send_email=send_email,
                                recipient=arguments.recipient_email,
                                sender=arguments.sender_email,
-                               subject=zip_file_name)
+                               subject=build_email_subject(arguments.environment, 'CCPSST', PRE_INGESTION))
 
 
 def _extract_xml_file(output_path, json_config, manifest_xml_object, zip_file, zip_file_name, sender, recipient, send):
