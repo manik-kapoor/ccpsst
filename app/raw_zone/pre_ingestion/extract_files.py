@@ -50,7 +50,7 @@ def extract_manifest_and_xml(arguments, json_config, send_email, zip_file, zip_f
         return new_xml_file_name, manifest_file_name
     else:
         log.error(ErrorMessage.MISSING_FILE)
-        exit_with_notification(message=build_email_message('CCPSST', arguments.input_file, ErrorMessage.MISSING_FILE),
+        exit_with_notification(message=build_email_message('CCPSST', zip_file_name, ErrorMessage.MISSING_FILE),
                                send_email=send_email,
                                recipient=arguments.recipient_email,
                                sender=arguments.sender_email,
