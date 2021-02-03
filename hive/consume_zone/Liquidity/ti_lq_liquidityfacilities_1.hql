@@ -1,4 +1,4 @@
-USE ${hiveconf:ccpsst_rz_db};
+USE ${hiveconf:ccpsst_cz_db};
 
 CREATE TABLE IF NOT EXISTS ti_lq_liquidityfacilities_1
 (
