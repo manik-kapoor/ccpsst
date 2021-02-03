@@ -61,7 +61,7 @@ def send_email(sender, recipients, server, subject, message, file_attachment=Non
     msg = MIMEMultipart()
     msg['From'] = sender
     msg['To'] = ";".join(recipients)
-    msg['Subject'] = "CCPSST - " + str(subject)
+    msg['Subject'] = str(subject)
     msg.attach(MIMEText(message, 'plain'))
 
     if file_attachment:
