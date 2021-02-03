@@ -40,7 +40,7 @@ def run(arguments, json_config, zip_file_name):
     log.info('Checking if zip file is valid')
     is_file_healthy = util_functions.check_zip_file_integrity(
         arguments.input_file) if is_file_downloaded else exit_with_notification(
-        message=build_email_message('CCPSST', zip_file_name, ErrorMessage.DOWNLOAD_NOT_COMPLETE),
+        message=build_email_message('CCPSST', os.path.basename(zip_file_name), ErrorMessage.DOWNLOAD_NOT_COMPLETE),
         send_email=send_email,
         recipient=arguments.recipient_email,
         sender=arguments.sender_email,
