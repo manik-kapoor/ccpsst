@@ -2,24 +2,21 @@ import os
 import unittest
 from datetime import datetime
 
-from pyspark.sql.types import *
 from pyspark.sql import functions as F
+from pyspark.sql.types import *
 
-from app.common.constants.constants import HIVE_APPEND, LQ_DATASET_NAME
-from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
-from app.common.utils.util_functions import extract_ccp_identity_from_filename
-from app.common.utils.utils_spark import is_dataframe_non_empty
+from app.common.constants.constants import HIVE_APPEND
 from app.common.data_access.utils_hive import get_table_partitions, create_empty_hive_table_with_partition, \
     create_empty_hive_table
-from app.constants.tables.lq_defaultfund_contribution import LqDefaultFundContributionTable as D_TBL
+from app.common.data_access.utils_hive import read_dataframe_from_hive_table, write_dataframe_to_hive_table
 from app.common.utils.master_ingestion_log import MasterIngestionLogTable as mil, MilStageMessage, MilStageStatus, \
     MilStageName
-from app.common.data_access.utils_hive import read_dataframe_from_hive_table, write_dataframe_to_hive_table
-from app.consume_zone import liquidity_tables_list, credit_tables_list
+from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
+from app.common.utils.utils_spark import is_dataframe_non_empty
+from app.constants.tables.lq_defaultfund_contribution import LqDefaultFundContributionTable as D_TBL
 from app.consume_zone.pipeline import read_refined_tables
 from cicd.utilities.hive import create_database, drop_database
 from tests import session, hws, sc
-
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
 rz_database = "test_refined_zone"
