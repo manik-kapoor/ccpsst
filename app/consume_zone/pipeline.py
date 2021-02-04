@@ -21,18 +21,6 @@ from app.consume_zone.constants.error_message import ExceptionMessage as MSG
 log = logging.getLogger('Execution')
 
 
-def describe_environments(args):
-    log.info(ZoneHeaders.CONSUME_ZONE)
-    log.info("app_name:                                                 %s" % args.app_name)
-    log.info("rz_database:                                              %s" % args.rz_database)
-    log.info("cz_database:                                              %s" % args.cz_database)
-    log.info("ref_database:                                             %s" % args.ref_database)
-    log.info("mil_table_name:                                           %s" % args.mil_table_name)
-    log.info("input_file_name:                                          %s" % args.input_file_name)
-    log.info("sender_email:                                             %s" % args.sender_email)
-    log.info("recipient_email:                                          %s" % args.recipient_email)
-
-
 def read_refined_tables(hc, rz_database, cz_database, input_file_name, tables, read_cached_version=False):
     """
     Method to read Refined zone tables , filter data on the basis of file name and check the columns matching

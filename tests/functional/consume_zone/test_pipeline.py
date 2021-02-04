@@ -5,8 +5,9 @@ from datetime import datetime
 from pyspark.sql.types import *
 from pyspark.sql import functions as F
 
-from app.common.constants.constants import HIVE_APPEND
+from app.common.constants.constants import HIVE_APPEND, LQ_DATASET_NAME
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
+from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from app.common.utils.utils_spark import is_dataframe_non_empty
 from app.common.data_access.utils_hive import get_table_partitions, create_empty_hive_table_with_partition, \
     create_empty_hive_table
@@ -14,6 +15,7 @@ from app.constants.tables.lq_defaultfund_contribution import LqDefaultFundContri
 from app.common.utils.master_ingestion_log import MasterIngestionLogTable as mil, MilStageMessage, MilStageStatus, \
     MilStageName
 from app.common.data_access.utils_hive import read_dataframe_from_hive_table, write_dataframe_to_hive_table
+from app.consume_zone import liquidity_tables_list, credit_tables_list
 from app.consume_zone.pipeline import read_refined_tables
 from cicd.utilities.hive import create_database, drop_database
 from tests import session, hws, sc
@@ -35,8 +37,8 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
 
     def test_pipeline(self):
         expected_data = [
-            ('F0000000000000000000', 'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1', '1234',
-             '213800DNG4MAWN176L80', 'CCPSTL00013', 1)
+            ('F0000000000000000000', 'CMECE_213800DNG4MAWN176L80_CCPSSTL_2020-10-27T112115_CCPSSTL00013_V1', '1234',
+             '213800DNG4MAWN176L80', 'CCPSSTL00013', 1)
         ]
 
         fields = [
@@ -54,11 +56,12 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
         send = False  # Disabling send mail process from Workbench as it might raise security concerns.
 
         mil_df = get_master_ingestion_log(hws, ref_database, mil_table_name,
-                                          'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1',
+                                          'CMECE_213800DNG4MAWN176L80_CCPSSTL_2020-10-27T112115_CCPSSTL00013_V1',
                                           MilStageName.CONSUME, MilStageName.REFINED, '', '', send)
 
+
         dfs = read_refined_tables(hws, rz_database, cz_database,
-                                  'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1',
+                                  'CMECE_213800DNG4MAWN176L80_CCPSSTL_2020-10-27T112115_CCPSSTL00013_V1',
                                   [defaultfund_table])
 
         for df, table in dfs:
@@ -69,7 +72,7 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
         self.assertDataFrameEqual(expected, df)
 
         dfs = read_refined_tables(hws, cz_database, rz_database,
-                                  'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1',
+                                  'CMECE_213800DNG4MAWN176L80_CCPSSTL_2020-10-27T112115_CCPSSTL00013_V1',
                                   [defaultfund_table])
 
         for df_cz, table in dfs:
@@ -84,7 +87,7 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
         df_ref = read_dataframe_from_hive_table(hws, ref_database, mil_table_name)
         df_col = df_ref.collect()
         df_ref = df_ref.filter(
-            (F.col(mil.DATA_FILE_NAME) == 'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1') & (
+            (F.col(mil.DATA_FILE_NAME) == 'CMECE_213800DNG4MAWN176L80_CCPSSTL_2020-10-27T112115_CCPSSTL00013_V1') & (
                     F.col(mil.STAGE_STATUS) == MilStageStatus.SUCCESS) & (
                     F.col(mil.STAGE_NAME) == MilStageName.CONSUME)
         )
@@ -135,15 +138,15 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
                                 columns=columns_mil)
 
         data_1 = [
-            ('F0000000000000000000', 'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1', '1234', '213800DNG4MAWN176L80', 'CCPSTL00013', 1)
+            ('F0000000000000000000', 'CMECE_213800DNG4MAWN176L80_CCPSSTL_2020-10-27T112115_CCPSSTL00013_V1', '1234', '213800DNG4MAWN176L80', 'CCPSSTL00013', 1)
         ]
         data_2 = [
-            ('F0000000000000000001', 'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V2', '1234', '213800DNG4MAWN176L80', 'CCPSTL00013', 2)
+            ('F0000000000000000001', 'CMECE_213800DNG4MAWN176L80_CCPSSTL_2020-10-27T112115_CCPSSTL00013_V2', '1234', '213800DNG4MAWN176L80', 'CCPSSTL00013', 2)
         ]
 
         data_mil = [
             ('F0000000000000000001', MilStageName.REFINED, MilStageMessage.HDFS_SUCCESS, datetime.now(),
-             MilStageStatus.SUCCESS, 'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1','CCPSTL')
+             MilStageStatus.SUCCESS, 'CMECE_213800DNG4MAWN176L80_CCPSSTL_2020-10-27T112115_CCPSSTL00013_V1','CCPSSTL')
         ]
 
         mil_fields = [

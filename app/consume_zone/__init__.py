@@ -11,6 +11,7 @@ liquidity_tables_list = [
     "ti_lq_physicalsettlements_1",
     "ti_lq_reverserepoinvestments_1"
 ]
+
 credit_tables_list = [
     "ti_cr_reportingheader_1",
     "ti_cr_ccpmemberentities_1",
