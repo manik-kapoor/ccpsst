@@ -92,7 +92,6 @@ def run_consume(hc, rz_database, cz_database, ref_database, mil_table_name, inpu
         log.info('Finished Consume Zone pipeline, Sending Success mail.')
         exit_with_notification(MilStageName.CONSUME + msg.INGESTION_SUCCESS, sender_email, recipient_email,
                                input_file_name, send, True)
-        sys.exit("Ingestion pipeline has finished successfully")
     except Exception as e:
         log.error(MilStageName.CONSUME + msg.INGESTION_FAILED + str(e))
         mil_df = update_mil(mil_df, MilStageName.CONSUME, MilStageMessage.HIVE_FAILURE, MilStageStatus.FAILURE)
