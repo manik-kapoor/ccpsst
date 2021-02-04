@@ -20,8 +20,8 @@ def build_email_message(dataset_name, zip_file_name, message, xml_file_name=None
     :return: Email message
     """
     def email_body():
-        body = "Dataset name: %s\nBeeds File name: %s\n"
-        xml_file_message = "XML File Name: %s\n"
+        body = "Dataset name: %s<br>Beeds File name: %s<br>"
+        xml_file_message = "XML File Name: %s<br>"
         if xml_file_name is not None:
             body = (body + xml_file_message) % (dataset_name, zip_file_name, xml_file_name)
         else:
