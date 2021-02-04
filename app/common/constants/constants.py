@@ -23,3 +23,7 @@ EMAIL_LQ_DATASET_NAME = 'Liquidity'
 EMAIL_CR_DATASET_NAME = 'Credit'
 
 PRE_INGESTION = 'Pre-Ingestion'
+RAW_ZONE = 'Raw Zone'
+STRUCTURED_ZONE = 'Structured Zone'
+REFINED_ZONE = 'Refined Zone'
+CONZUME_ZONE = 'Consume Zone'

@@ -9,10 +9,12 @@ from app.common.utils.master_ingestion_log_utils import update_mil
 from app.common.utils.master_ingestion_log import MilStageStatus, MilStageName, MilStageMessage
 from app.common.utils.utils_spark import compare_row_count
 from app.constants.messages import EmailMessage as msg
+from app.common.utils.ccpsst_email_builder import *
+from app.common.constants.constants import REFINED_ZONE
 
 
 def check_dataframe_count(hc, sz_df, rz_df, table_name, mil_df, ref_database, mil_table_name,
-                          sender_email, recipient_email, input_file_name, send):
+                          sender_email, recipient_email, input_file_name, send, environment, dataset, zip_file_name):
     """
         Compares the row count of input dataframes and exits the programm if the count does not match
         :param hc : HiveContext
@@ -26,6 +28,9 @@ def check_dataframe_count(hc, sz_df, rz_df, table_name, mil_df, ref_database, mi
         :param recipient_email : Recipient email addresses
         :param input_file_name : input file name
         :param send : Signifies if the emails are valid
+        :param environment: Environment
+        :param dataset: Dataset
+        :param zip_file_name: Zip File Name
         :return: exit process if SZ and RZ counts doesn't matches, otherwise pass
         """
     log = logging.getLogger('CCPSST - RefinedZone - Validations')
@@ -36,4 +41,6 @@ def check_dataframe_count(hc, sz_df, rz_df, table_name, mil_df, ref_database, mi
         write_dataframe_to_hive_table(mil_df, ref_database, mil_table_name, HIVE_APPEND,
                                       partitions=get_table_partitions(hc, ref_database, mil_table_name))
         log.info("Refined zone failure entry has inserted in Master Ingestion Log, exiting the process")
-        exit_with_notification(msg.NO_MATCHING_COUNT, sender_email, recipient_email, input_file_name, send)
+        message = build_email_message(dataset, zip_file_name, msg.NO_MATCHING_COUNT, input_file_name)
+        subject = build_email_subject(environment, dataset, REFINED_ZONE)
+        exit_with_notification(message, sender_email, recipient_email, subject, send)

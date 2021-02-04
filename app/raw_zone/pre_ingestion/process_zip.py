@@ -14,6 +14,7 @@ from app.raw_zone.pre_ingestion.extract_files import extract_manifest_and_xml
 from app.common.utils.ccpsst_email_builder import *
 from app.common.constants.constants import PRE_INGESTION
 
+
 def describe_environment(arguments):
     log.info(ZoneHeaders.RAW_ZONE)
     log.info("input_file:                   %s" % arguments.input_file)

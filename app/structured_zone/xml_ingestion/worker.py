@@ -9,12 +9,15 @@ from app.constants.operators import COMMA
 from app.structured_zone.xml_ingestion.constants.error_message import ExceptionMessage as MSG
 from app.structured_zone.xml_ingestion.transform import transform_reporting_header, transform_submission
 from app.structured_zone.xml_ingestion.validation import is_lei_missing, check_duplicate_submission
+from app.common.utils.ccpsst_email_builder import *
+from app.common.constants.constants import STRUCTURED_ZONE
+from app.common.utils.util_functions import extract_ccp_identity_from_filename
 
 log = logging.getLogger('Execution')
 
 
-def run_structured(hc, xml_path, config, input_file_name, manifest_values, database, ref_database, party,
-                   sender_email, recipient_email, send):
+def run_structured(environment, hc, xml_path, config, input_file_name, manifest_values, database, ref_database, party,
+                   sender_email, recipient_email, send, zip_file_name):
     """
     ETL Pipeline for the submission data.
         - Reads the XML and transforms it into a dataframe
@@ -23,9 +26,12 @@ def run_structured(hc, xml_path, config, input_file_name, manifest_values, datab
         - Writes the contents into all the different tables (reporting header and 10 submission tables) according to the dataset
         - Joins the reporting header with the submission columns by using a temporary column
     """
-    try:
-        log.info('Starting ETL Pipeline')
+    log.info('Starting ETL Pipeline')
 
+    ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
+    dataset_name = ccp_from_filename_dict['DATASET_NAME']
+
+    try:
         table = config['reporting_header']['table']
         tag = config['reporting_header']['tag']
         columns_to_add = config['reporting_header']['columns_to_add']
@@ -35,13 +41,16 @@ def run_structured(hc, xml_path, config, input_file_name, manifest_values, datab
 
         header_df = read_xml_as_dataframe(hc, xml_path, tag)
         party_df = read_dataframe_from_hive_table(hc, ref_database, party)
-        check_duplicate_submission(hc, database, input_file_name, sender_email, recipient_email, send)
+        check_duplicate_submission(hc, database, input_file_name, sender_email, recipient_email, send,
+                                   ccp_from_filename_dict, zip_file_name, environment)
         header_df = transform_reporting_header(hc, header_df, config, input_file_name, manifest_values,
                                                columns_to_add, database, table)
         if is_lei_missing(header_df, party_df):
             load_ingestion_log_record(MilStageName.STRUCTURED, MilStageMessage.HIVE_FAILURE, datetime.now(),
                                       MilStageStatus.FAILURE)
-            exit_with_notification(MSG.NO_MATCHING_LEI, sender_email, recipient_email, input_file_name, send)
+            message = build_email_message(dataset_name, zip_file_name, MSG.NO_MATCHING_LEI, input_file_name)
+            subject = build_email_subject(environment, dataset_name, STRUCTURED_ZONE)
+            exit_with_notification(message, sender_email, recipient_email, subject, send)
 
         header_df.cache()
 
@@ -69,8 +78,10 @@ def run_structured(hc, xml_path, config, input_file_name, manifest_values, datab
                                       mil.MilStageStatus.SUCCESS)
 
     except Exception as e:
-        log.error(MSG.INGESTION_FAILED + str(e))
         mil.load_ingestion_log_record(mil.MilStageName.STRUCTURED, mil.MilStageMessage.HIVE_FAILURE, datetime.now(),
                                       mil.MilStageStatus.FAILURE)
+        message = build_email_message(dataset_name, zip_file_name, MSG.INGESTION_FAILED % input_file_name, input_file_name)
+        subject = build_email_subject(environment, dataset_name, STRUCTURED_ZONE)
+        exit_with_notification(message, sender_email, recipient_email, subject, send)
 
 
