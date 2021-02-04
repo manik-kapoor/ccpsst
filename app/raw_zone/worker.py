@@ -25,7 +25,7 @@ from app.structured_zone import lq_xml_config_path, cr_xml_config_path
 from app.structured_zone.manifest import manifest_config_path
 from app.structured_zone.manifest.manifest_parser import extract_values_from_xml_as_dict
 from app.common.utils.ccpsst_email_builder import *
-from app.common.constants.constants import RAW_ZONE
+from app.common.constants.constants import RAW_ZONE, INVALID_DATASET, DATASET_NOT_AVAILABLE
 
 log = logging.getLogger('Execution')
 
@@ -70,8 +70,8 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
     if not hdfs.file_exists(manifest_hdfs_path, manifest_file_name):
         mil.load_ingestion_log_record(MilStageName.INITIATION, MilStageMessage.INITIATION_FAILURE, datetime.now(),
                                       MilStageStatus.FAILURE)
-        message = build_email_message('CCPSST', input_file_name, MSG.FILE_NOT_AVAILABLE % manifest_file_name)
-        subject = build_email_subject(environment, 'CCPSST', RAW_ZONE)
+        message = build_email_message(DATASET_NOT_AVAILABLE, input_file_name, MSG.FILE_NOT_AVAILABLE % manifest_file_name)
+        subject = build_email_subject(environment, DATASET_NOT_AVAILABLE, RAW_ZONE)
         exit_with_notification(message, sender, recipient, subject, send)
 
     log.info('Reading Manifest file: ' + manifest_hdfs_absolute_path + ' exists on HDFS path ' + manifest_hdfs_path)
@@ -88,8 +88,8 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
     if not hdfs.file_exists(xml_hdfs_path, xml_name):
         mil.load_ingestion_log_record(MilStageName.INITIATION, MilStageMessage.INITIATION_FAILURE, datetime.now(),
                                       MilStageStatus.FAILURE)
-        message = build_email_message('CCPSST', input_file_name, MSG.FILE_NOT_AVAILABLE % xml_name, xml_name)
-        subject = build_email_subject(environment, 'CCPSST', RAW_ZONE)
+        message = build_email_message(DATASET_NOT_AVAILABLE, input_file_name, MSG.FILE_NOT_AVAILABLE % xml_name, xml_name)
+        subject = build_email_subject(environment, DATASET_NOT_AVAILABLE, RAW_ZONE)
         exit_with_notification(message, sender, recipient, subject, send)
 
     log.info('Reading the XML File: ' + xml_hdfs_absolute_path)
@@ -114,8 +114,8 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
         xsd_contents = open_file(package_path=root, file_path=xsd_credit_path).read()
         config = json.loads(open_file(package_path=root, file_path=cr_xml_config_path).read())
     else:
-        message = build_email_message('CCPSST', input_file_name, MSG.DATASET_NAME_INVALID % ccp_from_filename_dict['DATASET_NAME'], xml_file_name)
-        subject = build_email_subject(environment, 'CCPSST', RAW_ZONE)
+        message = build_email_message(INVALID_DATASET, input_file_name, MSG.DATASET_NAME_INVALID % ccp_from_filename_dict['DATASET_NAME'], xml_file_name)
+        subject = build_email_subject(environment, INVALID_DATASET, RAW_ZONE)
         exit_with_notification(message, sender, subject, xml_file_name, send)
 
     xsd = get_xsd_object_from_xsd_contents(xsd_contents)
@@ -142,6 +142,6 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
                    XSD_VALIDATION_FAILURE_LINE2=MSG.XSD_VALIDATION_FAILURE_LINE2, xml_file_name=xml_file_name,
                    XSD_VALIDATION_FAILURE_LINE3=MSG.XSD_VALIDATION_FAILURE_LINE3)
 
-        message = build_email_message('CCPSST', input_file_name, failure_message, xml_file_name)
-        subject = build_email_subject(environment, 'CCPSST', RAW_ZONE)
+        message = build_email_message(dataset_name, input_file_name, failure_message, xml_file_name)
+        subject = build_email_subject(environment, dataset_name, RAW_ZONE)
         exit_with_notification(message, sender, recipient, subject, send, file_attachment=error_log_file)

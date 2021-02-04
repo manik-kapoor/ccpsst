@@ -27,3 +27,6 @@ RAW_ZONE = 'Raw Zone'
 STRUCTURED_ZONE = 'Structured Zone'
 REFINED_ZONE = 'Refined Zone'
 CONZUME_ZONE = 'Consume Zone'
+
+DATASET_NOT_AVAILABLE = 'Dataset not yet extracted'
+INVALID_DATASET = 'Invalid dataset'
