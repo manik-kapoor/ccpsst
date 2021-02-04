@@ -55,7 +55,7 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
 
         mil_df = get_master_ingestion_log(hws, ref_database, mil_table_name,
                                           'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1',
-                                          MilStageName.CONSUME, MilStageName.REFINED, '', '', send)
+                                          MilStageName.CONSUME, MilStageName.REFINED, '', '', send, 'file.zip','dev')
 
         dfs = read_refined_tables(hws, rz_database, cz_database,
                                   'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1',

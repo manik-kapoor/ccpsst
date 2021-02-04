@@ -90,7 +90,7 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
     log.info('Starting Refined Zone ETL Pipeline')
     log.info("Checking if MIL table has suceess entry for structured zone.")
     mil_df = get_master_ingestion_log(hc, ref_database, mil_table_name, input_file_name, MilStageName.REFINED,
-                                      MilStageName.STRUCTURED, sender_email, recipient_email, send)
+                                      MilStageName.STRUCTURED, sender_email, recipient_email, send, zip_file_name, environment, REFINED_ZONE)
     ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
     dataset = ccp_from_filename_dict['DATASET_NAME']
 

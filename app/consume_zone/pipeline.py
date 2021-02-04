@@ -89,7 +89,7 @@ def run_consume(hc, rz_database, cz_database, ref_database, mil_table_name, inpu
 
     mil_df = get_master_ingestion_log(hc, ref_database, mil_table_name, input_file_name, MilStageName.CONSUME,
                                       MilStageName.REFINED, sender_email, recipient_email,
-                                      send)
+                                      send, zip_file_name, environment)
     ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
     dataset = ccp_from_filename_dict['DATASET_NAME']
 
