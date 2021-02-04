@@ -10,12 +10,12 @@ class TestCCPSSTEmailBuilder(unittest.TestCase):
         self.assertEquals(expected, actual)
 
     def test_build_email_body_with_xml_file_name(self):
-        expected = 'Dataset name: CCPSSTL\nBeeds File name: SPV_1234_ABCD.zip\nXML File Name: ' \
-                   'CMECE_1234_2020.xml\nUnit testing'
+        expected = 'Dataset name: CCPSSTL\n\nBeeds File name: SPV_1234_ABCD.zip\n\nXML File Name: ' \
+                   'CMECE_1234_2020.xml\n\nUnit testing'
         actual = build_email_message('CCPSSTL', 'SPV_1234_ABCD.zip', 'Unit testing', 'CMECE_1234_2020.xml')
         self.assertEquals(expected, actual)
 
     def test_build_email_body_without_xml_file_name(self):
-        expected = 'Dataset name: CCPSSTL\nBeeds File name: SPV_1234_ABCD.zip\nUnit testing'
+        expected = 'Dataset name: CCPSSTL\n\nBeeds File name: SPV_1234_ABCD.zip\n\nUnit testing'
         actual = build_email_message('CCPSSTL', 'SPV_1234_ABCD.zip', 'Unit testing')
         self.assertEquals(expected, actual)
