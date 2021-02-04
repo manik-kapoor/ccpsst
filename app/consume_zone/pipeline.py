@@ -21,20 +21,19 @@ from app.consume_zone.constants.error_message import ExceptionMessage as MSG
 log = logging.getLogger('Execution')
 
 
-def read_refined_tables(hc, rz_database, cz_database, input_file_name, tables, read_cached_version=False):
+def read_refined_tables(hc, rz_database, cz_database, tables, ccp_from_filename_dict, read_cached_version=False):
     """
     Method to read Refined zone tables , filter data on the basis of file name and check the columns matching
     with consume zone table schema.
     :param hc : HiveContext
     :param rz_database: refined zone database
     :param cz_database: Consume Zone database
-    :param input_file_name: input file name
     :param tables: List of all tables
+    :param ccp_from_filename_dict : Dict has ccp info extracted from filename
     :param read_cached_version: read cached refined table
     :return List of dataframes and table name
     """
     dfs = []
-    ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
     for table in tables:
         log.info('Starting Consume Zone pipeline for table ' + table)
         df = read_dataframe_from_hive_table(hc, rz_database, table, read_cached_version=read_cached_version)
@@ -80,7 +79,7 @@ def run_consume(hc, rz_database, cz_database, ref_database, mil_table_name, inpu
         ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
         dataset_name = ccp_from_filename_dict['DATASET_NAME']
         tables_list = liquidity_tables_list if dataset_name == LQ_DATASET_NAME else credit_tables_list
-        dfs = read_refined_tables(hc, rz_database, cz_database, input_file_name, tables_list, read_cached_version=True)
+        dfs = read_refined_tables(hc, rz_database, cz_database, tables_list, ccp_from_filename_dict, read_cached_version=True)
         for df, table in dfs:
             write_dataframe_to_hive_table(df, cz_database, table, HIVE_APPEND,
                                           partitions=get_table_partitions(hc, cz_database, table))
