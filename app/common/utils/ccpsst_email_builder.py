@@ -18,7 +18,7 @@ def exit_with_ccpsst_notification(message, sender, recipient, env, dataset_name,
     :param file_attachment: Includes attachment
     """
     subject, body = get_email_subject_and_body(env, dataset_name, stage, zip_file_name, message, xml_file_name)
-    return exit_with_notification(message, sender, recipient, subject, send_email, success, file_attachment)
+    return exit_with_notification(body, sender, recipient, subject, send_email, success, file_attachment)
 
 
 def get_email_subject_and_body(env, dataset_name, stage, zip_file_name, message, xml_file_name=None):
