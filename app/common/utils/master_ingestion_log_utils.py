@@ -7,6 +7,7 @@ from app.common.utils import master_ingestion_log as mil
 from app.common.data_access.utils_hive import read_dataframe_from_hive_table
 from app.common.utils.master_ingestion_log import MasterIngestionLogTable, MilStageStatus
 from app.common.utils.error_handler import exit_with_notification
+from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from app.common.utils.utils_spark import is_dataframe_non_empty
 from app.constants.messages import EmailMessage as msg
 
@@ -45,8 +46,10 @@ def get_master_ingestion_log(hc, ref_database, table, input_file_name, current_s
     :param send : if mail addresses are valid
     :return master ingetsion log dataframe with filtered data
     """
+    ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
+    dataset_name = ccp_from_filename_dict['DATASET_NAME']
     df = read_dataframe_from_hive_table(hc, ref_database, table).filter(
-        F.col(MasterIngestionLogTable.DATASET_NAME) == input_file_name.split('_')[2])
+        F.col(MasterIngestionLogTable.DATASET_NAME) == dataset_name)
 
     df_current_stage = df.filter(
         (F.col(MasterIngestionLogTable.DATA_FILE_NAME) == input_file_name) & (
