@@ -20,11 +20,15 @@ The Spark application available in the refined_zone package is responsible for t
 
 This application is located at `app/raw_zone`.
 
+For more detail regarding the Raw Zone process please refer to the [Raw Zone documentation](app/raw_zone/README.md).
+
 ### Data Ingestion - Structured Zone
 
 The Spark applications available in the structured_zone package are responsible for the ETL process for the Manifest file and the XML Submission data.
 
 This application is located at `app/structured_zone`.
+
+For more detail regarding the Structured Zone process please refer to the [Structured Zone documentation](app/structured_zone/README.md).
 
 ### Data Ingestion - Refined Zone
 
@@ -32,11 +36,15 @@ The Spark application available in the refined_zone package is responsible for t
 
 This application is located at `app/refined_zone`.
 
+For more detail regarding the Refined Zone process please refer to the [Refined Zone documentation](app/refined_zone/README.md).
+
 ### Data Ingestion - Consume Zone
 
 The Spark application available in the consume_zone package is responsible for the consume zone process.
 
 This application is located at `app/consume_zone`.
+
+For more detail regarding the Consume Zone process please refer to the [Consume Zone documentation](app/consume_zone/README.md).
 
 ### Drop Partitions
 
