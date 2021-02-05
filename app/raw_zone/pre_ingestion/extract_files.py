@@ -50,7 +50,7 @@ def extract_manifest_and_xml(arguments, json_config, send_email, zip_file, zip_f
     else:
         log.error(ErrorMessage.MISSING_FILE)
         exit_with_ccpsst_notification(
-            message=ErrorMessage.EXTRACTION_FAILURE, sender=arguments.sender_email, recipient=arguments.recipient_email,
+            message=ErrorMessage.MISSING_FILE, sender=arguments.sender_email, recipient=arguments.recipient_email,
             env=arguments.environment, dataset_name=DATASET_NOT_AVAILABLE, stage=PRE_INGESTION, zip_file_name=zip_file_name,
             send_email=send_email)
 

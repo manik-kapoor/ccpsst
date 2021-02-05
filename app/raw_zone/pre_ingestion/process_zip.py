@@ -83,6 +83,7 @@ def run(arguments, json_config, zip_file_name):
                                   manifest_file_name=manifest_file_name,
                                   xml_hdfs_path=arguments.xml_hdfs_path, xml_file_name=xml_file_name,
                                   manifest_etl_path=manifest_path, xml_etl_path=xml_path):
+        log.error(ErrorMessage.EXTRACTION_FAILURE)
         exit_with_ccpsst_notification(
             message=ErrorMessage.EXTRACTION_FAILURE,
             sender=arguments.sender_email,
