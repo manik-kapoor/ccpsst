@@ -9,7 +9,7 @@ class DefaultFundContributionCredit(RefinedTable):
     def transform(self, df, rh_df, party_df=None, currency_codes_df=None, country_codes_df=None, dfs=None,
                   fx_rates_df=None, ccp_df=None):
         """
-        Applies all the transformations in the refined zone to the table I (Default Fund Contribution) dataframe
+        Applies all the transformations in the refined zone to the table ti_cr_defaultfundcontribution_1 dataframe
 
         :param df: The Default Fund Contribution dataframe
         :param rh_df: The Reporting Header dataframe
