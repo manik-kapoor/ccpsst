@@ -48,9 +48,11 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
         if is_lei_missing(header_df, party_df):
             load_ingestion_log_record(MilStageName.STRUCTURED, MilStageMessage.HIVE_FAILURE, datetime.now(),
                                       MilStageStatus.FAILURE)
-            message = build_email_message(dataset_name, zip_file_name, MSG.NO_MATCHING_LEI, input_file_name)
-            subject = build_email_subject(environment, dataset_name, STRUCTURED_ZONE)
-            exit_with_notification(message, sender_email, recipient_email, subject, send)
+            exit_with_ccpsst_notification(
+                message=MSG.NO_MATCHING_LEI,
+                sender=sender_email, recipient=recipient_email, env=environment, dataset_name=dataset_name,
+                stage=STRUCTURED_ZONE, zip_file_name=zip_file_name, xml_file_name=input_file_name,
+                send_email=send)
 
         header_df.cache()
 
@@ -80,8 +82,12 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
     except Exception as e:
         mil.load_ingestion_log_record(mil.MilStageName.STRUCTURED, mil.MilStageMessage.HIVE_FAILURE, datetime.now(),
                                       mil.MilStageStatus.FAILURE)
-        message = build_email_message(dataset_name, zip_file_name, MSG.INGESTION_FAILED % input_file_name, input_file_name)
-        subject = build_email_subject(environment, dataset_name, STRUCTURED_ZONE)
-        exit_with_notification(message, sender_email, recipient_email, subject, send)
+        exit_with_ccpsst_notification(
+            message=MSG.INGESTION_FAILED % input_file_name,
+            sender=sender_email, recipient=recipient_email, env=environment,
+            dataset_name=dataset_name, stage=STRUCTURED_ZONE, zip_file_name=zip_file_name,
+            xml_file_name=input_file_name, send_email=send
+        )
+
 
 

@@ -41,6 +41,11 @@ def check_dataframe_count(hc, sz_df, rz_df, table_name, mil_df, ref_database, mi
         write_dataframe_to_hive_table(mil_df, ref_database, mil_table_name, HIVE_APPEND,
                                       partitions=get_table_partitions(hc, ref_database, mil_table_name))
         log.info("Refined zone failure entry has inserted in Master Ingestion Log, exiting the process")
-        message = build_email_message(dataset, zip_file_name, msg.NO_MATCHING_COUNT, input_file_name)
-        subject = build_email_subject(environment, dataset, REFINED_ZONE)
-        exit_with_notification(message, sender_email, recipient_email, subject, send)
+
+        exit_with_ccpsst_notification(
+            message=msg.NO_MATCHING_COUNT % input_file_name,
+            sender=sender_email, recipient=recipient_email, env=environment,
+            dataset_name=dataset, stage=REFINED_ZONE, zip_file_name=zip_file_name,
+            xml_file_name=input_file_name, send_email=send
+        )
+

@@ -165,9 +165,12 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
         write_dataframe_to_hive_table(mil_df, ref_database, mil_table_name, HIVE_APPEND,
                                       partitions=get_table_partitions(hc, ref_database, mil_table_name))
         log.info("Refined zone failure entry has inserted in Master Ingestion Log, exiting the process")
-        message = build_email_message(dataset, zip_file_name, MilStageName.REFINED + msg.INGESTION_FAILED, input_file_name)
-        subject = build_email_subject(environment, dataset, REFINED_ZONE)
-        exit_with_notification(message, sender_email, recipient_email, subject, send)
+        exit_with_ccpsst_notification(
+            message=MilStageName.REFINED + msg.INGESTION_FAILED,
+            sender=sender_email, recipient=recipient_email, env=environment,
+            dataset_name=dataset, stage=REFINED_ZONE, zip_file_name=zip_file_name,
+            xml_file_name=input_file_name, send_email=send
+        )
 
 
 def _get_tables_for_dataset(hws, ccp_database, ccp_table, dataset, reporting_header_data):

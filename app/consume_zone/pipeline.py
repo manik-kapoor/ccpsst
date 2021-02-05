@@ -94,17 +94,23 @@ def run_consume(hc, rz_database, cz_database, ref_database, mil_table_name, inpu
                                       partitions=get_table_partitions(hc, ref_database, mil_table_name))
         log.info("Consume zone success entry has inserted in Master Ingestion Log")
         log.info('Finished Consume Zone pipeline, Sending Success mail.')
-        message = build_email_message(dataset, zip_file_name, MilStageName.CONSUME + msg.INGESTION_SUCCESS,
-                                      input_file_name)
-        subject = build_email_subject(environment, dataset, CONZUME_ZONE)
-        exit_with_notification(message, sender_email, recipient_email.split(',')[0], subject, send, True)
+
+        exit_with_ccpsst_notification(
+            message=MilStageName.CONSUME + msg.INGESTION_SUCCESS,
+            sender=sender_email, recipient=recipient_email.split(',')[0], env=environment,
+            dataset_name=dataset, stage=CONZUME_ZONE, zip_file_name=zip_file_name,
+            xml_file_name=input_file_name, send_email=send, success=True
+        )
+
     except Exception as e:
         log.error(MilStageName.CONSUME + msg.INGESTION_FAILED + str(e))
         mil_df = update_mil(mil_df, MilStageName.CONSUME, MilStageMessage.HIVE_FAILURE, MilStageStatus.FAILURE)
         write_dataframe_to_hive_table(mil_df, ref_database, mil_table_name, HIVE_APPEND,
                                       partitions=get_table_partitions(hc, ref_database, mil_table_name))
         log.info("Consume zone failure entry has inserted in Master Ingestion Log, exiting the process")
-        message = build_email_message(dataset, zip_file_name, MilStageName.CONSUME + msg.INGESTION_FAILED,
-                                      input_file_name)
-        subject = build_email_subject(environment, dataset, CONZUME_ZONE)
-        exit_with_notification(message, sender_email, recipient_email, subject, send)
+        exit_with_ccpsst_notification(
+            message=MilStageName.CONSUME + msg.INGESTION_FAILED,
+            sender=sender_email, recipient=recipient_email, env=environment,
+            dataset_name=dataset, stage=CONZUME_ZONE, zip_file_name=zip_file_name,
+            xml_file_name=input_file_name, send_email=send
+        )

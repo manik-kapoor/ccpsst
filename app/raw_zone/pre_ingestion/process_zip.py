@@ -7,11 +7,10 @@ from app.common.data_access import utils_hdfs as hdfs
 from app.common.utils import util_functions
 from app.common.utils import zip_utils as zu
 from app.common.utils.app_logger import initialize_logging
-from app.common.utils.error_handler import exit_with_notification
 from app.raw_zone.constants.error_message import ErrorMessage
 from app.raw_zone.pre_ingestion import arguments
 from app.raw_zone.pre_ingestion.extract_files import extract_manifest_and_xml
-from app.common.utils.ccpsst_email_builder import *
+from app.common.utils.ccpsst_email_builder import exit_with_ccpsst_notification
 from app.common.constants.constants import PRE_INGESTION, DATASET_NOT_AVAILABLE
 
 
@@ -40,21 +39,27 @@ def run(arguments, json_config, zip_file_name):
 
     log.info('Checking if zip file is valid')
     is_file_healthy = util_functions.check_zip_file_integrity(
-        arguments.input_file) if is_file_downloaded else exit_with_notification(
-        message=build_email_message(DATASET_NOT_AVAILABLE, os.path.basename(zip_file_name), ErrorMessage.DOWNLOAD_NOT_COMPLETE),
-        send_email=send_email,
-        recipient=arguments.recipient_email,
+        arguments.input_file) if is_file_downloaded else exit_with_ccpsst_notification(
+        message=ErrorMessage.DOWNLOAD_NOT_COMPLETE,
         sender=arguments.sender_email,
-        subject=build_email_subject(arguments.environment, DATASET_NOT_AVAILABLE, PRE_INGESTION))
+        recipient=arguments.recipient_email,
+        env=arguments.environment,
+        dataset_name=DATASET_NOT_AVAILABLE,
+        stage=PRE_INGESTION,
+        zip_file_name=zip_file_name,
+        send_email=send_email)
 
     log.info('Getting zip file object from input file')
     zip_file = zu.get_source_zip_file(
-        arguments.input_file) if is_file_healthy else exit_with_notification(
-        message=build_email_message('CCPSST', zip_file_name, ErrorMessage.ZIP_FILE_IS_CORRUPT),
-        send_email=send_email,
-        recipient=arguments.recipient_email,
+        arguments.input_file) if is_file_healthy else exit_with_ccpsst_notification(
+        message=ErrorMessage.ZIP_FILE_IS_CORRUPT,
         sender=arguments.sender_email,
-        subject=build_email_subject(arguments.environment, DATASET_NOT_AVAILABLE, PRE_INGESTION))
+        recipient=arguments.recipient_email,
+        env=arguments.environment,
+        dataset_name=DATASET_NOT_AVAILABLE,
+        stage=PRE_INGESTION,
+        zip_file_name=zip_file_name,
+        send_email=send_email)
 
     log.info('Checking if zip file contains the manifest and xml files')
 
@@ -78,12 +83,15 @@ def run(arguments, json_config, zip_file_name):
                                   manifest_file_name=manifest_file_name,
                                   xml_hdfs_path=arguments.xml_hdfs_path, xml_file_name=xml_file_name,
                                   manifest_etl_path=manifest_path, xml_etl_path=xml_path):
-
-        subject = build_email_subject(arguments.environment, DATASET_NOT_AVAILABLE, PRE_INGESTION)
-        message = build_email_message(DATASET_NOT_AVAILABLE, zip_file_name, ErrorMessage.EXTRACTION_FAILURE)
-        exit_with_notification(message=message, send_email=send_email,
-                               recipient=arguments.recipient_email, sender=arguments.sender_email,
-                               subject=subject)
+        exit_with_ccpsst_notification(
+            message=ErrorMessage.EXTRACTION_FAILURE,
+            sender=arguments.sender_email,
+            recipient=arguments.recipient_email,
+            env=arguments.environment,
+            dataset_name=DATASET_NOT_AVAILABLE,
+            stage=PRE_INGESTION,
+            zip_file_name=zip_file_name,
+            send_email=send_email)
 
 
 def _validate_hdfs_file_upload(manifest_hdfs_path, manifest_file_name, xml_hdfs_path, xml_file_name, manifest_etl_path,

@@ -56,17 +56,21 @@ def check_duplicate_submission(hc, database_name, submission_file_name, sender_e
     elif ccp_from_filename_dict['DATASET_NAME'] == CR_DATASET_NAME:
         rh_df = read_dataframe_from_hive_table(hc, database_name, cr_reporting_header_table)
     else:
-        message = build_email_message(ccp_from_filename_dict['DATASET_NAME'], zip_file_name,
-                                      submission_file_name + MSG.DATASET_NAME_INVALID, submission_file_name)
-        subject = build_email_subject(environment, ccp_from_filename_dict['DATASET_NAME'], STRUCTURED_ZONE)
-        exit_with_notification(message, sender_email, recipient_email, subject, send)
+        exit_with_ccpsst_notification(
+            message=submission_file_name + MSG.DATASET_NAME_INVALID,
+            sender=sender_email, recipient=recipient_email, env=environment,
+            dataset_name=ccp_from_filename_dict['DATASET_NAME'], stage=STRUCTURED_ZONE, zip_file_name=zip_file_name,
+            xml_file_name=submission_file_name, send_email=send
+        )
 
     rh_df = rh_df.filter((F.col(LqReportingHeaderTable.CCP_LEI) == ccp_from_filename_dict['CCP_LEI']) &
                          (F.col(LqReportingHeaderTable.REFERENCE) == ccp_from_filename_dict['REFERENCE']) &
                          (F.col(LqReportingHeaderTable.VERSION) == ccp_from_filename_dict['VERSION']))
 
     if rh_df.count() > 0:
-        message = build_email_message(ccp_from_filename_dict['DATASET_NAME'], zip_file_name,
-                                      submission_file_name + MSG.DUPLICATE_SUBMISSION, submission_file_name)
-        subject = build_email_subject(environment, ccp_from_filename_dict['DATASET_NAME'], STRUCTURED_ZONE)
-        exit_with_notification(message, sender_email, recipient_email, subject, send)
+        exit_with_ccpsst_notification(
+            message=submission_file_name + MSG.DUPLICATE_SUBMISSION,
+            sender=sender_email, recipient=recipient_email, env=environment,
+            dataset_name=ccp_from_filename_dict['DATASET_NAME'], stage=STRUCTURED_ZONE, zip_file_name=zip_file_name,
+            xml_file_name=submission_file_name, send_email=send
+        )

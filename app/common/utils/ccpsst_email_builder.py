@@ -1,3 +1,44 @@
+from app.common.utils.error_handler import exit_with_notification
+
+
+def exit_with_ccpsst_notification(message, sender, recipient, env, dataset_name, stage, zip_file_name,
+                                  xml_file_name=None, send_email=True, success=False, file_attachment=None):
+    """
+    Builds the subject and notification email and sends it to the recipient email.
+    :param message: Notification message
+    :param sender: Email sender
+    :param recipient: Email recipient
+    :param env: Environment
+    :param dataset_name: Dataset name
+    :param stage: Ingestion Stage
+    :param zip_file_name: Zip FIle name
+    :param xml_file_name: XML File Name
+    :param send_email: Email to be sent
+    :param success: True if exit the application successfully, False otherwise
+    :param file_attachment: Includes attachment
+    """
+    subject, body = get_email_subject_and_body(env, dataset_name, stage, zip_file_name, message, xml_file_name)
+    return exit_with_notification(message, sender, recipient, subject, send_email, success, file_attachment)
+
+
+def get_email_subject_and_body(env, dataset_name, stage, zip_file_name, message, xml_file_name=None):
+    """
+    Retyrbs the subject and body templates for the email notification
+    :param env: Environment
+    :param dataset_name: Dataset Name
+    :param stage: Ingestion pipeline stage
+    :param zip_file_name: Zip File Name
+    :param message: Notification message
+    :param xml_file_name: XML File Name
+    :returns:
+        - subject
+        - body
+    """
+    subject = build_email_subject(env, dataset_name, stage)
+    body = build_email_message(dataset_name, zip_file_name, message, xml_file_name)
+    return subject, body
+
+
 def build_email_subject(env, dataset_name, stage):
     """
     Returns the CCPSST Notification Email subject

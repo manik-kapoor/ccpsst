@@ -61,10 +61,12 @@ def get_master_ingestion_log(hc, ref_database, table, input_file_name, current_s
     )
     if is_dataframe_non_empty(df_current_stage):
         log.warn(current_stage + msg.SUCCESS_ALREADY_MIL)
-        message = build_email_message(dataset_name, zip_file_name, current_stage + msg.SUCCESS_ALREADY_MIL,
-                                      input_file_name)
-        subject = build_email_subject(environment, dataset_name, current_stage)
-        exit_with_notification(message, sender_email, recipient_email, subject, send)
+        exit_with_ccpsst_notification(
+            message=current_stage + msg.SUCCESS_ALREADY_MIL,
+            sender=sender_email, recipient=recipient_email, env=environment,
+            dataset_name=dataset_name, stage=current_stage, zip_file_name=zip_file_name,
+            xml_file_name=input_file_name, send_email=send
+        )
 
     df_earlier_stage = df.filter(
         (F.col(MasterIngestionLogTable.DATA_FILE_NAME) == input_file_name) & (
@@ -76,10 +78,12 @@ def get_master_ingestion_log(hc, ref_database, table, input_file_name, current_s
         return df_earlier_stage
     else:
         log.error(earlier_stage + msg.NO_SUCCESS_EARLY_STAGE_MIL)
-        message = build_email_message(dataset_name, zip_file_name, earlier_stage + msg.NO_SUCCESS_EARLY_STAGE_MIL,
-                                      input_file_name)
-        subject = build_email_subject(environment, dataset_name, current_stage)
-        exit_with_notification(message, sender_email, recipient_email, subject, send)
+        exit_with_ccpsst_notification(
+            message=earlier_stage + msg.NO_SUCCESS_EARLY_STAGE_MIL,
+            sender=sender_email, recipient=recipient_email, env=environment,
+            dataset_name=dataset_name, stage=current_stage, zip_file_name=zip_file_name,
+            xml_file_name=input_file_name, send_email=send
+        )
 
 
 def generate_mil_fxd_fields_manifest(ingestion_id, manifest_file_dict, manifest_file_name, file_name, mil_df=None):
