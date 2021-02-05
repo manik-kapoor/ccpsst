@@ -88,7 +88,7 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
     and the corresponding dataframe after all the transformations.
     """
     log.info('Starting Refined Zone ETL Pipeline')
-    log.info("Checking if MIL table has suceess entry for structured zone.")
+    log.info("Checking if MIL table has success entry for structured zone.")
     mil_df = get_master_ingestion_log(hc, ref_database, mil_table_name, input_file_name, MilStageName.REFINED,
                                       MilStageName.STRUCTURED, sender_email, recipient_email, send, zip_file_name,
                                       environment)

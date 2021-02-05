@@ -3,6 +3,7 @@
 ## Overview
 
 The consume zone pipeline will be responsible for copying refined zone tables data into consume zone tables.
+The pipeline will run for both Liquidity and Credit dataset depending on what file is being submitted.
 Tables at both zone must match in name, structure, schema and partitions (if any). Notification will be send to users in case of success/failure of pipeline.
 Master ingestion log table in reference database must be updated with consume zone entry(success/failure)
 
