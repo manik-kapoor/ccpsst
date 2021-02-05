@@ -7,9 +7,10 @@ from app.common.utils import master_ingestion_log as mil
 from app.common.data_access.utils_hive import read_dataframe_from_hive_table
 from app.common.utils.master_ingestion_log import MasterIngestionLogTable, MilStageStatus
 from app.common.utils.error_handler import exit_with_notification
-from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from app.common.utils.utils_spark import is_dataframe_non_empty
 from app.constants.messages import EmailMessage as msg
+from app.common.utils.ccpsst_email_builder import *
+from app.common.utils.util_functions import extract_ccp_identity_from_filename
 
 log = logging.getLogger("Mater Ingestion Log functions")
 
@@ -31,7 +32,7 @@ def update_mil(df, stage_name, stage_message, stage_status):
 
 
 def get_master_ingestion_log(hc, ref_database, table, input_file_name, current_stage, earlier_stage, sender_email,
-                             recipient_email, send):
+                             recipient_email, send, zip_file_name, environment):
     """
     Get success refined zone entry from master ingestion log table , otherwise process will get failed and notification
     will be send to users.
@@ -44,6 +45,8 @@ def get_master_ingestion_log(hc, ref_database, table, input_file_name, current_s
     :param sender_email: Sender email address
     :param recipient_email: recipient email addresses
     :param send : if mail addresses are valid
+    :param zip_file_name: Zip file name for the email notification
+    :param environment: Environment for the email notification
     :return master ingetsion log dataframe with filtered data
     """
     ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
@@ -58,8 +61,12 @@ def get_master_ingestion_log(hc, ref_database, table, input_file_name, current_s
     )
     if is_dataframe_non_empty(df_current_stage):
         log.warn(current_stage + msg.SUCCESS_ALREADY_MIL)
-        exit_with_notification(current_stage + msg.SUCCESS_ALREADY_MIL, sender_email, recipient_email, input_file_name,
-                               send)
+        exit_with_ccpsst_notification(
+            message=current_stage + msg.SUCCESS_ALREADY_MIL,
+            sender=sender_email, recipient=recipient_email, env=environment,
+            dataset_name=dataset_name, stage=current_stage, zip_file_name=zip_file_name,
+            xml_file_name=input_file_name, send_email=send
+        )
 
     df_earlier_stage = df.filter(
         (F.col(MasterIngestionLogTable.DATA_FILE_NAME) == input_file_name) & (
@@ -71,8 +78,12 @@ def get_master_ingestion_log(hc, ref_database, table, input_file_name, current_s
         return df_earlier_stage
     else:
         log.error(earlier_stage + msg.NO_SUCCESS_EARLY_STAGE_MIL)
-        exit_with_notification(earlier_stage + msg.NO_SUCCESS_EARLY_STAGE_MIL, sender_email, recipient_email,
-                               input_file_name, send)
+        exit_with_ccpsst_notification(
+            message=earlier_stage + msg.NO_SUCCESS_EARLY_STAGE_MIL,
+            sender=sender_email, recipient=recipient_email, env=environment,
+            dataset_name=dataset_name, stage=current_stage, zip_file_name=zip_file_name,
+            xml_file_name=input_file_name, send_email=send
+        )
 
 
 def generate_mil_fxd_fields_manifest(ingestion_id, manifest_file_dict, manifest_file_name, file_name, mil_df=None):

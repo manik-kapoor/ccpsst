@@ -16,6 +16,9 @@ All the refined zone implementation for one or more tables should extend the fun
 The transform method of each refined table (sub class of refined table) is responsible for performing all of its data modifications/addition (joins with reference edm data and clearingmembersaccount data),
 which are required before the data is deemed fit to be written into the refined zone tables.
 
+For the pipeline to know what transformations to apply to a particular table, we use a manager class where according to a regex pattern it will then instantiate the proper table class. The implementation
+of this manager is available at [manager.py](app/refined_zone.manager.py). 
+
 The pipeline will only run if there is no mismatch of row count between the Refined/Structured zone tables. If there is a mismatch for any of the tables, nothing will be written into Hive and execution of the pipeline will be stopped.
 
 Pipeline also checks if the current submission file data has already been ingested successfully in the Refined zone by checking for a 'Success' entry in MIL table for refined zone. If yes, the process stops with notification.
@@ -56,6 +59,7 @@ As mentioned in the overview section, one of the transformations added in the re
 with party data to get the columns *edm_ccp_name* (reporting header), *edm_entity_full_name* and *edm_ultimateparent_full_name* (submission tables).
 
 The resulting dataframes should only be written into hive once all the transformations are applied to all the tables.
+
 ### Currency Codes
 
 For the Currency codes , we need to join the submission tables with the Currency EDM data, filtered by the input file name.
@@ -85,5 +89,6 @@ For the CCP data we need to get the credit quality for the particular LEI. This 
 The main logic is defined is ```app/refined_zone/enrichment/ccp.py```
 
 ### Master Ingestion log
+
 Master ingestion log table has used from Reference database. It keeps track of ingestion activity within submission data flows across zones.
 This table gets updated with refined zone entry after pipeline executed. It is also used as starting point to check if Structured zone executed successfully.

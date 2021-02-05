@@ -85,6 +85,13 @@ def get_options(args):
         type='string'
     )
 
+    parser.add_option(
+        '--env', '-e',
+        dest='environment',
+        help='The environment where the pre-ingestion script is running',
+        type='string'
+    )
+
     (options, args) = parser.parse_args(args=args)
 
     required = [
@@ -94,7 +101,8 @@ def get_options(args):
         options.xml_hdfs_path,
         options.manifest_output_path,
         options.manifest_hdfs_path,
-        options.log_location
+        options.log_location,
+        options.environment
     ]
 
     if any([r is None for r in required]):

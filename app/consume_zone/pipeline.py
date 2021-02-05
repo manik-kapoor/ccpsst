@@ -1,10 +1,8 @@
 import logging
-import sys
 
 from pyspark.sql import functions as F
 
 from app.common.constants.constants import HIVE_APPEND, LQ_DATASET_NAME
-from app.common.constants.logging_constants import ZoneHeaders
 from app.common.data_access.utils_hive import get_table_name, write_dataframe_to_hive_table
 from app.common.data_access.utils_hive import get_table_partitions
 from app.common.data_access.utils_hive import read_dataframe_from_hive_table
@@ -17,6 +15,8 @@ from app.constants.messages import EmailMessage as msg
 from app.constants.tables.lq_reporting_header import LqReportingHeaderTable
 from app.consume_zone import credit_tables_list, liquidity_tables_list
 from app.consume_zone.constants.error_message import ExceptionMessage as MSG
+from app.common.utils.ccpsst_email_builder import *
+from app.common.constants.constants import CONZUME_ZONE
 
 log = logging.getLogger('Execution')
 
@@ -52,7 +52,7 @@ def read_refined_tables(hc, rz_database, cz_database, tables, ccp_from_filename_
 
 
 def run_consume(hc, rz_database, cz_database, ref_database, mil_table_name, input_file_name, sender_email,
-                recipient_email, send):
+                recipient_email, send, environment, zip_file_name):
     """
     ETL process to Transfer data from Refined zone to Consume zone for each of the submission tables and the
     reporting header table.
@@ -68,12 +68,16 @@ def run_consume(hc, rz_database, cz_database, ref_database, mil_table_name, inpu
     :param sender_email: Sender email address
     :param recipient_email: Recipient email addresses
     :param send: Flag to control email notification
+    :param environment: Environment
+    :param zip_file_name: Zip File name
     """
     log.info('Starting Consume Zone ETL Pipeline')
 
     mil_df = get_master_ingestion_log(hc, ref_database, mil_table_name, input_file_name, MilStageName.CONSUME,
                                       MilStageName.REFINED, sender_email, recipient_email,
-                                      send)
+                                      send, zip_file_name, environment)
+    ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
+    dataset = ccp_from_filename_dict['DATASET_NAME']
 
     try:
         ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
@@ -90,13 +94,23 @@ def run_consume(hc, rz_database, cz_database, ref_database, mil_table_name, inpu
                                       partitions=get_table_partitions(hc, ref_database, mil_table_name))
         log.info("Consume zone success entry has inserted in Master Ingestion Log")
         log.info('Finished Consume Zone pipeline, Sending Success mail.')
-        exit_with_notification(MilStageName.CONSUME + msg.INGESTION_SUCCESS, sender_email, recipient_email,
-                               input_file_name, send, True)
+
+        exit_with_ccpsst_notification(
+            message=MilStageName.CONSUME + msg.INGESTION_SUCCESS,
+            sender=sender_email, recipient=recipient_email.split(',')[0], env=environment,
+            dataset_name=dataset, stage=CONZUME_ZONE, zip_file_name=zip_file_name,
+            xml_file_name=input_file_name, send_email=send, success=True
+        )
+
     except Exception as e:
         log.error(MilStageName.CONSUME + msg.INGESTION_FAILED + str(e))
         mil_df = update_mil(mil_df, MilStageName.CONSUME, MilStageMessage.HIVE_FAILURE, MilStageStatus.FAILURE)
         write_dataframe_to_hive_table(mil_df, ref_database, mil_table_name, HIVE_APPEND,
                                       partitions=get_table_partitions(hc, ref_database, mil_table_name))
         log.info("Consume zone failure entry has inserted in Master Ingestion Log, exiting the process")
-        exit_with_notification(MilStageName.CONSUME + msg.INGESTION_FAILED, sender_email, recipient_email,
-                               input_file_name, send)
+        exit_with_ccpsst_notification(
+            message=MilStageName.CONSUME + msg.INGESTION_FAILED,
+            sender=sender_email, recipient=recipient_email, env=environment,
+            dataset_name=dataset, stage=CONZUME_ZONE, zip_file_name=zip_file_name,
+            xml_file_name=input_file_name, send_email=send
+        )

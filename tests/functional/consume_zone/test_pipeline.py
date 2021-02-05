@@ -56,7 +56,7 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
 
         mil_df = get_master_ingestion_log(hws, ref_database, mil_table_name,
                                           'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1',
-                                          MilStageName.CONSUME, MilStageName.REFINED, '', '', send)
+                                          MilStageName.CONSUME, MilStageName.REFINED, '', '', send, 'file.zip','dev')
 
         ccp_from_filename_dict = extract_ccp_identity_from_filename('CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1')
 

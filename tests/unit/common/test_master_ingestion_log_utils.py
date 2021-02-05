@@ -50,7 +50,7 @@ class TestMasterIngestionLogUtils(EtlFrameworkSparkTestCase):
         get_mil_df = get_master_ingestion_log(self.hws, ref_database, mil_table_name, 'file_lei_1', MilStageName.CONSUME,
                                               MilStageName.REFINED,
                                               '', '',
-                                              False)
+                                              False, 'file.zip', 'dev')
 
         self.assertDataFrameEqual(get_mil_df, self.mil_df, exclude_cols=[mil.STAGE_TIMESTAMP])
 

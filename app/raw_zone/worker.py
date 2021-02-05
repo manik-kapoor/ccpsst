@@ -24,6 +24,8 @@ from app.raw_zone.constants.error_message import ErrorMessage as MSG
 from app.structured_zone import lq_xml_config_path, cr_xml_config_path
 from app.structured_zone.manifest import manifest_config_path
 from app.structured_zone.manifest.manifest_parser import extract_values_from_xml_as_dict
+from app.common.utils.ccpsst_email_builder import *
+from app.common.constants.constants import RAW_ZONE, INVALID_DATASET, DATASET_NOT_AVAILABLE
 
 log = logging.getLogger('Execution')
 
@@ -68,7 +70,10 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
     if not hdfs.file_exists(manifest_hdfs_path, manifest_file_name):
         mil.load_ingestion_log_record(MilStageName.INITIATION, MilStageMessage.INITIATION_FAILURE, datetime.now(),
                                       MilStageStatus.FAILURE)
-        exit_with_notification(MSG.FILE_NOT_AVAILABLE % manifest_file_name, sender, recipient, input_file_name, send)
+        exit_with_ccpsst_notification(
+            message=MSG.FILE_NOT_AVAILABLE % manifest_file_name, sender=sender, recipient=recipient, env=environment,
+            dataset_name=DATASET_NOT_AVAILABLE, stage=RAW_ZONE, zip_file_name=input_file_name, send_email=send
+        )
 
     log.info('Reading Manifest file: ' + manifest_hdfs_absolute_path + ' exists on HDFS path ' + manifest_hdfs_path)
     manifest_file_contents = hdfs.get_hdfs_file_contents(input_file=manifest_hdfs_absolute_path)
@@ -82,9 +87,11 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
     log.info('Checking if file ' + xml_name + ' exists on HDFS path' + xml_hdfs_path)
 
     if not hdfs.file_exists(xml_hdfs_path, xml_name):
-        mil.load_ingestion_log_record(MilStageName.INITIATION, MilStageMessage.INITIATION_FAILURE, datetime.now(),
-                                      MilStageStatus.FAILURE)
-        exit_with_notification(MSG.FILE_NOT_AVAILABLE % xml_name, sender, recipient, input_file_name, send)
+        exit_with_ccpsst_notification(
+            message=MSG.FILE_NOT_AVAILABLE % xml_name, sender=sender, recipient=recipient, env=environment,
+            dataset_name=DATASET_NOT_AVAILABLE, stage=RAW_ZONE, zip_file_name=input_file_name, xml_file_name=xml_name,
+            send_email=send
+        )
 
     log.info('Reading the XML File: ' + xml_hdfs_absolute_path)
     xml_file_contents = hdfs.get_hdfs_file_contents(input_file=xml_hdfs_absolute_path)
@@ -108,8 +115,11 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
         xsd_contents = open_file(package_path=root, file_path=xsd_credit_path).read()
         config = json.loads(open_file(package_path=root, file_path=cr_xml_config_path).read())
     else:
-        msg = MSG.DATASET_NAME_INVALID % ccp_from_filename_dict['DATASET_NAME']
-        exit_with_notification(msg, sender, recipient, xml_file_name, send)
+        exit_with_ccpsst_notification(
+            message=MSG.DATASET_NAME_INVALID % ccp_from_filename_dict['DATASET_NAME'],
+            sender=sender, recipient=recipient, env=environment,
+            dataset_name=INVALID_DATASET, stage=RAW_ZONE, zip_file_name=input_file_name, xml_file_name=xml_name,
+            send_email=send)
 
     xsd = get_xsd_object_from_xsd_contents(xsd_contents)
 
@@ -125,8 +135,7 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
             xml_file_name + '.txt')
         mil.load_ingestion_log_record(MilStageName.VALIDATION, MilStageMessage.VALIDATION_FAILURE, datetime.now(),
                                       MilStageStatus.FAILURE)
-        email_subject = "[{env}] - [{dname}] - ".format(env=environment, dname=dataset_name) + MSG.XSD_VALIDATION
-        email_body = '''
+        failure_message = '''
         {XSD_VALIDATION_FAILURE_LINE1}{dataset_name}
         {BEEDS_ZIP_FILE_FAILURE}{input_file_name}
         {XSD_VALIDATION_FAILURE_LINE2}{xml_file_name}
@@ -135,4 +144,10 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
                    BEEDS_ZIP_FILE_FAILURE=MSG.BEEDS_ZIP_FILE_FAILURE, input_file_name=input_file_name,
                    XSD_VALIDATION_FAILURE_LINE2=MSG.XSD_VALIDATION_FAILURE_LINE2, xml_file_name=xml_file_name,
                    XSD_VALIDATION_FAILURE_LINE3=MSG.XSD_VALIDATION_FAILURE_LINE3)
-        exit_with_notification(email_body, sender, recipient, email_subject, send, file_attachment=error_log_file)
+
+        exit_with_ccpsst_notification(
+            message=failure_message,
+            sender=sender, recipient=recipient, env=environment,
+            dataset_name=dataset_name, stage=RAW_ZONE, zip_file_name=input_file_name, xml_file_name=xml_name,
+            send_email=send, file_attachment=error_log_file
+        )

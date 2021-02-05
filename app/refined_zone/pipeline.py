@@ -23,6 +23,8 @@ from app.refined_zone.tables.enrichment.fxrates import FXRates as f
 from app.refined_zone.tables.enrichment.party import PartyTable as p
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as tbl
 from app.refined_zone.validations import check_dataframe_count
+from app.common.utils.ccpsst_email_builder import *
+from app.common.constants.constants import REFINED_ZONE
 
 log = logging.getLogger('Execution')
 
@@ -73,7 +75,7 @@ def _load_ccp(hws, database, table, reporting_header_data):
 
 
 def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_table_name, party, country, currency,
-                fx_rates, input_file_name, sender_email, recipient_email, ccp_database, ccp_table, send):
+                fx_rates, input_file_name, sender_email, recipient_email, ccp_database, ccp_table, send, environment, zip_file_name):
     """
     ETL process for each of the submission tables and the reporting header table.
 
@@ -88,12 +90,12 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
     log.info('Starting Refined Zone ETL Pipeline')
     log.info("Checking if MIL table has success entry for structured zone.")
     mil_df = get_master_ingestion_log(hc, ref_database, mil_table_name, input_file_name, MilStageName.REFINED,
-                                      MilStageName.STRUCTURED, sender_email, recipient_email, send)
+                                      MilStageName.STRUCTURED, sender_email, recipient_email, send, zip_file_name,
+                                      environment)
+    ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
+    dataset = ccp_from_filename_dict['DATASET_NAME']
 
     try:
-        ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
-        dataset = ccp_from_filename_dict['DATASET_NAME']
-
         reporting_header_table = reporting_header_table_lq if dataset == LQ_DATASET_NAME else reporting_header_table_cr
         manager = TableManager()
 
@@ -118,7 +120,7 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
 
         rh_df_rz = reporting_header.transform(rh_df, party)
         check_dataframe_count(hc, rh_df, rh_df_rz, reporting_header.table, mil_df, ref_database, mil_table_name,
-                              sender_email, recipient_email, input_file_name, send)
+                              sender_email, recipient_email, input_file_name, send, environment, dataset, zip_file_name)
         rh_df_rz = reorder_columns_according_to_table(hc, rh_df_rz, get_table_name(rz_database, reporting_header_table))
 
         dfs = {reporting_header.table: (rh_df_rz, reporting_header)}
@@ -139,7 +141,7 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
                 df_rz = instance.transform(df=df, rh_df=rh_df_rz, party_df=party, currency_codes_df=currency,
                                            country_codes_df=country, dfs=dfs, fx_rates_df=fx_rates, ccp_df=ccp)
                 check_dataframe_count(hc, df, df_rz, instance.table, mil_df, ref_database, mil_table_name, sender_email,
-                                      recipient_email, input_file_name, send)
+                                      recipient_email, input_file_name, send, environment, dataset, zip_file_name)
                 df_rz = reorder_columns_according_to_table(hc, df_rz, get_table_name(rz_database, table),
                                                            fail_on_schema=False)
                 dfs[instance.table] = (df_rz, instance)
@@ -163,8 +165,12 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
         write_dataframe_to_hive_table(mil_df, ref_database, mil_table_name, HIVE_APPEND,
                                       partitions=get_table_partitions(hc, ref_database, mil_table_name))
         log.info("Refined zone failure entry has inserted in Master Ingestion Log, exiting the process")
-        exit_with_notification(MilStageName.REFINED + msg.INGESTION_FAILED, sender_email, recipient_email,
-                               input_file_name, send)
+        exit_with_ccpsst_notification(
+            message=MilStageName.REFINED + msg.INGESTION_FAILED,
+            sender=sender_email, recipient=recipient_email, env=environment,
+            dataset_name=dataset, stage=REFINED_ZONE, zip_file_name=zip_file_name,
+            xml_file_name=input_file_name, send_email=send
+        )
 
 
 def _get_tables_for_dataset(hws, ccp_database, ccp_table, dataset, reporting_header_data):

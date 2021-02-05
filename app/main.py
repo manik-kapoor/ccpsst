@@ -59,9 +59,11 @@ def run(hive_context, arguments):
     log.info(ZoneHeaders.STRUCTURED_ZONE)
 
     structured_zone.run_structured(
+        environment=arguments.environment,
         hc=hive_context,
         xml_path=xml_hdfs_path,
         config=config,
+        zip_file_name=arguments.input_file_name,
         input_file_name=xml_file_name,
         manifest_values=manifest_values,
         database=arguments.sz_database,
@@ -90,7 +92,9 @@ def run(hive_context, arguments):
         recipient_email=arguments.recipient_email,
         ccp_database=arguments.ccp_database,
         ccp_table=arguments.ccp_table,
-        send=send
+        send=send,
+        environment=arguments.environment,
+        zip_file_name=arguments.input_file_name
     )
 
     log.info(ZoneHeaders.CONSUME_ZONE)
@@ -104,7 +108,9 @@ def run(hive_context, arguments):
         input_file_name=xml_file_name,
         sender_email=arguments.sender_email,
         recipient_email=arguments.recipient_email,
-        send=send
+        send=send,
+        environment=arguments.environment,
+        zip_file_name=arguments.input_file_name
     )
 
     log_filename = '_'.join([xml_file_name, sc.applicationId, start_time])

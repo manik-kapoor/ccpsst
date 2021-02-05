@@ -68,8 +68,8 @@ class TestStructuredZoneCreditPipeline(EtlFrameworkSparkTestCase):
         manifest_files_dict = self.get_manifest_values_as_dict(os.path.join(my_path, 'resources/' + manifest_file_name))
         self.initialize_mil(manifest_file_name, file_name)
 
-        run_structured(hws, submissions, load_json_file_as_dict(config), file_name,
-                       manifest_files_dict, database, ref_database, party_table, '', '', False)
+        run_structured('dev', hws, submissions, load_json_file_as_dict(config), file_name,
+                       manifest_files_dict, database, ref_database, party_table, '', '', False, 'zip_name')
 
         expected_header_data = [
             ('213800DNG4MAWN176L79', 'String', datetime.strptime('1957-08-13', '%Y-%m-%d'),

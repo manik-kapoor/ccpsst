@@ -4,13 +4,14 @@ import re
 from app.common.constants.regex_constants import XML_FOLDER_NAME_REGEX
 from app.common.data_access.utils_zip import write_to_file, write_file_contents_from_zip_to_destination
 from app.common.utils import zip_utils as zu
-from app.common.utils.error_handler import exit_with_notification
 from app.common.utils.utils_datetime import convert_current_timestamp_to_string
 from app.common.utils.util_functions import extract_integer_from_number_in_string_format
 from app.common.utils.xml_utilities.general_functions import get_tag_value, get_xml_object_from_raw_input, \
     add_new_tag_to_element_tree, pretty_print_xml_object
 from app.constants.operators import BLANK_STRING, RETURN_DETAILS
 from app.raw_zone.constants.error_message import ErrorMessage
+from app.common.utils.ccpsst_email_builder import *
+from app.common.constants.constants import PRE_INGESTION, DATASET_NOT_AVAILABLE
 
 log = logging.getLogger('Execution')
 
@@ -48,11 +49,10 @@ def extract_manifest_and_xml(arguments, json_config, send_email, zip_file, zip_f
         return new_xml_file_name, manifest_file_name
     else:
         log.error(ErrorMessage.MISSING_FILE)
-        exit_with_notification(message=ErrorMessage.MISSING_FILE,
-                               send_email=send_email,
-                               recipient=arguments.recipient_email,
-                               sender=arguments.sender_email,
-                               subject=zip_file_name)
+        exit_with_ccpsst_notification(
+            message=ErrorMessage.MISSING_FILE, sender=arguments.sender_email, recipient=arguments.recipient_email,
+            env=arguments.environment, dataset_name=DATASET_NOT_AVAILABLE, stage=PRE_INGESTION, zip_file_name=zip_file_name,
+            send_email=send_email)
 
 
 def _extract_xml_file(output_path, json_config, manifest_xml_object, zip_file, zip_file_name, sender, recipient, send):

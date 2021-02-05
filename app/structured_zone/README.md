@@ -1,14 +1,8 @@
 # Central Counterparty Supervisory Stress Testing (CCP-SST) - Structured Zone
-The structured zone package contains all the logic to ingest the XML submission data and the Manifest file from both dataset types (Liquidity/Credit). Both the files should have a different Spark application responsible for any transformation prior to the ingestion of both the files into the corresponding Hive tables.
+The structured zone package contains all the logic to ingest the XML submission data.
+It will also include the logic to properly parse the Manifest file and generate a dictionary used to populate the Master Ingestion Log fields.
 
-## Manifest file
-The main logic for the ingestion of the manifest file is defined at ```etl_framework/structured_zone/manifest/worker.py``` where the ETL process happens.
-
-### Extract
-
-Even though a manifest file is an XML file, due do its structure, the Spark XML Package is not able to parse it accordingly since it only allows to extract values from tags and not attributes. For this reason, we defined a manifest file parser to extract any tag or attribute necessary and then convert it to a dataframe.
-
-The tags/attributes currently being extracted from the manifest are the following:
+Some of these tags include:
 
 - Entity ID
 - Submission Pack ID
@@ -18,25 +12,27 @@ The tags/attributes currently being extracted from the manifest are the followin
 - Reference
 - Original File Uploaded
 
-### Transformation
-
-Besides the tags/attributes mentioned, there's also a need to add extra columns to the dataframe: Those are:
+And some extra columns:
 
 - Manifest File Name
 - XML File Name
 - Project name
 
-## XML file
+## XML Ingestion
 
-Data itself can belongs to a dataset type, i.e Liquidity, Credit.
+Data itself can belong to a dataset type, i.e Liquidity, Credit.
 
-The main logic for the ingestion of the submission data is defined at ```etl_framework/structured_zone/xml_ingestion/worker.py```. This logic works well for both dataset types, the logic is able to accommodate for processing of both types of datasets based on a key configuation file (available at ```etl_framework/structured_zone/xml_ingestion/resources/lq/cr_config.json```). 
+The main logic for the ingestion of the submission data is defined at ```app/structured_zone/xml_ingestion/worker.py```.
+This logic works well for both dataset types, the logic is able to accommodate for processing of both types of datasets based on a key configuation file (available at ```app/structured_zone/xml_ingestion/resources/lq/cr_config.json```). 
 
 This key config, which contains the correct configurations required for processing a particular dataset type is set in the 'raw zone - post ingestion' process and is sent as an input to the run method of the structured zone in the main.py module.
+
 #### For Liquidity Dataset
+
 Every liquidity XML received will be responsible to populate 11 different tables (10 submission tables and 1 table for the reporting header, named as ti_lq_reportingheader_1).
 
 ##### Optional Submission tables/tags
+
 Not all the 10 submission tables/tags are mandatory. As defined in the xsd, there are 6 optional tags in XML file:
 - 1.CollateralReceived
 - 2.ReverseRepoInvestments
@@ -89,7 +85,7 @@ columns which are part of header table but not to include in submission tables
 Submission table partitioned on these column.
 
 For each submission, we also join some of the reporting header dataframe columns, including the Reference and Version which
-are extract from the file name using regex patterns (defined at ```etl_framework/common/constants/regex_constants.py```).
+are extract from the file name using regex patterns (defined at ```app/common/constants/regex_constants.py```).
 
 ### Validation
 
@@ -103,10 +99,9 @@ If the dataset value is neither Liquidity nor Credit, then an invalid dataset er
 If not, the pipeline should be interrupted.
 
 
-
 ### Tests
-
-We have to functional tests which will simulate the behaviour of an ingestion of both the files.
+ 
+There are two functioanl tests whicll will simulate the behaviour of an ingestion of both the files.
 To run the tests, do the following:
 
 ```

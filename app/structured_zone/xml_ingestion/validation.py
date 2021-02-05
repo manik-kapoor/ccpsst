@@ -3,12 +3,13 @@ from pyspark.sql import functions as F
 from app.common.constants.constants import LQ_DATASET_NAME, CR_DATASET_NAME
 from app.common.data_access.utils_hive import read_dataframe_from_hive_table
 from app.common.utils.error_handler import exit_with_notification
-from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from app.constants.tables.lq_reporting_header import LqReportingHeaderTable
 from app.refined_zone.tables.enrichment.party import PartyTable as P_TBL
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as TBL
 from app.structured_zone.xml_ingestion.constants.error_message import ExceptionMessage as MSG
 from app.structured_zone.xml_ingestion.tables import lq_reporting_header_table, cr_reporting_header_table
+from app.common.utils.ccpsst_email_builder import *
+from app.common.constants.constants import STRUCTURED_ZONE
 
 
 def is_lei_missing(rh_df, party_df):
@@ -30,7 +31,7 @@ def is_lei_missing(rh_df, party_df):
 
 
 def check_duplicate_submission(hc, database_name, submission_file_name, sender_email, recipient_email,
-                               send):
+                               send, ccp_from_filename_dict, zip_file_name, environment):
     """
     Function to check if the current submission file is already ingested in structured zone. Checks whether the
     submission already exists in the header table,
@@ -44,22 +45,32 @@ def check_duplicate_submission(hc, database_name, submission_file_name, sender_e
     :param sender_email: sender's email address
     :param recipient_email: recipient's email address
     :param send: Send email if True
+    :param ccp_from_filename_dict: Dictionary with the ccp values from the XML file name
+    :param zip_file_name: Zip file name
+    :param environment: Environment
     :return:
     """
-    ccp_from_filename_dict = extract_ccp_identity_from_filename(submission_file_name)
 
     if ccp_from_filename_dict['DATASET_NAME'] == LQ_DATASET_NAME:
         rh_df = read_dataframe_from_hive_table(hc, database_name, lq_reporting_header_table)
     elif ccp_from_filename_dict['DATASET_NAME'] == CR_DATASET_NAME:
         rh_df = read_dataframe_from_hive_table(hc, database_name, cr_reporting_header_table)
     else:
-        exit_with_notification(submission_file_name + MSG.DATASET_NAME_INVALID, sender_email, recipient_email,
-                               submission_file_name, send)
+        exit_with_ccpsst_notification(
+            message=submission_file_name + MSG.DATASET_NAME_INVALID,
+            sender=sender_email, recipient=recipient_email, env=environment,
+            dataset_name=ccp_from_filename_dict['DATASET_NAME'], stage=STRUCTURED_ZONE, zip_file_name=zip_file_name,
+            xml_file_name=submission_file_name, send_email=send
+        )
 
     rh_df = rh_df.filter((F.col(LqReportingHeaderTable.CCP_LEI) == ccp_from_filename_dict['CCP_LEI']) &
                          (F.col(LqReportingHeaderTable.REFERENCE) == ccp_from_filename_dict['REFERENCE']) &
                          (F.col(LqReportingHeaderTable.VERSION) == ccp_from_filename_dict['VERSION']))
 
     if rh_df.count() > 0:
-        exit_with_notification(submission_file_name + MSG.DUPLICATE_SUBMISSION, sender_email, recipient_email,
-                               submission_file_name, send)
+        exit_with_ccpsst_notification(
+            message=submission_file_name + MSG.DUPLICATE_SUBMISSION,
+            sender=sender_email, recipient=recipient_email, env=environment,
+            dataset_name=ccp_from_filename_dict['DATASET_NAME'], stage=STRUCTURED_ZONE, zip_file_name=zip_file_name,
+            xml_file_name=submission_file_name, send_email=send
+        )
