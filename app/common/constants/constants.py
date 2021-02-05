@@ -28,5 +28,5 @@ STRUCTURED_ZONE = 'Structured Zone'
 REFINED_ZONE = 'Refined Zone'
 CONZUME_ZONE = 'Consume Zone'
 
-DATASET_NOT_AVAILABLE = 'Dataset not yet extracted'
+DATASET_NOT_AVAILABLE = 'Dataset not yet available'
 INVALID_DATASET = 'Invalid dataset'
