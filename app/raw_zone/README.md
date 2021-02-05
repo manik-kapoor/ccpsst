@@ -51,7 +51,7 @@ This script is available at:
 And to be used just run the following:
 
 ```
-./run_pre_ingestion.sh -i <path_to_zip_file> -j <path_to_config.json>  -x <xml_hdfs_path> -m <manifest_hdfs_path> -b <python_path> -l <log_location> -s <sender_email> -r <recipient_email> -p <path_to_python_script> -z <etl_manifest_folder> -y <etl_xml_folder>
+./run_pre_ingestion.sh -i <path_to_zip_file> -j <path_to_config.json>  -x <xml_hdfs_path> -m <manifest_hdfs_path> -b <python_path> -l <log_location> -s <sender_email> -r <recipient_email> -p <path_to_python_script> -z <etl_manifest_folder> -y <etl_xml_folder> -e <environment>
 ```
 
 The *recipient-email* and *sender-email* are matched against a Regex to check if both arguments have BoE domains. If that's not the case, the email notification should not be sent.
