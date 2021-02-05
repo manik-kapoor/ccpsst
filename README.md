@@ -3,7 +3,7 @@
 ## Overview
 
 This project contains a PySpark application responsible for the ingestion of CCP submission files for two datasets (Liquidity and Credit) in XML format.
-The files are submitted via BEEDs and automatically picked up on a landing zone folder by ZDP.
+The files are submitted via BEEDs and automatically picked up on a landing zone folder by ZDP which will then trigger the Spark job.
 
 ### Applications
 
