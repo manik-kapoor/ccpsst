@@ -1,10 +1,11 @@
 # Central Counterparty Supervisory Stress Testing (CCP-SST)
 
-This project contains various PySpark and native Python applications that comprise a pipeline to enable the validation
-and analysis of CCP Submission Data received via BEEDs.
+### Overview
+
+This project contains a PySpark application responsible for the ingestion of CCP submission files for two datasets (Liquidity and Credit) in XML format.
+The files are submitted via BEEDs and automatically picked up on a landing zone folder by ZDP.
 
 ## Applications
-
 
 
 ### Data Ingestion - Main Pipeline
@@ -45,39 +46,7 @@ ccp_lei, reference and version to match the partition that we want to drop.
 
 ## CICD
 
-### Initialise Database
+For build and deployment of the application to any environment there are two Jenkins pipelines that should be used. The build pipeline will package the code and upload it to
+Artifactory. On the other hand, the deployment pipeline will download the selected version and distributed to the right location. 
 
-This application sets up the initial state of the Hive databases on the workbench to enable development.
-
-This application is located at `cicd/initialise_database`.
-
-### Zip Package
-
-This application creates the zip package needed to run any application in the project on the workbench using the
-`spark-submit` syntax. The packaged zip contains all applications in the `apps` folder along with all their
-dependencies.
-
-This application is located at `cicd/zip_package`.
-
-## Workbench Setup
-
-CCP Stress Testing has a dependency on the [Data Quality Framework](https://@almplatform.boe.bankofengland.co.uk/tfs/TechnologyCollection/DAM_ETL_Framework/_git/dq_framework).
-
-In order to work on the CCP Stress Testing and the Data Quality Framework projects at the same time, any instances of
-the DQ Framework installed via PIP should be removed, and instead the path to each repo should be appended to
-`.bash_profile` in the local user directory. This will allow the CCP Stress Testing project to use the local working
-copy of the DQ Framework, and will also allow the tests to pass.
-
-To remove any instance of the DQ Framework installed via PIP:
-
-```
-conda activate <ENVIRONMENT_NAME>
-pip uninstall dq-framework
-```
-
-Add the path to the `CCP-StressTesting` and `dq_framework` working directories to `.bash_profile`.
-
-```
-Example:
-    export PYTHONPATH=$PYTHONPATH:$HOME/git/dq_framework:$HOME/git/CCP-StressTesting
-```
+For a more detailed overview on how the Jenkins pipelines work, please refer to [this](cicd/hub2/README.md)  README.md file
