@@ -17,11 +17,11 @@ def exit_with_ccpsst_notification(message, sender, recipient, env, dataset_name,
     :param success: True if exit the application successfully, False otherwise
     :param file_attachment: Includes attachment
     """
-    subject, body = get_email_subject_and_body(env, dataset_name, stage, zip_file_name, message, xml_file_name)
+    subject, body = get_email_subject_and_body(env, dataset_name, stage, zip_file_name, message, xml_file_name, success)
     return exit_with_notification(body, sender, recipient, subject, send_email, success, file_attachment)
 
 
-def get_email_subject_and_body(env, dataset_name, stage, zip_file_name, message, xml_file_name=None):
+def get_email_subject_and_body(env, dataset_name, stage, zip_file_name, message, xml_file_name=None, success=False):
     """
     Retyrbs the subject and body templates for the email notification
     :param env: Environment
@@ -30,24 +30,26 @@ def get_email_subject_and_body(env, dataset_name, stage, zip_file_name, message,
     :param zip_file_name: Zip File Name
     :param message: Notification message
     :param xml_file_name: XML File Name
+    :param success: Success(True) or failure(false) message
     :returns:
         - subject
         - body
     """
-    subject = build_email_subject(env, dataset_name, stage)
+    subject = build_email_subject(env, dataset_name, stage, success)
     body = build_email_message(dataset_name, zip_file_name, message, xml_file_name)
     return subject, body
 
 
-def build_email_subject(env, dataset_name, stage):
+def build_email_subject(env, dataset_name, stage, success=False):
     """
     Returns the CCPSST Notification Email subject
     :param env: Environment
     :param dataset_name: Dataset Name
     :param stage: Ingestion pipeline stage
+    :param success: Success(True) or failure(false) message
     :return: Subject message
     """
-    return "CCPSST[%s] - %s - %s Failed" % (env, dataset_name, stage)
+    return "CCPSST[%s] - %s - %s Succeeded" % (env, dataset_name, stage) if success else "CCPSST[%s] - %s - %s Failed" % (env, dataset_name, stage)
 
 
 def build_email_message(dataset_name, zip_file_name, message, xml_file_name=None):
