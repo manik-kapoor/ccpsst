@@ -656,6 +656,16 @@
 						</xs:sequence>
 					</xs:complexType>
 				</xs:element>
+				<xs:element name="DefaultFundContribution" maxOccurs="unbounded">
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="ClearingMemberLEI" type="LEI"/>
+							<xs:element name="ISOCurrency" type="ISOCurrency"/>
+							<xs:element name="DefaultFund" type="Code"/>
+							<xs:element name="DefaultFundContributionValue" type="monetarynonneg"/>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
 				<xs:element name="SkinInTheGame" maxOccurs="unbounded">
 					<xs:complexType>
 						<xs:sequence>
@@ -1439,6 +1449,12 @@
 			<xs:field xpath="boeccp:DefaultFund"/>
 			<xs:field xpath="boeccp:ClearingService"/>
 			<xs:field xpath="boeccp:ISOCurrency"/>
+		</xs:unique>
+		<xs:unique name="KeyDefaultFundContribution">
+			<xs:selector xpath="boeccp:DefaultFundContribution"/>
+			<xs:field xpath="boeccp:ClearingMemberLEI"/>
+			<xs:field xpath="boeccp:ISOCurrency"/>
+			<xs:field xpath="boeccp:DefaultFund"/>
 		</xs:unique>
 	</xs:element>
 </xs:schema>

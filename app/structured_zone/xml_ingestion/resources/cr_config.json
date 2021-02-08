@@ -96,7 +96,19 @@
         "boeccp:CollateralStressedScenarioValue,decimal"
       ]
     },
-    
+    {
+      "tag": "boeccp:DefaultFundContribution",
+      "columns_to_rename": [
+        "boeccp:ClearingMemberLEI,clearingmember_lei",
+        "boeccp:ISOCurrency,iso_currency",
+        "boeccp:DefaultFund,defaultfund",
+        "boeccp:DefaultFundContributionValue,defaultfund_contribution_value"
+      ],
+      "table": "ti_cr_defaultfundcontribution_1",
+      "columns_to_cast": [
+        "boeccp:DefaultFundContributionValue,decimal"
+      ]
+    },
     {
       "tag": "boeccp:SkinInTheGame",
 

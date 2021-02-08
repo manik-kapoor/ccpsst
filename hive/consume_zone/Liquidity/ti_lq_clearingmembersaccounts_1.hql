@@ -1,4 +1,4 @@
-USE ${hiveconf:ccpsst_rz_db};
+USE ${hiveconf:ccpsst_cz_db};
 
 CREATE TABLE IF NOT EXISTS ti_lq_clearingmembersaccounts_1
 (
@@ -32,4 +32,4 @@ ccp_lei							string comment "this is from reportingheader table"
 stored as orc
 TBLPROPERTIES (
     'orc.compress'='SNAPPY'
-	'orc.bloom.filter.columns'='edm_ccp_name,file_name,defaultfund');
+	'orc.bloom.filter.columns'='edm_ccp_name,defaultfund');
