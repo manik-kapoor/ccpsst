@@ -11,7 +11,7 @@ from app.common.utils.xml_utilities.general_functions import get_tag_value, get_
 from app.constants.operators import BLANK_STRING, RETURN_DETAILS
 from app.raw_zone.constants.error_message import ErrorMessage
 from app.common.utils.ccpsst_email_builder import *
-from app.common.constants.constants import PRE_INGESTION, DATASET_NOT_AVAILABLE
+from app.common.constants.constants import PRE_INGESTION, DATASET_NOT_AVAILABLE, ZIP_FORMAT
 
 log = logging.getLogger('Execution')
 
@@ -142,7 +142,7 @@ def generate_xml_filename(json_config, manifest_file, zip_file_name, zip_file, s
             env=env,
             dataset_name=DATASET_NOT_AVAILABLE,
             stage=PRE_INGESTION,
-            zip_file_name=zip_file_name,
+            zip_file_name=zip_file_name+"."+ZIP_FORMAT,
             send_email=send)
 
     dataset = get_tag_value(element_tree=manifest_file, xml_path=json_config['manifest_dataset_name_path'],
@@ -196,7 +196,7 @@ def validate_and_get_ccp_lei(json_config, manifest_file, zip_file, zip_file_name
             env=env,
             dataset_name=DATASET_NOT_AVAILABLE,
             stage=PRE_INGESTION,
-            zip_file_name=zip_file_name,
+            zip_file_name=zip_file_name+"."+ZIP_FORMAT,
             send_email=send)
 
     form_set_file_name = get_tag_value(element_tree=manifest_file, xml_path=json_config['manifest_formsets_file_path'],
@@ -210,7 +210,7 @@ def validate_and_get_ccp_lei(json_config, manifest_file, zip_file, zip_file_name
             env=env,
             dataset_name=DATASET_NOT_AVAILABLE,
             stage=PRE_INGESTION,
-            zip_file_name=zip_file_name,
+            zip_file_name=zip_file_name+"."+ZIP_FORMAT,
             send_email=send)
 
     log.info("formset file name found {0}".format(form_set_file_name))
@@ -226,7 +226,7 @@ def validate_and_get_ccp_lei(json_config, manifest_file, zip_file, zip_file_name
             env=env,
             dataset_name=DATASET_NOT_AVAILABLE,
             stage=PRE_INGESTION,
-            zip_file_name=zip_file_name,
+            zip_file_name=zip_file_name+"."+ZIP_FORMAT,
             send_email=send)
 
     file_paths = zu.get_file_path_from_folder_in_zip(zip_file=zip_file, folder=json_config['ccp_lei_file_path'],
@@ -244,6 +244,6 @@ def validate_and_get_ccp_lei(json_config, manifest_file, zip_file, zip_file_name
         env=env,
         dataset_name=DATASET_NOT_AVAILABLE,
         stage=PRE_INGESTION,
-        zip_file_name=zip_file_name,
+        zip_file_name=zip_file_name+"."+ZIP_FORMAT,
         send_email=send)
 
