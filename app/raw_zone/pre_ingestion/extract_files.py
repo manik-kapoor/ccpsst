@@ -128,16 +128,12 @@ def generate_xml_filename(json_config, manifest_file, zip_file_name, zip_file, s
     log.info('CCP Name: ' + ccp_name)
 
     ccp_lei = get_tag_value(
-        element_tree=validate_and_get_ccp_lei(json_config, manifest_file, zip_file, recipient, sender, send),
+        element_tree=validate_and_get_ccp_lei(json_config, manifest_file, zip_file, recipient, sender, send, env),
         xml_path=json_config['ccp_lei_path'],
         tag_to_find=json_config['ccp_lei_tag'])
 
     log.info('CCP LEI: ' + str(ccp_lei))
     if ccp_lei == BLANK_STRING or ccp_lei is None:
-        #exit_with_notification(message=ErrorMessage.CCP_LEI_MISSING_VALUE_OR_TAG, send_email=True, recipient=recipient,
-        #                       sender=sender,
-        #                       subject="{filename} CCP_LEI extraction error".format(
-        #                          filename=zip_file.filename.split('/')[-1]))
         exit_with_ccpsst_notification(
             message=ErrorMessage.CCP_LEI_MISSING_VALUE_OR_TAG,
             sender=sender,
@@ -145,7 +141,7 @@ def generate_xml_filename(json_config, manifest_file, zip_file_name, zip_file, s
             env=env,
             dataset_name=DATASET_NOT_AVAILABLE,
             stage=PRE_INGESTION,
-            zip_file_name=zip_file_name,
+            zip_file_name=zip_file,
             send_email=send)
 
     dataset = get_tag_value(element_tree=manifest_file, xml_path=json_config['manifest_dataset_name_path'],
@@ -172,7 +168,7 @@ def generate_xml_filename(json_config, manifest_file, zip_file_name, zip_file, s
     return file_name_trimmed + '.xml'
 
 
-def validate_and_get_ccp_lei(json_config, manifest_file, zip_file, recipient, sender, send):
+def validate_and_get_ccp_lei(json_config, manifest_file, zip_file, recipient, sender, send, env):
     """
     Extracts the CCP Lei from the submission file. The CCP Lei is inside an XML indicated by the tag
     schemaDataXMLFileName on the Manifest file.
@@ -182,6 +178,7 @@ def validate_and_get_ccp_lei(json_config, manifest_file, zip_file, recipient, se
     :param recipient: Email receiver
     :param sender: Email sender
     :param send: Send notification if both emails are valid
+    :param env: Environment name
     """
     form_set_values = get_tag_value(element_tree=manifest_file, xml_path=json_config['manifest_formsets_path'],
                                     tag_to_find=json_config['manifest_formsets_tag'], return_all_values=True)
@@ -190,21 +187,29 @@ def validate_and_get_ccp_lei(json_config, manifest_file, zip_file, recipient, se
     try:
         file_index = form_set_values.index(RETURN_DETAILS)
     except ValueError:
-        exit_with_notification(message=ErrorMessage.CCP_LEI_MISSING_RETURN_DETAILS, send_email=send,
-                               recipient=recipient,
-                               sender=sender,
-                               subject="{filename} CCP_LEI extraction error".format(
-                                   filename=zip_file.filename.split('/')[-1]))
+        exit_with_ccpsst_notification(
+            message=ErrorMessage.CCP_LEI_MISSING_RETURN_DETAILS,
+            sender=sender,
+            recipient=recipient,
+            env=env,
+            dataset_name=DATASET_NOT_AVAILABLE,
+            stage=PRE_INGESTION,
+            zip_file_name=zip_file,
+            send_email=send)
 
     form_set_file_name = get_tag_value(element_tree=manifest_file, xml_path=json_config['manifest_formsets_file_path'],
                                        tag_to_find=json_config['manifest_formsets_file_tag'],
                                        nth_tag_value=file_index + 1)
     if form_set_file_name == BLANK_STRING:
-        exit_with_notification(message=ErrorMessage.CCP_LEI_MISSING_FORMSET_FILE_NAME, send_email=send,
-                               recipient=recipient,
-                               sender=sender,
-                               subject="{filename} CCP_LEI extraction error".format(
-                                   filename=zip_file.filename.split('/')[-1]))
+        exit_with_ccpsst_notification(
+            message=ErrorMessage.CCP_LEI_MISSING_FORMSET_FILE_NAME,
+            sender=sender,
+            recipient=recipient,
+            env=env,
+            dataset_name=DATASET_NOT_AVAILABLE,
+            stage=PRE_INGESTION,
+            zip_file_name=zip_file,
+            send_email=send)
 
     log.info("formset file name found {0}".format(form_set_file_name))
     log.info("json_config['ccp_lei_file_path'] {0}".format(json_config['ccp_lei_file_path']))
@@ -212,10 +217,15 @@ def validate_and_get_ccp_lei(json_config, manifest_file, zip_file, recipient, se
         [re.match(XML_FOLDER_NAME_REGEX.format(folder=json_config['ccp_lei_file_path']), path) for path in
          zip_file.namelist()])
     if not folder_exists:
-        exit_with_notification(message=ErrorMessage.CCP_LEI_MISSING_XML_FOLDER, send_email=send, recipient=recipient,
-                               sender=sender,
-                               subject="{filename} CCP_LEI extraction error".format(
-                                   filename=zip_file.filename.split('/')[-1]))
+        exit_with_ccpsst_notification(
+            message=ErrorMessage.CCP_LEI_MISSING_XML_FOLDER,
+            sender=sender,
+            recipient=recipient,
+            env=env,
+            dataset_name=DATASET_NOT_AVAILABLE,
+            stage=PRE_INGESTION,
+            zip_file_name=zip_file,
+            send_email=send)
 
     file_paths = zu.get_file_path_from_folder_in_zip(zip_file=zip_file, folder=json_config['ccp_lei_file_path'],
                                                      extension='xml', get_all_files=True)
@@ -225,8 +235,13 @@ def validate_and_get_ccp_lei(json_config, manifest_file, zip_file, recipient, se
             log.info("file found and returning xml object")
             return xml
 
-    exit_with_notification(message=ErrorMessage.CCP_LEI_MISSING_XML_FILE, send_email=send, recipient=recipient,
-                           sender=sender,
-                           subject="{filename} CCP_LEI extraction error".format(
-                               filename=zip_file.filename.split('/')[-1]))
+    exit_with_ccpsst_notification(
+        message=ErrorMessage.CCP_LEI_MISSING_XML_FILE,
+        sender=sender,
+        recipient=recipient,
+        env=env,
+        dataset_name=DATASET_NOT_AVAILABLE,
+        stage=PRE_INGESTION,
+        zip_file_name=zip_file,
+        send_email=send)
 
