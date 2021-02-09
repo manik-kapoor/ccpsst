@@ -67,7 +67,8 @@ def run(arguments, json_config, zip_file_name):
     xml_file_name, manifest_file_name = extract_manifest_and_xml(arguments=arguments, json_config=json_config,
                                                                  send_email=send_email,
                                                                  zip_file=zip_file,
-                                                                 zip_file_name=zip_file_name)
+                                                                 zip_file_name=zip_file_name,
+                                                                 env=arguments.environment)
 
     log.info('Finished extracting files')
     xml_path = os.path.join(arguments.xml_output_path, xml_file_name)

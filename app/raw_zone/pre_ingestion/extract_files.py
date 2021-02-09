@@ -16,7 +16,7 @@ from app.common.constants.constants import PRE_INGESTION, DATASET_NOT_AVAILABLE
 log = logging.getLogger('Execution')
 
 
-def extract_manifest_and_xml(arguments, json_config, send_email, zip_file, zip_file_name):
+def extract_manifest_and_xml(arguments, json_config, send_email, zip_file, zip_file_name, env):
     """
     Extracts both the Manifest and the XML files from the zip file. Before extracting, it checks whether
     the zip file contains both files on the correct location. If not, than the files won't be extracted and the
@@ -27,6 +27,7 @@ def extract_manifest_and_xml(arguments, json_config, send_email, zip_file, zip_f
     :param send_email: Boolean flag to check whether the email addresses are valid
     :param zip_file: The zip file object
     :param zip_file_name: The zip file name
+    :param env : Environment name
     :return:
     """
     zip_contains_manifest = zu.is_file_in_zip(zip_file=zip_file, file_extension='manifest')
@@ -41,7 +42,7 @@ def extract_manifest_and_xml(arguments, json_config, send_email, zip_file, zip_f
                                               manifest_xml_object=manifest_xml_object, zip_file=zip_file,
                                               zip_file_name=zip_file_name,
                                               sender=arguments.sender_email, recipient=arguments.recipient_email,
-                                              send=send_email)
+                                              send=send_email, env=env)
 
         manifest_file_name = _extract_manifest_file(output_path=arguments.manifest_output_path, zip_file=zip_file,
                                                     manifest_xml_object=manifest_xml_object, json_config=json_config,
@@ -55,20 +56,26 @@ def extract_manifest_and_xml(arguments, json_config, send_email, zip_file, zip_f
             send_email=send_email)
 
 
-def _extract_xml_file(output_path, json_config, manifest_xml_object, zip_file, zip_file_name, sender, recipient, send):
+def _extract_xml_file(output_path, json_config, manifest_xml_object, zip_file, zip_file_name, sender, recipient, send,
+                      env):
     """
     Extracts the XML file to the output_path location with a unique name generated
     :param output_path: Output Path
     :param json_config: Json Config
     :param manifest_xml_object: Manifest Element Tree object
     :param zip_file: Zip file that contains the XML
+    :param zip_file_name: Zip File Name
+    :param sender: Sender email address
+    :param recipient: Recipient email address
+    :param send: Send email if emails are valid
+    :param env: Environment name
     """
     log.info('Start extracting XML File')
     file_path = zu.get_file_path_from_folder_in_zip(zip_file=zip_file, folder=json_config['zip_submission_file_path'],
                                                     extension='xml')
     new_file_name = generate_xml_filename(json_config=json_config, manifest_file=manifest_xml_object,
                                           zip_file_name=zip_file_name, zip_file=zip_file, sender=sender,
-                                          recipient=recipient, send=send)
+                                          recipient=recipient, send=send, env=env)
     write_file_contents_from_zip_to_destination(zip_file=zip_file, path_inside_zip=file_path,
                                                 file_name=new_file_name,
                                                 destination_path=output_path)
@@ -98,7 +105,7 @@ def _extract_manifest_file(output_path, zip_file, manifest_xml_object, json_conf
     return manifest_file_name
 
 
-def generate_xml_filename(json_config, manifest_file, zip_file_name, zip_file, sender, recipient, send):
+def generate_xml_filename(json_config, manifest_file, zip_file_name, zip_file, sender, recipient, send, env):
     """
     Generates a filename for the XML file based on the current timestamp and
     the FirmName and RevisionNumber tags that the header contains.
@@ -110,6 +117,7 @@ def generate_xml_filename(json_config, manifest_file, zip_file_name, zip_file, s
     :param sender: Sender email address
     :param recipient: Recipient email address
     :param send: Send email if emails are valid
+    :param env: Environment name
     :return: File name
     """
     log.info('Extracting CCP name, Dataset name, Reference and Version from XML')
@@ -126,10 +134,19 @@ def generate_xml_filename(json_config, manifest_file, zip_file_name, zip_file, s
 
     log.info('CCP LEI: ' + str(ccp_lei))
     if ccp_lei == BLANK_STRING or ccp_lei is None:
-        exit_with_notification(message=ErrorMessage.CCP_LEI_MISSING_VALUE_OR_TAG, send_email=True, recipient=recipient,
-                               sender=sender,
-                               subject="{filename} CCP_LEI extraction error".format(
-                                   filename=zip_file.filename.split('/')[-1]))
+        #exit_with_notification(message=ErrorMessage.CCP_LEI_MISSING_VALUE_OR_TAG, send_email=True, recipient=recipient,
+        #                       sender=sender,
+        #                       subject="{filename} CCP_LEI extraction error".format(
+        #                          filename=zip_file.filename.split('/')[-1]))
+        exit_with_ccpsst_notification(
+            message=ErrorMessage.CCP_LEI_MISSING_VALUE_OR_TAG,
+            sender=sender,
+            recipient=recipient,
+            env=env,
+            dataset_name=DATASET_NOT_AVAILABLE,
+            stage=PRE_INGESTION,
+            zip_file_name=zip_file_name,
+            send_email=send)
 
     dataset = get_tag_value(element_tree=manifest_file, xml_path=json_config['manifest_dataset_name_path'],
                             tag_to_find=json_config['manifest_dataset_name_tag'])
