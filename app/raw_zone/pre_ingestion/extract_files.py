@@ -52,8 +52,8 @@ def extract_manifest_and_xml(arguments, json_config, send_email, zip_file, zip_f
         log.error(ErrorMessage.MISSING_FILE)
         exit_with_ccpsst_notification(
             message=ErrorMessage.MISSING_FILE, sender=arguments.sender_email, recipient=arguments.recipient_email,
-            env=arguments.environment, dataset_name=DATASET_NOT_AVAILABLE, stage=PRE_INGESTION, zip_file_name=zip_file_name,
-            send_email=send_email)
+            env=arguments.environment, dataset_name=DATASET_NOT_AVAILABLE, stage=PRE_INGESTION,
+            zip_file_name=zip_file_name, send_email=send_email)
 
 
 def _extract_xml_file(output_path, json_config, manifest_xml_object, zip_file, zip_file_name, sender, recipient, send,
@@ -128,7 +128,8 @@ def generate_xml_filename(json_config, manifest_file, zip_file_name, zip_file, s
     log.info('CCP Name: ' + ccp_name)
 
     ccp_lei = get_tag_value(
-        element_tree=validate_and_get_ccp_lei(json_config, manifest_file, zip_file, recipient, sender, send, env),
+        element_tree=validate_and_get_ccp_lei(json_config, manifest_file, zip_file, zip_file_name, recipient, sender,
+                                              send, env),
         xml_path=json_config['ccp_lei_path'],
         tag_to_find=json_config['ccp_lei_tag'])
 
@@ -141,7 +142,7 @@ def generate_xml_filename(json_config, manifest_file, zip_file_name, zip_file, s
             env=env,
             dataset_name=DATASET_NOT_AVAILABLE,
             stage=PRE_INGESTION,
-            zip_file_name=zip_file,
+            zip_file_name=zip_file_name,
             send_email=send)
 
     dataset = get_tag_value(element_tree=manifest_file, xml_path=json_config['manifest_dataset_name_path'],
@@ -168,13 +169,14 @@ def generate_xml_filename(json_config, manifest_file, zip_file_name, zip_file, s
     return file_name_trimmed + '.xml'
 
 
-def validate_and_get_ccp_lei(json_config, manifest_file, zip_file, recipient, sender, send, env):
+def validate_and_get_ccp_lei(json_config, manifest_file, zip_file, zip_file_name, recipient, sender, send, env):
     """
     Extracts the CCP Lei from the submission file. The CCP Lei is inside an XML indicated by the tag
     schemaDataXMLFileName on the Manifest file.
     :param json_config: JSON Config file
     :param manifest_file: Manifest File
     :param zip_file: Zip File
+    :param zip_file_name: Zip file name
     :param recipient: Email receiver
     :param sender: Email sender
     :param send: Send notification if both emails are valid
@@ -194,7 +196,7 @@ def validate_and_get_ccp_lei(json_config, manifest_file, zip_file, recipient, se
             env=env,
             dataset_name=DATASET_NOT_AVAILABLE,
             stage=PRE_INGESTION,
-            zip_file_name=zip_file,
+            zip_file_name=zip_file_name,
             send_email=send)
 
     form_set_file_name = get_tag_value(element_tree=manifest_file, xml_path=json_config['manifest_formsets_file_path'],
@@ -208,7 +210,7 @@ def validate_and_get_ccp_lei(json_config, manifest_file, zip_file, recipient, se
             env=env,
             dataset_name=DATASET_NOT_AVAILABLE,
             stage=PRE_INGESTION,
-            zip_file_name=zip_file,
+            zip_file_name=zip_file_name,
             send_email=send)
 
     log.info("formset file name found {0}".format(form_set_file_name))
@@ -224,7 +226,7 @@ def validate_and_get_ccp_lei(json_config, manifest_file, zip_file, recipient, se
             env=env,
             dataset_name=DATASET_NOT_AVAILABLE,
             stage=PRE_INGESTION,
-            zip_file_name=zip_file,
+            zip_file_name=zip_file_name,
             send_email=send)
 
     file_paths = zu.get_file_path_from_folder_in_zip(zip_file=zip_file, folder=json_config['ccp_lei_file_path'],
@@ -242,6 +244,6 @@ def validate_and_get_ccp_lei(json_config, manifest_file, zip_file, recipient, se
         env=env,
         dataset_name=DATASET_NOT_AVAILABLE,
         stage=PRE_INGESTION,
-        zip_file_name=zip_file,
+        zip_file_name=zip_file_name,
         send_email=send)
 
