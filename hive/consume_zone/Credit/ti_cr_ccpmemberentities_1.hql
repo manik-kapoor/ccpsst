@@ -1,7 +1,7 @@
 USE ${hiveconf:ccpsst_cz_db};
 
 CREATE TABLE IF NOT EXISTS  ti_cr_ccpmemberentities_1(
- entity_fullname                              string    COMMENT "The full name of the legal entity"
+entity_fullname                               string    COMMENT "The full name of the legal entity"
 ,entity_lei                                   string    COMMENT "The LEI of the legal entity reported"
 ,edm_entity_fullname                          string    COMMENT "Entity full name from party table"
 ,ultimateparent_fullname                      string    COMMENT "The full name of the ultimate parent of the legal entity"
@@ -23,12 +23,13 @@ CREATE TABLE IF NOT EXISTS  ti_cr_ccpmemberentities_1(
 ,unique_id                                    string    COMMENT "Unique ID generated for each row in HUB"
 ,reporting_period_start                       date      COMMENT "From reportingheader format YYYY-MM-DD"
 ,reporting_period_end                         date      COMMENT "From reportingheader format YYYY-MM-DD"
-,edm_ccp_name                                       string )
+,edm_ccp_name                                 string
+)
 PARTITIONED BY (
 ccp_lei                                     string    COMMENT "From reportingheader"
-,reference                                   string    COMMENT "From BEEDS manifest file - for unique idenfication of submission"
-,version                                     int       COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
+,reference                                  string    COMMENT "From BEEDS manifest file - for unique idenfication of submission"
+,version                                    int       COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
-'orc.bloom.filter.columns'='edm_ccp_name',edm_ultimateparent_fullname);
+'orc.bloom.filter.columns'='edm_ccp_name,edm_ultimateparent_fullname');
