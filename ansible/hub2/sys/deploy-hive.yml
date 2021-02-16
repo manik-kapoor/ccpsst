@@ -11,7 +11,7 @@
       dest: "{{ hive_script_output_path }}"
 
   - name: Initialize Kerberos keytab for authentication
-    shell: "kinit -kt /etc/security/keytabs/zdp-one-fb1793.headless.keytab zdp-one-fb1793.BOE.BANKOFENGLAND.CO.UK"
+    shell: "kinit -kt /etc/security/keytabs/zdp-one-fb1793.headless.keytab zdp-one-fb1793.DH.BOE.BANKOFENGLAND.CO.UK"
 
   - name: Execute Hive script via beeline
     shell: "$(which beeline) -u '{{ hive_connection }}' -n '{{ hive_username }}' -p '{{ hive_password }}' -f {{ hive_script_output_path }} --showHeader=true"
