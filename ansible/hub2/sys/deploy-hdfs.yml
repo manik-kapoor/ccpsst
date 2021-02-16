@@ -1,0 +1,22 @@
+---
+- hosts: dh2_dev
+  gather_facts: true
+  vars_files:
+    - "config.yml"
+
+  tasks:
+  - name: Copy HDFS Script from the Jenkins node the CCPSST Hub2 Deployment path
+    copy:
+      src: "{{ hdfs_script_input_path }}"
+      dest: "{{ hdfs_script_output_path }}"
+
+  - name: Initialize Kerberos keytab for authentication
+    shell: "kinit -kt /etc/security/keytabs/zdp-one-fb1793.headless.keytab zdp-one-fb1793@DH.BOE.BANKOFENGLAND.CO.UK"
+
+  - name: Execute HDFS deployment script
+    command: "sh {{ hdfs_script_output_path }}"
+
+  - name: Remove script from landing zone
+    file:
+      path: "{{ hdfs_script_output_path }}"
+      state: absent

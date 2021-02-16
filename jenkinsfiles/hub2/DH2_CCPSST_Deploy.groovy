@@ -9,7 +9,7 @@ pipeline {
     }
 
     parameters {
-        choice(name: 'DEPLOY_ENVIRONMENT', choices: ['dev','systest','uat'], description: 'Please select the target environment for CCPSST deployment')
+        choice(name: 'DEPLOY_ENVIRONMENT', choices: ['dev','sys','uat'], description: 'Please select the target environment for CCPSST deployment')
         string(name: 'ARTEFACT_VERSION', defaultValue: '0.0.1', description: 'Artifactory version to deploy (e.g 1.0.0)')
         choice(name: 'DEPLOY_HIVE', choices: ['No','Yes'], description: 'Please select \'Yes\' if you want to deploy Hive changes')
         choice(name: 'DEPLOY_HDFS', choices: ['No','Yes'], description: 'Please select \'Yes\' if you want to deploy HDFS changes')
