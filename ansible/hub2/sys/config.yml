@@ -11,7 +11,7 @@ hive_script_input_path: "/var/lib/jenkins/workspace/DH2_CCPSST_Deploy_Dev/cicd/h
 deployment_path: "/opt/zaloni/shared/code/ccpsst/{{ deploy_env }}"
 backup_path: "/mnt/landing/systest/ccpsst/Jenkins/Backup"
 hdfs_script_output_path: "/opt/zaloni/shared/code/ccpsst/{{ deploy_env }}/Jenkins/hdfs_deploy.sh"
-hive_script_output_path: "/opt/zaloni/shared/code/ccpsst/{{ deploy_env }}Jenkins/hive_deploy.hql"
+hive_script_output_path: "/opt/zaloni/shared/code/ccpsst/{{ deploy_env }}/Jenkins/hive_deploy.hql"
 
 # Artifactory Vars
 artefact_egg_url: "https://binarycentral.boe.bankofengland.co.uk/artifactory/boe-pypi-local-repo/ccpsst/ccpsst-{{ artefact_version }}-py2.7.egg"
