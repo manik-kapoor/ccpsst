@@ -149,9 +149,7 @@ function SEND_EMAIL(){
 
    LOG_INFO "Sending email..."
    Attachment=$ScriptLog
-   python -c 'import sys; sys.path.insert(0, "$EMAILERPATH"); import ccpsst_email_builder as emailer;
-   emailer.exit_with_ccpsst_notification(message="Files are stuck in BEEDS lz folders, attached is the log file containing details.", sender=$EmailSender, recipient=$TechEmailRecipients, env=$Environment, dataset_name="NOT AVAILABLE", stage="MONITORING", zip_file_name="NOT AVAILABLE", file_attachment=$Attachment);'
-
+   python -c 'import sys; sys.path.insert(0, "$EMAILERPATH"); import ccpsst_email_builder as emailer; emailer.exit_with_ccpsst_notification(message="Files are stuck in BEEDS lz folders, attached is the log file containing details.", sender=$EmailSender, recipient=$TechEmailRecipients, env=$Environment, dataset_name="NOT AVAILABLE", stage="MONITORING", zip_file_name="NOT AVAILABLE", file_attachment=$Attachment);'
    LOG_INFO "Email sent to: $TechEmailRecipients"
 
 }
@@ -230,5 +228,4 @@ READ_LOG
 FIND_FILES_STUCK
 if [ $LocalFilesStuck -eq 1 ] || [ $HDFSFilesStuck -eq 1 ]; then
     SEND_EMAIL
-    echo "There are files stuck"
 fi
