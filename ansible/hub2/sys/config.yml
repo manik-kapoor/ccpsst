@@ -1,0 +1,24 @@
+# Jenkins Vars
+deploy_env: "{{ lookup('env', 'DEPLOY_ENVIRONMENT') }}"
+artefact_version: "{{ lookup('env', 'ARTEFACT_VERSION') }}"
+hive_username: "{{ lookup('env', 'HIVE_USERNAME' )  }}"
+hive_password: "{{ lookup('env', 'HIVE_PASSWORD')  }}"
+pipeline_path: "/var/lib/jenkins/workspace/DH2_CCPSST_Deploy_Dev/"
+hdfs_script_input_path: "/var/lib/jenkins/workspace/DH2_CCPSST_Deploy_Dev/cicd/hub2/hdfs_deploy.sh"
+hive_script_input_path: "/var/lib/jenkins/workspace/DH2_CCPSST_Deploy_Dev/cicd/hub2/hive_deploy.hql"
+
+# Deployment Path vars
+deployment_path: "/opt/zaloni/shared/code/ccpsst/{{ deploy_env }}"
+backup_path: "/mnt/landing/systest/ccpsst/Jenkins/Backup"
+hdfs_script_output_path: "/opt/zaloni/shared/code/ccpsst/{{ deploy_env }}/Jenkins/hdfs_deploy.sh"
+hive_script_output_path: "/opt/zaloni/shared/code/ccpsst/{{ deploy_env }}/Jenkins/hive_deploy.hql"
+
+# Artifactory Vars
+artefact_egg_url: "https://binarycentral.boe.bankofengland.co.uk/artifactory/boe-pypi-local-repo/ccpsst/ccpsst-{{ artefact_version }}-py2.7.egg"
+artefact_tar_url: "https://binarycentral.boe.bankofengland.co.uk/artifactory/boe-pypi-local-repo/ccpsst/ccpsst-{{ artefact_version }}.tar.gz"
+timestamp: "{{ lookup('pipe', 'date +%Y-%m-%dT%H-%M-%S') }}"
+egg_package_name: "ccpsst.egg"
+package_name: "ccpsst"
+
+# Hive Vars
+hive_connection:  "jdbc:hive2://dhd-dl-hmr-0003.dh.boe.bankofengland.co.uk:2181/default;principal=hive/_HOST@DH.BOE.BANKOFENGLAND.CO.UK;serviceDiscoveryMode=zooKeeper;ssl=true;zooKeeperNamespace=hiveserver2"

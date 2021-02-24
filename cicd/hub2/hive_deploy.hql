@@ -1,2 +1,2 @@
-use boe_dev_ccpsst_structured;
+use boe_sys_ccpsst_structured;
 create table jen_test(ids int);
