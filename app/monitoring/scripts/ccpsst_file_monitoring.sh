@@ -97,7 +97,7 @@ function FIND_FILES_STUCK(){
    do
       if [ -e $current_folder ]; then
 	     # Count of files stuck in the folder in the date range specified
-		 CountOfLocalFilesStuck=$(find $current_folder -newermt "$DateRangeStart" ! -newermt "$DateRangeEnd" -type f | wc -l)
+		 CountOfLocalFilesStuck=$(find $current_folder  -maxdepth 1 -newermt "$DateRangeStart" ! -newermt "$DateRangeEnd" -type f | wc -l)
 
          if [ $CountOfLocalFilesStuck -eq 0 ]; then
 			LOG_INFO "Zero files stuck in $current_folder"
@@ -163,7 +163,7 @@ function SEND_EMAIL(){
 
    LOG_INFO "Sending email..."
    Attachment=$ScriptLog
-   python -c "import sys; sys.path.insert(0, '$EMAILERPATH'); import ccpsst_email_builder as emailer; emailer.exit_with_ccpsst_notification(message='$EMAILMESSAGE', sender='$EmailSender', recipient='$TechEmailRecipients', env='$Environment', dataset_name='N/A: MONITORING', stage='FILE MONITORING', zip_file_name='N/A: MONITORING', file_attachment='$Attachment');"
+   python -c "import sys; sys.path.insert(0, '$EMAILERPATH'); import ccpsst_email_builder as emailer; emailer.exit_with_ccpsst_notification(message='$EMAILMESSAGE', sender='$EmailSender', recipient='$TechEmailRecipients', env='$Environment', dataset_name=None, stage='FILE MONITORING', zip_file_name=None, file_attachment='$Attachment');"
    LOG_INFO "Email sent to: $TechEmailRecipients"
 
 }
