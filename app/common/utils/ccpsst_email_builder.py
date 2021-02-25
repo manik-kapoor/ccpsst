@@ -52,7 +52,7 @@ def build_email_subject(env, dataset_name, stage, success=False):
     if dataset_name is not None:
         return "CCPSST[%s] - %s - %s Succeeded" % (env, dataset_name, stage) if success else "CCPSST[%s] - %s - %s Failed" % (env, dataset_name, stage)
     else:
-        return "CCPSST[%s] - %s " % (env, stage)
+        return "CCPSST[%s] - %s - Files stuck in CCP folders" % (env, stage)
 
 
 def build_email_message(dataset_name, zip_file_name, message, xml_file_name=None):
