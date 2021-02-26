@@ -103,7 +103,7 @@ function FIND_FILES_STUCK(){
 			LOG_INFO "Zero files stuck in $current_folder"
          else
 			# Similar command to above to list out the files in the date range.
-			LOG_INFO "List of files stuck in $current_folder in date range $DateRangeStart to $DateRangeEnd:\r\n$(find $current_folder -newermt "$DateRangeStart" ! -newermt "$DateRangeEnd" -type f)"
+			LOG_INFO "List of files stuck in $current_folder in date range $DateRangeStart to $DateRangeEnd:\r\n$(find $current_folder -maxdepth 1 -newermt "$DateRangeStart" ! -newermt "$DateRangeEnd" -type f)"
             LocalFilesStuck=1
          fi
       fi
