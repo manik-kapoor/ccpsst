@@ -7,7 +7,7 @@ from itertools import chain
 from datetime import datetime
 
 from pyspark.sql import functions as F
-from app.common.constants.date_formats import BEDROCK_MASTER_FORMAT, ISO_8601_UTC, DATE_FORMAT
+from etl_framework.common.constants.date_formats import BEDROCK_MASTER_FORMAT, ISO_8601_UTC, DATE_FORMAT
 from app.constants.operators import COMMA
 from pyspark.sql import SparkSession
 from pyspark.sql import types as T
@@ -19,8 +19,8 @@ from pyspark_llap import HiveWarehouseSession, HIVE_WAREHOUSE_CONNECTOR
 
 from util_functions import not_none, not_empty, get_list_of_values_from_string
 from utils_collections import has_element_dictionary_key
-from app.common.data_access.utils_paths import delete_local_directory
-from app.common.constants.data_types import spark_data_types as data_types
+from etl_framework.common.data_access.utils_paths import delete_local_directory
+from etl_framework.common.constants.data_types import spark_data_types as data_types
 from app_logger import get_logger
 
 mappings_expected_keys = sorted(['source', 'target', 'data_type', 'is_nullable'])

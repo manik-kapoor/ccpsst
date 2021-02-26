@@ -1,10 +1,10 @@
 import logging
 import re
 
-from app.common.utils.error_handler import error_exit_program
+from etl_framework.common.utils.error_handler import error_exit_program
 from app.constants.operators import *
-from app.common.constants.constants import *
-from app.common.constants.regex_constants import COLUMN_NAME_REGEX
+from etl_framework.common.constants.constants import *
+from etl_framework.common.constants.regex_constants import COLUMN_NAME_REGEX
 
 log = logging.getLogger("Extra Column Parser")
 

@@ -3,10 +3,10 @@ import subprocess
 from subprocess import Popen, PIPE
 import datetime
 
-from app.common.constants.date_formats import DATE_FILENAME_FORMAT
-from app.common.utils.app_logger import get_logger
-from app.common.constants.hdfs_constants import *
-from app.common.constants.constants import HDFS, DFS, USER_PERMISSIONS
+from etl_framework.common.constants.date_formats import DATE_FILENAME_FORMAT
+from etl_framework.common.utils.app_logger import get_logger
+from etl_framework.common.constants.hdfs_constants import *
+from etl_framework.common.constants.constants import HDFS, DFS, USER_PERMISSIONS
 
 class_logger = get_logger("etlframework.common.utils_hdfs")
 

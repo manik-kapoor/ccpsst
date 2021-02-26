@@ -4,10 +4,10 @@ from pyspark.sql.types import StructType, TimestampType, LongType, StringType, I
 from pyspark.sql import functions as F
 from pyspark_llap import HiveWarehouseSession, HIVE_WAREHOUSE_CONNECTOR
 from cicd.utilities.hive import drop_database
-from app.common.constants.constants import HIVE_APPEND
-from app.common.data_access.utils_hive import write_dataframe_to_hive_table, create_empty_hive_table
+from etl_framework.common.constants.constants import HIVE_APPEND
+from etl_framework.common.data_access.utils_hive import write_dataframe_to_hive_table, create_empty_hive_table
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase, define_extra_jars
-from app.common.utils.core_spark import map_df_to_schema, select_on_df_by_schema, read_from_table, \
+from etl_framework.common.utils.core_spark import map_df_to_schema, select_on_df_by_schema, read_from_table, \
     insert_into_table
 
 database = "test_db_1"

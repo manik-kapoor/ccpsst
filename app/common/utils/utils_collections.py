@@ -1,7 +1,7 @@
 import itertools
 from collections import defaultdict
 
-from app.common.utils.app_logger import get_logger
+from etl_framework.common.utils.app_logger import get_logger
 
 _log = get_logger("etlframework.common_app.utils_collections")
 

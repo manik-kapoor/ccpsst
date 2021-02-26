@@ -1,5 +1,5 @@
-from app.common.constants.constants import HIVE_APPEND
-from app.common.data_access.utils_hive import read_dataframe_from_hive_table, write_dataframe_to_hive_table
+from etl_framework.common.constants.constants import HIVE_APPEND
+from etl_framework.common.data_access.utils_hive import read_dataframe_from_hive_table, write_dataframe_to_hive_table
 
 
 class RefinedTable:

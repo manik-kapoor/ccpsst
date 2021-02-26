@@ -3,7 +3,7 @@ import unittest
 import zipfile
 
 from app.common.utils import zip_utils
-from app.common.utils.util_functions import check_zip_file_integrity
+from etl_framework.common.utils.util_functions import check_zip_file_integrity
 import app.common.data_access.utils_zip as cut
 
 _my_path = os.path.abspath(os.path.dirname(__file__))

@@ -1,4 +1,4 @@
-from app.common.utils.error_handler import exit_with_notification
+from etl_framework.common.utils.error_handler import exit_with_notification
 
 
 def exit_with_ccpsst_notification(message, sender, recipient, env, dataset_name, stage, zip_file_name,

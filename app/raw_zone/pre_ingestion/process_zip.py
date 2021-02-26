@@ -2,11 +2,11 @@ import logging
 import os
 import sys
 
-from app.common.constants.logging_constants import ZoneHeaders
-from app.common.data_access import utils_hdfs as hdfs
-from app.common.utils import util_functions
+from etl_framework.common.constants.logging_constants import ZoneHeaders
+from etl_framework.common.data_access import utils_hdfs as hdfs
+from etl_framework.common.utils import util_functions
 from app.common.utils import zip_utils as zu
-from app.common.utils.app_logger import initialize_logging
+from etl_framework.common.utils.app_logger import initialize_logging
 from app.raw_zone.constants.error_message import ErrorMessage
 from app.raw_zone.pre_ingestion import arguments
 from app.raw_zone.pre_ingestion.extract_files import extract_manifest_and_xml

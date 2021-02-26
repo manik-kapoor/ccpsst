@@ -1,4 +1,4 @@
-from app.common.utils.utils_spark import add_columns_from_other_dataframe
+from etl_framework.common.utils.utils_spark import add_columns_from_other_dataframe
 from app.refined_zone.enrichment import party, currency_codes, country_codes, fx_rates
 from app.refined_zone.etl.refined_table import RefinedTable
 from app.refined_zone.tables.liquidity.other_investments import OtherInvestmentsRefined as TBL

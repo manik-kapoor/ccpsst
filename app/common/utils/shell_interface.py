@@ -2,9 +2,9 @@ import os
 import datetime
 import subprocess
 from subprocess import Popen
-from app.common.utils.app_logger import get_logger
-from app.common.data_access.utils_hive import get_hive_properties
-from app.common.constants.hdfs_constants import hdfs, dfs, copy_file, move_file, move_from_local, \
+from etl_framework.common.utils.app_logger import get_logger
+from etl_framework.common.data_access.utils_hive import get_hive_properties
+from etl_framework.common.constants.hdfs_constants import hdfs, dfs, copy_file, move_file, move_from_local, \
     rm_flag, recursive_flag, ls_directory_flag, test_flag, e_flag, make_directory_flag, touchz_flag, \
     p_flag, z_flag, append_to_file_flag, webhdfs_flag, count_flag
 

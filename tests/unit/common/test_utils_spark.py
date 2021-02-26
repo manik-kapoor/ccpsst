@@ -9,21 +9,22 @@ from pyspark.sql import functions as F
 from pyspark.sql.types import StringType, StructType, StructField, IntegerType, TimestampType, DoubleType, DateType
 from pyspark_llap import HiveWarehouseSession, HIVE_WAREHOUSE_CONNECTOR
 
-from app.common.utils.util_functions import delete_local_directory
-from app.common.utils.utils_spark import drop_columns, explode_columns, add_filename_column, \
+from etl_framework.common.utils.util_functions import delete_local_directory
+from etl_framework.common.utils.utils_spark import drop_columns, explode_columns, add_filename_column, \
     add_timestamp_column, convert_column_string_to_date_format, is_schema_the_same, \
     remove_characters_from_columns, is_column_of_type, rename_columns, reorder_columns, add_optional_columns, \
-    change_column_value_according_to_regex, reorder_columns_from_list, concat_columns_names_and_values, \
+    change_column_value_according_to_regex, concat_columns_names_and_values, \
     merge_values_into_single_column, split_column_values_by_char, split_into_columns, replace_text_from_column_value, \
     checkpoint_dataframe, rename_flattened_columns, union_different_schema_dataframes, \
     union_different_schema_dataframes_with_null_columns, reorder_columns_according_to_table, \
     get_columns_from_table_missing_from_dataframe, has_column, join_with_table, get_dataframe_from_table, \
-    is_table_exists, simple_save_as_table, lowercase_columns, is_column_null, cast_columns_to_correct_types, \
+    is_table_exists, simple_save_as_table, lowercase_columns, is_column_null, \
     concat_column_values_into_one, salt_column, add_unique_column, blank_as_null, df_has_columns, \
     add_static_column, get_spark_sql_data_type, df_schemas_match, mapping_structure_is_valid, \
     mapping_sources_exist_in_dataframe, mapping_inputs_unique, strftime, convert_bedrock_date_to_iso, \
-    move_spark_columns_to_first_place, dataframe_column_has_value, cast_columns, add_column_with_regex, \
+    dataframe_column_has_value, cast_columns, add_column_with_regex, \
     compare_row_count, add_columns_from_other_dataframe, is_dataframe_non_empty
+from app.common.utils.utils_spark import reorder_columns_from_list, cast_columns_to_correct_types, move_spark_columns_to_first_place
 
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase, define_extra_jars
 

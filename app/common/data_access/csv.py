@@ -1,4 +1,4 @@
-from app.common.constants.constants import HIVE_CSV_FORMAT
+from etl_framework.common.constants.constants import HIVE_CSV_FORMAT
 
 
 def read_csv_as_dataframe(hc, file_path, schema, headers=True):

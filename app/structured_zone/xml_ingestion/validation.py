@@ -1,8 +1,8 @@
 from pyspark.sql import functions as F
 
 from app.common.constants.constants import LQ_DATASET_NAME, CR_DATASET_NAME
-from app.common.data_access.utils_hive import read_dataframe_from_hive_table
-from app.common.utils.error_handler import exit_with_notification
+from etl_framework.common.data_access.utils_hive import read_dataframe_from_hive_table
+from etl_framework.common.utils.error_handler import exit_with_notification
 from app.constants.tables.lq_reporting_header import LqReportingHeaderTable
 from app.refined_zone.tables.enrichment.party import PartyTable as P_TBL
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as TBL

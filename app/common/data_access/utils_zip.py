@@ -3,8 +3,8 @@ import os
 from string import lower
 import zipfile
 
-from app.common.utils.app_logger import get_logger
-from app.common.data_access.utils_paths import change_file_extension, write_to_file
+from etl_framework.common.utils.app_logger import get_logger
+from etl_framework.common.data_access.utils_paths import change_file_extension, write_to_file
 
 class_logger = get_logger("etlframework.common_app.utils_zip")
 

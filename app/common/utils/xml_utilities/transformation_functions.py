@@ -1,8 +1,8 @@
 import os
-from app.common.utils.app_logger import get_logger
-from app.common.utils.utils_spark import explode_columns, is_schema_the_same, is_column_of_type
+from etl_framework.common.utils.app_logger import get_logger
+from etl_framework.common.utils.utils_spark import explode_columns, is_schema_the_same, is_column_of_type
 from pyspark.sql import functions as F
-from app.common.constants.constants import XML_ROWTAG, HIVE_XML_FORMAT
+from etl_framework.common.constants.constants import XML_ROWTAG, HIVE_XML_FORMAT
 
 class_logger = get_logger("ETL-XmlTransformationFunctions")
 

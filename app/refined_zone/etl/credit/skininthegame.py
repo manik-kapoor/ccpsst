@@ -1,6 +1,6 @@
 from app.refined_zone.etl.refined_table import RefinedTable
 from app.refined_zone.tables.credit.skininthegame import SkininTheGame as TBL
-from app.common.utils.utils_spark import add_columns_from_other_dataframe
+from etl_framework.common.utils.utils_spark import add_columns_from_other_dataframe
 from app.refined_zone.enrichment import currency_codes, fx_rates
 
 

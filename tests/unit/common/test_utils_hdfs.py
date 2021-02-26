@@ -1,6 +1,6 @@
 # import the utils_paths module as the "code-under-test" ("cut" for short)
-import app.common.data_access.utils_hdfs as c_u_t
-from app.common.utils.shell_interface import execute_terminal_command
+import etl_framework.common.data_access.utils_hdfs as c_u_t
+from etl_framework.common.utils.shell_interface import execute_terminal_command
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
 

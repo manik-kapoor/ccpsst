@@ -4,7 +4,7 @@ from pyspark.sql import SparkSession
 from pyspark.sql.functions import rand
 from pyspark_llap import HiveWarehouseSession
 
-from app.common.utils.pii_tokenizer import tokenize_dataframe_columns, dataframe_lookup, \
+from etl_framework.common.utils.pii_tokenizer import tokenize_dataframe_columns, dataframe_lookup, \
     dataframe_drop_pii_columns, tokenize_pii
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase, define_extra_jars
 

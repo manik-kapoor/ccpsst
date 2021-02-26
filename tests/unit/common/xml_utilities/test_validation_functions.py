@@ -1,9 +1,9 @@
 import os
 import os.path
 import unittest
-from app.common.utils.util_functions import get_file_contents
-from app.common.utils.xml_utilities.general_functions import get_xsd_object_from_xsd_file, get_xml_object_from_raw_input
-from app.common.utils.xml_utilities.validation_functions import get_xsd_error_log, is_xml_valid_against_xsd
+from etl_framework.common.utils.util_functions import get_file_contents
+from etl_framework.common.utils.xml_utilities.general_functions import get_xsd_object_from_xsd_file, get_xml_object_from_raw_input
+from etl_framework.common.utils.xml_utilities.validation_functions import get_xsd_error_log, is_xml_valid_against_xsd
 
 
 class TestValidationFunctions(unittest.TestCase):

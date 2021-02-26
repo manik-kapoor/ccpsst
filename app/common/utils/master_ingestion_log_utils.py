@@ -3,11 +3,11 @@ from datetime import datetime
 
 from pyspark.sql import functions as F
 
-from app.common.utils import master_ingestion_log as mil
-from app.common.data_access.utils_hive import read_dataframe_from_hive_table
-from app.common.utils.master_ingestion_log import MasterIngestionLogTable, MilStageStatus
-from app.common.utils.error_handler import exit_with_notification
-from app.common.utils.utils_spark import is_dataframe_non_empty
+from etl_framework.common.utils import master_ingestion_log as mil
+from etl_framework.common.data_access.utils_hive import read_dataframe_from_hive_table
+from etl_framework.common.utils.master_ingestion_log import MasterIngestionLogTable, MilStageStatus
+from etl_framework.common.utils.error_handler import exit_with_notification
+from etl_framework.common.utils.utils_spark import is_dataframe_non_empty
 from app.constants.messages import EmailMessage as msg
 from app.common.utils.ccpsst_email_builder import *
 from app.common.utils.util_functions import extract_ccp_identity_from_filename

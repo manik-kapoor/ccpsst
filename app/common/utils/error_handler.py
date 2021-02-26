@@ -1,4 +1,4 @@
-from app.common.utils.emailer import *
+from etl_framework.common.utils.emailer import *
 import logging
 import sys
 

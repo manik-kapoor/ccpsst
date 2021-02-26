@@ -4,22 +4,22 @@ import os
 import re
 from datetime import datetime
 
-from app.common import root
+from etl_framework.common import root
 from app.common.constants.constants import LQ_DATASET_NAME, CR_DATASET_NAME, EMAIL_LQ_DATASET_NAME, \
     EMAIL_CR_DATASET_NAME
 from app.common.constants.constants import RAW_ZONE, INVALID_DATASET, DATASET_NOT_AVAILABLE
 from app.common.constants.regex_constants import XML_FILE_NAME_REGEX, XSD_WARNING_PATTERN_REGEX
-from app.common.data_access import utils_hdfs as hdfs
-from app.common.data_access.fs import open_file
-from app.common.utils import master_ingestion_log as mil
+from etl_framework.common.data_access import utils_hdfs as hdfs
+from etl_framework.common.data_access.fs import open_file
+from etl_framework.common.utils import master_ingestion_log as mil
 from app.common.utils.ccpsst_email_builder import *
-from app.common.utils.master_ingestion_log import MilStageMessage, MilStageName, MilStageStatus
+from etl_framework.common.utils.master_ingestion_log import MilStageMessage, MilStageName, MilStageStatus
 from app.common.utils.master_ingestion_log_utils import generate_mil_fxd_fields_manifest
 from app.common.utils.util_functions import get_file_name_without_extension, extract_ccp_identity_from_filename
-from app.common.utils.util_functions import write_data_to_text_file
-from app.common.utils.xml_utilities.general_functions import get_xml_object_from_raw_input, \
+from etl_framework.common.utils.util_functions import write_data_to_text_file
+from etl_framework.common.utils.xml_utilities.general_functions import get_xml_object_from_raw_input, \
     get_xsd_object_from_xsd_contents, get_element_tree_from_xml_contents
-from app.common.utils.xml_utilities.validation_functions import is_xml_valid_against_xsd, get_xsd_error_log
+from etl_framework.common.utils.xml_utilities.validation_functions import is_xml_valid_against_xsd, get_xsd_error_log
 from app.raw_zone import xsd_liquidity_path, xsd_credit_path
 from app.raw_zone.constants.error_message import ErrorMessage as MSG
 from app.structured_zone import lq_xml_config_path, cr_xml_config_path

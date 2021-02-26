@@ -3,7 +3,7 @@ import os
 import shutil
 import time
 
-from app.common.utils.app_logger import get_logger
+from etl_framework.common.utils.app_logger import get_logger
 
 class_logger = get_logger("etlframework.common_app.utils_paths")
 

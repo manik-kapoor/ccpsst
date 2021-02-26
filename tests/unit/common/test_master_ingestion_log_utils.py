@@ -6,9 +6,9 @@ from pyspark.sql import SparkSession
 from pyspark.sql.types import *
 from pyspark_llap import HiveWarehouseSession
 
-from app.common.constants.constants import HIVE_APPEND
-from app.common.data_access.utils_hive import write_dataframe_to_hive_table
-from app.common.utils.master_ingestion_log import MasterIngestionLogTable as mil, MilStageMessage, MilStageStatus, \
+from etl_framework.common.constants.constants import HIVE_APPEND
+from etl_framework.common.data_access.utils_hive import write_dataframe_to_hive_table
+from etl_framework.common.utils.master_ingestion_log import MasterIngestionLogTable as mil, MilStageMessage, MilStageStatus, \
     MilStageName
 
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil

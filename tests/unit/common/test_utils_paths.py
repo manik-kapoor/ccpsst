@@ -1,7 +1,7 @@
 import os
 # import the utils_paths module as the "code-under-test" ("cut" for short)
 from multiprocessing.pool import ThreadPool
-import app.common.data_access.utils_paths as cut
+import etl_framework.common.data_access.utils_paths as cut
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
 _my_path = os.path.abspath(os.path.dirname(__file__))

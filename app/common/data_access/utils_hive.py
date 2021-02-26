@@ -7,10 +7,10 @@ from pyspark_llap import HIVE_WAREHOUSE_CONNECTOR
 
 from pyspark.sql.session import SparkSession
 
-from app.common.utils.utils_collections import cartesian_product_over_dictionary, order_by_key, \
+from etl_framework.common.utils.utils_collections import cartesian_product_over_dictionary, order_by_key, \
     combine_elements_by_key
-from app.common.utils.utils_spark import is_table_exists
-from app.common.utils.app_logger import get_logger
+from etl_framework.common.utils.utils_spark import is_table_exists
+from etl_framework.common.utils.app_logger import get_logger
 
 class_logger = get_logger("BOE-UtilsHive")
 log = logging.getLogger("Execution")

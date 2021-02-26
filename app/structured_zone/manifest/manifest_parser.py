@@ -1,6 +1,6 @@
 import logging
 
-from app.common.utils.xml_utilities.general_functions import get_tag_value
+from etl_framework.common.utils.xml_utilities.general_functions import get_tag_value
 from app.constants.operators import BLANK_STRING
 
 log = logging.getLogger('CCPSST - Structured Zone - Manifest file parser')

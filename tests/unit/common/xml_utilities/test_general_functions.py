@@ -7,11 +7,11 @@ from StringIO import StringIO
 from lxml import etree
 from xml.etree import ElementTree
 
-from app.common.utils.xml_utilities.validation_functions import is_xml_valid_against_xsd, get_xsd_error_log
-from app.common.constants.regex_constants import XSD_WARNING_PATTERN_REGEX
-from app.common.utils.xml_utilities.general_functions import get_xsd_object_from_xsd_contents
-from app.common.utils.util_functions import get_file_contents
-from app.common.utils.xml_utilities.general_functions import get_xml_object_from_raw_input, extract_xsd_version, \
+from etl_framework.common.utils.xml_utilities.validation_functions import is_xml_valid_against_xsd, get_xsd_error_log
+from etl_framework.common.constants.regex_constants import XSD_WARNING_PATTERN_REGEX
+from etl_framework.common.utils.xml_utilities.general_functions import get_xsd_object_from_xsd_contents
+from etl_framework.common.utils.util_functions import get_file_contents
+from etl_framework.common.utils.xml_utilities.general_functions import get_xml_object_from_raw_input, extract_xsd_version, \
     remove_whitespace_from_xml, save_raw_input_to_xml_file, add_new_tag_to_element_tree, \
     remove_xml_namespace_from_single_tag, remove_xml_namespace_from_xml_tags, pretty_print_xml_object, get_tag_value
 from app.raw_zone.pre_ingestion.extract_files import generate_xml_filename, validate_and_get_ccp_lei

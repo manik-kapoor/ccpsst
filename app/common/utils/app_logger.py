@@ -62,7 +62,7 @@ def initialize_logging(spark_app_name,
         - :return: True if all rules passed or false if one rule fails
         """
         ## Circular class dependency issue here where the functions from util_functions cannot be used. ##
-        from app.common.utils.util_functions import not_none, not_empty
+        from etl_framework.common.utils.util_functions import not_none, not_empty
         return (
                 not_none(param=spark_app_name) and
                 not_none(param=local_log_path) and

@@ -1,4 +1,4 @@
-from app.common.utils.app_logger import get_logger
+from etl_framework.common.utils.app_logger import get_logger
 
 class_logger = get_logger("BOE-XmlValidationFunctions")
 

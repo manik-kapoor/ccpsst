@@ -4,7 +4,7 @@ from pyspark.sql import functions as F
 from pyspark.sql.functions import concat, sha2, rand
 from pyspark.sql.types import StringType, StructField, StructType
 from pyspark_llap import HiveWarehouseSession
-from app.common.utils import utils_spark
+from etl_framework.common.utils import utils_spark
 from app_logger import get_logger
 
 class_logger = get_logger("BOE-PiiTokenizer")

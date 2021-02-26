@@ -2,9 +2,9 @@ import os
 import shutil
 import re
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
-from app.common.utils.app_logger import get_logger, initialize_logging, \
+from etl_framework.common.utils.app_logger import get_logger, initialize_logging, \
     file_handler, log_formatter, generic_logger_name
-from app.common.constants.regex_constants import YYYY_MM_DD_HH_MM_SS_REGEX
+from etl_framework.common.constants.regex_constants import YYYY_MM_DD_HH_MM_SS_REGEX
 from logging import getLogger, StreamHandler, DEBUG, INFO, ERROR, WARN, Formatter, LogRecord
 
 

@@ -2,7 +2,7 @@ import unittest
 import os
 import shutil
 
-from app.common.utils import util_functions
+from etl_framework.common.utils import util_functions
 
 
 class TestXMLParser(unittest.TestCase):

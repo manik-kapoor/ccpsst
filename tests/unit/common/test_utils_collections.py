@@ -1,6 +1,6 @@
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
-import app.common.utils.utils_collections as c_u_t
+import etl_framework.common.utils.utils_collections as c_u_t
 
 
 class TestUtilsPaths(EtlFrameworkSparkTestCase):

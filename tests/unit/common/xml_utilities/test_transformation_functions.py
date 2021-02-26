@@ -3,7 +3,7 @@ from pyspark import SQLContext
 from pyspark.sql import SparkSession
 from pyspark_llap import HiveWarehouseSession
 
-from app.common.utils.xml_utilities.transformation_functions import add_rowtag_options, flatten_dataframe, \
+from etl_framework.common.utils.xml_utilities.transformation_functions import add_rowtag_options, flatten_dataframe, \
     set_xml_databrick_jar_dependency, get_xml_dataframe_reader
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 

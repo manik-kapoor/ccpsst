@@ -1,6 +1,6 @@
 from app.refined_zone.etl.refined_table import RefinedTable
 from app.refined_zone.tables.credit.liquidation_costs_equity_derivative import LiquidationCostsEquityDerivative as TBL
-from app.common.utils.utils_spark import add_columns_from_other_dataframe
+from etl_framework.common.utils.utils_spark import add_columns_from_other_dataframe
 
 
 class LiquidationCostsEquityDerivative(RefinedTable):

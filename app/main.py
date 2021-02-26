@@ -3,12 +3,12 @@ import os
 import sys
 from datetime import datetime
 
-from app.common.constants.date_formats import DATE_FILENAME_FORMAT
-from app.common.constants.logging_constants import ZoneHeaders
-from app.common.data_access import utils_hdfs as  hdfs
-from app.common.utils.app_logger import initialize_logging
-from app.common.utils.context import initialize_hive_warehouse_session
-from app.common.utils.util_functions import is_email_valid
+from etl_framework.common.constants.date_formats import DATE_FILENAME_FORMAT
+from etl_framework.common.constants.logging_constants import ZoneHeaders
+from etl_framework.common.data_access import utils_hdfs as  hdfs
+from etl_framework.common.utils.app_logger import initialize_logging
+from etl_framework.common.utils.context import initialize_hive_warehouse_session
+from etl_framework.common.utils.util_functions import is_email_valid
 
 
 def describe_environments(args):

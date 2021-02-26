@@ -6,16 +6,16 @@ from pyspark.sql import SparkSession
 from pyspark_llap import HiveWarehouseSession, HIVE_WAREHOUSE_CONNECTOR
 
 from cicd.utilities.hive import drop_database
-from app.common.constants.constants import HIVE_APPEND
-from app.common.data_access.utils_hive import to_spark_column_list, table_exists, table_has_partitions, \
+from etl_framework.common.constants.constants import HIVE_APPEND
+from etl_framework.common.data_access.utils_hive import to_spark_column_list, table_exists, table_has_partitions, \
     table_has_records, \
     get_table_partitions, drop_partitions, get_bloom_filter_columns, analyze_table_statistics, show_table_partitions, \
     count_partition_records, get_table_schema, drop_hive_table, \
     generate_partition_statements, append_missing_partitions, create_drop_partitions_cmd, analyze_table_statistics_cmd, \
     generate_create_table_statement_by_dict, write_dataframe_to_hive_table
-from app.common.data_access.utils_hive import window_count
-from app.common.data_access.utils_hive import window_precise_rank_by_partition
-from app.common.data_access.utils_hive import window_rank_by_partition
+from etl_framework.common.data_access.utils_hive import window_count
+from etl_framework.common.data_access.utils_hive import window_precise_rank_by_partition
+from etl_framework.common.data_access.utils_hive import window_rank_by_partition
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase, define_extra_jars
 
 database = "test_db_test"

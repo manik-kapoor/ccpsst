@@ -4,13 +4,13 @@ from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
 from pyspark_llap import HIVE_WAREHOUSE_CONNECTOR
 
-from app.common.constants.date_formats import ISO_8601_UTC, TR_ISO_FORMAT
-from app.common.constants.data_types import spark_data_types
-from app.common.utils.utils_spark import df_schemas_match, df_has_columns, is_table_exists, \
+from etl_framework.common.constants.date_formats import ISO_8601_UTC, TR_ISO_FORMAT
+from etl_framework.common.constants.data_types import spark_data_types
+from etl_framework.common.utils.utils_spark import df_schemas_match, df_has_columns, is_table_exists, \
     mapping_inputs_unique, \
     mapping_sources_exist_in_dataframe, mapping_structure_is_valid, blank_as_null
-from app.common.utils.util_functions import not_empty, not_none, compose_functions, strftime
-from app.common.data_access.utils_hive import table_has_partitions, drop_partitions, get_table_partitions
+from etl_framework.common.utils.util_functions import not_empty, not_none, compose_functions, strftime
+from etl_framework.common.data_access.utils_hive import table_has_partitions, drop_partitions, get_table_partitions
 from app_logger import get_logger
 
 class_logger = get_logger("BOE-CoreSpark")

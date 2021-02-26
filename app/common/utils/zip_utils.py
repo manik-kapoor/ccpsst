@@ -2,7 +2,7 @@ import os
 import zipfile
 from string import lower
 
-from app.common.utils.util_functions import log
+from etl_framework.common.utils.util_functions import log
 
 
 def get_source_zip_file(path):

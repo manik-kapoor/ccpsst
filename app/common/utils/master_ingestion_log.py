@@ -7,10 +7,10 @@ import sys
 from datetime import datetime
 from pyspark.sql import types as T
 
-from app.common.constants.constants import HIVE_APPEND
-from app.common.constants.date_formats import DATE_PYTHON_FORMAT, DATE_FORMAT
-from app.common.data_access.utils_hive import write_dataframe_to_hive_table, get_table_partitions
-from app.common.utils.util_functions import not_empty, not_none
+from etl_framework.common.constants.constants import HIVE_APPEND
+from etl_framework.common.constants.date_formats import DATE_PYTHON_FORMAT, DATE_FORMAT
+from etl_framework.common.data_access.utils_hive import write_dataframe_to_hive_table, get_table_partitions
+from etl_framework.common.utils.util_functions import not_empty, not_none
 
 # Store attributes at module level so that they don't need to be re-specified as arguments as each insert is done
 

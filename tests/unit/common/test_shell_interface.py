@@ -1,5 +1,5 @@
 import mock, os, shutil
-from app.common.utils.shell_interface import execute_terminal_command, check_hdfs_file_exists, create_empty_hdfs_file, \
+from etl_framework.common.utils.shell_interface import execute_terminal_command, check_hdfs_file_exists, create_empty_hdfs_file, \
     retrieve_application_log_file_from_yarn_logs, check_if_hdfs_file_is_empty, check_hdfs_directory_exists, \
     append_local_file_contents_to_hdfs_file, get_hdfs_file_contents, run_multiple_shell_commands, \
     create_make_hdfs_directory_absolute_cmd, create_remove_hdfs_directory_absolute_cmd, \
@@ -7,7 +7,7 @@ from app.common.utils.shell_interface import execute_terminal_command, check_hdf
     create_recover_partitions_msck_cmd, create_kerberos_init_cmd, create_kerberos_destroy_cmd, \
     create_yarn_app_list_cmd, remove_file_from_hdfs, move_hdfs_file_to_hdfs_location, \
     move_local_file_to_hdfs_location, remove_hdfs_directory, create_hdfs_directory
-from app.common.data_access.utils_hive import get_hive_properties
+from etl_framework.common.data_access.utils_hive import get_hive_properties
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase, define_extra_jars
 
 
@@ -129,7 +129,7 @@ class TestShellHDFSInterfacer(EtlFrameworkSparkTestCase):
         self.assertTrue(actual)
 
     def test_generate_log_file_from_yarn_logs_given_application_id_log_location_and_file_name_should_create_file(self):
-        with mock.patch("app.common.utils.shell_interface.execute_terminal_command", return_value=True):
+        with mock.patch("etl_framework.common.utils.shell_interface.execute_terminal_command", return_value=True):
             local_directory = os.path.join(os.path.abspath(os.path.dirname(__file__)),
                                            "resources/shell_hdfs_interfacer")
             file_name = "test_yarn.log"

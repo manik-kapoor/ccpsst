@@ -1,7 +1,7 @@
 import datetime
 
 # import the utils_paths module as the "code-under-test" ("cut" for short)
-import app.common.utils.utils_datetime as cut
+import etl_framework.common.utils.utils_datetime as cut
 
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
