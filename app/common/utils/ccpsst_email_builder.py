@@ -49,7 +49,10 @@ def build_email_subject(env, dataset_name, stage, success=False):
     :param success: Success(True) or failure(false) message
     :return: Subject message
     """
-    return "CCPSST[%s] - %s - %s Succeeded" % (env, dataset_name, stage) if success else "CCPSST[%s] - %s - %s Failed" % (env, dataset_name, stage)
+    if dataset_name is not None:
+        return "CCPSST[%s] - %s - %s Succeeded" % (env, dataset_name, stage) if success else "CCPSST[%s] - %s - %s Failed" % (env, dataset_name, stage)
+    else:
+        return "CCPSST[%s] - %s - Files stuck in CCP folders" % (env, stage)
 
 
 def build_email_message(dataset_name, zip_file_name, message, xml_file_name=None):
@@ -63,6 +66,7 @@ def build_email_message(dataset_name, zip_file_name, message, xml_file_name=None
     :return: Email message
     """
     def email_body():
+     if dataset_name is not None:
         body = "Dataset name: %s\n\nBeeds File name: %s\n\n"
         xml_file_message = "XML File Name: %s\n\n"
         if xml_file_name is not None:
@@ -70,4 +74,7 @@ def build_email_message(dataset_name, zip_file_name, message, xml_file_name=None
         else:
             body = body % (dataset_name, zip_file_name)
         return body
+     else:
+         return ""
+
     return email_body() + message
