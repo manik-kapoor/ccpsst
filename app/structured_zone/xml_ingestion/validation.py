@@ -1,15 +1,13 @@
+from etl_framework.common.data_access.utils_hive import read_dataframe_from_hive_table
 from pyspark.sql import functions as F
 
-from app.common.constants.constants import LQ_DATASET_NAME, CR_DATASET_NAME
-from etl_framework.common.data_access.utils_hive import read_dataframe_from_hive_table
-from etl_framework.common.utils.error_handler import exit_with_notification
+from app.common.constants.constants import LQ_DATASET_NAME, CR_DATASET_NAME, STRUCTURED_ZONE
+from app.common.utils.ccpsst_email_builder import *
 from app.constants.tables.lq_reporting_header import LqReportingHeaderTable
 from app.refined_zone.tables.enrichment.party import PartyTable as P_TBL
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as TBL
 from app.structured_zone.xml_ingestion.constants.error_message import ExceptionMessage as MSG
 from app.structured_zone.xml_ingestion.tables import lq_reporting_header_table, cr_reporting_header_table
-from app.common.utils.ccpsst_email_builder import *
-from app.common.constants.constants import STRUCTURED_ZONE
 
 
 def is_lei_missing(rh_df, party_df):

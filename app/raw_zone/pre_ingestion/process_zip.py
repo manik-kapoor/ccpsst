@@ -5,8 +5,10 @@ import sys
 from etl_framework.common.constants.logging_constants import ZoneHeaders
 from etl_framework.common.data_access import utils_hdfs as hdfs
 from etl_framework.common.utils import util_functions
-from app.common.utils import zip_utils as zu
+from etl_framework.common.utils import utils_zip as zu
 from etl_framework.common.utils.app_logger import initialize_logging
+
+from app.common.data_access import utils_hdfs
 from app.raw_zone.constants.error_message import ErrorMessage
 from app.raw_zone.pre_ingestion import arguments
 from app.raw_zone.pre_ingestion.extract_files import extract_manifest_and_xml
@@ -114,8 +116,8 @@ def _validate_hdfs_file_upload(manifest_hdfs_path, manifest_file_name, xml_hdfs_
     :return: False if any of the validations fails
     """
     validation_failure = any([
-        not hdfs.file_exists(manifest_hdfs_path, manifest_file_name),
-        not hdfs.file_exists(xml_hdfs_path, xml_file_name),
+        not utils_hdfs.file_exists(manifest_hdfs_path, manifest_file_name),
+        not utils_hdfs.file_exists(xml_hdfs_path, xml_file_name),
         os.path.isfile(manifest_etl_path),
         os.path.isfile(xml_etl_path)
     ])

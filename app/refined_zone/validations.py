@@ -1,16 +1,14 @@
 import logging
 
 from etl_framework.common.constants.constants import HIVE_APPEND
-from etl_framework.common.data_access.utils_hive import get_table_partitions
-
-from etl_framework.common.data_access.utils_hive import write_dataframe_to_hive_table
-from etl_framework.common.utils.error_handler import exit_with_notification
-from app.common.utils.master_ingestion_log_utils import update_mil
+from etl_framework.common.data_access.utils_hive import get_table_partitions, write_dataframe_to_hive_table
 from etl_framework.common.utils.master_ingestion_log import MilStageStatus, MilStageName, MilStageMessage
 from etl_framework.common.utils.utils_spark import compare_row_count
-from app.constants.messages import EmailMessage as msg
-from app.common.utils.ccpsst_email_builder import *
+
 from app.common.constants.constants import REFINED_ZONE
+from app.common.utils.ccpsst_email_builder import *
+from app.common.utils.master_ingestion_log_utils import update_mil
+from app.constants.messages import EmailMessage as msg
 
 
 def check_dataframe_count(hc, sz_df, rz_df, table_name, mil_df, ref_database, mil_table_name,
@@ -48,4 +46,3 @@ def check_dataframe_count(hc, sz_df, rz_df, table_name, mil_df, ref_database, mi
             dataset_name=dataset, stage=REFINED_ZONE, zip_file_name=zip_file_name,
             xml_file_name=input_file_name, send_email=send
         )
-

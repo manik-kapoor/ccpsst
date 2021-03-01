@@ -1,6 +1,6 @@
 import re
 
-from etl_framework.common.constants.regex_constants import TABLE_NAME_REGEX
+from app.common.constants.regex_constants import TABLE_NAME_REGEX
 from app.refined_zone.etl.liquidity.cash_payments_receipts import CashPaymentsReceipts
 from app.refined_zone.etl.liquidity.ccp_member_entities import CCPMemberEntities
 from app.refined_zone.etl.liquidity.clearing_members_accounts import ClearingMembersAccounts

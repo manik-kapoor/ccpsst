@@ -10,6 +10,8 @@ from etl_framework.common.utils.app_logger import initialize_logging
 from etl_framework.common.utils.context import initialize_hive_warehouse_session
 from etl_framework.common.utils.util_functions import is_email_valid
 
+from app.common.data_access import utils_hdfs
+
 
 def describe_environments(args):
     log.info(CCP_SST)
@@ -118,8 +120,8 @@ def run(hive_context, arguments):
     hdfs.put_file(os.path.join(arguments.local_log_path, log_filename), arguments.logs_hdfs_path, remove_local=True)
 
     log.info('Finished pipeline. Removing files from HDFS')
-    hdfs.remove_file(manifest_hdfs_path)
-    hdfs.remove_file(xml_hdfs_path)
+    utils_hdfs.remove_file(manifest_hdfs_path)
+    utils_hdfs.remove_file(xml_hdfs_path)
 
 
 if __name__ == '__main__':

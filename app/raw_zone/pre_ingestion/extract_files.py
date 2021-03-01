@@ -1,17 +1,19 @@
 import logging
 import re
 
-from app.common.constants.regex_constants import XML_FOLDER_NAME_REGEX
-from app.common.data_access.utils_zip import write_to_file, write_file_contents_from_zip_to_destination
-from app.common.utils import zip_utils as zu
+from etl_framework.common.utils.utils_zip import write_to_file, write_file_contents_from_zip_to_destination
+from etl_framework.common.utils import utils_zip as zu
 from etl_framework.common.utils.utils_datetime import convert_current_timestamp_to_string
 from etl_framework.common.utils.util_functions import extract_integer_from_number_in_string_format
 from etl_framework.common.utils.xml_utilities.general_functions import get_tag_value, get_xml_object_from_raw_input, \
     add_new_tag_to_element_tree, pretty_print_xml_object
-from app.constants.operators import BLANK_STRING, RETURN_DETAILS
+from etl_framework.constants.operators import BLANK_STRING, RETURN_DETAILS
+
 from app.raw_zone.constants.error_message import ErrorMessage
+from app.common.constants.regex_constants import XML_FOLDER_NAME_REGEX
 from app.common.utils.ccpsst_email_builder import *
 from app.common.constants.constants import PRE_INGESTION, DATASET_NOT_AVAILABLE, ZIP_FORMAT
+from app.common.utils.util_functions import is_file_in_zip, get_file_path_from_folder_in_zip
 
 log = logging.getLogger('Execution')
 
@@ -31,8 +33,8 @@ def extract_manifest_and_xml(arguments, json_config, send_email, zip_file, zip_f
     :return:
     """
     zip_contains_manifest = zu.is_file_in_zip(zip_file=zip_file, file_extension='manifest')
-    zip_contains_xml = zu.is_file_in_zip(zip_file=zip_file, file_extension='xml',
-                                         folder=json_config['zip_submission_file_path'])
+    zip_contains_xml = is_file_in_zip(zip_file=zip_file, file_extension='xml',
+                                      folder=json_config['zip_submission_file_path'])
 
     if zip_contains_manifest and zip_contains_xml:
         manifest_contents = zu.get_contents_from_file_inside_zip(zip_file=zip_file)
@@ -142,7 +144,7 @@ def generate_xml_filename(json_config, manifest_file, zip_file_name, zip_file, s
             env=env,
             dataset_name=DATASET_NOT_AVAILABLE,
             stage=PRE_INGESTION,
-            zip_file_name=zip_file_name+"."+ZIP_FORMAT,
+            zip_file_name=zip_file_name + "." + ZIP_FORMAT,
             send_email=send)
 
     dataset = get_tag_value(element_tree=manifest_file, xml_path=json_config['manifest_dataset_name_path'],
@@ -196,7 +198,7 @@ def validate_and_get_ccp_lei(json_config, manifest_file, zip_file, zip_file_name
             env=env,
             dataset_name=DATASET_NOT_AVAILABLE,
             stage=PRE_INGESTION,
-            zip_file_name=zip_file_name+"."+ZIP_FORMAT,
+            zip_file_name=zip_file_name + "." + ZIP_FORMAT,
             send_email=send)
 
     form_set_file_name = get_tag_value(element_tree=manifest_file, xml_path=json_config['manifest_formsets_file_path'],
@@ -210,7 +212,7 @@ def validate_and_get_ccp_lei(json_config, manifest_file, zip_file, zip_file_name
             env=env,
             dataset_name=DATASET_NOT_AVAILABLE,
             stage=PRE_INGESTION,
-            zip_file_name=zip_file_name+"."+ZIP_FORMAT,
+            zip_file_name=zip_file_name + "." + ZIP_FORMAT,
             send_email=send)
 
     log.info("formset file name found {0}".format(form_set_file_name))
@@ -226,11 +228,11 @@ def validate_and_get_ccp_lei(json_config, manifest_file, zip_file, zip_file_name
             env=env,
             dataset_name=DATASET_NOT_AVAILABLE,
             stage=PRE_INGESTION,
-            zip_file_name=zip_file_name+"."+ZIP_FORMAT,
+            zip_file_name=zip_file_name + "." + ZIP_FORMAT,
             send_email=send)
 
-    file_paths = zu.get_file_path_from_folder_in_zip(zip_file=zip_file, folder=json_config['ccp_lei_file_path'],
-                                                     extension='xml', get_all_files=True)
+    file_paths = get_file_path_from_folder_in_zip(zip_file=zip_file, folder=json_config['ccp_lei_file_path'],
+                                                  extension='xml', get_all_files=True)
     for file_name in file_paths:
         if form_set_file_name in file_name:
             xml = get_xml_object_from_raw_input(zip_file.read(file_name))
@@ -244,6 +246,5 @@ def validate_and_get_ccp_lei(json_config, manifest_file, zip_file, zip_file_name
         env=env,
         dataset_name=DATASET_NOT_AVAILABLE,
         stage=PRE_INGESTION,
-        zip_file_name=zip_file_name+"."+ZIP_FORMAT,
+        zip_file_name=zip_file_name + "." + ZIP_FORMAT,
         send_email=send)
-

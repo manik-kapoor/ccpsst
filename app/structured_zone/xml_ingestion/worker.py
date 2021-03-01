@@ -1,17 +1,17 @@
+from etl_framework.constants.operators import COMMA
 from etl_framework.common.constants.constants import TMP_JOIN
-from app.common.data_access.utils_hive import *
+from etl_framework.common.data_access.utils_hive import *
 from etl_framework.common.utils import master_ingestion_log as mil
-from etl_framework.common.utils.error_handler import exit_with_notification
 from etl_framework.common.utils.master_ingestion_log import *
 from etl_framework.common.utils.utils_spark import add_column_to_dataframe, is_dataframe_non_empty
 from etl_framework.common.utils.xml_utilities.transformation_functions import read_xml_as_dataframe
-from app.constants.operators import COMMA
-from app.structured_zone.xml_ingestion.constants.error_message import ExceptionMessage as MSG
-from app.structured_zone.xml_ingestion.transform import transform_reporting_header, transform_submission
-from app.structured_zone.xml_ingestion.validation import is_lei_missing, check_duplicate_submission
-from app.common.utils.ccpsst_email_builder import *
+
 from app.common.constants.constants import STRUCTURED_ZONE
+from app.common.utils.ccpsst_email_builder import *
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
+from app.structured_zone.xml_ingestion.constants.error_message import ExceptionMessage as MSG
+from app.structured_zone.xml_ingestion.transform import transform_reporting_header, transform_submission, logging
+from app.structured_zone.xml_ingestion.validation import is_lei_missing, check_duplicate_submission
 
 log = logging.getLogger('Execution')
 
@@ -88,6 +88,3 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
             dataset_name=dataset_name, stage=STRUCTURED_ZONE, zip_file_name=zip_file_name,
             xml_file_name=input_file_name, send_email=send
         )
-
-
-

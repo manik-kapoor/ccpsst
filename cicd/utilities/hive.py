@@ -1,6 +1,6 @@
 import pyspark.sql.types as T
 
-from app.common.constants.constants import HIVE_CSV_FORMAT, HIVE_ORC_FORMAT
+from etl_framework.common.constants.constants import HIVE_CSV_FORMAT, HIVE_ORC_FORMAT
 
 
 def create_database(hc, database):
