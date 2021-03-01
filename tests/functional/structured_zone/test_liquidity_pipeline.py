@@ -31,7 +31,7 @@ defaultfund_table = 'ti_lq_defaultfundcontribution_1'
 
 my_path = os.path.abspath(os.path.dirname(__file__))
 party_table = 'test_party'
-mil_table = "master_ingetion_log"
+mil_table = "master_ingestion_log"
 
 
 class TestStructuredZoneLiquidityPipeline(EtlFrameworkSparkTestCase):

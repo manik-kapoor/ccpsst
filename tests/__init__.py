@@ -70,10 +70,13 @@ def bootstrap_test_spark_sql_context(sc=None, conf=None):
 
 
 jars = _external_libraries(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../external-jars"))
+hwc_jar = "/usr/hdp/current/hive_warehouse_connector/hive-warehouse-connector-assembly-1.0.0.3.1.4.0-315.jar"
 
-os.environ["PYSPARK_SUBMIT_ARGS"] = "--jars '" + jars + "' " + \
-                                        "--conf 'spark.driver.extraJavaOptions=-Dderby.system.home=/home/" + os.getenv('USER') +\
-                                        "' pyspark-shell"
+os.environ["PYSPARK_SUBMIT_ARGS"] = "--jars '" + jars + "','" +\
+                                    hwc_jar + "' " + \
+                                    "--conf 'spark.driver.extraJavaOptions=-Dderby.system.home=/home/" + os.getenv(
+    'USER') + \
+                                    "' pyspark-shell"
 
 if "TEST_JDBC_CONN" in os.environ:
     jdbc = os.environ["TEST_JDBC_CONN"]

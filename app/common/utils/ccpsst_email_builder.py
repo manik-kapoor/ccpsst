@@ -50,7 +50,8 @@ def build_email_subject(env, dataset_name, stage, success=False):
     :return: Subject message
     """
     if dataset_name is not None:
-        return "CCPSST[%s] - %s - %s Succeeded" % (env, dataset_name, stage) if success else "CCPSST[%s] - %s - %s Failed" % (env, dataset_name, stage)
+        return "CCPSST[%s] - %s - %s Succeeded" % (
+            env, dataset_name, stage) if success else "CCPSST[%s] - %s - %s Failed" % (env, dataset_name, stage)
     else:
         return "CCPSST[%s] - %s - Files stuck in CCP folders" % (env, stage)
 
@@ -65,16 +66,17 @@ def build_email_message(dataset_name, zip_file_name, message, xml_file_name=None
     :param xml_file_name: XML File name
     :return: Email message
     """
+
     def email_body():
-     if dataset_name is not None:
-        body = "Dataset name: %s\n\nBeeds File name: %s\n\n"
-        xml_file_message = "XML File Name: %s\n\n"
-        if xml_file_name is not None:
-            body = (body + xml_file_message) % (dataset_name, zip_file_name, xml_file_name)
+        if dataset_name is not None:
+            body = "Dataset name: %s\n\nBeeds File name: %s\n\n"
+            xml_file_message = "XML File Name: %s\n\n"
+            if xml_file_name is not None:
+                body = (body + xml_file_message) % (dataset_name, zip_file_name, xml_file_name)
+            else:
+                body = body % (dataset_name, zip_file_name)
+            return body
         else:
-            body = body % (dataset_name, zip_file_name)
-        return body
-     else:
-         return ""
+            return ""
 
     return email_body() + message

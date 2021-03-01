@@ -1,15 +1,14 @@
 import os
 import unittest
 from datetime import datetime
-from pyspark.sql import SparkSession
-
-from pyspark.sql.types import *
-from pyspark_llap import HiveWarehouseSession
 
 from etl_framework.common.constants.constants import HIVE_APPEND
 from etl_framework.common.data_access.utils_hive import write_dataframe_to_hive_table
-from etl_framework.common.utils.master_ingestion_log import MasterIngestionLogTable as mil, MilStageMessage, MilStageStatus, \
-    MilStageName
+from etl_framework.common.utils.master_ingestion_log import MasterIngestionLogTable as mil, MilStageMessage, \
+    MilStageStatus, MilStageName
+from pyspark.sql import SparkSession
+from pyspark.sql.types import *
+from pyspark_llap import HiveWarehouseSession
 
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
 from cicd.utilities.hive import drop_database
@@ -47,7 +46,8 @@ class TestMasterIngestionLogUtils(EtlFrameworkSparkTestCase):
         self.assertDataFrameEqual(df, actual_df, exclude_cols=[mil.STAGE_TIMESTAMP])
 
     def test_mil_check_stage_entry(self):
-        get_mil_df = get_master_ingestion_log(self.hws, ref_database, mil_table_name, 'file_lei_1', MilStageName.CONSUME,
+        get_mil_df = get_master_ingestion_log(self.hws, ref_database, mil_table_name, 'file_lei_1',
+                                              MilStageName.CONSUME,
                                               MilStageName.REFINED,
                                               '', '',
                                               False, 'file.zip', 'dev')
@@ -97,7 +97,7 @@ class TestMasterIngestionLogUtils(EtlFrameworkSparkTestCase):
         cls.mil_df = cls.sparkSession.createDataFrame(cls.data, cls.schema)
         cls.hws.createDatabase(ref_database, True)
         cls.hws.setDatabase(ref_database)
-        cls.hws.executeUpdate("drop table if exists "+ mil_table_name)
+        cls.hws.executeUpdate("drop table if exists " + mil_table_name)
         sql = """
                 CREATE TABLE IF NOT EXISTS %s.%s
                 (
@@ -110,9 +110,10 @@ class TestMasterIngestionLogUtils(EtlFrameworkSparkTestCase):
                     %s STRING                                          
                 )
                 stored as orc
-                """ % (ref_database, mil_table_name, mil.INGESTION_ID, mil.STAGE_NAME, mil.STAGE_MESSAGE, mil.STAGE_TIMESTAMP,
-                       mil.STAGE_STATUS, mil.DATA_FILE_NAME,
-                       mil.DATASET_NAME)
+                """ % (
+            ref_database, mil_table_name, mil.INGESTION_ID, mil.STAGE_NAME, mil.STAGE_MESSAGE, mil.STAGE_TIMESTAMP,
+            mil.STAGE_STATUS, mil.DATA_FILE_NAME,
+            mil.DATASET_NAME)
 
         cls.hws.executeUpdate(sql)
 

@@ -31,7 +31,7 @@ reporting_header_table_cr = 'ti_cr_reportingheader_1'
 skininthegame_table = 'ti_cr_skininthegame_1'
 my_path = os.path.abspath(os.path.dirname(__file__))
 party_table = 'test_party'
-mil_table = "master_ingetion_log"
+mil_table = "master_ingestion_log"
 
 
 class TestStructuredZoneCreditPipeline(EtlFrameworkSparkTestCase):
