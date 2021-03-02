@@ -2,7 +2,7 @@ import unittest
 import os
 import json
 
-from etl_framework.common import root
+from app.common import root
 from etl_framework.common.data_access.fs import open_file
 from etl_framework.common.utils.util_functions import get_file_contents
 from etl_framework.common.utils.xml_utilities.general_functions import get_element_tree_from_xml_contents

@@ -27,7 +27,7 @@ class TestMasterIngestionLogUtils(EtlFrameworkSparkTestCase):
     def test_mil_update(self):
         data = [
             ('F0000000000000000001', MilStageName.CONSUME, MilStageMessage.HDFS_SUCCESS, datetime.now(),
-             MilStageStatus.SUCCESS, 'file_lei_1', '1')
+             MilStageStatus.SUCCESS, '213800DNG4MAWN176L80', '1')
         ]
         fields = [
             StructField(mil.INGESTION_ID, StringType()),
@@ -46,7 +46,7 @@ class TestMasterIngestionLogUtils(EtlFrameworkSparkTestCase):
         self.assertDataFrameEqual(df, actual_df, exclude_cols=[mil.STAGE_TIMESTAMP])
 
     def test_mil_check_stage_entry(self):
-        get_mil_df = get_master_ingestion_log(self.hws, ref_database, mil_table_name, 'file_lei_1',
+        get_mil_df = get_master_ingestion_log(self.hws, ref_database, mil_table_name, 'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1',
                                               MilStageName.CONSUME,
                                               MilStageName.REFINED,
                                               '', '',
@@ -80,7 +80,7 @@ class TestMasterIngestionLogUtils(EtlFrameworkSparkTestCase):
 
         cls.data = [
             ('F0000000000000000001', MilStageName.REFINED, MilStageMessage.HDFS_SUCCESS, datetime.now(),
-             MilStageStatus.SUCCESS, 'file_lei_1', '1')
+             MilStageStatus.SUCCESS, '213800DNG4MAWN176L80', '1')
         ]
 
         cls.fields = [

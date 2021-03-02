@@ -2,7 +2,7 @@ from etl_framework.common.utils.emailer import create_email_connection
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
 
-class TestAppLogger(EtlFrameworkSparkTestCase):
+class TestEmailer(EtlFrameworkSparkTestCase):
 
     @classmethod
     def setUpClass(cls):
