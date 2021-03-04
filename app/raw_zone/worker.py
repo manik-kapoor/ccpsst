@@ -29,9 +29,9 @@ from app.structured_zone.manifest.manifest_parser import extract_values_from_xml
 log = logging.getLogger('Execution')
 
 
-def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, xml_hdfs_path, sender, recipient, send):
+def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, xml_hdfs_path, ref_mil_database, mil_table, sender, recipient, send):
     """
-    Function to extract the XML file name, validate the XML schema and initialize MIl. If any of the files are not
+    Function to extract the XML file name, validate the XML schema and initialize MIL. If any of the files are not
     available on HDFS, or the XML schema validation fails, the application should be interrupted and an entry to the MIL
     table should be added.
 
@@ -46,6 +46,8 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
     :param input_file_name: Name of the zip file
     :param manifest_hdfs_path: HDFS Path where the manifest file is stored
     :param xml_hdfs_path: HDFS Path where the XML file is store
+    :param ref_mil_database: Reference MIL database
+    :param mil_table: MIL table
     :param sender: Sender email address
     :param recipient: Recipient email address
     :param send: Flag to decide whether the connection to the email
@@ -61,12 +63,11 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
     manifest_file_name = get_file_name_without_extension(input_file_name) + '.manifest'
     manifest_hdfs_absolute_path = os.path.join(manifest_hdfs_path, manifest_file_name)
 
-    static_fields_dict = generate_mil_fxd_fields_manifest(ingestion_id, None, manifest_file_name, input_file_name)
-    mil.initialize(environment, hc, static_fields_dict)
-
     log.info('Checking if file ' + manifest_file_name + ' exists on HDFS path ' + manifest_hdfs_path)
 
     if not hdfs.file_exists(manifest_hdfs_path, manifest_file_name):
+        static_fields_dict = generate_mil_fxd_fields_manifest(ingestion_id, None, manifest_file_name, input_file_name)
+        mil.initialize(environment, hc, static_fields_dict, database=ref_mil_database, table=mil_table)
         mil.load_ingestion_log_record(MilStageName.INITIATION, MilStageMessage.INITIATION_FAILURE, datetime.now(),
                                       MilStageStatus.FAILURE)
         exit_with_ccpsst_notification(
@@ -100,7 +101,7 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
     xml_file_name = re.search(XML_FILE_NAME_REGEX, xml_name).group()
     static_fields_dict = generate_mil_fxd_fields_manifest(ingestion_id, manifest_values, manifest_file_name,
                                                           xml_file_name)
-    mil.initialize(environment, hc, static_fields_dict)
+    mil.initialize(environment, hc, static_fields_dict, database=ref_mil_database, table=mil_table)
     mil.load_ingestion_log_record(MilStageName.INITIATION, MilStageMessage.INITIATION_SUCCESS, datetime.now(),
                                   MilStageStatus.SUCCESS)
 

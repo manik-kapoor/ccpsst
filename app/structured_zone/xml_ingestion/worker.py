@@ -1,13 +1,13 @@
 from etl_framework.constants.operators import COMMA
 from etl_framework.common.constants.constants import TMP_JOIN
 from etl_framework.common.data_access.utils_hive import *
-from etl_framework.common.utils import master_ingestion_log as mil
 from etl_framework.common.utils.master_ingestion_log import *
 from etl_framework.common.utils.utils_spark import add_column_to_dataframe, is_dataframe_non_empty
 from etl_framework.common.utils.xml_utilities.transformation_functions import read_xml_as_dataframe
 
 from app.common.constants.constants import STRUCTURED_ZONE
 from app.common.utils.ccpsst_email_builder import *
+from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from app.structured_zone.xml_ingestion.constants.error_message import ExceptionMessage as MSG
 from app.structured_zone.xml_ingestion.transform import transform_reporting_header, transform_submission, logging
@@ -17,7 +17,7 @@ log = logging.getLogger('Execution')
 
 
 def run_structured(environment, hc, xml_path, config, input_file_name, manifest_values, database, ref_database, party,
-                   sender_email, recipient_email, send, zip_file_name):
+                   ref_mil_database, mil_table_name, sender_email, recipient_email, send, zip_file_name):
     """
     ETL Pipeline for the submission data.
         - Reads the XML and transforms it into a dataframe
@@ -27,6 +27,10 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
         - Joins the reporting header with the submission columns by using a temporary column
     """
     log.info('Starting ETL Pipeline')
+    log.info("Checking if MIL table has success entry for Validation.")
+    mil_df = get_master_ingestion_log(hc, ref_mil_database, mil_table_name, input_file_name, MilStageName.REFINED,
+                                      MilStageName.STRUCTURED, sender_email, recipient_email, send, zip_file_name,
+                                      environment)
 
     ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
     dataset_name = ccp_from_filename_dict['DATASET_NAME']
@@ -46,8 +50,9 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
         header_df = transform_reporting_header(hc, header_df, config, input_file_name, manifest_values,
                                                columns_to_add, database, table)
         if is_lei_missing(header_df, party_df):
-            load_ingestion_log_record(MilStageName.STRUCTURED, MilStageMessage.HIVE_FAILURE, datetime.now(),
-                                      MilStageStatus.FAILURE)
+            mil_df = update_mil(mil_df, MilStageName.STRUCTURED, MilStageMessage.HIVE_FAILURE, MilStageStatus.FAILURE)
+            write_dataframe_to_hive_table(mil_df, ref_mil_database, mil_table_name, HIVE_APPEND,
+                                          partitions=get_table_partitions(hc, ref_mil_database, mil_table_name))
             exit_with_ccpsst_notification(
                 message=MSG.NO_MATCHING_LEI,
                 sender=sender_email, recipient=recipient_email, env=environment, dataset_name=dataset_name,
@@ -76,12 +81,14 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
             else:
                 log.info(MSG.SKIP_TABLE_STRUCTURED + submission['table'])
 
-        mil.load_ingestion_log_record(mil.MilStageName.STRUCTURED, mil.MilStageMessage.HIVE_SUCCESS, datetime.now(),
-                                      mil.MilStageStatus.SUCCESS)
+        mil_df = update_mil(mil_df, MilStageName.STRUCTURED, MilStageMessage.HIVE_SUCCESS, MilStageStatus.SUCCESS)
+        write_dataframe_to_hive_table(mil_df, ref_mil_database, mil_table_name, HIVE_APPEND,
+                                      partitions=get_table_partitions(hc, ref_mil_database, mil_table_name))
 
     except Exception as e:
-        mil.load_ingestion_log_record(mil.MilStageName.STRUCTURED, mil.MilStageMessage.HIVE_FAILURE, datetime.now(),
-                                      mil.MilStageStatus.FAILURE)
+        mil_df = update_mil(mil_df, MilStageName.STRUCTURED, MilStageMessage.HIVE_FAILURE, MilStageStatus.FAILURE)
+        write_dataframe_to_hive_table(mil_df, ref_mil_database, mil_table_name, HIVE_APPEND,
+                                      partitions=get_table_partitions(hc, ref_mil_database, mil_table_name))
         exit_with_ccpsst_notification(
             message=MSG.INGESTION_FAILED % input_file_name,
             sender=sender_email, recipient=recipient_email, env=environment,

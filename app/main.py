@@ -54,6 +54,8 @@ def run(hive_context, arguments):
         input_file_name=arguments.input_file_name,
         manifest_hdfs_path=arguments.manifest_hdfs_path,
         xml_hdfs_path=arguments.xml_hdfs_path,
+        ref_mil_database=arguments.ref_database,
+        mil_table=arguments.mil_table_name,
         sender=arguments.sender_email,
         recipient=arguments.recipient_email,
         send=send)
@@ -71,6 +73,8 @@ def run(hive_context, arguments):
         database=arguments.sz_database,
         ref_database=arguments.mosr_database,
         party=arguments.party_table,
+        ref_mil_database=arguments.ref_database,
+        mil_table_name=arguments.mil_table_name,
         sender_email=arguments.sender_email,
         recipient_email=arguments.recipient_email,
         send=send
