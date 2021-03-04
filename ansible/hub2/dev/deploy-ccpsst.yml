@@ -5,6 +5,9 @@
     - "config.yml"
 
   tasks:
+  - name: Install PyYAML
+    shell: "pip install PyYAML"
+    
   - name: Create folder to store backup of the current version being used
     file:
       path: "{{ item }}"
