@@ -4,7 +4,6 @@ import os
 import re
 from datetime import datetime
 
-from etl_framework.common import root
 from etl_framework.common.data_access.fs import open_file
 from etl_framework.common.utils import master_ingestion_log as mil
 from etl_framework.common.utils.master_ingestion_log import MilStageMessage, MilStageName, MilStageStatus
@@ -13,6 +12,7 @@ from etl_framework.common.utils.xml_utilities.general_functions import get_xml_o
     get_xsd_object_from_xsd_contents, get_element_tree_from_xml_contents
 from etl_framework.common.utils.xml_utilities.validation_functions import is_xml_valid_against_xsd, get_xsd_error_log
 
+from app.common import root
 from app.common.data_access import utils_hdfs as hdfs
 from app.common.utils.master_ingestion_log_utils import generate_mil_fxd_fields_manifest
 from app.common.utils.ccpsst_email_builder import *
