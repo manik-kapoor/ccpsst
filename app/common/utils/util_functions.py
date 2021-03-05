@@ -1,6 +1,9 @@
 import re
 from string import lower
 
+from etl_framework.common.utils.utils_spark import get_spark_sql_data_type
+from etl_framework.constants.operators import COMMA
+
 from app.common.constants import regex_constants as regex
 from etl_framework.common.utils.util_functions import log
 
@@ -19,6 +22,35 @@ def extract_ccp_identity_from_filename(submission_file_name):
     }
 
     return ccp_from_filename_dict
+
+
+def cast_columns(dataframe, col_and_type_list, character_delimiter=COMMA, decimal_precision=38, decimal_scale=2):
+    """
+    Method to cast columns in a dataframe. It should receive a list with string elements separated by the
+    character_delimiter argument. If the list contains elements that aren't part of the dataframe columns those are
+    ignored.
+
+    >>> df = sql_context.createDataFrame([('1','2020-01-01')],['col_1','col_2'])
+    >>> df = cast_columns(df, ['col_1,integer','col_2,date'])
+
+    :param dataframe: The dataframe with the columns to cast.
+    :param col_and_type_list: A list of strings, each string contains the column name and the new type
+        separated by a certain character, normally a comma.
+    :param character_delimiter Delimiter to use on split. Comma by default.
+    :param decimal_precision: Precision Value if needed to cast to decimal
+    :param decimal_scale: Decimal Scale if needed to cast to decimal
+    :return: The dataframe with the columns cast.
+    """
+    log.info('Started casting columns')
+    col_and_type_tuple_list = map(lambda elem: elem.split(character_delimiter), col_and_type_list)
+    col_and_type_tuple_list = filter(lambda x: x[0] in dataframe.columns, col_and_type_tuple_list)
+
+    def get_datatype(column):
+        return get_spark_sql_data_type(column, decimal_precision=decimal_precision, decimal_scale=decimal_scale)
+
+    return reduce(
+        lambda df, col: df.withColumn(col[0], df[col[0]].cast(get_datatype(col[1]))), col_and_type_tuple_list,
+        dataframe)
 
 
 def is_file_in_zip(zip_file, file_extension, folder=None):
