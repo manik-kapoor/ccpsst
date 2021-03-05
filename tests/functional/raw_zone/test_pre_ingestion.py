@@ -3,9 +3,8 @@ import shutil
 import unittest
 
 from app.raw_zone.pre_ingestion import extract_files
-from app.common.utils.xml_utilities.general_functions import get_xml_object_from_raw_input
-from app.common.utils.zip_utils import get_contents_from_file_inside_zip
-from app.common.utils.zip_utils import get_source_zip_file
+from etl_framework.common.utils.xml_utilities.general_functions import get_xml_object_from_raw_input
+from etl_framework.common.utils.utils_zip import get_contents_from_file_inside_zip, get_source_zip_file
 
 path = os.path.abspath(os.path.dirname(__file__))
 config_path = os.path.join(path, 'resources/config.json')
@@ -55,7 +54,7 @@ class TestPreIngetion(unittest.TestCase):
         config = self.get_config()
         file_name = extract_files._extract_xml_file(zip_file=zip_file, output_path=tmp_path, json_config=config,
                                                     manifest_xml_object=manifest, zip_file_name='test', sender='',
-                                                    recipient='', send=False)
+                                                    recipient='', send=False, env='dev')
         file_path = os.path.join(path, 'resources/tmp/' + file_name)
         self.assertTrue(os.path.exists(file_path))
 

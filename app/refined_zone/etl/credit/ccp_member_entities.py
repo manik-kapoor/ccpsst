@@ -1,5 +1,5 @@
 from app.refined_zone.etl.refined_table import RefinedTable
-from app.common.utils.utils_spark import add_columns_from_other_dataframe
+from etl_framework.common.utils.utils_spark import add_columns_from_other_dataframe
 from app.refined_zone.enrichment import ccp, party
 from app.refined_zone.tables.credit.ccp_member_entities import CCPMemberEntities as TBL
 

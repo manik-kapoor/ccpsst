@@ -1,7 +1,7 @@
 import logging
 
-from app.common.utils.xml_utilities.general_functions import get_tag_value
-from app.constants.operators import BLANK_STRING
+from etl_framework.common.utils.xml_utilities.general_functions import get_tag_value
+from etl_framework.constants.operators import BLANK_STRING
 
 log = logging.getLogger('CCPSST - Structured Zone - Manifest file parser')
 
@@ -30,7 +30,7 @@ def get_element_from_tag(tree, path, tag):
     """
     log.info('Extracting value from tag ' + tag)
     return get_attribute_value(tree, path, tag) if get_tag_value(tree, path,
-                                                                            tag) is BLANK_STRING else get_tag_value(
+                                                                 tag) is BLANK_STRING else get_tag_value(
         tree, path, tag)
 
 

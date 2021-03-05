@@ -1,4 +1,3 @@
-import logging
 from optparse import OptionParser
 from optparse import OptionValueError
 

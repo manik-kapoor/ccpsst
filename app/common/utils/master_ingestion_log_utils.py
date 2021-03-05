@@ -3,12 +3,12 @@ from datetime import datetime
 
 from pyspark.sql import functions as F
 
-from app.common.utils import master_ingestion_log as mil
-from app.common.data_access.utils_hive import read_dataframe_from_hive_table
-from app.common.utils.master_ingestion_log import MasterIngestionLogTable, MilStageStatus
-from app.common.utils.error_handler import exit_with_notification
-from app.common.utils.utils_spark import is_dataframe_non_empty
-from app.constants.messages import EmailMessage as msg
+from etl_framework.common.utils import master_ingestion_log as mil
+from etl_framework.common.data_access.utils_hive import read_dataframe_from_hive_table
+from etl_framework.common.utils.master_ingestion_log import MasterIngestionLogTable, MilStageStatus
+from etl_framework.common.utils.utils_spark import is_dataframe_non_empty
+from etl_framework.constants.messages import EmailMessage as msg
+
 from app.common.utils.ccpsst_email_builder import *
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
 
@@ -86,12 +86,13 @@ def get_master_ingestion_log(hc, ref_database, table, input_file_name, current_s
         )
 
 
-def generate_mil_fxd_fields_manifest(ingestion_id, manifest_file_dict, manifest_file_name, file_name, mil_df=None):
+def generate_mil_fxd_fields_manifest(ingestion_id, manifest_file_dict, manifest_file_name, file_name):
     """
      Helper function to gets a dictionary of valid fixed field values for use in master ingestion log
 
     :param ingestion_id: Bedrock ingestion ID
     :param manifest_file_dict: Dictionary of required tags from the manifest file
+    :param manifest_file_name: Manifest file name
     :param file_name: name of the file under processing
     :return: field_values_dict dictionary containing fixed field values required for master ingestion log
     """

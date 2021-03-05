@@ -1,21 +1,4 @@
-HIVE_APPEND = "append"
-HIVE_OVERWRITE = "overwrite"
-HIVE_CSV_FORMAT = "com.databricks.spark.csv"
-HIVE_ORC_FORMAT = "orc"
 ZIP_FORMAT = "zip"
-HDFS = "hdfs"
-DFS = "dfs"
-HIVE_XML_FORMAT = "com.databricks.spark.xml"
-XML_ROWTAG = "rowTag"
-
-TMP_JOIN = "tmp_join"
-SPLIT = "split"
-SLICE = "slice"
-
-BOE = 'BOE'
-GBP = 'GBP'
-
-USER_PERMISSIONS = '775'
 
 # Submission file constants
 LQ_DATASET_NAME = 'CCPSTL'

@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8" ?>
-<parent>
-    <child>
-        <value1>Test</value1>
-    </child>
-    <child2>
-        <value2>Test</value2>
-    </child2>
-</parent>

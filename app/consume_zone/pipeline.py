@@ -2,21 +2,20 @@ import logging
 
 from pyspark.sql import functions as F
 
-from app.common.constants.constants import HIVE_APPEND, LQ_DATASET_NAME
-from app.common.data_access.utils_hive import get_table_name, write_dataframe_to_hive_table
-from app.common.data_access.utils_hive import get_table_partitions
-from app.common.data_access.utils_hive import read_dataframe_from_hive_table
-from app.common.utils.error_handler import exit_with_notification
-from app.common.utils.master_ingestion_log import MilStageStatus, MilStageName, MilStageMessage
+from etl_framework.common.constants.constants import HIVE_APPEND
+from etl_framework.common.data_access.utils_hive import get_table_name, write_dataframe_to_hive_table, \
+    get_table_partitions, read_dataframe_from_hive_table
+from etl_framework.common.utils.master_ingestion_log import MilStageStatus, MilStageName, MilStageMessage
+from etl_framework.common.utils.utils_spark import is_dataframe_non_empty, reorder_columns_according_to_table
+from etl_framework.constants.messages import EmailMessage as msg
+
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
-from app.common.utils.utils_spark import is_dataframe_non_empty, reorder_columns_according_to_table
-from app.constants.messages import EmailMessage as msg
 from app.constants.tables.lq_reporting_header import LqReportingHeaderTable
 from app.consume_zone import credit_tables_list, liquidity_tables_list
 from app.consume_zone.constants.error_message import ExceptionMessage as MSG
 from app.common.utils.ccpsst_email_builder import *
-from app.common.constants.constants import CONZUME_ZONE
+from app.common.constants.constants import CONZUME_ZONE, LQ_DATASET_NAME
 
 log = logging.getLogger('Execution')
 
@@ -83,7 +82,8 @@ def run_consume(hc, rz_database, cz_database, ref_database, mil_table_name, inpu
         ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
         dataset_name = ccp_from_filename_dict['DATASET_NAME']
         tables_list = liquidity_tables_list if dataset_name == LQ_DATASET_NAME else credit_tables_list
-        dfs = read_refined_tables(hc, rz_database, cz_database, tables_list, ccp_from_filename_dict, read_cached_version=True)
+        dfs = read_refined_tables(hc, rz_database, cz_database, tables_list, ccp_from_filename_dict,
+                                  read_cached_version=True)
         for df, table in dfs:
             write_dataframe_to_hive_table(df, cz_database, table, HIVE_APPEND,
                                           partitions=get_table_partitions(hc, cz_database, table))

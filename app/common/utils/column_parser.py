@@ -1,10 +1,10 @@
 import logging
 import re
 
-from app.common.utils.error_handler import error_exit_program
-from app.constants.operators import *
-from app.common.constants.constants import *
-from app.common.constants.regex_constants import COLUMN_NAME_REGEX
+from etl_framework.common.utils.error_handler import error_exit_program
+from etl_framework.constants.operators import *
+from etl_framework.common.constants.constants import *
+from etl_framework.common.constants.regex_constants import COLUMN_NAME_REGEX
 
 log = logging.getLogger("Extra Column Parser")
 
@@ -19,7 +19,7 @@ def split_func(item, value_to_match, tag_dict):
     """
     item_name = item.split(COMMA)[0]
     replaced_value = tag_dict[item_name].split(item.split(COMMA)[2])[int(item.split(COMMA)[3])]
-    log.info("Tag to look into manifest is : "+item_name + ", Value to replace with : "+ str(replaced_value))
+    log.info("Tag to look into manifest is : " + item_name + ", Value to replace with : " + str(replaced_value))
     return value_to_match.replace(AT + PARENTHESES_LEFT + item + PARENTHESES_RIGHT, replaced_value)
 
 
@@ -77,5 +77,5 @@ def replace_values(value_to_match, tag_dict):
             value_to_match = selection_func(item, value_to_match, tag_dict)
         else:
             value_to_match = value_to_match.replace(AT + PARENTHESES_LEFT + item + PARENTHESES_RIGHT, tag_dict[item])
-    log.info("Value fetched from manifest is :"+value_to_match)
+    log.info("Value fetched from manifest is :" + value_to_match)
     return value_to_match

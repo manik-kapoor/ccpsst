@@ -3,12 +3,14 @@ import os
 import sys
 from datetime import datetime
 
-from app.common.constants.date_formats import DATE_FILENAME_FORMAT
-from app.common.constants.logging_constants import ZoneHeaders
-from app.common.data_access import utils_hdfs as  hdfs
-from app.common.utils.app_logger import initialize_logging
-from app.common.utils.context import initialize_hive_warehouse_session
-from app.common.utils.util_functions import is_email_valid
+from etl_framework.common.constants.date_formats import DATE_FILENAME_FORMAT
+from etl_framework.common.constants.logging_constants import ZoneHeaders
+from etl_framework.common.data_access import utils_hdfs as hdfs
+from etl_framework.common.utils.app_logger import initialize_logging
+from etl_framework.common.utils.context import initialize_hive_warehouse_session
+from etl_framework.common.utils.util_functions import is_email_valid
+
+from app.common.data_access import utils_hdfs
 
 
 def describe_environments(args):
@@ -52,6 +54,8 @@ def run(hive_context, arguments):
         input_file_name=arguments.input_file_name,
         manifest_hdfs_path=arguments.manifest_hdfs_path,
         xml_hdfs_path=arguments.xml_hdfs_path,
+        ref_mil_database=arguments.ref_database,
+        mil_table=arguments.mil_table_name,
         sender=arguments.sender_email,
         recipient=arguments.recipient_email,
         send=send)
@@ -69,6 +73,8 @@ def run(hive_context, arguments):
         database=arguments.sz_database,
         ref_database=arguments.mosr_database,
         party=arguments.party_table,
+        ref_mil_database=arguments.ref_database,
+        mil_table_name=arguments.mil_table_name,
         sender_email=arguments.sender_email,
         recipient_email=arguments.recipient_email,
         send=send
@@ -118,8 +124,8 @@ def run(hive_context, arguments):
     hdfs.put_file(os.path.join(arguments.local_log_path, log_filename), arguments.logs_hdfs_path, remove_local=True)
 
     log.info('Finished pipeline. Removing files from HDFS')
-    hdfs.remove_file(manifest_hdfs_path)
-    hdfs.remove_file(xml_hdfs_path)
+    utils_hdfs.remove_file(manifest_hdfs_path)
+    utils_hdfs.remove_file(xml_hdfs_path)
 
 
 if __name__ == '__main__':

@@ -1,5 +1,4 @@
 pytest==2.7.2
 mock==3.0.5
-boe-datahub-etl-framework==0.1.0
-boe-datahub-xml-utilities==0.1.0
+boe-datahub2-etl-framework==1.0.0
 bumpversion==0.5.3

@@ -5,15 +5,15 @@ from decimal import Decimal
 
 from pyspark.sql.types import *
 
-from app.common import root
-from app.common.constants.constants import HIVE_OVERWRITE
-from app.common.data_access.fs import open_file
-from app.common.data_access.utils_hive import get_table_name
-from app.common.utils.master_ingestion_log import *
+from etl_framework.common import root
+from etl_framework.common.constants.constants import HIVE_OVERWRITE
+from etl_framework.common.data_access.fs import open_file
+from etl_framework.common.data_access.utils_hive import get_table_name
+from etl_framework.common.utils.master_ingestion_log import *
 from app.common.utils.master_ingestion_log_utils import generate_mil_fxd_fields_manifest
-from app.common.utils.util_functions import get_file_contents
-from app.common.utils.util_functions import load_json_file_as_dict
-from app.common.utils.xml_utilities.general_functions import get_element_tree_from_xml_contents
+from etl_framework.common.utils.util_functions import get_file_contents
+from etl_framework.common.utils.util_functions import load_json_file_as_dict
+from etl_framework.common.utils.xml_utilities.general_functions import get_element_tree_from_xml_contents
 from app.constants.tables.lq_defaultfund_contribution import LqDefaultFundContributionTable as D_TBL
 from app.constants.tables.lq_reporting_header import LqReportingHeaderTable as H_TBL
 from app.refined_zone.tables.enrichment.party import PartyTable as P_TBL
@@ -31,7 +31,7 @@ defaultfund_table = 'ti_lq_defaultfundcontribution_1'
 
 my_path = os.path.abspath(os.path.dirname(__file__))
 party_table = 'test_party'
-mil_table = "master_ingetion_log"
+mil_table = "master_ingestion_log"
 
 
 class TestStructuredZoneLiquidityPipeline(EtlFrameworkSparkTestCase):

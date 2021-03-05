@@ -1,4 +1,4 @@
-from app.common.utils.utils_spark import add_columns_from_other_dataframe
+from etl_framework.common.utils.utils_spark import add_columns_from_other_dataframe
 from app.refined_zone import clearing_members_table
 from app.refined_zone.derivatives import clearing_members_accounts as cma
 from app.refined_zone.enrichment import currency_codes, fx_rates

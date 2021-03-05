@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<root>
-    <level1>
-        <test1>value2</test1>
-    </level1>
-    <level2>
-        <test1>value1</test1>
-    </level2>
-</root>

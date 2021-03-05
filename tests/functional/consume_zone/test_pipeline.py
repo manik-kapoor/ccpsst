@@ -5,16 +5,17 @@ from datetime import datetime
 from pyspark.sql.types import *
 from pyspark.sql import functions as F
 
-from app.common.constants.constants import HIVE_APPEND
+from etl_framework.common.constants.constants import HIVE_APPEND
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
-from app.common.utils.utils_spark import is_dataframe_non_empty
-from app.common.data_access.utils_hive import get_table_partitions, create_empty_hive_table_with_partition, \
+from etl_framework.common.utils.utils_spark import is_dataframe_non_empty
+from etl_framework.common.data_access.utils_hive import get_table_partitions, create_empty_hive_table_with_partition, \
     create_empty_hive_table
 from app.constants.tables.lq_defaultfund_contribution import LqDefaultFundContributionTable as D_TBL
-from app.common.utils.master_ingestion_log import MasterIngestionLogTable as mil, MilStageMessage, MilStageStatus, \
+from etl_framework.common.utils.master_ingestion_log import MasterIngestionLogTable as mil, MilStageMessage, \
+    MilStageStatus, \
     MilStageName
-from app.common.data_access.utils_hive import read_dataframe_from_hive_table, write_dataframe_to_hive_table
+from etl_framework.common.data_access.utils_hive import read_dataframe_from_hive_table, write_dataframe_to_hive_table
 from app.consume_zone.pipeline import read_refined_tables
 from cicd.utilities.hive import create_database, drop_database
 from tests import session, hws, sc
@@ -56,9 +57,10 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
 
         mil_df = get_master_ingestion_log(hws, ref_database, mil_table_name,
                                           'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1',
-                                          MilStageName.CONSUME, MilStageName.REFINED, '', '', send, 'file.zip','dev')
+                                          MilStageName.CONSUME, MilStageName.REFINED, '', '', send, 'file.zip', 'dev')
 
-        ccp_from_filename_dict = extract_ccp_identity_from_filename('CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1')
+        ccp_from_filename_dict = extract_ccp_identity_from_filename(
+            'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1')
 
         dfs = read_refined_tables(hws, rz_database, cz_database,
                                   [defaultfund_table], ccp_from_filename_dict)
@@ -136,15 +138,17 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
                                 columns=columns_mil)
 
         data_1 = [
-            ('F0000000000000000000', 'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1', '1234', '213800DNG4MAWN176L80', 'CCPSTL00013', 1)
+            ('F0000000000000000000', 'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1', '1234',
+             '213800DNG4MAWN176L80', 'CCPSTL00013', 1)
         ]
         data_2 = [
-            ('F0000000000000000001', 'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V2', '1234', '213800DNG4MAWN176L80', 'CCPSTL00013', 2)
+            ('F0000000000000000001', 'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V2', '1234',
+             '213800DNG4MAWN176L80', 'CCPSTL00013', 2)
         ]
 
         data_mil = [
             ('F0000000000000000001', MilStageName.REFINED, MilStageMessage.HDFS_SUCCESS, datetime.now(),
-             MilStageStatus.SUCCESS, 'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1','CCPSTL')
+             MilStageStatus.SUCCESS, 'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1', 'CCPSTL')
         ]
 
         mil_fields = [

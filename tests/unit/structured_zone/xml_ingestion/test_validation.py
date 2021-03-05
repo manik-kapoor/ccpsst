@@ -2,9 +2,10 @@ import unittest
 
 from pyspark.sql.types import *
 
+from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from app.refined_zone.tables.enrichment.party import PartyTable as P_TBL
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as TBL
-from app.structured_zone.xml_ingestion.validation import is_lei_missing, extract_ccp_identity_from_filename
+from app.structured_zone.xml_ingestion.validation import is_lei_missing
 from tests import session
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
@@ -42,11 +43,10 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
         expected_value = {
             "CCP_LEI": "213800DNG4MAWN176L79",
             "REFERENCE": "BTL329190",
-            'DATASET_NAME':"CCPSTL",
+            'DATASET_NAME': "CCPSTL",
             "VERSION": 5
         }
         actual_value = extract_ccp_identity_from_filename(xml_file_name)
-        actual_value
         self.assertEqual(expected_value, actual_value)
 
 

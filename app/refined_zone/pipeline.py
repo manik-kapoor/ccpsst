@@ -1,30 +1,28 @@
 import logging
 
+from etl_framework.common.data_access.utils_hive import get_table_name, write_dataframe_to_hive_table, \
+    get_table_partitions, read_dataframe_from_hive_table
+from etl_framework.common.constants.constants import HIVE_APPEND
+from etl_framework.common.utils.master_ingestion_log import MilStageStatus, MilStageName, MilStageMessage
+from etl_framework.common.utils.utils_spark import is_dataframe_non_empty, reorder_columns_according_to_table
+from etl_framework.constants.messages import EmailMessage as MSG
 from pyspark.sql import functions as F
 
-from app.common.constants.constants import HIVE_APPEND, LQ_DATASET_NAME, CR_DATASET_NAME
-from app.common.data_access.utils_hive import get_table_name, write_dataframe_to_hive_table
-from app.common.data_access.utils_hive import get_table_partitions
-from app.common.data_access.utils_hive import read_dataframe_from_hive_table
-from app.common.utils.error_handler import exit_with_notification
-from app.common.utils.master_ingestion_log import MilStageStatus, MilStageName, MilStageMessage
+from app.common.constants.constants import LQ_DATASET_NAME, CR_DATASET_NAME, REFINED_ZONE
+from app.common.utils.ccpsst_email_builder import *
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
-from app.common.utils.utils_spark import is_dataframe_non_empty, reorder_columns_according_to_table
-from app.constants.messages import EmailMessage as msg
 from app.refined_zone import *
 from app.refined_zone.constants.error_message import ExceptionMessage as MSG
 from app.refined_zone.etl.refined_table import RefinedTable
 from app.refined_zone.manager import TableManager
+from app.refined_zone.tables.enrichment.ccp import CCPTable as CCP
 from app.refined_zone.tables.enrichment.country_codes import CountryCodesTable as count_codes
 from app.refined_zone.tables.enrichment.currency_codes import CurrencyCodesTable as curr_codes
-from app.refined_zone.tables.enrichment.ccp import CCPTable as CCP
 from app.refined_zone.tables.enrichment.fxrates import FXRates as f
 from app.refined_zone.tables.enrichment.party import PartyTable as p
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as tbl
 from app.refined_zone.validations import check_dataframe_count
-from app.common.utils.ccpsst_email_builder import *
-from app.common.constants.constants import REFINED_ZONE
 
 log = logging.getLogger('Execution')
 
@@ -75,7 +73,8 @@ def _load_ccp(hws, database, table, reporting_header_data):
 
 
 def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_table_name, party, country, currency,
-                fx_rates, input_file_name, sender_email, recipient_email, ccp_database, ccp_table, send, environment, zip_file_name):
+                fx_rates, input_file_name, sender_email, recipient_email, ccp_database, ccp_table, send, environment,
+                zip_file_name):
     """
     ETL process for each of the submission tables and the reporting header table.
 
@@ -160,13 +159,13 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
         log.info('Finished Refined Zone pipeline')
 
     except Exception as e:
-        log.error(MilStageName.REFINED + msg.INGESTION_FAILED + str(e))
+        log.error(MilStageName.REFINED + MSG.INGESTION_FAILED + str(e))
         mil_df = update_mil(mil_df, MilStageName.REFINED, MilStageMessage.HIVE_FAILURE, MilStageStatus.FAILURE)
         write_dataframe_to_hive_table(mil_df, ref_database, mil_table_name, HIVE_APPEND,
                                       partitions=get_table_partitions(hc, ref_database, mil_table_name))
         log.info("Refined zone failure entry has inserted in Master Ingestion Log, exiting the process")
         exit_with_ccpsst_notification(
-            message=MilStageName.REFINED + msg.INGESTION_FAILED,
+            message=MilStageName.REFINED + MSG.INGESTION_FAILED,
             sender=sender_email, recipient=recipient_email, env=environment,
             dataset_name=dataset, stage=REFINED_ZONE, zip_file_name=zip_file_name,
             xml_file_name=input_file_name, send_email=send

@@ -1,6 +1,6 @@
 import logging
 
-from cicd.utilities.hive import create_database, drop_database, create_table
+from cicd.utilities.hive import create_database, drop_database
 
 log = logging.getLogger("database_actions")
 
@@ -27,7 +27,3 @@ def create_databases(hc, databases):
     for database in databases:
         log.info("Creating database: {0}".format(database))
         create_database(hc, database)
-
-
-
-
