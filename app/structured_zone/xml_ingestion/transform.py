@@ -39,10 +39,7 @@ def transform_reporting_header(hc, df, config, input_file_name, manifest_values,
 
     # Transforms xml header tag structure
     df = cast_columns(df, header['columns_to_cast'])
-
-    log.info("After cast_column")
     df = rename_columns(df, header['columns_to_rename'])
-    log.info("After rename_column")
 
     # Adds extra columns
     if columns_to_add:
