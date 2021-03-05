@@ -28,8 +28,8 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
     """
     log.info('Starting ETL Pipeline')
     log.info("Checking if MIL table has success entry for Validation.")
-    mil_df = get_master_ingestion_log(hc, ref_mil_database, mil_table_name, input_file_name, MilStageName.REFINED,
-                                      MilStageName.STRUCTURED, sender_email, recipient_email, send, zip_file_name,
+    mil_df = get_master_ingestion_log(hc, ref_mil_database, mil_table_name, input_file_name, MilStageName.STRUCTURED,
+                                      MilStageName.VALIDATION, sender_email, recipient_email, send, zip_file_name,
                                       environment)
 
     ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
