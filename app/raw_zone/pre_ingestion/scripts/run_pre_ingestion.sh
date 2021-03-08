@@ -4,7 +4,7 @@
 # DESCRIPTION: Runs the python pre ingestion code to extract the contents of the Zip  and rename the XML file extracted
 
 USAGE="Usage: $0 -i input_file -j json_config -p python_script_location -o output_path -r recipient_email -s sender_email -b python_path -l log_location -e environment -d dependency"
-NUMBER_OF_ARGUMENTS=24
+NUMBER_OF_ARGUMENTS=26
 
 if [ $# != ${NUMBER_OF_ARGUMENTS} ]; then
   echo "${USAGE}"
