@@ -3,10 +3,11 @@ import logging
 from etl_framework.common.constants.constants import *
 from etl_framework.common.data_access.utils_hive import *
 from etl_framework.constants.operators import *
-from etl_framework.common.utils.utils_spark import rename_columns, reorder_columns_according_to_table, cast_columns, \
+from etl_framework.common.utils.utils_spark import rename_columns, reorder_columns_according_to_table, \
     add_column_to_dataframe, add_hashed_column_to_dataframe, add_time_column_to_dataframe
 
 from app.common.utils.column_parser import replace_values
+from app.common.utils.util_functions import cast_columns
 from app.constants.tables.lq_reporting_header import LqReportingHeaderTable as TBL
 
 log = logging.getLogger('Execution')
