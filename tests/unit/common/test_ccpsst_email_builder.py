@@ -6,7 +6,7 @@ class TestCCPSSTEmailBuilder(unittest.TestCase):
 
     def test_build_email_subject(self):
         expected = "CCPSST[dev] - CCPSSTL - Raw Zone Failed"
-        actual = build_email_subject('dev','CCPSSTL', 'Raw Zone')
+        actual = build_email_subject('dev', 'CCPSSTL', 'Raw Zone')
         self.assertEquals(expected, actual)
 
     def test_build_email_body_with_xml_file_name(self):

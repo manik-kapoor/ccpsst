@@ -1,6 +1,7 @@
 import glob
 import logging
 import os
+import subprocess
 
 from pyspark import SparkConf
 from pyspark import SparkContext
@@ -81,8 +82,14 @@ os.environ["PYSPARK_SUBMIT_ARGS"] = "--jars '" + jars + "','" +\
 if "TEST_JDBC_CONN" in os.environ:
     jdbc = os.environ["TEST_JDBC_CONN"]
 else:
-    host = os.environ["HOSTNAME"]
-    jdbc = "jdbc:hive2://" + host + ":2181/;serviceDiscoveryMode=zooKeeper;zooKeeperNamespace=hiveserver2-interactive"
+    if "HOSTNAME" in os.environ:
+        host = os.environ["HOSTNAME"]
+    else:
+        host = subprocess.check_output(['hostname'])
+
+    jdbc = "jdbc:hive2://" + host + \
+           ":2181/;serviceDiscoveryMode=zooKeeper;zooKeeperNamespace=hiveserver2-interactive"
+
 
 conf = SparkConf().setAppName("ETL-UnitTesting")
 session = SparkSession.builder \

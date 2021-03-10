@@ -51,4 +51,4 @@ class PartyTable(object):
     GLEIF_NEXT_RENEWAL_DATE = 'gleif_next_renewal_date'
     UNIQUE_ID = 'unique_id'
     FILE_NAME = 'file_name'
-    LOADTIME_TIMESTAMP = 'loadtime_timestamp'
+    LOADTIME_TIMESTAMP = 'loaded_date'
