@@ -25,9 +25,9 @@ def describe_environments(args):
     log.info("sender_email:                                                 %s" % args.sender_email)
     log.info("recipient_email:                                              %s" % args.recipient_email)
     log.info("sz_database:                                                  %s" % args.sz_database)
-    log.info("mosr_database:                                                %s" % args.mosr_database)
+    log.info("ref_database:                                                %s" % args.ref_database)
     log.info("party_table:                                                  %s" % args.party_table)
-    log.info("ref_database:                                                 %s" % args.ref_database)
+    log.info("gov_database:                                                 %s" % args.gov_database)
     log.info("rz_database:                                                  %s" % args.rz_database)
     log.info("mil_table_name:                                               %s" % args.mil_table_name)
     log.info("country_table:                                                %s" % args.country_table)
@@ -54,7 +54,7 @@ def run(hive_context, arguments):
         input_file_name=arguments.input_file_name,
         manifest_hdfs_path=arguments.manifest_hdfs_path,
         xml_hdfs_path=arguments.xml_hdfs_path,
-        ref_mil_database=arguments.ref_database,
+        ref_mil_database=arguments.gov_database,
         mil_table=arguments.mil_table_name,
         sender=arguments.sender_email,
         recipient=arguments.recipient_email,
@@ -71,9 +71,9 @@ def run(hive_context, arguments):
         input_file_name=xml_file_name,
         manifest_values=manifest_values,
         database=arguments.sz_database,
-        ref_database=arguments.mosr_database,
+        ref_database=arguments.ref_database,
         party=arguments.party_table,
-        ref_mil_database=arguments.ref_database,
+        ref_mil_database=arguments.gov_database,
         mil_table_name=arguments.mil_table_name,
         sender_email=arguments.sender_email,
         recipient_email=arguments.recipient_email,
@@ -86,8 +86,8 @@ def run(hive_context, arguments):
         hc=hive_context,
         sz_database=arguments.sz_database,
         rz_database=arguments.rz_database,
-        mosr_database=arguments.mosr_database,
-        ref_database=arguments.ref_database,
+        mosr_database=arguments.ref_database,
+        ref_database=arguments.gov_database,
         mil_table_name=arguments.mil_table_name,
         party=arguments.party_table,
         country=arguments.country_table,
@@ -109,7 +109,7 @@ def run(hive_context, arguments):
         hc=hive_context,
         rz_database=arguments.rz_database,
         cz_database=arguments.cz_database,
-        ref_database=arguments.ref_database,
+        ref_database=arguments.gov_database,
         mil_table_name=arguments.mil_table_name,
         input_file_name=xml_file_name,
         sender_email=arguments.sender_email,

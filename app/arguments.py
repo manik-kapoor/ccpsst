@@ -16,10 +16,10 @@ def get_options(args):
         "--environment environment"
         "--sz-database sz_database"
         "--rz-database rz_database"
-        "--mosr-database mosr_database"
+        "--ref-database ref_database"
         "--party-table party_table"
         "--log-level log_level"
-        "--ref-database ref_database"
+        "--gov-database gov_database"
         "--mil-table-name mil_table_name"
         "--country-table country_table"
         "--currency-table currency_table"
@@ -111,8 +111,8 @@ def get_options(args):
     )
 
     parser.add_option(
-        "--mosr-database",
-        dest="mosr_database",
+        "--ref-database",
+        dest="ref_database",
         help="The EDM database",
         type="string"
     )
@@ -133,9 +133,9 @@ def get_options(args):
     )
 
     parser.add_option(
-        "--ref-database",
-        dest="ref_database",
-        help="The Reference Data Database",
+        "--gov-database",
+        dest="gov_database",
+        help="The Governance Data Database",
         type="string"
     )
 
@@ -206,10 +206,10 @@ def get_options(args):
         options.ingestion_id,
         options.environment,
         options.sz_database,
-        options.mosr_database,
+        options.ref_database,
         options.rz_database,
         options.party_table,
-        options.ref_database,
+        options.gov_database,
         options.mil_table_name,
         options.country_table,
         options.currency_table,
