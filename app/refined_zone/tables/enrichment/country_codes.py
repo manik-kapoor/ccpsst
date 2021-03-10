@@ -11,4 +11,4 @@ class CountryCodesTable(object):
     REASON_FOR_NON_STANDARD_COUNTRY = 'reason_for_non_standard_country'
     UNIQUE_ID = 'unique_id'
     FILE_NAME = 'file_name'
-    LOADTIME_TIMESTAMP = 'loadtime_timestamp'
+    LOADTIME_TIMESTAMP = 'loaded_date'

@@ -7,4 +7,4 @@ class CurrencyCodesTable(object):
     REASON_FOR_NON_STANDARD_CURRENCY = 'reason_for_non_standard_currency'
     UNIQUE_ID = 'unique_id'
     FILE_NAME = 'file_name'
-    LOADTIME_TIMESTAMP = 'loadtime_timestamp'
+    LOADTIME_TIMESTAMP = 'loaded_date'

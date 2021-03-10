@@ -13,7 +13,7 @@ from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from app.constants.tables.lq_reporting_header import LqReportingHeaderTable
 from app.consume_zone import credit_tables_list, liquidity_tables_list
-from app.consume_zone.constants.error_message import ExceptionMessage as MSG
+from app.consume_zone.constants.error_message import ExceptionMessage as mssg
 from app.common.utils.ccpsst_email_builder import *
 from app.common.constants.constants import CONZUME_ZONE, LQ_DATASET_NAME
 
@@ -45,7 +45,7 @@ def read_refined_tables(hc, rz_database, cz_database, tables, ccp_from_filename_
             log.info("Column matching between Refined and Consume zone has validated for table -" + table)
             dfs.append((df, table))
         else:
-            log.info(MSG.SKIP_TABLE_CONSUME + table)
+            log.info(mssg.SKIP_TABLE_CONSUME + table)
 
     return dfs
 

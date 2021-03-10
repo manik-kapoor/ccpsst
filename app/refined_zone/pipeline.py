@@ -13,7 +13,7 @@ from app.common.utils.ccpsst_email_builder import *
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from app.refined_zone import *
-from app.refined_zone.constants.error_message import ExceptionMessage as MSG
+from app.refined_zone.constants.error_message import ExceptionMessage as MSSG
 from app.refined_zone.etl.refined_table import RefinedTable
 from app.refined_zone.manager import TableManager
 from app.refined_zone.tables.enrichment.ccp import CCPTable as CCP
@@ -145,7 +145,7 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
                                                            fail_on_schema=False)
                 dfs[instance.table] = (df_rz, instance)
             else:
-                log.info(MSG.SKIP_TABLE_REFINED + instance.table)
+                log.info(MSSG.SKIP_TABLE_REFINED + instance.table)
 
         for df, instance in dfs.values():
             log.info('Writing on table ' + instance.table)

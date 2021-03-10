@@ -9,6 +9,6 @@ class FXRates(object):
     ASK_PRICE = 'ask_price'
     MID_PRICE = 'mid_price'
     UNIQUE_ID = 'unique_id'
-    LOADTIME_TIMESTAMP = 'loadtime_timestamp'
+    LOADTIME_TIMESTAMP = 'loaded_date'
     FILE_NAME = 'file_name'
     PRICE_DATE = 'price_date'
