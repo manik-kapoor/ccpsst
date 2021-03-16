@@ -631,7 +631,7 @@
 							<xs:element name="AccountID" type="xs:string"/>
 							<xs:element name="InitialMarginISOCurrency" type="xs:string"/>
 							<xs:element name="ScenarioID" type="xs:positiveInteger"/>
-							<xs:element name="ProfitandLossSenarioAmount" type="decimal3812"/>
+							<xs:element name="ProfitandLossScenarioAmount" type="decimal3812"/>
 							<xs:element name="ProfitandLossDate" type="xs:date"/>
 						</xs:sequence>
 					</xs:complexType>
