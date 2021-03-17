@@ -1,6 +1,7 @@
 # Jenkins Vars
 deploy_env: "{{ lookup('env', 'DEPLOY_ENVIRONMENT') }}"
 artefact_version: "{{ lookup('env', 'ARTEFACT_VERSION') }}"
+etl_artefact_version: "{{ lookup('env', 'ETL_ARTEFACT_VERSION') }}"
 hive_username: "{{ lookup('env', 'HIVE_USERNAME' )  }}"
 hive_password: "{{ lookup('env', 'HIVE_PASSWORD')  }}"
 pipeline_path: "/var/lib/jenkins/workspace/DH2_CCPSST_Deploy_Dev/"
@@ -20,5 +21,8 @@ timestamp: "{{ lookup('pipe', 'date +%Y-%m-%dT%H-%M-%S') }}"
 egg_package_name: "ccpsst.egg"
 package_name: "ccpsst"
 
+# ETL Framework Artifactory Vars
+etl_artefact_egg_url: "https://binarycentral.boe.bankofengland.co.uk/artifactory/boe-pypi-local-repo/boe_datahub2_etl_framework-{{ etl_artefact_version }}-py2.7.egg"
+
 # Hive Vars
-hive_connection:  "jdbc:hive2://dhd-dl-hmr-0003.dh.boe.bankofengland.co.uk:2181/default;principal=hive/_HOST@DH.BOE.BANKOFENGLAND.CO.UK;serviceDiscoveryMode=zooKeeper;ssl=true;zooKeeperNamespace=hiveserver2"
+hive_connection:  "jdbc:hive2://dhd-dl-hmr-0002.dh.boe.bankofengland.co.uk:2181,dhd-dl-hmr-0001.dh.boe.bankofengland.co.uk:2181,dhd-dl-hmr-0003.dh.boe.bankofengland.co.uk:2181/default;principal=hive/_HOST@DH.BOE.BANKOFENGLAND.CO.UK;serviceDiscoveryMode=zooKeeper;ssl=true;zooKeeperNamespace=hiveserver2"
