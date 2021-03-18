@@ -53,3 +53,8 @@
             - "{{ deployment_path }}/{{ package_name }}/PKG-INFO"
             - "{{ deployment_path }}/{{ package_name }}/setup.cfg"
             - "{{ deployment_path }}/{{ package_name }}/setup.py"
+
+  - name: Download ETL framework egg package from artifactory
+    uri:
+      url: "{{ etl_artefact_egg_url }}"
+      dest: "{{ deployment_path }}/{{ package_name }}/"
