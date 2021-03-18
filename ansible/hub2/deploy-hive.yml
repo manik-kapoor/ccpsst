@@ -11,10 +11,10 @@
       dest: "{{ hive_script_output_path }}"
 
   - name: Initialize Kerberos keytab for authentication
-    shell: "{{ {{DEPLOY_ENVIRONMENT}}_hadoop_keytab_cmd }}"
+    shell: "{{ {{ DEPLOY_ENVIRONMENT }}_hadoop_keytab_cmd }}"
 
   - name: Execute Hive script via beeline
-    shell: "$(which beeline) -u '{{ {{DEPLOY_ENVIRONMENT}}_hive_connection }}' -n '{{ hive_username }}' -p '{{ hive_password }}' -f {{ hive_script_output_path }} --showHeader=true"
+    shell: "$(which beeline) -u '{{ {{ DEPLOY_ENVIRONMENT }}_hive_connection }}' -n '{{ hive_username }}' -p '{{ hive_password }}' -f {{ hive_script_output_path }} --showHeader=true"
     args:
       warn: True
       executable: /bin/bash

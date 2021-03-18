@@ -14,22 +14,22 @@
     replace:
       path: "{{ hive_script_output_path }}"
       regexp: '\${hiveconf:structured_db}'
-      replace: "{{ {{DEPLOY_ENVIRONMENT}}_hive_structured_db }}"
+      replace: "{{ {{ DEPLOY_ENVIRONMENT }}_hive_structured_db }}"
 
   - name: Replace Hive Refined Zone Database in script with correct environment
     replace:
       path: "{{ hive_script_output_path }}"
       regexp: '\${hiveconf:refined_db}'
-      replace: "{{ {{DEPLOY_ENVIRONMENT}}_hive_refined_db }}"
+      replace: "{{ {{ DEPLOY_ENVIRONMENT }}_hive_refined_db }}"
 
   - name: Replace Hive Consume Zone Database in script with correct environment
     replace:
       path: "{{ hive_script_output_path }}"
       regexp: '\${hiveconf:consume_db}'
-      replace: "{{ {{DEPLOY_ENVIRONMENT}}_hive_consume_db }}"
+      replace: "{{ {{ DEPLOY_ENVIRONMENT }}_hive_consume_db }}"
 
   - name: Initialize Kerberos keytab for authentication
-    shell: "{{ {{DEPLOY_ENVIRONMENT}}_hadoop_keytab_cmd }}"
+    shell: "{{ {{ DEPLOY_ENVIRONMENT }}_hadoop_keytab_cmd }}"
 
   - name: Execute HDFS deployment script
     command: "sh {{ hdfs_script_output_path }}"
