@@ -22,18 +22,42 @@ pipeline {
     environment {
         ANSIBLE_VERSION = "ansible"
         ANSIBLE_VERBOSE = "-v"
-        ANSIBLE_DEPLOY_PLAYBOOK = "ansible/hub2/${DEPLOY_ENVIRONMENT}/deploy-ccpsst.yml"
-        ANSIBLE_DEPLOY_HDFS_PLAYBOOK = "ansible/hub2/${DEPLOY_ENVIRONMENT}/deploy-hdfs.yml"
-        ANSIBLE_DEPLOY_HIVE_PLAYBOOK = "ansible/hub2/${DEPLOY_ENVIRONMENT}/deploy-hive.yml"
+        ANSIBLE_DEPLOY_PLAYBOOK = "ansible/hub2/deploy-ccpsst.yml"
+        ANSIBLE_DEPLOY_HDFS_PLAYBOOK = "ansible/hub2/deploy-hdfs.yml"
+        ANSIBLE_DEPLOY_HIVE_PLAYBOOK = "ansible/hub2/deploy-hive.yml"
     }
 
     stages {
         stage ('Checking Parameters') {
             steps {
                 script {
+                    echo "Start Parameter checks."
+                    echo "DEPLOY_ENVIRONMENT: ${DEPLOY_ENVIRONMENT}"
+                    echo "ARTEFACT_VERSION: ${ARTEFACT_VERSION}"
+                    echo "DEPLOY_HIVE: ${DEPLOY_HIVE}"
+                    echo "DEPLOY_HDFS: ${DEPLOY_HDFS}"
+                    echo "HIVE_USERNAME: ${HIVE_USERNAME}"
+                    echo "RELEASE_BRANCH: ${RELEASE_BRANCH}"
                     if(params.DEPLOY_HIVE == 'Yes' && (params.HIVE_USERNAME == '' || params.HIVE_PASSWORD == '')){
         			    error 'Cannot execute the pipeline. Please supply Hive_Username and Hive_Password.'
 		            }
+		            dh2_host = ""
+
+                    switch(params.DEPLOY_ENVIRONMENT) {
+                      case "dev":
+                        dh2_host = "dh2_dev"
+                        break
+                      case "sys":
+                        dh2_host = "dh2_dev"
+                        break
+                      case "uat":
+                        dh2_host = "dh2_uat"
+                        break
+                      default:
+                        dh2_host = "unknown_deploy_env"
+                        break
+                    }
+                    echo "dh2 host = ${dh2_host}"
                 }
             }
         }
@@ -56,6 +80,9 @@ pipeline {
                     extras: "${ANSIBLE_VERBOSE}",
                     installation: "${ANSIBLE_VERSION}",
                     playbook: "${ANSIBLE_DEPLOY_PLAYBOOK}"
+                    extraVars: [
+					    dh2_hostname: "${dh2_host}"
+				    ]
                 )
             }
         }
@@ -69,6 +96,9 @@ pipeline {
                             extras: "${ANSIBLE_VERBOSE}",
                             installation: "${ANSIBLE_VERSION}",
                             playbook: "${ANSIBLE_DEPLOY_HIVE_PLAYBOOK}"
+                            extraVars: [
+					            dh2_hostname: "${dh2_host}"
+				            ]
                         )
                      }
                 }
@@ -84,6 +114,9 @@ pipeline {
                             extras: "${ANSIBLE_VERBOSE}",
                             installation: "${ANSIBLE_VERSION}",
                             playbook: "${ANSIBLE_DEPLOY_HDFS_PLAYBOOK}"
+                            extraVars: [
+					            dh2_hostname: "${dh2_host}"
+				            ]
                         )
                      }
                  }

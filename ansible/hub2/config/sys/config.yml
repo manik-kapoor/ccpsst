@@ -10,9 +10,9 @@ hive_script_input_path: "/var/lib/jenkins/workspace/DH2_CCPSST_Deploy_Dev/cicd/h
 
 # Deployment Path vars
 deployment_path: "/opt/zaloni/shared/code/ccpsst/{{ deploy_env }}"
-backup_path: "/mnt/landing/systest/ccpsst/Jenkins/Backup"
-hdfs_script_output_path: "/opt/zaloni/shared/code/ccpsst/{{ deploy_env }}/Jenkins/hdfs_deploy.sh"
-hive_script_output_path: "/opt/zaloni/shared/code/ccpsst/{{ deploy_env }}/Jenkins/hive_deploy.hql"
+backup_path: "/opt/zaloni/shared/code/ccpsst/{{ deploy_env }}/backup"
+hdfs_script_output_path: "/opt/zaloni/shared/code/ccpsst/{{ deploy_env }}/deploy_script/hdfs_deploy.sh"
+hive_script_output_path: "/opt/zaloni/shared/code/ccpsst/{{ deploy_env }}/deploy_script/hive_deploy.hql"
 
 # Artifactory Vars
 artefact_egg_url: "https://binarycentral.boe.bankofengland.co.uk/artifactory/boe-pypi-local-repo/ccpsst/ccpsst-{{ artefact_version }}-py2.7.egg"
@@ -26,3 +26,6 @@ etl_artefact_egg_url: "https://binarycentral.boe.bankofengland.co.uk/artifactory
 
 # Hive Vars
 hive_connection:  "jdbc:hive2://dhd-dl-hmr-0003.dh.boe.bankofengland.co.uk:2181/default;principal=hive/_HOST@DH.BOE.BANKOFENGLAND.CO.UK;serviceDiscoveryMode=zooKeeper;ssl=true;zooKeeperNamespace=hiveserver2"
+hive_structured_db: "boe_sys_ccpsst_structured"
+hive_refined_db: "boe_sys_ccpsst_refined"
+hive_consume_db: "boe_sys_ccpsst_conume"
