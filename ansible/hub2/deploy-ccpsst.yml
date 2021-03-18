@@ -1,5 +1,5 @@
 ---
-- hosts: dh2_dev
+- hosts: "{{ dh2_hostname }}"
   gather_facts: true
   vars_files:
     - "./config/config.yml"
@@ -12,6 +12,7 @@
     loop:
       - "{{ deployment_path }}"
       - "{{ backup_path }}"
+      - "{{ deploy_scripts_path }}"
 
   - name: Create backup of deployment folder contents
     archive:
