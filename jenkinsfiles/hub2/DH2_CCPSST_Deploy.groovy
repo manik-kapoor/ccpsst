@@ -79,7 +79,7 @@ pipeline {
                     colorized: true,
                     extras: "${ANSIBLE_VERBOSE}",
                     installation: "${ANSIBLE_VERSION}",
-                    playbook: "${ANSIBLE_DEPLOY_PLAYBOOK}"
+                    playbook: "${ANSIBLE_DEPLOY_PLAYBOOK}",
                     extraVars: [
 					    dh2_hostname: "${dh2_host}"
 				    ]
@@ -95,7 +95,7 @@ pipeline {
                             colorized: true,
                             extras: "${ANSIBLE_VERBOSE}",
                             installation: "${ANSIBLE_VERSION}",
-                            playbook: "${ANSIBLE_DEPLOY_HIVE_PLAYBOOK}"
+                            playbook: "${ANSIBLE_DEPLOY_HIVE_PLAYBOOK}",
                             extraVars: [
 					            dh2_hostname: "${dh2_host}"
 				            ]
@@ -113,7 +113,7 @@ pipeline {
                             colorized: true,
                             extras: "${ANSIBLE_VERBOSE}",
                             installation: "${ANSIBLE_VERSION}",
-                            playbook: "${ANSIBLE_DEPLOY_HDFS_PLAYBOOK}"
+                            playbook: "${ANSIBLE_DEPLOY_HDFS_PLAYBOOK}",
                             extraVars: [
 					            dh2_hostname: "${dh2_host}"
 				            ]
