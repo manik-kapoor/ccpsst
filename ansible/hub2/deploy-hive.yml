@@ -1,8 +1,8 @@
 ---
-- hosts: dh2_dev
+- hosts: "{{ dh2_hostname }}"
   gather_facts: true
   vars_files:
-    - "config.yml"
+    - "./config/config.yml"
 
   tasks:
   - name: Copy Hive Script from the Jenkins node the CCPSST Hub2 Deployment path
@@ -11,10 +11,10 @@
       dest: "{{ hive_script_output_path }}"
 
   - name: Initialize Kerberos keytab for authentication
-    shell: "kinit -kt /etc/security/keytabs/zdp-one-fb1793.headless.keytab zdp-one-fb1793@DH.BOE.BANKOFENGLAND.CO.UK"
+    shell: "{{ {{DEPLOY_ENVIRONMENT}}_hadoop_keytab_cmd }}"
 
   - name: Execute Hive script via beeline
-    shell: "$(which beeline) -u '{{ hive_connection }}' -n '{{ hive_username }}' -p '{{ hive_password }}' -f {{ hive_script_output_path }} --showHeader=true"
+    shell: "$(which beeline) -u '{{ {{DEPLOY_ENVIRONMENT}}_hive_connection }}' -n '{{ hive_username }}' -p '{{ hive_password }}' -f {{ hive_script_output_path }} --showHeader=true"
     args:
       warn: True
       executable: /bin/bash

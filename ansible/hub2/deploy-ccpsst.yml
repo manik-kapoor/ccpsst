@@ -2,7 +2,7 @@
 - hosts: "{{ dh2_hostname }}"
   gather_facts: true
   vars_files:
-    - "./config/{{ lookup('env', 'DEPLOY_ENVIRONMENT') }}/config.yml"
+    - "./config/config.yml"
 
   tasks:
   - name: Create folder to store backup of the current version being used
