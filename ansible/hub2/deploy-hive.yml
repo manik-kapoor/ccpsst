@@ -15,7 +15,7 @@
       keytab_parm: "{{ deploy_env }}_hadoop_keytab_cmd"
 
   - name: Initialize Kerberos keytab for authentication
-    command: '{{ keytab_parm }}'
+    shell: '{{ {{ keytab_parm }} }}'
 
   - name: Execute Hive script via beeline
     vars:
