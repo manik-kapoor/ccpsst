@@ -16,7 +16,7 @@
       hive_connection: "{{ deploy_env }}_hive_connection"
 
   - name: Initialize Kerberos keytab for authentication
-    shell: {{  '{{ keytab_parm }}' }}
+    shell: "{{  '{{ keytab_parm }}' }}"
     args:
       warn: True
       executable: /bin/bash
