@@ -18,7 +18,7 @@
     set_fact:
      keytab_parm: "{% if env_var=='dev' %}{{ dev_hadoop_keytab_cmd }}{% endif %}"
      hive_connection: '{{ deploy_env }}_hive_connection'
-     keytab_param: {{ deploy_env }}"_hadoop_keytab_cmd"
+     keytab_param: "{{ deploy_env }}_hadoop_keytab_cmd"
 
   - name: Initialize Kerberos keytab for authentication
     shell: "{{ keytab_param }}"
