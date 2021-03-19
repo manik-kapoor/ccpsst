@@ -11,11 +11,10 @@
       dest: "{{ hive_script_output_path }}"
 
   - name: set ansible vars
-    tasks:
-      set_fact:
-        keytab_parm: '{{ dev_hadoop_keytab_cmd }}'
-        hive_connection: '{{ deploy_env }}_hive_connection'
-      when: "{{ deploy_env }} == 'dev'"
+    set_fact:
+     keytab_parm: '{{ dev_hadoop_keytab_cmd }}'
+     hive_connection: '{{ deploy_env }}_hive_connection'
+    when: "{{ deploy_env }} == 'dev'"
 
   - name: Initialize Kerberos keytab for authentication
     shell: "{{ keytab_parm }}"
