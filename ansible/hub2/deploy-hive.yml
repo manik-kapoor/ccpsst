@@ -14,8 +14,10 @@
     set_fact:
       condition_arg: >-
         {%- if "{{ deploy_env }}" == 'dev' -%}
-        keytab_parm: '{{ dev_hadoop_keytab_cmd }}'
-        hive_connection: '{{ deploy_env }}_hive_connection'
+         keytab_parm: '{{ dev_hadoop_keytab_cmd }}'
+         hive_connection: '{{ deploy_env }}_hive_connection'
+        {%- elif "{{ deploy_env }}" == 'uat' -%}
+        {%- else -%}
         {%- end %-}
 
   - name: Initialize Kerberos keytab for authentication
