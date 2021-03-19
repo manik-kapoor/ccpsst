@@ -15,12 +15,12 @@
       keytab_parm: "{{ deploy_env }}_hadoop_keytab_cmd"
 
   - name: Initialize Kerberos keytab for authentication
-    command: '{{ {{ keytab_parm }} }}'
+    shell: "{{ keytab }}"
 
   - name: Execute Hive script via beeline
     vars:
       hive_conn: "{{ deploy_env }}_hive_connection"
-    shell: "$(which beeline) -u '{{ $hive_conn }}' -n '{{ hive_username }}' -p '{{ hive_password }}' -f {{ hive_script_output_path }} --showHeader=true"
+    shell: "$(which beeline) -u '{{ hive_conn }}' -n '{{ hive_username }}' -p '{{ hive_password }}' -f {{ hive_script_output_path }} --showHeader=true"
     args:
       warn: True
       executable: /bin/bash
