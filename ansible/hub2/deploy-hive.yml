@@ -15,7 +15,7 @@
       keytab_parm:  "{{ deploy_env }}_hadoop_keytab_cmd"
 
   - name: Initialize Kerberos keytab for authentication
-    shell: `echo "{{ keytab_parm }}"`
+    shell: "kinit -kt /etc/security/keytabs/zdp-one-fb1793.headless.keytab zdp-one-fb1793@DH.BOE.BANKOFENGLAND.CO.UK"
 
   - name: Execute Hive script via beeline
     vars:
