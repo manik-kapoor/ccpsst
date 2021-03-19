@@ -16,7 +16,7 @@
       hive_connection: "{{ deploy_env }}_hive_connection"
 
   - name: Initialize Kerberos keytab for authentication
-    shell: $(keytab_parm)
+    shell: "kinit -kt /etc/security/keytabs/zdp-one-fb1793.headless.keytab zdp-one-fb1793@DH.BOE.BANKOFENGLAND.CO.UK"
 
   - name: Execute Hive script via beeline
     shell: "$(which beeline) -u '{{ hive_connection }}' -n '{{ hive_username }}' -p '{{ hive_password }}' -f {{ hive_script_output_path }} --showHeader=true"

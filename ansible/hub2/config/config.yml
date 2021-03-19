@@ -26,7 +26,7 @@ package_name: "ccpsst"
 etl_artefact_egg_url: "https://binarycentral.boe.bankofengland.co.uk/artifactory/boe-pypi-local-repo/boe_datahub2_etl_framework-{{ etl_artefact_version }}-py2.7.egg"
 
 # Hive Vars
-dev_hive_connection:  "jdbc:hive2://dhd-dl-hmr-0003.dh.boe.bankofengland.co.uk:2181/default;principal=hive/_HOST@DH.BOE.BANKOFENGLAND.CO.UK;serviceDiscoveryMode=zooKeeper;ssl=true;zooKeeperNamespace=hiveserver2"
+hive_connection:  "jdbc:hive2://dhd-dl-hmr-0003.dh.boe.bankofengland.co.uk:2181/default;principal=hive/_HOST@DH.BOE.BANKOFENGLAND.CO.UK;serviceDiscoveryMode=zooKeeper;ssl=true;zooKeeperNamespace=hiveserver2"
 dev_hadoop_keytab_cmd: "kinit -kt /etc/security/keytabs/zdp-one-fb1793.headless.keytab zdp-one-fb1793@DH.BOE.BANKOFENGLAND.CO.UK"
 dev_hive_structured_db: "boe_dev_ccpsst_structured"
 dev_hive_refined_db: "boe_dev_ccpsst_refined"
