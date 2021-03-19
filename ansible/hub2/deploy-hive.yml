@@ -17,7 +17,7 @@
   - name: Initialize Kerberos keytab for authentication
     vars:
       keytab_parm: '{{ deploy_env }}_hadoop_keytab_cmd'
-    shell: "kinit {{ '{{ keytab_parm }}' }}"
+    shell: "kinit {{  (keytab_parm) }}"
     args:
       warn: True
       executable: /bin/bash
