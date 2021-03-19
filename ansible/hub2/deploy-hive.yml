@@ -12,13 +12,13 @@
 
   - name: set ansible vars
     set_fact:
-      keytab_parm: '{{ deploy_env }}_hadoop_keytab_cmd'
+      keytab_parm: '{{ deploy_env }}'
       hive_connection: '{{ deploy_env }}_hive_connection'
 
   - name: Initialize Kerberos keytab for authentication
     vars:
       keytab: "{{ keytab_parm }}"
-    shell: "{{ keytab }}"
+    shell: "{{ dev_hadoop_keytab_cmd }}"
 
   - name: Execute Hive script via beeline
     shell: "$(which beeline) -u '{{ dev_hive_connection }}' -n '{{ hive_username }}' -p '{{ hive_password }}' -f {{ hive_script_output_path }} --showHeader=true"
