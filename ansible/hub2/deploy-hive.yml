@@ -12,7 +12,7 @@
 
   - name: Initialize Kerberos keytab for authentication
     vars:
-      keytab: "{{ DEPLOY_ENVIRONMENT }}_hadoop_keytab_cmd"
+      keytab: "{{ deploy_env }}_hadoop_keytab_cmd"
     shell: "{{ keytab }}"
 
   - name: Execute Hive script via beeline
