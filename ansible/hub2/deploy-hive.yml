@@ -14,10 +14,9 @@
     set_fact:
       env_var: "{{ deploy_env }}"
 
-
   - name: set ansible vars
     set_fact:
-     keytab_parm: "{% if env_var=='dev' %} '{{ dev_hadoop_keytab_cmd }}' {% endif %}"
+     keytab_parm: "{% if env_var=='dev' %}{{ dev_hadoop_keytab_cmd }}{% endif %}"
      hive_connection: '{{ deploy_env }}_hive_connection'
 
   - name: Initialize Kerberos keytab for authentication
