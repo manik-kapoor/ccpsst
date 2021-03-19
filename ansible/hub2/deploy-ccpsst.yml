@@ -1,5 +1,5 @@
 ---
-- hosts: dh2_dev
+- hosts: "{{ dh2_hostname }}"
   gather_facts: true
   vars_files:
     - "./config/config.yml"
