@@ -37,7 +37,7 @@ def _calculate_amount_gbp(df, columns_to_calculate, output_column_names):
     :return: Dataframe with new calculated columns
     """
     cols_and_names = zip(output_column_names, columns_to_calculate)
-    df = reduce(lambda df, values: df.withColumn(values[0], F.col(values[1]) * F.col(FX_TBL.MID_PRICE)), cols_and_names, df)
+    df = reduce(lambda df, values: df.withColumn(values[0], F.col(values[1]) / F.col(FX_TBL.MID_PRICE)), cols_and_names, df)
     return df
 
 

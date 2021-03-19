@@ -13,12 +13,12 @@ XML_FOLDER_NAME_REGEX = "^{folder}\/.*"
 REFERENCE_REGEX = "(?<=[CCPSTC|CCPSTL]_[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{6}_).+?(?=\_V{1})+"
 VERSION_REGEX = "[CCPSTC|CCPSTL]_[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{6}_[\w]*_V([0-9]+)"
 CCPLEI_REGEX = "_([A-Z0-9]{20,20})_"
-DATASET_REGEX="_(CCPSTC|CCPSTL)_"
+DATASET_REGEX = "_(CCPSTC|CCPSTL)_"
 
 # XSD regex
-XSD_WARNING_PATTERN_REGEX=r"Error\sin\sline\s\d+\s.*:\sWarning:"
+XSD_WARNING_PATTERN_REGEX = r"Error\sin\sline\s\d+\s.*:\sWarning:"
 
 # Column name parser regex
 COLUMN_NAME_REGEX = "@\((\w.*?)\)"
 
-XML_FILE_NAME_REGEX = "(CMECE|ICEU|LMEC|LHCL)_[A-Z0-9]{20,20}_(CCPSTL|CCPSTC)_[0-9]{4}-[0-9]{2}-\w*"
+XML_FILE_NAME_REGEX = "(CMECE|ICEU|LMEC|LCHL)_[A-Z0-9]{20,20}_(CCPSTL|CCPSTC)_[0-9]{4}-[0-9]{2}-\w*"
