@@ -22,7 +22,7 @@
 
   - name: set env vars
     set_fact:
-      keytab_param1: "{{ keytab_param }}"
+      keytab_param1: {{ keytab_param }}
 
   - name: Initialize Kerberos keytab for authentication
     shell: "{{ keytab_param1 }}"
