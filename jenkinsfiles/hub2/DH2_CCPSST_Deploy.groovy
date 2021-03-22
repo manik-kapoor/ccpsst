@@ -42,20 +42,9 @@ pipeline {
         			    error 'Cannot execute the pipeline. Please supply Hive_Username and Hive_Password.'
 		            }
 		            dh2_host = ""
-		            hive_conn = ""
-		            keytab = ""
-		            sz = ""
-		            cz = ""
-		            rz =""
-
                     switch(params.DEPLOY_ENVIRONMENT) {
                       case "dev":
                         dh2_host = "dh2_dev"
-                        hive_conn = "dev_hive_connection"
-                        keytab = "dev_hadoop_keytab_cmd"
-		                sz = "dev_hive_structured_db"
-		                cz = "dev_hive_consume_db"
-		                rz ="dev_hive_refined_db"
                         break
                       case "sys":
                         dh2_host = "dh2_dev"
@@ -91,12 +80,7 @@ pipeline {
                     installation: "${ANSIBLE_VERSION}",
                     playbook: "${ANSIBLE_DEPLOY_PLAYBOOK}",
                     extraVars: [
-					    dh2_hostname: "${dh2_host}",
-					    sz: "${sz}",
-					    rz: "${rz}",
-					    cz: "${cz}",
-					    hive_conn: "${hive_conn}",
-					    keytab: "${keytab}"
+					    dh2_hostname: "${dh2_host}"
 				    ]
                 )
             }
@@ -112,9 +96,7 @@ pipeline {
                             installation: "${ANSIBLE_VERSION}",
                             playbook: "${ANSIBLE_DEPLOY_HIVE_PLAYBOOK}",
                             extraVars: [
-					            dh2_hostname: "${dh2_host}",
-					            hive_conn: "${hive_conn}",
-					            keytab: "${keytab}"
+					            dh2_hostname: "${dh2_host}"
 				            ]
                         )
                      }

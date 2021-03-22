@@ -10,26 +10,37 @@
       src: "{{ hdfs_script_input_path }}"
       dest: "{{ hdfs_script_output_path }}"
 
+  - name: set env vars
+    set_fact:
+      env_var: "{{ deploy_env }}"
+
+  - name: set dynamic ansible vars for keytab and hive dbs
+    set_fact:
+     keytab_param: "{% if env_var=='dev' %}{{ dev_hadoop_keytab_cmd }}{% elif env_var=='sys' %}{{ sys_hadoop_keytab_cmd }}{% elif env_var=='liv' %}{{ liv_hadoop_keytab_cmd }}{% elif env_var=='uat' %}{{ uat_hadoop_keytab_cmd }}{% endif %}"
+     hive_structured_db_param: "{% if env_var=='dev' %}{{ dev_hive_structured_db }}{% elif env_var=='sys' %}{{ sys_hive_structured_db }}{% elif env_var=='liv' %}{{ liv_hive_structured_db }}{% elif env_var=='uat' %}{{ uat_hive_structured_db }}{% endif %}"
+     hive_refined_db_param: "{% if env_var=='dev' %}{{ dev_hive_refined_db }}{% elif env_var=='sys' %}{{ sys_hive_refined_db }}{% elif env_var=='liv' %}{{ liv_hive_refined_db }}{% elif env_var=='uat' %}{{ uat_hive_refined_db }}{% endif %}"
+     hive_consume_db_param: "{% if env_var=='dev' %}{{ dev_hive_consume_db }}{% elif env_var=='sys' %}{{ sys_hive_consume_db }}{% elif env_var=='liv' %}{{ liv_hive_consume_db }}{% elif env_var=='uat' %}{{ uat_hive_consume_db }}{% endif %}"
+
   - name: Replace Hive Structured Zone Database in script with correct environment
     replace:
       path: "{{ hive_script_output_path }}"
       regexp: '\${hiveconf:structured_db}'
-      replace: "{{ {{ DEPLOY_ENVIRONMENT }}_hive_structured_db }}"
+      replace: "{{ hive_structured_db_param }}"
 
   - name: Replace Hive Refined Zone Database in script with correct environment
     replace:
       path: "{{ hive_script_output_path }}"
       regexp: '\${hiveconf:refined_db}'
-      replace: "{{ {{ DEPLOY_ENVIRONMENT }}_hive_refined_db }}"
+      replace: "{{ hive_refined_db_param }}"
 
   - name: Replace Hive Consume Zone Database in script with correct environment
     replace:
       path: "{{ hive_script_output_path }}"
       regexp: '\${hiveconf:consume_db}'
-      replace: "{{ {{ DEPLOY_ENVIRONMENT }}_hive_consume_db }}"
+      replace: "{{ hive_consume_db_param }}"
 
   - name: Initialize Kerberos keytab for authentication
-    shell: "{{ {{ DEPLOY_ENVIRONMENT }}_hadoop_keytab_cmd }}"
+    shell: "{{ keytab_param }}"
 
   - name: Execute HDFS deployment script
     command: "sh {{ hdfs_script_output_path }}"

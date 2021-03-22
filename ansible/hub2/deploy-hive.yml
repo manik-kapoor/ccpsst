@@ -1,5 +1,5 @@
 ---
-- hosts: dh2_dev
+- hosts: "{{ dh2_hostname }}"
   gather_facts: true
   vars_files:
     - "./config/config.yml"
@@ -14,10 +14,10 @@
     set_fact:
       env_var: "{{ deploy_env }}"
 
-  - name: set ansible vars
+  - name: set dynamic ansible vars for keytab and hive connection
     set_fact:
-     keytab_param: "{% if env_var=='dev' %}{{ dev_hadoop_keytab_cmd }}{% endif %}"
-     hive_connection_param: "{% if env_var=='dev' %}{{ dev_hive_connection }}{% endif %}"
+     keytab_param: "{% if env_var=='dev' %}{{ dev_hadoop_keytab_cmd }}{% elif env_var=='sys' %}{{ sys_hadoop_keytab_cmd }}{% elif env_var=='liv' %}{{ liv_hadoop_keytab_cmd }}{% elif env_var=='uat' %}{{ uat_hadoop_keytab_cmd }}{% endif %}"
+     hive_connection_param: "{% if env_var=='dev' %}{{ dev_hive_connection }}{% elif env_var=='sys' %}{{ sys_hive_connection }}{% elif env_var=='liv' %}{{ liv_hive_connection }}{% elif env_var=='uat' %}{{ uat_hive_connection }}{% endif %}"
      # l_env: "{% if jm_env=='Develop' %}d{% elif jm_env=='Staging'%}s{% else %}p{% endif %}"
 
   - name: Initialize Kerberos keytab for authentication
