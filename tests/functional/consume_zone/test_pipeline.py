@@ -2,24 +2,23 @@ import os
 import unittest
 from datetime import datetime
 
-from pyspark.sql.types import *
-from pyspark.sql import functions as F
-
 from etl_framework.common.constants.constants import HIVE_APPEND
-from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
-from app.common.utils.util_functions import extract_ccp_identity_from_filename
-from etl_framework.common.utils.utils_spark import is_dataframe_non_empty
 from etl_framework.common.data_access.utils_hive import get_table_partitions, create_empty_hive_table_with_partition, \
     create_empty_hive_table
-from app.constants.tables.lq_defaultfund_contribution import LqDefaultFundContributionTable as D_TBL
+from etl_framework.common.data_access.utils_hive import read_dataframe_from_hive_table, write_dataframe_to_hive_table
 from etl_framework.common.utils.master_ingestion_log import MasterIngestionLogTable as mil, MilStageMessage, \
     MilStageStatus, \
     MilStageName
-from etl_framework.common.data_access.utils_hive import read_dataframe_from_hive_table, write_dataframe_to_hive_table
+from etl_framework.common.utils.utils_spark import is_dataframe_non_empty
+from pyspark.sql import functions as F
+from pyspark.sql.types import *
+
+from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
+from app.common.utils.util_functions import extract_ccp_identity_from_filename
+from app.constants.tables.lq_defaultfund_contribution import LqDefaultFundContributionTable as D_TBL
 from app.consume_zone.pipeline import read_refined_tables
 from cicd.utilities.hive import create_database, drop_database
 from tests import session, hws, sc
-
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
 rz_database = "test_refined_zone"
@@ -123,14 +122,9 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
                                                columns=columns,
                                                partitions=partitions)
 
-        columns_mil = []
-        columns_mil.append((mil.INGESTION_ID, "STRING"))
-        columns_mil.append((mil.STAGE_NAME, "STRING"))
-        columns_mil.append((mil.STAGE_MESSAGE, "STRING"))
-        columns_mil.append((mil.STAGE_TIMESTAMP, "TIMESTAMP"))
-        columns_mil.append((mil.STAGE_STATUS, "STRING"))
-        columns_mil.append((mil.DATA_FILE_NAME, "STRING"))
-        columns_mil.append((mil.DATASET_NAME, "STRING"))
+        columns_mil = [(mil.INGESTION_ID, "STRING"), (mil.STAGE_NAME, "STRING"), (mil.STAGE_MESSAGE, "STRING"),
+                       (mil.STAGE_TIMESTAMP, "TIMESTAMP"), (mil.STAGE_STATUS, "STRING"), (mil.DATA_FILE_NAME, "STRING"),
+                       (mil.DATASET_NAME, "STRING")]
 
         create_empty_hive_table(hws,
                                 database=ref_database,
@@ -177,10 +171,7 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
         df2 = session.createDataFrame(data_2, schema)
         df_mil = session.createDataFrame(data_mil, schema_mil)
 
-        partitions_by = []
-        partitions_by.append('ccp_lei')
-        partitions_by.append("reference")
-        partitions_by.append("version")
+        partitions_by = ['ccp_lei', "reference", "version"]
 
         write_dataframe_to_hive_table(df1, rz_database, defaultfund_table, HIVE_APPEND, partitions=partitions_by)
         write_dataframe_to_hive_table(df2, rz_database, defaultfund_table, HIVE_APPEND, partitions=partitions_by)

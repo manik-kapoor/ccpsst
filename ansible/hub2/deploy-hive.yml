@@ -28,7 +28,7 @@
     args:
       warn: True
       executable: /bin/bash
-    #no_log: true
+    no_log: true
 
   - name: Remove script from landing zone
     file:
