@@ -86,24 +86,6 @@ pipeline {
             }
         }
 
-        stage ('Deploy Hive Script') {
-            steps {
-                 script {
-                     if(params.DEPLOY_HIVE == 'Yes') {
-                        ansiblePlaybook(
-                            colorized: true,
-                            extras: "${ANSIBLE_VERBOSE}",
-                            installation: "${ANSIBLE_VERSION}",
-                            playbook: "${ANSIBLE_DEPLOY_HIVE_PLAYBOOK}",
-                            extraVars: [
-					            dh2_hostname: "${dh2_host}"
-				            ]
-                        )
-                     }
-                }
-            }
-        }
-
         stage ('Deploy HDFS Script') {
             steps {
                  script {
@@ -113,6 +95,24 @@ pipeline {
                             extras: "${ANSIBLE_VERBOSE}",
                             installation: "${ANSIBLE_VERSION}",
                             playbook: "${ANSIBLE_DEPLOY_HDFS_PLAYBOOK}",
+                            extraVars: [
+					            dh2_hostname: "${dh2_host}"
+				            ]
+                        )
+                     }
+                }
+            }
+        }
+
+        stage ('Deploy HIVE Script') {
+            steps {
+                 script {
+                     if(params.DEPLOY_HIVE == 'Yes') {
+                        ansiblePlaybook(
+                            colorized: true,
+                            extras: "${ANSIBLE_VERBOSE}",
+                            installation: "${ANSIBLE_VERSION}",
+                            playbook: "${ANSIBLE_DEPLOY_HIVE_PLAYBOOK}",
                             extraVars: [
 					            dh2_hostname: "${dh2_host}"
 				            ]
