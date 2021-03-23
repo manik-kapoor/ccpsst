@@ -16,11 +16,12 @@ def _join_dataframes(df, fxrates, iso_currency):
     :return: Joined dataframe
     """
     fxrates = fxrates.filter(
-        (F.upper(F.col(FX_TBL.DATA_PROVIDER)) == BOE) & (F.col(FX_TBL.BASE_CURRENCY_CODE) == GBP)
+        (F.upper(F.col(FX_TBL.DATA_PROVIDER)) == BOE) &
+        (F.col(FX_TBL.BASE_CURRENCY_CODE) == GBP) &
+        (F.col(FX_TBL.PRICE_DATE) == F.col(TBL.REPORTING_PERIOD_START))
     )
 
     join_condition = [
-        F.col(TBL.REPORTING_PERIOD_START) == F.col(FX_TBL.PRICE_DATE),
         F.col(iso_currency) == F.col(FX_TBL.QUOTE_CURRENCY_CODE)
     ]
 
