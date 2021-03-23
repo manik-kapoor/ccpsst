@@ -5,7 +5,7 @@ etl_artefact_version: "{{ lookup('env', 'ETL_ARTEFACT_VERSION') }}"
 hive_username: "{{ lookup('env', 'HIVE_USERNAME' )  }}"
 hive_password: "{{ lookup('env', 'HIVE_PASSWORD')  }}"
 pipeline_path: "/var/lib/jenkins/workspace/DH2_CCPSST_Deploy_Dev/"
-hdfs_script_input_path: "{% if {{ deploy_env }}=='liv' %}/var/lib/jenkins/workspace/DH2_CCPSST_Deploy_ManagedEnv/cicd/hub2/hdfs_deploy.sh{% else %}/var/lib/jenkins/workspace/DH2_CCPSST_Deploy_Dev/cicd/hub2/hdfs_deploy.sh{% endif %}"
+hdfs_script_input_path: "{% if {{ deploy_env }}=='liv' %} '/var/lib/jenkins/workspace/DH2_CCPSST_Deploy_ManagedEnv/cicd/hub2/hdfs_deploy.sh' {% else %} '/var/lib/jenkins/workspace/DH2_CCPSST_Deploy_Dev/cicd/hub2/hdfs_deploy.sh' {% endif %}"
 hive_script_input_path: "{% if {{ deploy_env }}=='liv' %}/var/lib/jenkins/workspace/DH2_CCPSST_Deploy_ManagedEnv/cicd/hub2/hive_deploy.hql{% else %}/var/lib/jenkins/workspace/DH2_CCPSST_Deploy_Dev/cicd/hub2/hive_deploy.sh{% endif %}"
 
 # Deployment Path vars
