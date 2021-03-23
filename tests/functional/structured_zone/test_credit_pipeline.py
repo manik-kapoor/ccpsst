@@ -3,18 +3,17 @@ import os
 import unittest
 from decimal import Decimal
 
-from pyspark.sql.types import *
-
-from etl_framework.common import root
 from etl_framework.common.constants.constants import HIVE_OVERWRITE
 from etl_framework.common.data_access.fs import open_file
 from etl_framework.common.data_access.utils_hive import get_table_name
 from etl_framework.common.utils.core_spark import exclude_columns
 from etl_framework.common.utils.master_ingestion_log import *
-from app.common.utils.master_ingestion_log_utils import generate_mil_fxd_fields_manifest
 from etl_framework.common.utils.util_functions import get_file_contents
 from etl_framework.common.utils.util_functions import load_json_file_as_dict
 from etl_framework.common.utils.xml_utilities.general_functions import get_element_tree_from_xml_contents
+from pyspark.sql.types import *
+
+from app.common import root
 from app.constants.tables.cr_skininthegame import CrSkinthegameTable as C_TBL
 from app.constants.tables.lq_reporting_header import LqReportingHeaderTable as H_TBL
 from app.refined_zone.tables.enrichment.party import PartyTable as P_TBL
@@ -55,21 +54,15 @@ class TestStructuredZoneCreditPipeline(EtlFrameworkSparkTestCase):
                                                       'path_to_tag', 'tag_name', 'column_name')
         return values_dict
 
-    @staticmethod
-    def initialize_mil(manifest_file_name, file_name):
-        static_fields_dict = generate_mil_fxd_fields_manifest('1234', None, manifest_file_name, file_name)
-        initialize('credit_test', hws, static_fields_dict, database=ref_database, table=mil_table)
-
     def test_xml_pipeline_cr(self):
         config = self.get_file_from_resources('test_xml_config_cr.json')
         submissions = os.path.join('new_submission_data_cr.xml')
         manifest_file_name = 'test_file_cr.manifest'
-        file_name = 'SPV_90_2020-09-14_11-56-27_CMECE_213800DNG4MAWN176L79_CCPSTC_2020-14-11T154100_CCPSST0001_V1.xml'
+        file_name = 'CMECE_213800DNG4MAWN176L79_CCPSTC_2020-14-11T154100_CCPSST0001_V1'
         manifest_files_dict = self.get_manifest_values_as_dict(os.path.join(my_path, 'resources/' + manifest_file_name))
-        self.initialize_mil(manifest_file_name, file_name)
 
-        run_structured('dev', hws, submissions, load_json_file_as_dict(config), file_name,
-                       manifest_files_dict, database, ref_database, party_table, '', '', False, 'zip_name')
+        run_structured('dev', hws, submissions, load_json_file_as_dict(config), file_name, manifest_files_dict,
+                       database, ref_database, party_table, ref_database, mil_table, '', '', False, 'zip_file_name')
 
         expected_header_data = [
             ('213800DNG4MAWN176L79', 'String', datetime.strptime('1957-08-13', '%Y-%m-%d'),
@@ -204,37 +197,35 @@ class TestStructuredZoneCreditPipeline(EtlFrameworkSparkTestCase):
         write_dataframe_to_hive_table(party_df, ref_database, party_table, HIVE_OVERWRITE)
 
         statement = """CREATE TABLE IF NOT EXISTS %s.%s (
-                                %s STRING, %s STRING, %s STRING, %s TIMESTAMP,
-                                %s STRING, %s STRING, %s STRING,%s STRING, %s TIMESTAMP,
-                                %s STRING, %s STRING, %s STRING,%s STRING, %s STRING, %s STRING, %s STRING, %s TIMESTAMP,
-                                %s STRING)
-                                PARTITIONED BY (
-                                 %s STRING,
-                                 %s STRING
-                                ) stored as orc
-                            """ % (
+                                        %s STRING, %s STRING, %s STRING, %s TIMESTAMP,
+                                        %s STRING, %s STRING,%s STRING
+                                        ) stored as orc
+                                    """ % (
             ref_database, mil_table, MasterIngestionLogTable.INGESTION_ID,
             MasterIngestionLogTable.STAGE_NAME,
             MasterIngestionLogTable.STAGE_MESSAGE,
             MasterIngestionLogTable.STAGE_TIMESTAMP,
             MasterIngestionLogTable.STAGE_STATUS,
-            MasterIngestionLogTable.ENTITY_ID,
-            MasterIngestionLogTable.ENTITY_NAME,
-            MasterIngestionLogTable.ENTITY_REFERENCE,
-            MasterIngestionLogTable.SUBMISSION_DATE_TIME,
-            MasterIngestionLogTable.SUBMISSION_PACK_ID,
-            MasterIngestionLogTable.SUBMISSION_PACK_VERSION,
-            MasterIngestionLogTable.NAME,
-            MasterIngestionLogTable.REFERENCE,
-            MasterIngestionLogTable.ORIGINAL_FILE_UPLOADED,
-            MasterIngestionLogTable.MANIFEST_FILE_NAME,
             MasterIngestionLogTable.DATA_FILE_NAME,
-            MasterIngestionLogTable.LOADTIME_TIMESTAMP,
-            MasterIngestionLogTable.PROJECT_NAME,
-            MasterIngestionLogTable.DATASET_NAME,
-            MasterIngestionLogTable.LOAD_DATE)
+            MasterIngestionLogTable.DATASET_NAME)
 
         hws.executeUpdate(statement)
+        mil_fields = [
+            StructField(MasterIngestionLogTable.INGESTION_ID, StringType()),
+            StructField(MasterIngestionLogTable.STAGE_NAME, StringType()),
+            StructField(MasterIngestionLogTable.STAGE_MESSAGE, StringType()),
+            StructField(MasterIngestionLogTable.STAGE_TIMESTAMP, TimestampType()),
+            StructField(MasterIngestionLogTable.STAGE_STATUS, StringType()),
+            StructField(MasterIngestionLogTable.DATA_FILE_NAME, StringType()),
+            StructField(MasterIngestionLogTable.DATASET_NAME, StringType())
+        ]
+        schema_mil = StructType(mil_fields)
+        data_mil = [
+            ('1234', MilStageName.VALIDATION, MilStageMessage.VALIDATION_SUCCESS, datetime.now(),
+             MilStageStatus.SUCCESS, 'CMECE_213800DNG4MAWN176L79_CCPSTC_2020-14-11T154100_CCPSST0001_V1', 'CCPSTL')
+        ]
+        df_mil = session.createDataFrame(data_mil, schema_mil)
+        write_dataframe_to_hive_table(df_mil, ref_database, mil_table, HIVE_APPEND)
 
     def tearDown(self):
         sc.stop()

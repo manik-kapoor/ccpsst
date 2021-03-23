@@ -11,6 +11,7 @@ pipeline {
     parameters {
         choice(name: 'DEPLOY_ENVIRONMENT', choices: ['dev','sys','uat'], description: 'Please select the target environment for CCPSST deployment')
         string(name: 'ARTEFACT_VERSION', defaultValue: '0.0.1', description: 'Artifactory version to deploy (e.g 1.0.0)')
+        string(name: 'ETL_ARTEFACT_VERSION', defaultValue: '1.0.0', description: 'ETL Artifactory version to deploy (e.g 1.0.0)')
         choice(name: 'DEPLOY_HIVE', choices: ['No','Yes'], description: 'Please select \'Yes\' if you want to deploy Hive changes')
         choice(name: 'DEPLOY_HDFS', choices: ['No','Yes'], description: 'Please select \'Yes\' if you want to deploy HDFS changes')
         string(name: 'HIVE_USERNAME', defaultValue: '', description: 'Enter the username that you would like to use for Hive Deploy.')
@@ -21,18 +22,41 @@ pipeline {
     environment {
         ANSIBLE_VERSION = "ansible"
         ANSIBLE_VERBOSE = "-v"
-        ANSIBLE_DEPLOY_PLAYBOOK = "ansible/hub2/${DEPLOY_ENVIRONMENT}/deploy-ccpsst.yml"
-        ANSIBLE_DEPLOY_HDFS_PLAYBOOK = "ansible/hub2/${DEPLOY_ENVIRONMENT}/deploy-hdfs.yml"
-        ANSIBLE_DEPLOY_HIVE_PLAYBOOK = "ansible/hub2/${DEPLOY_ENVIRONMENT}/deploy-hive.yml"
+        ANSIBLE_DEPLOY_PLAYBOOK = "ansible/hub2/deploy-ccpsst.yml"
+        ANSIBLE_DEPLOY_HDFS_PLAYBOOK = "ansible/hub2/deploy-hdfs.yml"
+        ANSIBLE_DEPLOY_HIVE_PLAYBOOK = "ansible/hub2/deploy-hive.yml"
     }
 
     stages {
         stage ('Checking Parameters') {
             steps {
                 script {
+                    echo "Start Parameter checks."
+                    echo "DEPLOY_ENVIRONMENT: ${DEPLOY_ENVIRONMENT}"
+                    echo "ARTEFACT_VERSION: ${ARTEFACT_VERSION}"
+                    echo "DEPLOY_HIVE: ${DEPLOY_HIVE}"
+                    echo "DEPLOY_HDFS: ${DEPLOY_HDFS}"
+                    echo "HIVE_USERNAME: ${HIVE_USERNAME}"
+                    echo "RELEASE_BRANCH: ${RELEASE_BRANCH}"
                     if(params.DEPLOY_HIVE == 'Yes' && (params.HIVE_USERNAME == '' || params.HIVE_PASSWORD == '')){
         			    error 'Cannot execute the pipeline. Please supply Hive_Username and Hive_Password.'
 		            }
+		            dh2_host = ""
+                    switch(params.DEPLOY_ENVIRONMENT) {
+                      case "dev":
+                        dh2_host = "dh2_dev"
+                        break
+                      case "sys":
+                        dh2_host = "dh2_dev"
+                        break
+                      case "uat":
+                        dh2_host = "dh2_uat"
+                        break
+                      default:
+                        dh2_host = "unknown_deploy_env"
+                        break
+                    }
+                    echo "dh2 host = ${dh2_host}"
                 }
             }
         }
@@ -54,23 +78,11 @@ pipeline {
                     colorized: true,
                     extras: "${ANSIBLE_VERBOSE}",
                     installation: "${ANSIBLE_VERSION}",
-                    playbook: "${ANSIBLE_DEPLOY_PLAYBOOK}"
+                    playbook: "${ANSIBLE_DEPLOY_PLAYBOOK}",
+                    extraVars: [
+					    dh2_hostname: "${dh2_host}"
+				    ]
                 )
-            }
-        }
-
-        stage ('Deploy Hive Script') {
-            steps {
-                 script {
-                     if(params.DEPLOY_HIVE == 'Yes') {
-                        ansiblePlaybook(
-                            colorized: true,
-                            extras: "${ANSIBLE_VERBOSE}",
-                            installation: "${ANSIBLE_VERSION}",
-                            playbook: "${ANSIBLE_DEPLOY_HIVE_PLAYBOOK}"
-                        )
-                     }
-                }
             }
         }
 
@@ -82,7 +94,28 @@ pipeline {
                             colorized: true,
                             extras: "${ANSIBLE_VERBOSE}",
                             installation: "${ANSIBLE_VERSION}",
-                            playbook: "${ANSIBLE_DEPLOY_HDFS_PLAYBOOK}"
+                            playbook: "${ANSIBLE_DEPLOY_HDFS_PLAYBOOK}",
+                            extraVars: [
+					            dh2_hostname: "${dh2_host}"
+				            ]
+                        )
+                     }
+                }
+            }
+        }
+
+        stage ('Deploy HIVE Script') {
+            steps {
+                 script {
+                     if(params.DEPLOY_HIVE == 'Yes') {
+                        ansiblePlaybook(
+                            colorized: true,
+                            extras: "${ANSIBLE_VERBOSE}",
+                            installation: "${ANSIBLE_VERSION}",
+                            playbook: "${ANSIBLE_DEPLOY_HIVE_PLAYBOOK}",
+                            extraVars: [
+					            dh2_hostname: "${dh2_host}"
+				            ]
                         )
                      }
                  }

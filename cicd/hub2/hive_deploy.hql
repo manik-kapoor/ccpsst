@@ -1,2 +1,2 @@
-use boe_sys_ccpsst_structured;
-create table jen_test(ids int);
+use ${hiveconf:structured_db};
+drop table if exists jen_test;
