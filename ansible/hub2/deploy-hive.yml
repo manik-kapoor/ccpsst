@@ -20,8 +20,8 @@
 
   - name: Copy Hive Script from the Jenkins node the CCPSST Hub2 Deployment path
     copy:
-     src: "{{ hive_script_input_path_param }}"
-     dest: "{{ hive_script_output_path }}"
+      src: "{{ hive_script_input_path_param }}"
+      dest: "{{ hive_script_output_path }}"
 
   - name: Initialize Kerberos keytab for authentication
     shell: "{{ keytab_param }}"
