@@ -9,6 +9,7 @@ from etl_framework.common.utils.master_ingestion_log import MilStageStatus, MilS
 from etl_framework.common.utils.utils_spark import is_dataframe_non_empty, reorder_columns_according_to_table
 from etl_framework.constants.messages import EmailMessage as msg
 
+from app.common.utils.data_replication import DataReplicator
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from app.constants.tables.lq_reporting_header import LqReportingHeaderTable
@@ -18,6 +19,7 @@ from app.common.utils.ccpsst_email_builder import *
 from app.common.constants.constants import CONZUME_ZONE, LQ_DATASET_NAME
 
 log = logging.getLogger('Execution')
+partitions_value = []
 
 
 def read_refined_tables(hc, rz_database, cz_database, tables, ccp_from_filename_dict, read_cached_version=False):
@@ -75,8 +77,6 @@ def run_consume(hc, rz_database, cz_database, ref_database, mil_table_name, inpu
     mil_df = get_master_ingestion_log(hc, ref_database, mil_table_name, input_file_name, MilStageName.CONSUME,
                                       MilStageName.REFINED, sender_email, recipient_email,
                                       send, zip_file_name, environment)
-    ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
-    dataset = ccp_from_filename_dict['DATASET_NAME']
 
     try:
         ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
@@ -84,9 +84,12 @@ def run_consume(hc, rz_database, cz_database, ref_database, mil_table_name, inpu
         tables_list = liquidity_tables_list if dataset_name == LQ_DATASET_NAME else credit_tables_list
         dfs = read_refined_tables(hc, rz_database, cz_database, tables_list, ccp_from_filename_dict,
                                   read_cached_version=True)
+
         for df, table in dfs:
+            partitions = get_table_partitions(hc, cz_database, table)
             write_dataframe_to_hive_table(df, cz_database, table, HIVE_APPEND,
-                                          partitions=get_table_partitions(hc, cz_database, table))
+                                          partitions=partitions)
+            partitions_value.append((cz_database + "." + table, df.select(*partitions).distinct().collect()))
 
         mil_df = update_mil(mil_df, MilStageName.CONSUME, MilStageMessage.HIVE_SUCCESS, MilStageStatus.SUCCESS)
 
@@ -97,8 +100,8 @@ def run_consume(hc, rz_database, cz_database, ref_database, mil_table_name, inpu
 
         exit_with_ccpsst_notification(
             message=MilStageName.CONSUME + msg.INGESTION_SUCCESS,
-            sender=sender_email, recipient=recipient_email.split(',')[0], env=environment,
-            dataset_name=dataset, stage=CONZUME_ZONE, zip_file_name=zip_file_name,
+            sender=sender_email, recipient=recipient_email, env=environment,
+            dataset_name=dataset_name, stage=CONZUME_ZONE, zip_file_name=zip_file_name,
             xml_file_name=input_file_name, send_email=send, success=True
         )
 
@@ -111,6 +114,15 @@ def run_consume(hc, rz_database, cz_database, ref_database, mil_table_name, inpu
         exit_with_ccpsst_notification(
             message=MilStageName.CONSUME + msg.INGESTION_FAILED,
             sender=sender_email, recipient=recipient_email, env=environment,
-            dataset_name=dataset, stage=CONZUME_ZONE, zip_file_name=zip_file_name,
+            dataset_name=dataset_name, stage=CONZUME_ZONE, zip_file_name=zip_file_name,
             xml_file_name=input_file_name, send_email=send
         )
+
+    log.info("Processing outstanding data replications for all tables")
+    replicator = DataReplicator(environment, hc)
+    log.info('Starting Data Replication process')
+    for table, partitions in partitions_value:
+        replicator.create_table_replication(table, partitions)
+
+    replicator.process_outstanding_replications(dataset_name)
+    log.info("Replication completed")
