@@ -16,7 +16,7 @@ from app.constants.tables.lq_reporting_header import LqReportingHeaderTable
 from app.consume_zone import credit_tables_list, liquidity_tables_list
 from app.consume_zone.constants.error_message import ExceptionMessage as mssg
 from app.common.utils.ccpsst_email_builder import *
-from app.common.constants.constants import CONZUME_ZONE, LQ_DATASET_NAME
+from app.common.constants.constants import CONZUME_ZONE, LQ_DATASET_NAME, CCPSST_DATASET
 
 log = logging.getLogger('Execution')
 partitions_value = []
@@ -124,5 +124,5 @@ def run_consume(hc, rz_database, cz_database, ref_database, mil_table_name, inpu
     for table, partitions in partitions_value:
         replicator.create_table_replication(table, partitions)
 
-    replicator.process_outstanding_replications(dataset_name)
+    replicator.process_outstanding_replications(CCPSST_DATASET)
     log.info("Replication completed")

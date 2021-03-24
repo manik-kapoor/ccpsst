@@ -1,5 +1,5 @@
 ZIP_FORMAT = "zip"
-
+CCPSST_DATASET = "CCPSST"
 # Submission file constants
 LQ_DATASET_NAME = 'CCPSTL'
 CR_DATASET_NAME = 'CCPSTC'
