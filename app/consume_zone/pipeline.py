@@ -115,7 +115,7 @@ def run_consume(hc, rz_database, cz_database, ref_database, mil_table_name, inpu
             message=MilStageName.CONSUME + msg.INGESTION_FAILED,
             sender=sender_email, recipient=recipient_email, env=environment,
             dataset_name=dataset_name, stage=CONZUME_ZONE, zip_file_name=zip_file_name,
-            xml_file_name=input_file_name, send_email=send
+            xml_file_name=input_file_name, send_email=send, success=True
         )
 
     log.info("Processing outstanding data replications for all tables")
