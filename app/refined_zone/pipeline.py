@@ -44,12 +44,12 @@ def _load_reference_tables(hive_context, database, tables, reporting_period_star
 
     reference_tables = []
     for table, subset in zip(tables, ref_columns):
-        log.info("table:", table)
-        log.info("fx_rates", fx_rates)
+        log.info("table:" + table)
+        log.info("fx_rates" + fx_rates)
         if table == fx_rates:
-            load_time = f.PRICE_DATE
+            load_time = F.to_date(f.PRICE_DATE)
         else:
-            load_time = p.LOADTIME_TIMESTAMP
+            load_time = F.to_date(p.LOADTIME_TIMESTAMP)
         reference_tables.append(
             read_dataframe_from_hive_table(hc=hive_context, database_name=database, table_name=table,
                                            columns=subset).filter(
