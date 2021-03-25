@@ -27,7 +27,7 @@ from app.refined_zone.validations import check_dataframe_count
 log = logging.getLogger('Execution')
 
 
-def _load_reference_tables(hive_context, database, tables, reporting_period_start_date):
+def _load_reference_tables(hive_context, database, tables, reporting_period_start_date, fx_rates):
     """
     Loads the reference data tables (party, currency codes, ...) with a subset of columns needed for the analysis
     and returns a list with all the dataframes filtered by the the reporting period start that the reporting header
@@ -42,12 +42,16 @@ def _load_reference_tables(hive_context, database, tables, reporting_period_star
         [f.DATA_PROVIDER, f.BASE_CURRENCY_CODE, f.PRICE_DATE, f.QUOTE_CURRENCY_CODE, f.MID_PRICE, f.LOADTIME_TIMESTAMP]
     ]
 
-    reference_tables = [
-        read_dataframe_from_hive_table(hc=hive_context, database_name=database, table_name=table,
-                                       columns=subset).filter(
-            F.to_date(p.LOADTIME_TIMESTAMP) == reporting_period_start_date)
-        for table, subset in zip(tables, ref_columns)
-    ]
+    reference_tables = []
+    for table, subset in zip(tables, ref_columns):
+        if table == fx_rates:
+            load_time = F.to_date(f.PRICE_DATE)
+        else:
+            load_time = F.to_date(p.LOADTIME_TIMESTAMP)
+        reference_tables.append(
+            read_dataframe_from_hive_table(hc=hive_context, database_name=database, table_name=table,
+                                           columns=subset).filter(
+                load_time == reporting_period_start_date))
 
     return reference_tables
 
@@ -110,7 +114,8 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
 
         reference_tables = [party, country, currency, fx_rates, ]
         party, country, currency, fx_rates, = _load_reference_tables(hc, mosr_database, reference_tables,
-                                                                     reporting_header_data[tbl.REPORTING_PERIOD_START])
+                                                                     reporting_header_data[tbl.REPORTING_PERIOD_START],
+                                                                     fx_rates)
 
         log.info("Number of records of Party dataframe: " + str(party.count()))
         log.info("Number of records of Country Codes dataframe: " + str(country.count()))
