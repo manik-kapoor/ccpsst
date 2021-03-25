@@ -16,7 +16,7 @@ from app.constants.tables.lq_reporting_header import LqReportingHeaderTable
 from app.consume_zone import credit_tables_list, liquidity_tables_list
 from app.consume_zone.constants.error_message import ExceptionMessage as mssg
 from app.common.utils.ccpsst_email_builder import *
-from app.common.constants.constants import CONZUME_ZONE, LQ_DATASET_NAME, CCPSST_DATASET
+from app.common.constants.constants import CONZUME_ZONE, LQ_DATASET_NAME, CCPSST_DATASET, DATA_REPLICATION
 
 log = logging.getLogger('Execution')
 partitions_value = []
@@ -115,14 +115,23 @@ def run_consume(hc, rz_database, cz_database, ref_database, mil_table_name, inpu
             message=MilStageName.CONSUME + msg.INGESTION_FAILED,
             sender=sender_email, recipient=recipient_email, env=environment,
             dataset_name=dataset_name, stage=CONZUME_ZONE, zip_file_name=zip_file_name,
-            xml_file_name=input_file_name, send_email=send, success=True
+            xml_file_name=input_file_name, send_email=send
         )
 
     log.info("Processing outstanding data replications for all tables")
-    replicator = DataReplicator(environment, hc)
-    log.info('Starting Data Replication process')
-    for table, partitions in partitions_value:
-        replicator.create_table_replication(table, partitions)
+    try:
+        replicator = DataReplicator(environment, hc)
+        log.info('Starting Data Replication process')
+        for table, partitions in partitions_value:
+            replicator.create_table_replication(table, partitions)
 
-    replicator.process_outstanding_replications(CCPSST_DATASET)
-    log.info("Replication completed")
+        replicator.process_outstanding_replications(CCPSST_DATASET)
+        log.info("Replication completed")
+    except Exception as ex:
+        log.error("Data Replication has failed")
+        exit_with_ccpsst_notification(
+            message='Data Replication process has Failed, Please have a look in logs',
+            sender=sender_email, recipient=recipient_email, env=environment,
+            dataset_name=dataset_name, stage=DATA_REPLICATION, zip_file_name=zip_file_name,
+            xml_file_name=input_file_name, send_email=send
+        )

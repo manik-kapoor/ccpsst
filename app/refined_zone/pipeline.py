@@ -91,10 +91,9 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
     mil_df = get_master_ingestion_log(hc, ref_database, mil_table_name, input_file_name, MilStageName.REFINED,
                                       MilStageName.STRUCTURED, sender_email, recipient_email, send, zip_file_name,
                                       environment)
-    ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
-    dataset = ccp_from_filename_dict['DATASET_NAME']
-
     try:
+        ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
+        dataset = ccp_from_filename_dict['DATASET_NAME']
         reporting_header_table = reporting_header_table_lq if dataset == LQ_DATASET_NAME else reporting_header_table_cr
         manager = TableManager()
 
