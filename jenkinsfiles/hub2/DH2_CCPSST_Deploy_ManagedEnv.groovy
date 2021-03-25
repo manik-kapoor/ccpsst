@@ -66,7 +66,7 @@ pipeline {
               }
         }
 
-        sstage ('Ansible Deploy') {
+        stage ('Ansible Deploy') {
             steps {
                  ansiblePlaybook(
                     colorized: true,
@@ -98,7 +98,7 @@ pipeline {
             }
         }
 
-        tage ('Deploy HIVE Script') {
+        stage ('Deploy HIVE Script') {
             steps {
                  script {
                      if(params.DEPLOY_HIVE == 'Yes') {
