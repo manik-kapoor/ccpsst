@@ -90,7 +90,7 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
                                       partitions=get_table_partitions(hc, ref_mil_database, mil_table_name))
         log.info("Removing xml and manifest files from HDFS")
         remove_file(xml_path)
-        remove_file(xml_path+"/../../manifest/*.manifest")
+        remove_file(xml_path + "/../../manifest/*.manifest")
         exit_with_ccpsst_notification(
             message=MSG.INGESTION_FAILED % input_file_name,
             sender=sender_email, recipient=recipient_email, env=environment,
