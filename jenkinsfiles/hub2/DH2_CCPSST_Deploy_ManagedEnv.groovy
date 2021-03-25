@@ -1,6 +1,8 @@
 pipeline {
 
-    agent any
+    agent {
+        node {label 'master'}
+    }
     options {
         timestamps()
         timeout(time: 30, unit: 'MINUTES')
