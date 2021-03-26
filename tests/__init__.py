@@ -93,7 +93,7 @@ else:
            ":2181/;serviceDiscoveryMode=zooKeeper;zooKeeperNamespace=hiveserver2-interactive"
 
 
-conf = SparkConf().setAppName("ETL-UnitTesting")
+conf = SparkConf().setAppName("CCP-SST-UnitTesting")
 session = SparkSession.builder \
     .config(conf=conf) \
     .config("spark.sql.orc.impl", "native") \

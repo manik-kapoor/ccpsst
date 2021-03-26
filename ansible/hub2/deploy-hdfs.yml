@@ -5,18 +5,19 @@
     - "./config/config.yml"
 
   tasks:
-  - name: Copy HDFS Script from the Jenkins node the CCPSST Hub2 Deployment path
-    copy:
-      src: "{{ hdfs_script_input_path }}"
-      dest: "{{ hdfs_script_output_path }}"
-
   - name: set env vars
     set_fact:
       env_var: "{{ deploy_env }}"
 
-  - name: set dynamic ansible vars for keytab and hive dbs
+  - name: set dynamic ansible vars for keytab and hdfs script input path
     set_fact:
-     keytab_param: "{% if env_var=='dev' %}{{ dev_hadoop_keytab_cmd }}{% elif env_var=='sys' %}{{ sys_hadoop_keytab_cmd }}{% elif env_var=='liv' %}{{ liv_hadoop_keytab_cmd }}{% elif env_var=='uat' %}{{ uat_hadoop_keytab_cmd }}{% endif %}"
+      keytab_param: "{% if env_var=='dev' %}{{ dev_hadoop_keytab_cmd }}{% elif env_var=='sys' %}{{ sys_hadoop_keytab_cmd }}{% elif env_var=='liv' %}{{ liv_hadoop_keytab_cmd }}{% elif env_var=='uat' %}{{ uat_hadoop_keytab_cmd }}{% endif %}"
+      hdfs_script_input_path_param: "{% if env_var=='liv' %}{{ liv_hdfs_script_input_path }}{% else %}{{ hdfs_script_input_path }}{% endif %}"
+
+  - name: Copy HDFS Script from the Jenkins node the CCPSST Hub2 Deployment path
+    copy:
+      src: "{{ hdfs_script_input_path_param }}"
+      dest: "{{ hdfs_script_output_path }}"
 
   - name: Initialize Kerberos keytab for authentication
     shell: "{{ keytab_param }}"

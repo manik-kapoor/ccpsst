@@ -5,22 +5,23 @@
     - "./config/config.yml"
 
   tasks:
-  - name: Copy Hive Script from the Jenkins node the CCPSST Hub2 Deployment path
-    copy:
-      src: "{{ hive_script_input_path }}"
-      dest: "{{ hive_script_output_path }}"
-
   - name: set env vars
     set_fact:
       env_var: "{{ deploy_env }}"
 
-  - name: set dynamic ansible vars for keytab and hive connection
+  - name: set dynamic ansible vars for keytab, hive connection, Hive DBs and hive script input path
     set_fact:
-     keytab_param: "{% if env_var=='dev' %}{{ dev_hadoop_keytab_cmd }}{% elif env_var=='sys' %}{{ sys_hadoop_keytab_cmd }}{% elif env_var=='liv' %}{{ liv_hadoop_keytab_cmd }}{% elif env_var=='uat' %}{{ uat_hadoop_keytab_cmd }}{% endif %}"
-     hive_connection_param: "{% if env_var=='dev' %}{{ dev_hive_connection }}{% elif env_var=='sys' %}{{ sys_hive_connection }}{% elif env_var=='liv' %}{{ liv_hive_connection }}{% elif env_var=='uat' %}{{ uat_hive_connection }}{% endif %}"
-     hive_structured_db_param: "{% if env_var=='dev' %}{{ dev_hive_structured_db }}{% elif env_var=='sys' %}{{ sys_hive_structured_db }}{% elif env_var=='liv' %}{{ liv_hive_structured_db }}{% elif env_var=='uat' %}{{ uat_hive_structured_db }}{% endif %}"
-     hive_refined_db_param: "{% if env_var=='dev' %}{{ dev_hive_refined_db }}{% elif env_var=='sys' %}{{ sys_hive_refined_db }}{% elif env_var=='liv' %}{{ liv_hive_refined_db }}{% elif env_var=='uat' %}{{ uat_hive_refined_db }}{% endif %}"
-     hive_consume_db_param: "{% if env_var=='dev' %}{{ dev_hive_consume_db }}{% elif env_var=='sys' %}{{ sys_hive_consume_db }}{% elif env_var=='liv' %}{{ liv_hive_consume_db }}{% elif env_var=='uat' %}{{ uat_hive_consume_db }}{% endif %}"
+      keytab_param: "{% if env_var=='dev' %}{{ dev_hadoop_keytab_cmd }}{% elif env_var=='sys' %}{{ sys_hadoop_keytab_cmd }}{% elif env_var=='liv' %}{{ liv_hadoop_keytab_cmd }}{% elif env_var=='uat' %}{{ uat_hadoop_keytab_cmd }}{% endif %}"
+      hive_connection_param: "{% if env_var=='dev' %}{{ dev_hive_connection }}{% elif env_var=='sys' %}{{ sys_hive_connection }}{% elif env_var=='liv' %}{{ liv_hive_connection }}{% elif env_var=='uat' %}{{ uat_hive_connection }}{% endif %}"
+      hive_structured_db_param: "{% if env_var=='dev' %}{{ dev_hive_structured_db }}{% elif env_var=='sys' %}{{ sys_hive_structured_db }}{% elif env_var=='liv' %}{{ liv_hive_structured_db }}{% elif env_var=='uat' %}{{ uat_hive_structured_db }}{% endif %}"
+      hive_refined_db_param: "{% if env_var=='dev' %}{{ dev_hive_refined_db }}{% elif env_var=='sys' %}{{ sys_hive_refined_db }}{% elif env_var=='liv' %}{{ liv_hive_refined_db }}{% elif env_var=='uat' %}{{ uat_hive_refined_db }}{% endif %}"
+      hive_consume_db_param: "{% if env_var=='dev' %}{{ dev_hive_consume_db }}{% elif env_var=='sys' %}{{ sys_hive_consume_db }}{% elif env_var=='liv' %}{{ liv_hive_consume_db }}{% elif env_var=='uat' %}{{ uat_hive_consume_db }}{% endif %}"
+      hive_script_input_path_param: "{% if env_var=='liv' %}{{ liv_hive_script_input_path }}{% else %}{{ hive_script_input_path }}{% endif %}"
+
+  - name: Copy Hive Script from the Jenkins node the CCPSST Hub2 Deployment path
+    copy:
+      src: "{{ hive_script_input_path_param }}"
+      dest: "{{ hive_script_output_path }}"
 
   - name: Initialize Kerberos keytab for authentication
     shell: "{{ keytab_param }}"

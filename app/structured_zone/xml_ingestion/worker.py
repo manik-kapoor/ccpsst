@@ -52,6 +52,9 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
             mil_df = update_mil(mil_df, MilStageName.STRUCTURED, MilStageMessage.HIVE_FAILURE, MilStageStatus.FAILURE)
             write_dataframe_to_hive_table(mil_df, ref_mil_database, mil_table_name, HIVE_APPEND,
                                           partitions=get_table_partitions(hc, ref_mil_database, mil_table_name))
+            log.info("Removing xml and manifest files from HDFS")
+            remove_file(xml_path)
+            remove_file(xml_path + "/../../manifest/*.manifest")
             exit_with_ccpsst_notification(
                 message=MSG.NO_MATCHING_LEI,
                 sender=sender_email, recipient=recipient_email, env=environment, dataset_name=dataset_name,
