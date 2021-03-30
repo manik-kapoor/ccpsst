@@ -11,7 +11,7 @@ pipeline {
     parameters {
         choice(name: 'DEPLOY_ENVIRONMENT', choices: ['dev','sys','uat'], description: 'Please select the target environment for CCPSST deployment')
         string(name: 'ARTEFACT_VERSION', defaultValue: '0.0.1', description: 'Artifactory version to deploy (e.g 1.0.0)')
-        string(name: 'ETL_ARTEFACT_VERSION', defaultValue: '1.0.0', description: 'ETL Artifactory version to deploy (e.g 1.0.0)')
+        string(name: 'ETL_ARTEFACT_VERSION', defaultValue: '1.1.0', description: 'ETL Artifactory version to deploy (e.g 1.0.0)')
         choice(name: 'DEPLOY_HIVE', choices: ['No','Yes'], description: 'Please select \'Yes\' if you want to deploy Hive changes')
         choice(name: 'DEPLOY_HDFS', choices: ['No','Yes'], description: 'Please select \'Yes\' if you want to deploy HDFS changes')
         string(name: 'HIVE_USERNAME', defaultValue: '', description: 'Enter the username that you would like to use for Hive Deploy.')

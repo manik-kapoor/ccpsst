@@ -11,6 +11,6 @@ setup(
     description='Package for the CCP-Stress Testing project',
     long_description="Package for the CCP-Stress Testing project. It includes the code from each of the staging zones"
                      "(Raw, Structured, Refined and Consume) and the pre-ingestion extraction and validation process",
-    install_requires=['boe-datahub2-etl-framework==1.0.0'],
+    install_requires=['boe-datahub-etl-framework==1.1.0'],
     include_package_data=True
 )

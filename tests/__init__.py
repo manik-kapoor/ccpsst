@@ -86,6 +86,8 @@ else:
         host = os.environ["HOSTNAME"]
     else:
         host = subprocess.check_output(['hostname'])
+        host = host.rstrip('\n')
+        host = host.rstrip(' ')
 
     jdbc = "jdbc:hive2://" + host + \
            ":2181/;serviceDiscoveryMode=zooKeeper;zooKeeperNamespace=hiveserver2-interactive"
