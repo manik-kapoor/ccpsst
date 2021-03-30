@@ -43,7 +43,7 @@ credit_tables_list = [
 ]
 
 if __name__ == '__main__':
-    log = logging.getLogger('Data Replication Execution')
+    log = logging.getLogger('execution')
     env = sys.argv[1]
 
     conf = SparkConf().setAppName("Replication_Demo")
