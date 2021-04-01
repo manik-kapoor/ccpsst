@@ -7,7 +7,7 @@ from datetime import datetime
 from etl_framework.common.data_access.fs import open_file
 from etl_framework.common.utils import master_ingestion_log as mil
 from etl_framework.common.utils.master_ingestion_log import MilStageMessage, MilStageName, MilStageStatus
-from etl_framework.common.utils.shell_interface import check_hdfs_file_exists, get_hdfs_file_contents
+from etl_framework.common.utils.shell_interface import get_hdfs_file_contents
 from etl_framework.common.utils.util_functions import get_file_name_without_extension, write_data_to_text_file
 from etl_framework.common.utils.xml_utilities.general_functions import get_xml_object_from_raw_input, \
     get_xsd_object_from_xsd_contents, get_element_tree_from_xml_contents
@@ -19,7 +19,7 @@ from app.common.constants.constants import LQ_DATASET_NAME, CR_DATASET_NAME, EMA
 from app.common.constants.regex_constants import XML_FILE_NAME_REGEX, XSD_WARNING_PATTERN_REGEX
 from app.common.utils.ccpsst_email_builder import *
 from app.common.utils.master_ingestion_log_utils import generate_mil_fxd_fields_manifest
-from app.common.utils.util_functions import extract_ccp_identity_from_filename
+from app.common.utils.util_functions import extract_ccp_identity_from_filename, file_exists
 from app.raw_zone import xsd_liquidity_path, xsd_credit_path
 from app.raw_zone.constants.error_message import ErrorMessage as MSG
 from app.structured_zone import lq_xml_config_path, cr_xml_config_path
@@ -66,7 +66,7 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
 
     log.info('Checking if file ' + manifest_file_name + ' exists on HDFS path ' + manifest_hdfs_path)
 
-    if not check_hdfs_file_exists(manifest_hdfs_absolute_path):
+    if not file_exists(manifest_hdfs_absolute_path):
         static_fields_dict = generate_mil_fxd_fields_manifest(ingestion_id, None, manifest_file_name, input_file_name)
         mil.initialize(environment, hc, static_fields_dict, database=ref_mil_database, table=mil_table)
         mil.load_ingestion_log_record(MilStageName.INITIATION, MilStageMessage.INITIATION_FAILURE, datetime.now(),
@@ -87,7 +87,7 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
 
     log.info('Checking if file ' + xml_name + ' exists on HDFS path' + xml_hdfs_path)
 
-    if not check_hdfs_file_exists(xml_hdfs_absolute_path):
+    if not file_exists(xml_hdfs_absolute_path):
         exit_with_ccpsst_notification(
             message=MSG.FILE_NOT_AVAILABLE % xml_name, sender=sender, recipient=recipient, env=environment,
             dataset_name=DATASET_NOT_AVAILABLE, stage=RAW_ZONE, zip_file_name=input_file_name, xml_file_name=xml_name,

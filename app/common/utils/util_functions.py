@@ -1,5 +1,8 @@
+import os
 import re
 
+from etl_framework.common.constants.constants import HDFS, DFS
+from etl_framework.common.data_access.utils_hdfs import execute_hdfs_command
 from etl_framework.common.utils.util_functions import log
 from etl_framework.common.utils.utils_spark import get_spark_sql_data_type
 from etl_framework.common.constants.operators import COMMA
@@ -51,3 +54,13 @@ def cast_columns(dataframe, col_and_type_list, character_delimiter=COMMA, decima
         lambda df, col: df.withColumn(col[0], df[col[0]].cast(get_datatype(col[1]))), col_and_type_tuple_list,
         dataframe)
 
+
+def file_exists(absolute_file_path):
+    """
+    Function to check if a file exists in HDFS
+
+    :param absolute_file_path: Absolute file path
+    """
+    list_directory = '-ls'
+    arguments = [HDFS, DFS, list_directory, absolute_file_path]
+    return execute_hdfs_command(arguments)
