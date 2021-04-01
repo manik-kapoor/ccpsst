@@ -7,7 +7,7 @@ from etl_framework.common.data_access.utils_hive import get_table_name, write_da
     get_table_partitions, read_dataframe_from_hive_table
 from etl_framework.common.utils.master_ingestion_log import MilStageStatus, MilStageName, MilStageMessage
 from etl_framework.common.utils.utils_spark import is_dataframe_non_empty, reorder_columns_according_to_table
-from etl_framework.constants.messages import EmailMessage as msg
+from etl_framework.common.constants.messages import EmailMessage as msg
 
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
 from app.common.utils.util_functions import extract_ccp_identity_from_filename

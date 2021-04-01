@@ -1,4 +1,4 @@
-from etl_framework.constants.operators import COMMA
+from etl_framework.common.constants.operators import COMMA
 from etl_framework.common.constants.constants import TMP_JOIN
 from etl_framework.common.data_access.utils_hive import *
 from etl_framework.common.utils.master_ingestion_log import *

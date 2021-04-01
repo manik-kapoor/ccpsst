@@ -7,7 +7,7 @@ from etl_framework.common.utils.utils_datetime import convert_current_timestamp_
 from etl_framework.common.utils.utils_zip import write_to_file, write_file_contents_from_zip_to_destination
 from etl_framework.common.utils.xml_utilities.general_functions import get_tag_value, get_xml_object_from_raw_input, \
     add_new_tag_to_element_tree, pretty_print_xml_object
-from etl_framework.constants.operators import BLANK_STRING, RETURN_DETAILS
+from etl_framework.common.constants.operators import BLANK_STRING, RETURN_DETAILS
 
 from app.common.constants.constants import PRE_INGESTION, DATASET_NOT_AVAILABLE, ZIP_FORMAT
 from app.common.constants.regex_constants import XML_FOLDER_NAME_REGEX

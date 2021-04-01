@@ -2,7 +2,7 @@ import re
 
 from etl_framework.common.utils.util_functions import log
 from etl_framework.common.utils.utils_spark import get_spark_sql_data_type
-from etl_framework.constants.operators import COMMA
+from etl_framework.common.constants.operators import COMMA
 
 from app.common.constants import regex_constants as regex
 
