@@ -13,6 +13,7 @@ from app.common.constants.constants import PRE_INGESTION, DATASET_NOT_AVAILABLE,
 from app.common.constants.regex_constants import XML_FOLDER_NAME_REGEX
 from app.common.utils.ccpsst_email_builder import *
 from app.raw_zone.constants.error_message import ErrorMessage
+from app.common.utils.util_functions import is_file_in_zip
 
 log = logging.getLogger('Execution')
 
@@ -32,7 +33,7 @@ def extract_manifest_and_xml(arguments, json_config, send_email, zip_file, zip_f
     :return:
     """
     zip_contains_manifest = zu.is_file_in_zip(zip_file=zip_file, file_extension='manifest')
-    zip_contains_xml = zu.is_file_in_zip(zip_file=zip_file, file_extension='xml',
+    zip_contains_xml = is_file_in_zip(zip_file=zip_file, file_extension='xml',
                                          folder=json_config['zip_submission_file_path'])
 
     if zip_contains_manifest and zip_contains_xml:
