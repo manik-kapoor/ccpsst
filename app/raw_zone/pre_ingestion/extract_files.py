@@ -8,6 +8,7 @@ from etl_framework.common.utils.utils_zip import write_to_file, write_file_conte
 from etl_framework.common.utils.xml_utilities.general_functions import get_tag_value, get_xml_object_from_raw_input, \
     add_new_tag_to_element_tree, pretty_print_xml_object
 from etl_framework.common.constants.operators import BLANK_STRING, RETURN_DETAILS
+from etl_framework.common.utils.app_logger import get_logger
 
 from app.common.constants.constants import PRE_INGESTION, DATASET_NOT_AVAILABLE, ZIP_FORMAT
 from app.common.constants.regex_constants import XML_FOLDER_NAME_REGEX
@@ -15,7 +16,7 @@ from app.common.utils.ccpsst_email_builder import *
 from app.raw_zone.constants.error_message import ErrorMessage
 from app.common.utils.util_functions import is_file_in_zip
 
-log = logging.getLogger('Execution')
+log = get_logger('Execution')
 
 
 def extract_manifest_and_xml(arguments, json_config, send_email, zip_file, zip_file_name, env):
@@ -33,7 +34,7 @@ def extract_manifest_and_xml(arguments, json_config, send_email, zip_file, zip_f
     :return:
     """
     zip_contains_manifest = zu.is_file_in_zip(zip_file=zip_file, file_extension='manifest')
-    zip_contains_xml = is_file_in_zip(zip_file=zip_file, file_extension='xml',
+    zip_contains_xml = zu.is_file_in_zip(zip_file=zip_file, file_extension='xml',
                                          folder=json_config['zip_submission_file_path'])
 
     if zip_contains_manifest and zip_contains_xml:

@@ -6,7 +6,7 @@ from etl_framework.common.constants.logging_constants import ZoneHeaders
 from etl_framework.common.data_access import utils_hdfs as hdfs
 from etl_framework.common.utils import util_functions
 from etl_framework.common.utils import utils_zip as zu
-from etl_framework.common.utils.app_logger import initialize_logging
+from etl_framework.common.utils.app_logger import initialize_logging, get_logger
 
 from app.common.constants.constants import PRE_INGESTION, DATASET_NOT_AVAILABLE
 from app.common.utils.ccpsst_email_builder import exit_with_ccpsst_notification
@@ -128,7 +128,7 @@ def _validate_hdfs_file_upload(manifest_hdfs_path, manifest_file_name, xml_hdfs_
 if __name__ == '__main__':
     arguments = arguments.get_options(sys.argv)
     initialize_logging(spark_app_name='Pre-Ingestion', local_log_path=arguments.log_location)
-    log = logging.getLogger('Execution')
+    log = get_logger('Execution')
     describe_environment(arguments)
     json_config = util_functions.load_json_file_as_dict(arguments.json_config)
     file_name = util_functions.get_file_basename(arguments.input_file)
