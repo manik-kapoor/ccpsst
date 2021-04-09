@@ -1,20 +1,18 @@
 import re
 
-import logging
+from etl_framework.common.constants.operators import BLANK_STRING, RETURN_DETAILS
 from etl_framework.common.utils import utils_zip as zu
+from etl_framework.common.utils.app_logger import get_logger
 from etl_framework.common.utils.util_functions import extract_integer_from_number_in_string_format
 from etl_framework.common.utils.utils_datetime import convert_current_timestamp_to_string
 from etl_framework.common.utils.utils_zip import write_to_file, write_file_contents_from_zip_to_destination
 from etl_framework.common.utils.xml_utilities.general_functions import get_tag_value, get_xml_object_from_raw_input, \
     add_new_tag_to_element_tree, pretty_print_xml_object
-from etl_framework.common.constants.operators import BLANK_STRING, RETURN_DETAILS
-from etl_framework.common.utils.app_logger import get_logger
 
 from app.common.constants.constants import PRE_INGESTION, DATASET_NOT_AVAILABLE, ZIP_FORMAT
 from app.common.constants.regex_constants import XML_FOLDER_NAME_REGEX
 from app.common.utils.ccpsst_email_builder import *
 from app.raw_zone.constants.error_message import ErrorMessage
-from app.common.utils.util_functions import is_file_in_zip
 
 log = get_logger('Execution')
 

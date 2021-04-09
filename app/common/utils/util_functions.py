@@ -65,17 +65,3 @@ def file_exists(absolute_file_path):
     arguments = [HDFS, DFS, list_directory, absolute_file_path]
     return execute_hdfs_command(arguments)
 
-
-def is_file_in_zip(zip_file, file_extension, folder=None):
-    """
-    Method that checks if a certain type of file exists inside the zip file
-    :param zip_file: The zip file object
-    :param file_extension: Type of file to find inside the zip file
-    :param folder: Optional parameter to check a specific folder within the zip file
-    :return: True if file_extension is inside the zip file False if not
-    """
-    log.info("Checking if file is inside zip file.")
-    if folder:
-        return any(file_extension in x for x in filter(lambda x: folder in x, zip_file.namelist()))
-    else:
-        return any(file_extension in x for x in zip_file.namelist())
