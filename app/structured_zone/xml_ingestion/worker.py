@@ -26,7 +26,7 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
         - Writes the contents into all the different tables (reporting header and 10 submission tables) according to the dataset
         - Joins the reporting header with the submission columns by using a temporary column
     """
-    log.info('Starting ETL Pipeline')
+    log.info('Starting Structured Zone Pipeline')
     log.info("Checking if MIL table has success entry for Validation.")
     mil_df = get_master_ingestion_log(hc, ref_mil_database, mil_table_name, input_file_name, MilStageName.STRUCTURED,
                                       MilStageName.VALIDATION, sender_email, recipient_email, send, zip_file_name,
