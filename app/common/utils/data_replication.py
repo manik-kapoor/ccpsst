@@ -12,6 +12,7 @@ from etl_framework.common.utils import emailer
 
 from app.common.data_access.utils_hdfs import remove_file, list_folder
 
+
 _state_logger = get_logger("State")
 _logger = get_logger("Execution")
 

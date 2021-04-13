@@ -81,8 +81,9 @@ def run_dr(hws, environment, dataset, ccp_lei, reference, version, cz_database, 
 
         for table in tables_list:
             if table == reporting_header_table:
-                partition_list = BLANK_STRING
-            replicator.create_table_replication(cz_database + "." + table, partition_list)
+                replicator.create_table_replication(cz_database + "." + table, BLANK_STRING)
+            else:
+                replicator.create_table_replication(cz_database + "." + table, partition_list)
 
         log.info("calling process_outstanding_replications method")
         replicator.process_outstanding_replications(CCPSST_DATASET)
@@ -136,8 +137,7 @@ if __name__ == '__main__':
 
     args = get_options(args=sys.argv)
     start_time = datetime.now().strftime(DATE_FILENAME_FORMAT) + '.log'
-    initialize_logging(args.app_name, args.local_log_path, log_filename=start_time, log_level=logging.INFO)
-    log = logging.getLogger('Execution')
+    state_logger, log = initialize_logging(args.app_name, args.local_log_path, log_filename=start_time, log_level=logging.INFO)
     describe_environments(args=args)
     hws = initialize_hive_warehouse_session(args)
     sc = hws.session().sparkContext
