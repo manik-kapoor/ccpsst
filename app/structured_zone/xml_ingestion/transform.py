@@ -2,7 +2,7 @@ import logging
 
 from etl_framework.common.constants.constants import *
 from etl_framework.common.data_access.utils_hive import *
-from etl_framework.constants.operators import *
+from etl_framework.common.constants.operators import *
 from etl_framework.common.utils.utils_spark import rename_columns, reorder_columns_according_to_table, \
     add_column_to_dataframe, add_hashed_column_to_dataframe, add_time_column_to_dataframe
 
@@ -47,7 +47,7 @@ def transform_reporting_header(hc, df, config, input_file_name, manifest_values,
             if key == TBL.FILE_NAME:
                 df = add_column_to_dataframe(df, TBL.FILE_NAME, input_file_name)
             elif key == TBL.LOAD_TIME:
-                df = add_time_column_to_dataframe(df, TBL.LOAD_TIME, timestamp_type=True)
+                df = add_time_column_to_dataframe(hc, df, TBL.LOAD_TIME, timestamp_type=True)
             elif key != TBL.UNIQUE_ID:
                 value = replace_values(value, manifest_values)
                 df = add_column_to_dataframe(df, key, value.replace(SPACE, BLANK_STRING))

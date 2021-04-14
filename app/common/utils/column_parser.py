@@ -2,7 +2,7 @@ import logging
 import re
 
 from etl_framework.common.utils.error_handler import error_exit_program
-from etl_framework.constants.operators import *
+from etl_framework.common.constants.operators import *
 from etl_framework.common.constants.constants import *
 from etl_framework.common.constants.regex_constants import COLUMN_NAME_REGEX
 
