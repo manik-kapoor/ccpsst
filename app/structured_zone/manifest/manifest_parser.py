@@ -1,7 +1,7 @@
 import logging
 
 from etl_framework.common.utils.xml_utilities.general_functions import get_tag_value
-from etl_framework.constants.operators import BLANK_STRING
+from etl_framework.common.constants.operators import BLANK_STRING
 
 log = logging.getLogger('CCPSST - Structured Zone - Manifest file parser')
 

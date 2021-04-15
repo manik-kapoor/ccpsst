@@ -50,7 +50,7 @@ class CollateralReceivedCredit(RefinedTable):
             TBL.COLLATERAL_MARKET_VALUE_GBP, TBL.COLLATERAL_COVER_VALUE_GBP, TBL.COLLATERAL_STRESSED_SCENARIO_VALUE_GBP
         ]
 
-        df = fx_rates.join_submission_table_with_fxrates(df, fx_rates_df, TBL.COLLATERAL_COUNTRY_ISO_CODE,
+        df = fx_rates.join_submission_table_with_fxrates(df, fx_rates_df, TBL.COLLATERAL_ISO_CURRENCY,
                                                          TBL.EDM_FX_MID_RATE, TBL.EDM_FX_MID_RATE_EXISTS,
                                                          columns_to_calculate, output_columns)
 

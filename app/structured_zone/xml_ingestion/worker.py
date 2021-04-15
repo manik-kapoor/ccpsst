@@ -1,12 +1,12 @@
-from etl_framework.constants.operators import COMMA
+from etl_framework.common.constants.operators import COMMA
 from etl_framework.common.constants.constants import TMP_JOIN
 from etl_framework.common.data_access.utils_hive import *
 from etl_framework.common.utils.master_ingestion_log import *
+from etl_framework.common.utils.shell_interface import remove_file_from_hdfs
 from etl_framework.common.utils.utils_spark import add_column_to_dataframe, is_dataframe_non_empty
 from etl_framework.common.utils.xml_utilities.transformation_functions import read_xml_as_dataframe
 
 from app.common.constants.constants import STRUCTURED_ZONE
-from app.common.data_access.utils_hdfs import remove_file
 from app.common.utils.ccpsst_email_builder import *
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
@@ -27,7 +27,7 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
         - Writes the contents into all the different tables (reporting header and 10 submission tables) according to the dataset
         - Joins the reporting header with the submission columns by using a temporary column
     """
-    log.info('Starting ETL Pipeline')
+    log.info('Starting Structured Zone Pipeline')
     log.info("Checking if MIL table has success entry for Validation.")
     mil_df = get_master_ingestion_log(hc, ref_mil_database, mil_table_name, input_file_name, MilStageName.STRUCTURED,
                                       MilStageName.VALIDATION, sender_email, recipient_email, send, zip_file_name,
@@ -53,8 +53,8 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
             write_dataframe_to_hive_table(mil_df, ref_mil_database, mil_table_name, HIVE_APPEND,
                                           partitions=get_table_partitions(hc, ref_mil_database, mil_table_name))
             log.info("Removing xml and manifest files from HDFS")
-            remove_file(xml_path)
-            remove_file(xml_path + "/../../manifest/*.manifest")
+            remove_file_from_hdfs(xml_path)
+            remove_file_from_hdfs(xml_path + "/../../manifest/*.manifest")
             exit_with_ccpsst_notification(
                 message=MSG.NO_MATCHING_LEI,
                 sender=sender_email, recipient=recipient_email, env=environment, dataset_name=dataset_name,
@@ -92,8 +92,8 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
         write_dataframe_to_hive_table(mil_df, ref_mil_database, mil_table_name, HIVE_APPEND,
                                       partitions=get_table_partitions(hc, ref_mil_database, mil_table_name))
         log.info("Removing xml and manifest files from HDFS")
-        remove_file(xml_path)
-        remove_file(xml_path + "/../../manifest/*.manifest")
+        remove_file_from_hdfs(xml_path)
+        remove_file_from_hdfs(xml_path + "/../../manifest/*.manifest")
         exit_with_ccpsst_notification(
             message=MSG.INGESTION_FAILED % input_file_name,
             sender=sender_email, recipient=recipient_email, env=environment,
