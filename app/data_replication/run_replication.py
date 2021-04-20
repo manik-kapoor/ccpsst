@@ -15,7 +15,8 @@ from etl_framework.common.utils.utils_spark import is_dataframe_non_empty
 from pyspark import Row
 from pyspark.sql import functions as F
 
-from app.common.constants.constants import PROJECT_NAME, EMAIL_LQ_DATASET_NAME, CCPSST_DATASET, DATA_REPLICATION
+from app.common.constants.constants import PROJECT_NAME, EMAIL_LQ_DATASET_NAME, CCPSST_DATASET, DATA_REPLICATION, \
+    LQ_DATASET_NAME, CR_DATASET_NAME
 from app.common.utils.ccpsst_email_builder import exit_with_ccpsst_notification
 from app.common.utils.data_replication import DataReplicator
 from app.consume_zone import liquidity_tables_list, credit_tables_list
@@ -58,8 +59,9 @@ def run_dr(hws, environment, dataset, ccp_lei, reference, version, cz_database, 
     """
     log.info("Checking if there is a Consume zone success entry in MIL table for given values of ccp_lei, reference "
              "and version")
+    dataset_name = LQ_DATASET_NAME if dataset.upper() == EMAIL_LQ_DATASET_NAME else CR_DATASET_NAME
     df = read_dataframe_from_hive_table(hws, ref_mil_database, mil_table).filter(
-        (F.col(MasterIngestionLogTable.DATASET_NAME) == dataset) &
+        (F.col(MasterIngestionLogTable.DATASET_NAME) == dataset_name) &
         (F.col(MasterIngestionLogTable.REFERENCE) == reference) &
         (F.col(MasterIngestionLogTable.PROJECT_NAME) == PROJECT_NAME) &
         (F.col(MasterIngestionLogTable.STAGE_NAME) == MilStageName.CONSUME) &
