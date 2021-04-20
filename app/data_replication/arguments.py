@@ -128,11 +128,15 @@ def get_options(args):
     (options, args) = parser.parse_args(args=args)
 
     required = [
-        options.rz_database,
+        options.environment,
         options.cz_database,
-        options.ref_database,
+        options.gov_database,
         options.mil_table_name,
-        options.input_file_name
+        options.logs_hdfs_path,
+        options.ccp_lei,
+        options.version,
+        options.reference,
+        options.dataset
     ]
 
     if any([r is None for r in required]):

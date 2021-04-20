@@ -1,17 +1,15 @@
-from datetime import datetime
 import itertools
 import os
 import subprocess
+
 import uuid
-
-from pyspark.sql import Row
-
-from etl_framework.common.utils.app_logger import get_logger
-from etl_framework.common.utils import utils_collections
+from datetime import datetime
+from etl_framework.common.data_access.utils_hdfs import list_folder
 from etl_framework.common.utils import emailer
-
-from app.common.data_access.utils_hdfs import remove_file, list_folder
-
+from etl_framework.common.utils import utils_collections
+from etl_framework.common.utils.app_logger import get_logger
+from etl_framework.common.utils.shell_interface import remove_file_from_hdfs
+from pyspark.sql import Row
 
 _state_logger = get_logger("State")
 _logger = get_logger("Execution")
@@ -495,7 +493,7 @@ AND    destination_cluster_code = {4}""".format(self._replication_db,
         """
         import_folder = _generate_import_location(dataset, table_replication_id, hdfs_endpoint)
 
-        return remove_file(import_folder)
+        return remove_file_from_hdfs(import_folder)
 
     def _send_email(self, notification_recipients, subject, message):
         """

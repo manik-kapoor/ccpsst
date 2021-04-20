@@ -5,7 +5,6 @@ from app.common.utils.data_replication import DataReplicator
 import sys
 import logging
 
-
 credit_tables_list = [
     "ti_cr_ccpmemberentities_1",
     "ti_cr_clearingmembersaccounts_1",
