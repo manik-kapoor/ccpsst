@@ -134,7 +134,7 @@ def generate_xml_filename(json_config, manifest_file, zip_file_name, zip_file, s
         elif LCHL_LONG_NAME in old_ccp_name:
             ccp_name = old_ccp_name.replace(LCHL_LONG_NAME, "LCHL")
             log.info('CCP Name: ' + ccp_name)
-        elif LCHL_LONG_NAME in old_ccp_name:
+        elif LMEC_LONG_NAME in old_ccp_name:
             ccp_name = old_ccp_name.replace(LMEC_LONG_NAME, "LMEC")
             log.info('CCP Name: ' + ccp_name)
         else:
