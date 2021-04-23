@@ -9,7 +9,8 @@ from etl_framework.common.utils.utils_zip import write_to_file, write_file_conte
 from etl_framework.common.utils.xml_utilities.general_functions import get_tag_value, get_xml_object_from_raw_input, \
     add_new_tag_to_element_tree, pretty_print_xml_object
 
-from app.common.constants.constants import PRE_INGESTION, DATASET_NOT_AVAILABLE, ZIP_FORMAT
+from app.common.constants.constants import PRE_INGESTION, DATASET_NOT_AVAILABLE, ZIP_FORMAT, ICEU_LONG_NAME, \
+    LCHL_LONG_NAME, LMEC_LONG_NAME
 from app.common.constants.regex_constants import XML_FOLDER_NAME_REGEX
 from app.common.utils.ccpsst_email_builder import *
 from app.raw_zone.constants.error_message import ErrorMessage
@@ -123,10 +124,39 @@ def generate_xml_filename(json_config, manifest_file, zip_file_name, zip_file, s
     """
     log.info('Extracting CCP name, Dataset name, Reference and Version from XML')
 
-    ccp_name = get_tag_value(element_tree=manifest_file, xml_path=json_config['manifest_ccp_name_path'],
-                             tag_to_find=json_config['manifest_ccp_name_tag'])
-
-    log.info('CCP Name: ' + ccp_name)
+    old_ccp_name = get_tag_value(element_tree=manifest_file, xml_path=json_config['manifest_ccp_name_path'],
+                                 tag_to_find=json_config['manifest_ccp_name_tag'])
+    ccp_name = old_ccp_name
+    try:
+        if ICEU_LONG_NAME in old_ccp_name:
+            ccp_name = old_ccp_name.replace(ICEU_LONG_NAME, "ICEU")
+            log.info('CCP Name: ' + ccp_name)
+        elif LCHL_LONG_NAME in old_ccp_name:
+            ccp_name = old_ccp_name.replace(LCHL_LONG_NAME, "LCHL")
+            log.info('CCP Name: ' + ccp_name)
+        elif LCHL_LONG_NAME in old_ccp_name:
+            ccp_name = old_ccp_name.replace(LMEC_LONG_NAME, "LMEC")
+            log.info('CCP Name: ' + ccp_name)
+        else:
+            exit_with_ccpsst_notification(
+                message=ErrorMessage.CCP_NAME_IS_NOT_VALID,
+                sender=sender,
+                recipient=recipient,
+                env=env,
+                dataset_name=DATASET_NOT_AVAILABLE,
+                stage=PRE_INGESTION,
+                zip_file_name=zip_file_name + "." + ZIP_FORMAT,
+                send_email=send)
+    except NameError:
+        exit_with_ccpsst_notification(
+            message=ErrorMessage.CCP_NAME_NOT_FOUND,
+            sender=sender,
+            recipient=recipient,
+            env=env,
+            dataset_name=DATASET_NOT_AVAILABLE,
+            stage=PRE_INGESTION,
+            zip_file_name=zip_file_name + "." + ZIP_FORMAT,
+            send_email=send)
 
     ccp_lei = get_tag_value(
         element_tree=validate_and_get_ccp_lei(json_config, manifest_file, zip_file, zip_file_name, recipient, sender,

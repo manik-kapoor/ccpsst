@@ -17,3 +17,5 @@ class ErrorMessage(object):
     EXTRACTION_FAILURE = 'Something went wrong with the extraction of the files. Either the files are stuck in the ' \
                          'ETL folder or they were not uploaded to HDFS.'
     DATASET_NAME_INVALID = 'The manifest file contains an invalid dataset: %s.'
+    CCP_NAME_IS_NOT_VALID = 'The CCP Name from the file is not one that is recognised'
+    CCP_NAME_NOT_FOUND = 'CCP name has not been found in tag'
