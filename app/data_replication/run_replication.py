@@ -3,13 +3,16 @@ import sys
 
 import logging
 from datetime import datetime
+from etl_framework.common.constants.constants import HIVE_APPEND
 from etl_framework.common.constants.date_formats import DATE_FILENAME_FORMAT
 from etl_framework.common.constants.operators import BLANK_STRING
 from etl_framework.common.data_access import utils_hdfs as hdfs
-from etl_framework.common.data_access.utils_hive import read_dataframe_from_hive_table
+from etl_framework.common.data_access.utils_hive import read_dataframe_from_hive_table, get_table_partitions, \
+    write_dataframe_to_hive_table
 from etl_framework.common.utils.app_logger import initialize_logging
 from etl_framework.common.utils.context import initialize_hive_warehouse_session
-from etl_framework.common.utils.master_ingestion_log import MilStageName, MasterIngestionLogTable, MilStageStatus
+from etl_framework.common.utils.master_ingestion_log import MilStageName, MasterIngestionLogTable, MilStageStatus, \
+    MilStageMessage
 from etl_framework.common.utils.util_functions import is_email_valid
 from etl_framework.common.utils.utils_spark import is_dataframe_non_empty
 from pyspark import Row
@@ -19,6 +22,7 @@ from app.common.constants.constants import PROJECT_NAME, EMAIL_LQ_DATASET_NAME, 
     LQ_DATASET_NAME, CR_DATASET_NAME
 from app.common.utils.ccpsst_email_builder import exit_with_ccpsst_notification
 from app.common.utils.data_replication import DataReplicator
+from app.common.utils.master_ingestion_log_utils import update_mil
 from app.consume_zone import liquidity_tables_list, credit_tables_list
 from app.refined_zone import reporting_header_table_lq, reporting_header_table_cr
 
@@ -60,45 +64,84 @@ def run_dr(hws, environment, dataset, ccp_lei, reference, version, cz_database, 
     log.info("Checking if there is a Consume zone success entry in MIL table for given values of ccp_lei, reference "
              "and version")
     dataset_name = LQ_DATASET_NAME if dataset.upper() == EMAIL_LQ_DATASET_NAME else CR_DATASET_NAME
-    df = read_dataframe_from_hive_table(hws, ref_mil_database, mil_table).filter(
+    df_stages = read_dataframe_from_hive_table(hws, ref_mil_database, mil_table).filter(
         (F.col(MasterIngestionLogTable.DATASET_NAME) == dataset_name) &
         (F.col(MasterIngestionLogTable.REFERENCE) == reference) &
         (F.col(MasterIngestionLogTable.PROJECT_NAME) == PROJECT_NAME) &
-        (F.col(MasterIngestionLogTable.STAGE_NAME) == MilStageName.CONSUME) &
         (F.col(MasterIngestionLogTable.STAGE_STATUS) == MilStageStatus.SUCCESS) &
         (F.split(F.col(MasterIngestionLogTable.DATA_FILE_NAME), '_').getItem(1) == ccp_lei) &
         (F.split(F.col(MasterIngestionLogTable.DATA_FILE_NAME), '_').getItem(5) == 'V' + version)
     )
 
+    df_current_stage = df_stages.filter(
+        (F.col(MasterIngestionLogTable.STAGE_NAME) == MilStageName.DATA_REPLICATION)
+    )
+
     partition_list = [Row(ccp_lei=ccp_lei, reference=reference, version=version)]
 
-    if is_dataframe_non_empty(df):
-        log.info("There is Consume zone success entry available in MIL table for given values of ccp_lei, reference "
-                 "and version.")
-        log.info("Staring Data Replication, calling constructor")
-        replicator = DataReplicator(environment, hws)
-        tables_list = liquidity_tables_list if dataset.upper() == EMAIL_LQ_DATASET_NAME else credit_tables_list
-        reporting_header_table = reporting_header_table_lq if dataset.upper() == EMAIL_LQ_DATASET_NAME \
-            else reporting_header_table_cr
-
-        for table in tables_list:
-            if table == reporting_header_table:
-                replicator.create_table_replication(cz_database + "." + table, BLANK_STRING)
-            else:
-                replicator.create_table_replication(cz_database + "." + table, partition_list)
-
-        log.info("calling process_outstanding_replications method")
-        replicator.process_outstanding_replications(CCPSST_DATASET)
-        log.info("Data replication done.")
+    if is_dataframe_non_empty(df_current_stage):
+        log.warn("Master Ingestion table already has Data Replication success entry for given partition")
         exit_with_ccpsst_notification(
-            message='Data Replication process has Successfully executed.',
+            message='Master Ingestion table already has Data Replication success entry for given partition.',
             sender=sender, recipient=recipient, env=environment,
-            dataset_name=dataset, stage=DATA_REPLICATION, zip_file_name=partition_list,
+            dataset_name=dataset_name, stage=DATA_REPLICATION, zip_file_name=partition_list,
             xml_file_name=None, send_email=send
         )
+
+    df = df_stages.filter(
+        (F.col(MasterIngestionLogTable.STAGE_NAME) == MilStageName.CONSUME)
+    )
+
+    if is_dataframe_non_empty(df):
+        try:
+            log.info(
+                "There is Consume zone success entry available in MIL table for given values of ccp_lei, reference "
+                "and version.")
+            log.info("Staring Data Replication, calling constructor")
+            replicator = DataReplicator(environment, hws)
+            tables_list = liquidity_tables_list if dataset.upper() == EMAIL_LQ_DATASET_NAME else credit_tables_list
+            reporting_header_table = reporting_header_table_lq if dataset.upper() == EMAIL_LQ_DATASET_NAME \
+                else reporting_header_table_cr
+
+            for table in tables_list:
+                if table == reporting_header_table:
+                    replicator.create_table_replication(cz_database + "." + table, BLANK_STRING)
+                else:
+                    replicator.create_table_replication(cz_database + "." + table, partition_list)
+
+            log.info("calling process_outstanding_replications method")
+            replicator.process_outstanding_replications(CCPSST_DATASET)
+            log.info("Data replication has been completed.")
+
+            mil_df = update_mil(df, MilStageName.DATA_REPLICATION, MilStageMessage.DATA_REPLICATION_SUCCESS,
+                                MilStageStatus.SUCCESS)
+
+            write_dataframe_to_hive_table(mil_df, ref_mil_database, mil_table, HIVE_APPEND,
+                                          partitions=get_table_partitions(hws, ref_mil_database, mil_table))
+            log.info("Data Replication success entry has inserted in Master Ingestion Log")
+            log.info('Finished Data Replication process, Sending Success mail.')
+            exit_with_ccpsst_notification(
+                message='Data Replication process has Successfully completed.',
+                sender=sender, recipient=recipient, env=environment,
+                dataset_name=dataset, stage=DATA_REPLICATION, zip_file_name=partition_list,
+                xml_file_name=None, send_email=send, success=True
+            )
+        except Exception as e:
+            log.error(
+                'Data Replication process has failed. Please check individual emails sent for each table progress.')
+            mil_df = update_mil(df, MilStageName.CONSUME, MilStageMessage.HIVE_FAILURE, MilStageStatus.FAILURE)
+            write_dataframe_to_hive_table(mil_df, ref_mil_database, mil_table, HIVE_APPEND,
+                                          partitions=get_table_partitions(hws, ref_mil_database, mil_table))
+            log.info("Data Replication failure entry has inserted in Master Ingestion Log, exiting the process")
+            exit_with_ccpsst_notification(
+                message='Data Replication has failed. Please check individual emails sent for each table progress.',
+                sender=sender, recipient=recipient, env=environment,
+                dataset_name=dataset_name, stage=DATA_REPLICATION, zip_file_name=partition_list,
+                xml_file_name=None, send_email=send
+            )
     else:
         exit_with_ccpsst_notification(
-            message='Data Replication process has not started.',
+            message='Data Replication process has not started. As there is no success entry for given partition in Master ingestion table',
             sender=sender, recipient=recipient, env=environment,
             dataset_name=dataset, stage=DATA_REPLICATION, zip_file_name=partition_list,
             xml_file_name=None, send_email=send
@@ -139,7 +182,8 @@ if __name__ == '__main__':
 
     args = get_options(args=sys.argv)
     start_time = datetime.now().strftime(DATE_FILENAME_FORMAT) + '.log'
-    state_logger, log = initialize_logging(args.app_name, args.local_log_path, log_filename=start_time, log_level=logging.INFO)
+    state_logger, log = initialize_logging(args.app_name, args.local_log_path, log_filename=start_time,
+                                           log_level=logging.INFO)
     describe_environments(args=args)
     hws = initialize_hive_warehouse_session(args)
     sc = hws.session().sparkContext
