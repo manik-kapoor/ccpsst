@@ -9,7 +9,7 @@ from etl_framework.common.utils.xml_utilities.transformation_functions import re
 from app.common.constants.constants import STRUCTURED_ZONE
 from app.common.utils.ccpsst_email_builder import *
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
-from app.common.utils.util_functions import extract_ccp_identity_from_filename
+from app.common.utils.util_functions import extract_ccp_identity_from_filename, remove_file_except_given
 from app.structured_zone.xml_ingestion.constants.error_message import ExceptionMessage as MSG
 from app.structured_zone.xml_ingestion.transform import transform_reporting_header, transform_submission, logging
 from app.structured_zone.xml_ingestion.validation import is_lei_missing, check_duplicate_submission
@@ -86,6 +86,10 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
         mil_df = update_mil(mil_df, MilStageName.STRUCTURED, MilStageMessage.HIVE_SUCCESS, MilStageStatus.SUCCESS)
         write_dataframe_to_hive_table(mil_df, ref_mil_database, mil_table_name, HIVE_APPEND,
                                       partitions=get_table_partitions(hc, ref_mil_database, mil_table_name))
+
+        log.info('Removing older XMLs(if any) and Manifest files from HDFS')
+        remove_file_from_hdfs(xml_path + "/../../manifest/*.manifest")
+        remove_file_except_given(xml_path)
 
     except Exception as e:
         mil_df = update_mil(mil_df, MilStageName.STRUCTURED, MilStageMessage.HIVE_FAILURE, MilStageStatus.FAILURE)

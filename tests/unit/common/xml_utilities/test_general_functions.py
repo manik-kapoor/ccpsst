@@ -4,8 +4,10 @@ import unittest
 import zipfile
 from xml.etree import ElementTree
 
+from etl_framework.common.utils.shell_interface import execute_terminal_command
 from etl_framework.common.utils.xml_utilities.general_functions import get_tag_value
 
+from app.common.utils.util_functions import remove_file_except_given, list_files_in_hdfs
 from app.raw_zone.pre_ingestion.extract_files import generate_xml_filename, validate_and_get_ccp_lei
 
 my_path = os.path.abspath(os.path.dirname(__file__))
@@ -83,3 +85,35 @@ class TestGeneralFunctions(unittest.TestCase):
 
         # assrt
         self.assertNotEqual(expected, actual)
+
+    def test_remove_file_except_given(self):
+        test_folder = "test_utils_hdfs"
+        test_file_1 = "test_file_1.txt"
+        test_file_2 = "test_file_2.txt"
+        test_file_3 = "test_file_3.txt"
+
+        test_file_path_1 = test_folder + "/" + test_file_1
+        test_file_path_2 = test_folder + "/" + test_file_2
+        test_file_path_3 = test_folder + "/" + test_file_3
+        execute_terminal_command(
+            commands=["hdfs", "dfs", "-rm", "-r", "-skipTrash", test_folder])
+        execute_terminal_command(
+            commands=["hdfs", "dfs", "-mkdir", "-p", test_folder])
+        execute_terminal_command(
+            commands=["hdfs", "dfs", "-touchz", test_file_path_1])
+        execute_terminal_command(
+            commands=["hdfs", "dfs", "-touchz", test_file_path_2])
+        execute_terminal_command(
+            commands=["hdfs", "dfs", "-touchz", test_file_path_3])
+
+        try:
+            files = list_files_in_hdfs(test_folder)
+
+            remove_file_except_given(test_file_path_2)
+            result = list_files_in_hdfs(test_folder)
+        finally:
+            execute_terminal_command(
+                commands=["hdfs", "dfs", "-rm", "-r", "-skipTrash", test_folder])
+
+        self.assertTrue(len(result), 1)
+        self.assertTrue(len(files), 3)

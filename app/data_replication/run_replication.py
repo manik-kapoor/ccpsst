@@ -18,11 +18,12 @@ from etl_framework.common.utils.utils_spark import is_dataframe_non_empty
 from pyspark import Row
 from pyspark.sql import functions as F
 
-from app.common.constants.constants import PROJECT_NAME, EMAIL_LQ_DATASET_NAME, CCPSST_DATASET, DATA_REPLICATION, \
-    LQ_DATASET_NAME, CR_DATASET_NAME
+from app.common.constants.constants import PROJECT_NAME, CCPSST_DATASET, DATA_REPLICATION, \
+    LQ_DATASET_NAME
 from app.common.utils.ccpsst_email_builder import exit_with_ccpsst_notification
 from app.common.utils.data_replication import DataReplicator
 from app.common.utils.master_ingestion_log_utils import update_mil
+from app.common.utils.util_functions import extract_ccp_identity_from_filename, list_files_in_hdfs
 from app.consume_zone import liquidity_tables_list, credit_tables_list
 from app.refined_zone import reporting_header_table_lq, reporting_header_table_cr
 
@@ -37,23 +38,17 @@ def describe_environments(args):
     log.info("gov_database:                                                 %s" % args.gov_database)
     log.info("mil_table_name:                                               %s" % args.mil_table_name)
     log.info("cz_database:                                                  %s" % args.cz_database)
-    log.info("ccp_lei:                                                      %s" % args.ccp_lei)
-    log.info("reference:                                                    %s" % args.reference)
-    log.info("version:                                                      %s" % args.version)
-    log.info("dataset:                                                      %s" % args.dataset)
+    log.info("xml_hdfs_path:                                                %s" % args.xml_hdfs_path)
 
 
-def run_dr(hws, environment, dataset, ccp_lei, reference, version, cz_database, ref_mil_database, mil_table, sender,
+def run_dr(hws, environment, xml_hdfs_path, cz_database, ref_mil_database, mil_table, sender,
            recipient, send):
     """
     Data Replication process to check if there is a Consume zone success entry in MIL table for given values of ccp_lei,
     reference and version. If yes, proceed further with DR process else exit with email notification.
     @param hws: Hive warehouse session
     @param environment: Running environment
-    @param dataset: Dataset to run for
-    @param ccp_lei: input ccp_lei
-    @param version: input version no
-    @param reference: input reference
+    @param xml_hdfs_path: input xml hdfs path
     @param send: Flag to control email notification
     @param recipient: Recipient email addresses
     @param sender: Sender email addresses
@@ -61,9 +56,27 @@ def run_dr(hws, environment, dataset, ccp_lei, reference, version, cz_database, 
     @param ref_mil_database: Governance DB
     @param cz_database: Consume zone DB
     """
+    log.info("To check if input xml hdfs path has only single xml file for last run.")
+    list_files = list_files_in_hdfs(xml_hdfs_path)
+
+    if len(list_files) != 1:
+        log.warn(
+            "Input xml hdfs path has zero or multiple xml file(s). Please remove unwanted file or keep last run file")
+        exit_with_ccpsst_notification(
+            message='Input xml hdfs path has either multiple or zero xml files',
+            sender=sender, recipient=recipient, env=environment,
+            dataset_name='', stage=DATA_REPLICATION, zip_file_name='',
+            xml_file_name=None, send_email=send
+        )
+
+    ccp_from_filename_dict = extract_ccp_identity_from_filename(list_files[0])
+    ccp_lei = ccp_from_filename_dict['CCP_LEI']
+    dataset_name = ccp_from_filename_dict['DATASET_NAME']
+    reference = ccp_from_filename_dict['REFERENCE']
+    version = ccp_from_filename_dict['VERSION']
+
     log.info("Checking if there is a Consume zone success entry in MIL table for given values of ccp_lei, reference "
              "and version")
-    dataset_name = LQ_DATASET_NAME if dataset.upper() == EMAIL_LQ_DATASET_NAME else CR_DATASET_NAME
     df_stages = read_dataframe_from_hive_table(hws, ref_mil_database, mil_table).filter(
         (F.col(MasterIngestionLogTable.DATASET_NAME) == dataset_name) &
         (F.col(MasterIngestionLogTable.REFERENCE) == reference) &
@@ -99,8 +112,8 @@ def run_dr(hws, environment, dataset, ccp_lei, reference, version, cz_database, 
                 "and version.")
             log.info("Staring Data Replication, calling constructor")
             replicator = DataReplicator(environment, hws)
-            tables_list = liquidity_tables_list if dataset.upper() == EMAIL_LQ_DATASET_NAME else credit_tables_list
-            reporting_header_table = reporting_header_table_lq if dataset.upper() == EMAIL_LQ_DATASET_NAME \
+            tables_list = liquidity_tables_list if dataset_name == LQ_DATASET_NAME else credit_tables_list
+            reporting_header_table = reporting_header_table_lq if dataset_name == LQ_DATASET_NAME \
                 else reporting_header_table_cr
 
             for table in tables_list:
@@ -123,7 +136,7 @@ def run_dr(hws, environment, dataset, ccp_lei, reference, version, cz_database, 
             exit_with_ccpsst_notification(
                 message='Data Replication process has Successfully completed.',
                 sender=sender, recipient=recipient, env=environment,
-                dataset_name=dataset, stage=DATA_REPLICATION, zip_file_name=partition_list,
+                dataset_name=dataset_name, stage=DATA_REPLICATION, zip_file_name=partition_list,
                 xml_file_name=None, send_email=send, success=True
             )
         except Exception as e:
@@ -143,7 +156,7 @@ def run_dr(hws, environment, dataset, ccp_lei, reference, version, cz_database, 
         exit_with_ccpsst_notification(
             message='Data Replication process has not started. As there is no success entry for given partition in Master ingestion table',
             sender=sender, recipient=recipient, env=environment,
-            dataset_name=dataset, stage=DATA_REPLICATION, zip_file_name=partition_list,
+            dataset_name=dataset_name, stage=DATA_REPLICATION, zip_file_name=partition_list,
             xml_file_name=None, send_email=send
         )
 
@@ -160,10 +173,7 @@ def run(hws, arguments):
     run_dr(
         hws=hws,
         environment=arguments.environment,
-        dataset=arguments.dataset,
-        ccp_lei=arguments.ccp_lei,
-        reference=arguments.reference,
-        version=arguments.version,
+        xml_hdfs_path=arguments.xml_hdfs_path,
         cz_database=arguments.cz_database,
         ref_mil_database=arguments.gov_database,
         mil_table=arguments.mil_table_name,

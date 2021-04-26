@@ -16,10 +16,7 @@ def get_options(args):
         "--mil-table-name mil_table_name"
         "--cz-database cz_database"
         "--local-log-path"
-        "--ccp-lei"
-        "--reference"
-        "--version"
-        "--dataset"
+        "--xml-hdfs-path"
     )
 
     parser.add_option(
@@ -85,7 +82,7 @@ def get_options(args):
     parser.add_option(
         "--cz-database",
         dest="cz_database",
-        help="The FX Rates table name",
+        help="The Consume Zone Database name",
         type="string"
     )
 
@@ -98,30 +95,9 @@ def get_options(args):
     )
 
     parser.add_option(
-        "--ccp-lei",
-        dest="ccp_lei",
-        help="The CCP LEI",
-        type="string"
-    )
-
-    parser.add_option(
-        "--reference",
-        dest="reference",
-        help="The CCP Reference",
-        type="string"
-    )
-
-    parser.add_option(
-        "--version",
-        dest="version",
-        help="The CCP version",
-        type="string"
-    )
-
-    parser.add_option(
-        "--dataset",
-        dest="dataset",
-        help="The CCP SST dataset name",
+        "--xml-hdfs-path",
+        dest="xml_hdfs_path",
+        help="XML input HDFS path",
         type="string"
     )
 
@@ -133,10 +109,7 @@ def get_options(args):
         options.gov_database,
         options.mil_table_name,
         options.logs_hdfs_path,
-        options.ccp_lei,
-        options.version,
-        options.reference,
-        options.dataset
+        options.xml_hdfs_path
     ]
 
     if any([r is None for r in required]):

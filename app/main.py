@@ -79,10 +79,6 @@ def run(hive_context, arguments):
         send=send
     )
 
-    log.info('Removing XML and Manifest files from HDFS')
-    remove_file_from_hdfs(manifest_hdfs_path + "/" + '*.manifest' )
-    remove_file_from_hdfs(xml_hdfs_path + "/" + '*.xml')
-
     log.info(ZoneHeaders.REFINED_ZONE)
 
     refined_zone.run_refined(
