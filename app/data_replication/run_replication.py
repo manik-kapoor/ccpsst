@@ -83,7 +83,7 @@ def run_dr(hws, environment, xml_hdfs_path, cz_database, ref_mil_database, mil_t
         (F.col(MasterIngestionLogTable.PROJECT_NAME) == PROJECT_NAME) &
         (F.col(MasterIngestionLogTable.STAGE_STATUS) == MilStageStatus.SUCCESS) &
         (F.split(F.col(MasterIngestionLogTable.DATA_FILE_NAME), '_').getItem(1) == ccp_lei) &
-        (F.split(F.col(MasterIngestionLogTable.DATA_FILE_NAME), '_').getItem(5) == 'V' + version)
+        (F.split(F.col(MasterIngestionLogTable.DATA_FILE_NAME), '_').getItem(5) == 'V' + str(version))
     )
 
     df_current_stage = df_stages.filter(
