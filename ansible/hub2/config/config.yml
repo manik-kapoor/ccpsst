@@ -34,7 +34,7 @@ dev_hive_refined_db: "boe_dev_ccpsst_refined"
 dev_hive_consume_db: "boe_dev_ccpsst_conume"
 
 # Hive LIV env Vars
-liv_hive_connection:  "jdbc:hive2://dhc-cl-hmr-0003.dh.boe.bankofengland.co.uk:2181/default;principal=hive/_HOST@DH.BOE.BANKOFENGLAND.CO.UK;serviceDiscoveryMode=zooKeeper;ssl=true;zooKeeperNamespace=hiveserver2"
+liv_hive_connection:  "jdbc:hive2://dhc-ll-hmr-0003.dh.boe.bankofengland.co.uk:2181/default;principal=hive/_HOST@DH.BOE.BANKOFENGLAND.CO.UK;serviceDiscoveryMode=zooKeeper;ssl=true;zooKeeperNamespace=hiveserver2"
 liv_hadoop_keytab_cmd: "kinit -kt /etc/security/keytabs/zdp-one-s638b8.headless.keytab zdp-one-s638b8@DH.BOE.BANKOFENGLAND.CO.UK"
 liv_hive_structured_db: "boe_liv_ccpsst_structured"
 liv_hive_refined_db: "boe_liv_ccpsst_refined"

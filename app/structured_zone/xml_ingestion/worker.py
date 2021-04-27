@@ -2,13 +2,14 @@ from etl_framework.common.constants.operators import COMMA
 from etl_framework.common.constants.constants import TMP_JOIN
 from etl_framework.common.data_access.utils_hive import *
 from etl_framework.common.utils.master_ingestion_log import *
+from etl_framework.common.utils.shell_interface import remove_file_from_hdfs
 from etl_framework.common.utils.utils_spark import add_column_to_dataframe, is_dataframe_non_empty
 from etl_framework.common.utils.xml_utilities.transformation_functions import read_xml_as_dataframe
 
 from app.common.constants.constants import STRUCTURED_ZONE
 from app.common.utils.ccpsst_email_builder import *
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
-from app.common.utils.util_functions import extract_ccp_identity_from_filename
+from app.common.utils.util_functions import extract_ccp_identity_from_filename, remove_file_except_given
 from app.structured_zone.xml_ingestion.constants.error_message import ExceptionMessage as MSG
 from app.structured_zone.xml_ingestion.transform import transform_reporting_header, transform_submission, logging
 from app.structured_zone.xml_ingestion.validation import is_lei_missing, check_duplicate_submission
@@ -31,11 +32,9 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
     mil_df = get_master_ingestion_log(hc, ref_mil_database, mil_table_name, input_file_name, MilStageName.STRUCTURED,
                                       MilStageName.VALIDATION, sender_email, recipient_email, send, zip_file_name,
                                       environment)
-
-    ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
-    dataset_name = ccp_from_filename_dict['DATASET_NAME']
-
     try:
+        ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
+        dataset_name = ccp_from_filename_dict['DATASET_NAME']
         table = config['reporting_header']['table']
         tag = config['reporting_header']['tag']
         columns_to_add = config['reporting_header']['columns_to_add']
@@ -53,6 +52,9 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
             mil_df = update_mil(mil_df, MilStageName.STRUCTURED, MilStageMessage.HIVE_FAILURE, MilStageStatus.FAILURE)
             write_dataframe_to_hive_table(mil_df, ref_mil_database, mil_table_name, HIVE_APPEND,
                                           partitions=get_table_partitions(hc, ref_mil_database, mil_table_name))
+            log.info("Removing xml and manifest files from HDFS")
+            remove_file_from_hdfs(xml_path)
+            remove_file_from_hdfs(xml_path + "/../../manifest/*.manifest")
             exit_with_ccpsst_notification(
                 message=MSG.NO_MATCHING_LEI,
                 sender=sender_email, recipient=recipient_email, env=environment, dataset_name=dataset_name,
@@ -85,10 +87,17 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
         write_dataframe_to_hive_table(mil_df, ref_mil_database, mil_table_name, HIVE_APPEND,
                                       partitions=get_table_partitions(hc, ref_mil_database, mil_table_name))
 
+        log.info('Removing older XMLs(if any) and Manifest files from HDFS')
+        remove_file_from_hdfs(xml_path + "/../../manifest/*.manifest")
+        remove_file_except_given(xml_path)
+
     except Exception as e:
         mil_df = update_mil(mil_df, MilStageName.STRUCTURED, MilStageMessage.HIVE_FAILURE, MilStageStatus.FAILURE)
         write_dataframe_to_hive_table(mil_df, ref_mil_database, mil_table_name, HIVE_APPEND,
                                       partitions=get_table_partitions(hc, ref_mil_database, mil_table_name))
+        log.info("Removing xml and manifest files from HDFS")
+        remove_file_from_hdfs(xml_path)
+        remove_file_from_hdfs(xml_path + "/../../manifest/*.manifest")
         exit_with_ccpsst_notification(
             message=MSG.INGESTION_FAILED % input_file_name,
             sender=sender_email, recipient=recipient_email, env=environment,

@@ -1,5 +1,7 @@
 from etl_framework.common.utils.error_handler import exit_with_notification
 
+from app.common.constants.constants import DATA_REPLICATION
+
 
 def exit_with_ccpsst_notification(message, sender, recipient, env, dataset_name, stage, zip_file_name,
                                   xml_file_name=None, send_email=True, success=False, file_attachment=None):
@@ -36,7 +38,7 @@ def get_email_subject_and_body(env, dataset_name, stage, zip_file_name, message,
         - body
     """
     subject = build_email_subject(env, dataset_name, stage, success)
-    body = build_email_message(dataset_name, zip_file_name, message, xml_file_name)
+    body = build_email_message(dataset_name, zip_file_name, message, xml_file_name, stage)
     return subject, body
 
 
@@ -56,7 +58,7 @@ def build_email_subject(env, dataset_name, stage, success=False):
         return "CCPSST[%s] - %s - Files stuck in CCP folders" % (env, stage)
 
 
-def build_email_message(dataset_name, zip_file_name, message, xml_file_name=None):
+def build_email_message(dataset_name, zip_file_name, message, xml_file_name=None, stage=None):
     """
     Returns the email message for the CCPSST Notification Email.
     Since some emails might be sent before having an XML file name defined, xml_file_name is an optional parameter
@@ -64,12 +66,16 @@ def build_email_message(dataset_name, zip_file_name, message, xml_file_name=None
     :param zip_file_name: Zip File name
     :param message: Message to add
     :param xml_file_name: XML File name
+    :@param stage : Ingestion pipeline stage
     :return: Email message
     """
 
     def email_body():
         if dataset_name is not None:
-            body = "Dataset name: %s\n\nBeeds File name: %s\n\n"
+            if stage == DATA_REPLICATION:
+                body = "Dataset name: %s\n\nPartition value: %s\n\n"
+            else:
+                body = "Dataset name: %s\n\nBeeds File name: %s\n\n"
             xml_file_message = "XML File Name: %s\n\n"
             if xml_file_name is not None:
                 body = (body + xml_file_message) % (dataset_name, zip_file_name, xml_file_name)

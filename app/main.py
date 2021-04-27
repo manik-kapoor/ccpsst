@@ -24,7 +24,7 @@ def describe_environments(args):
     log.info("sender_email:                                                 %s" % args.sender_email)
     log.info("recipient_email:                                              %s" % args.recipient_email)
     log.info("sz_database:                                                  %s" % args.sz_database)
-    log.info("ref_database:                                                %s" % args.ref_database)
+    log.info("ref_database:                                                 %s" % args.ref_database)
     log.info("party_table:                                                  %s" % args.party_table)
     log.info("gov_database:                                                 %s" % args.gov_database)
     log.info("rz_database:                                                  %s" % args.rz_database)
@@ -121,10 +121,7 @@ def run(hive_context, arguments):
     log_filename = '_'.join([xml_file_name, sc.applicationId, start_time])
     os.rename(os.path.join(arguments.local_log_path, start_time), log_filename)
     hdfs.put_file(os.path.join(arguments.local_log_path, log_filename), arguments.logs_hdfs_path, remove_local=True)
-
-    log.info('Finished pipeline. Removing files from HDFS')
-    remove_file_from_hdfs(manifest_hdfs_path)
-    remove_file_from_hdfs(xml_hdfs_path)
+    log.info('Finished pipeline.')
 
 
 if __name__ == '__main__':
@@ -137,8 +134,8 @@ if __name__ == '__main__':
 
     args = get_options(args=sys.argv)
     start_time = datetime.now().strftime(DATE_FILENAME_FORMAT) + '.log'
-    initialize_logging(args.app_name, args.local_log_path, log_filename=start_time, log_level=logging.INFO)
-    log = logging.getLogger('Execution')
+    state_logger, log = initialize_logging(args.app_name, args.local_log_path, log_filename=start_time,
+                                           log_level=logging.INFO)
     describe_environments(args=args)
     hc = initialize_hive_warehouse_session(args)
     sc = hc.session().sparkContext

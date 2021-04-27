@@ -1,11 +1,12 @@
-import os
 import re
+import subprocess
 
 from etl_framework.common.constants.constants import HDFS, DFS
+from etl_framework.common.constants.operators import COMMA
 from etl_framework.common.data_access.utils_hdfs import execute_hdfs_command
+from etl_framework.common.utils.shell_interface import remove_file_from_hdfs
 from etl_framework.common.utils.util_functions import log
 from etl_framework.common.utils.utils_spark import get_spark_sql_data_type
-from etl_framework.common.constants.operators import COMMA
 
 from app.common.constants import regex_constants as regex
 
@@ -58,10 +59,32 @@ def cast_columns(dataframe, col_and_type_list, character_delimiter=COMMA, decima
 def file_exists(absolute_file_path):
     """
     Function to check if a file exists in HDFS
-
     :param absolute_file_path: Absolute file path
     """
     list_directory = '-ls'
     arguments = [HDFS, DFS, list_directory, absolute_file_path]
     return execute_hdfs_command(arguments)
 
+
+def remove_file_except_given(abs_hdfs_path):
+    """
+    Function to remove all files from HDFS location except given file
+    @param abs_hdfs_path: absolute HDFS path for file
+    """
+    hdfs_path = abs_hdfs_path + '/../'
+    file_name = abs_hdfs_path.split('/')[-1]
+    cmd = 'hdfs dfs -ls ' + hdfs_path + ' | grep -v ' + file_name + ' | awk \'{print $8}\''
+    files = subprocess.check_output(cmd, shell=True).strip().split('\n')
+    for filePath in files:
+        remove_file_from_hdfs(filePath)
+
+
+def list_files_in_hdfs(hdfs_path):
+    """
+    To give list of files/folder inside given hdfs path
+    @param hdfs_path: hdfs path
+    @return: List of files inside hdfs path
+    """
+    cmd = 'hdfs dfs -ls ' + hdfs_path + ' | awk \'{print $8}\''
+    files = subprocess.check_output(cmd, shell=True).strip().split('\n')
+    return files
