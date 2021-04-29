@@ -52,9 +52,8 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
             mil_df = update_mil(mil_df, MilStageName.STRUCTURED, MilStageMessage.HIVE_FAILURE, MilStageStatus.FAILURE)
             write_dataframe_to_hive_table(mil_df, ref_mil_database, mil_table_name, HIVE_APPEND,
                                           partitions=get_table_partitions(hc, ref_mil_database, mil_table_name))
-            log.info("Removing xml and manifest files from HDFS")
+            log.info("Removing xml file from HDFS")
             remove_file_from_hdfs(xml_path)
-            remove_file_from_hdfs(xml_path + "/../../manifest/*.manifest")
             exit_with_ccpsst_notification(
                 message=MSG.NO_MATCHING_LEI,
                 sender=sender_email, recipient=recipient_email, env=environment, dataset_name=dataset_name,
@@ -63,7 +62,7 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
 
         header_df.cache()
 
-        write_dataframe_to_hive_table(header_df, database, table, HIVE_APPEND)
+        write_dataframe_to_hive_table(header_df, database, table, HIVE_APPEND, cache_df=True)
 
         header_df = add_column_to_dataframe(header_df, TMP_JOIN, 1)
 
@@ -74,12 +73,8 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
             if is_dataframe_non_empty(df):
                 df = transform_submission(hc, df, header_df, submission, columns_to_add, submission_exclude_columns,
                                           database)
-
-                if len(submission_tables_partitions) > 0:
-                    write_dataframe_to_hive_table(df, database, submission['table'], HIVE_APPEND,
-                                                  partitions=submission_tables_partitions, cache_df=True)
-                else:
-                    write_dataframe_to_hive_table(df, database, submission['table'], HIVE_APPEND, cache_df=True)
+                write_dataframe_to_hive_table(df, database, submission['table'], HIVE_APPEND,
+                                              partitions=submission_tables_partitions, cache_df=True)
             else:
                 log.info(MSG.SKIP_TABLE_STRUCTURED + submission['table'])
 
@@ -87,17 +82,15 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
         write_dataframe_to_hive_table(mil_df, ref_mil_database, mil_table_name, HIVE_APPEND,
                                       partitions=get_table_partitions(hc, ref_mil_database, mil_table_name))
 
-        log.info('Removing older XMLs(if any) and Manifest files from HDFS')
-        remove_file_from_hdfs(xml_path + "/../../manifest/*.manifest")
+        log.info('Removing older XMLs(if any) files from HDFS')
         remove_file_except_given(xml_path)
 
     except Exception as e:
         mil_df = update_mil(mil_df, MilStageName.STRUCTURED, MilStageMessage.HIVE_FAILURE, MilStageStatus.FAILURE)
         write_dataframe_to_hive_table(mil_df, ref_mil_database, mil_table_name, HIVE_APPEND,
                                       partitions=get_table_partitions(hc, ref_mil_database, mil_table_name))
-        log.info("Removing xml and manifest files from HDFS")
+        log.info("Removing xml file from HDFS")
         remove_file_from_hdfs(xml_path)
-        remove_file_from_hdfs(xml_path + "/../../manifest/*.manifest")
         exit_with_ccpsst_notification(
             message=MSG.INGESTION_FAILED % input_file_name,
             sender=sender_email, recipient=recipient_email, env=environment,

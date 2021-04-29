@@ -40,7 +40,7 @@ def extract_manifest_and_xml(arguments, json_config, send_email, zip_file, zip_f
         manifest_contents = zu.get_contents_from_file_inside_zip(zip_file=zip_file)
         manifest_xml_object = get_xml_object_from_raw_input(xml_raw_input=manifest_contents)
 
-        new_xml_file_name = _extract_xml_file(output_path=arguments.xml_output_path, json_config=json_config,
+        new_xml_file_name, ccp_name, dataset_name = _extract_xml_file(output_path=arguments.xml_output_path, json_config=json_config,
                                               manifest_xml_object=manifest_xml_object, zip_file=zip_file,
                                               zip_file_name=zip_file_name,
                                               sender=arguments.sender_email, recipient=arguments.recipient_email,
@@ -49,7 +49,7 @@ def extract_manifest_and_xml(arguments, json_config, send_email, zip_file, zip_f
         manifest_file_name = _extract_manifest_file(output_path=arguments.manifest_output_path, zip_file=zip_file,
                                                     manifest_xml_object=manifest_xml_object, json_config=json_config,
                                                     xml_file_name=new_xml_file_name)
-        return new_xml_file_name, manifest_file_name
+        return new_xml_file_name, manifest_file_name, ccp_name, dataset_name
     else:
         log.error(ErrorMessage.MISSING_FILE)
         exit_with_ccpsst_notification(
@@ -75,14 +75,16 @@ def _extract_xml_file(output_path, json_config, manifest_xml_object, zip_file, z
     log.info('Start extracting XML File')
     file_path = zu.get_file_path_from_folder_in_zip(zip_file=zip_file, folder=json_config['zip_submission_file_path'],
                                                     extension='xml')
-    new_file_name = generate_xml_filename(json_config=json_config, manifest_file=manifest_xml_object,
-                                          zip_file_name=zip_file_name, zip_file=zip_file, sender=sender,
-                                          recipient=recipient, send=send, env=env)
+    new_file_name, ccp_name, dataset_name = generate_xml_filename(json_config=json_config,
+                                                                  manifest_file=manifest_xml_object,
+                                                                  zip_file_name=zip_file_name, zip_file=zip_file,
+                                                                  sender=sender,
+                                                                  recipient=recipient, send=send, env=env)
     write_file_contents_from_zip_to_destination(zip_file=zip_file, path_inside_zip=file_path,
                                                 file_name=new_file_name,
                                                 destination_path=output_path)
     log.info('Finished writing XML File to %s' % output_path)
-    return new_file_name
+    return new_file_name, ccp_name, dataset_name
 
 
 def _extract_manifest_file(output_path, zip_file, manifest_xml_object, json_config, xml_file_name):
@@ -197,7 +199,7 @@ def generate_xml_filename(json_config, manifest_file, zip_file_name, zip_file, s
 
     log.info('Name of the file to be extracted is: %s' % file_name_trimmed)
 
-    return file_name_trimmed + '.xml'
+    return file_name_trimmed + '.xml', ccp_name, dataset
 
 
 def validate_and_get_ccp_lei(json_config, manifest_file, zip_file, zip_file_name, recipient, sender, send, env):

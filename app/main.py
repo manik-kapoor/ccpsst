@@ -8,7 +8,6 @@ from etl_framework.common.constants.logging_constants import ZoneHeaders
 from etl_framework.common.data_access import utils_hdfs as hdfs
 from etl_framework.common.utils.app_logger import initialize_logging
 from etl_framework.common.utils.context import initialize_hive_warehouse_session
-from etl_framework.common.utils.shell_interface import remove_file_from_hdfs
 from etl_framework.common.utils.util_functions import is_email_valid
 
 
@@ -46,7 +45,7 @@ def run(hive_context, arguments):
     log.info(ZoneHeaders.RAW_ZONE)
     send = is_email_valid([arguments.sender_email, arguments.recipient_email])
 
-    xml_file_name, config, xml_hdfs_path, manifest_values, manifest_hdfs_path = raw_zone.run_raw(
+    xml_file_name, config, xml_hdfs_path, manifest_values = raw_zone.run_raw(
         hc=hive_context,
         environment=arguments.environment,
         ingestion_id=arguments.ingestion_id,
