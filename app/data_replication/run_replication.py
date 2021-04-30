@@ -121,7 +121,7 @@ def run(hws, arguments):
     list_files = list_hdfs_files_absolute_path(arguments.xml_hdfs_path + '/*/*/*')
 
     for files in list_files:
-        log.info("Processing xml file - " + files + " for Data Replication ")
+        log.info("Validating xml file - " + files + " for Data Replication ")
         file_name = files.split('/')[-1]
         ccp_from_filename_dict = extract_ccp_identity_from_filename(file_name)
         ccp_lei = ccp_from_filename_dict['CCP_LEI']
