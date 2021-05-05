@@ -91,9 +91,9 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
     ccp_name = re.search(CCP_NAME_REGEX, xml_file_name).group()
 
     xml_hdfs_path = xml_hdfs_path + '/' + ccp_name + '/' + dataset_name
-    xml_hdfs_absolute_path = os.path.join(xml_hdfs_path, xml_name)
+    xml_hdfs_absolute_path = os.path.join(xml_hdfs_path, '/', xml_name)
 
-    log.info('Checking if file ' + xml_name + ' exists on HDFS path' + xml_hdfs_path)
+    log.info('Checking if file ' + xml_name + ' exists on HDFS path ' + xml_hdfs_path)
 
     if not file_exists(xml_hdfs_absolute_path):
         exit_with_ccpsst_notification(
