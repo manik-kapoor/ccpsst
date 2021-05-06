@@ -51,7 +51,7 @@ def _load_reference_tables(hive_context, database, tables, reporting_period_star
         reference_tables.append(
             read_dataframe_from_hive_table(hc=hive_context, database_name=database, table_name=table,
                                            columns=subset).filter(
-                load_time == reporting_period_start_date))
+                F.col(load_time) == reporting_period_start_date))
 
     return reference_tables
 
