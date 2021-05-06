@@ -167,7 +167,7 @@ def run(hws, arguments):
             exit_with_ccpsst_notification(
                 message='Data Replication process has not started for this file.'
                         ' As there is no success entry for given partition in Master ingestion table',
-                sender=arguments.sender_email, recipient=arguments.recipient, env=arguments.environment,
+                sender=arguments.sender_email, recipient=arguments.recipient_email, env=arguments.environment,
                 dataset_name=dataset_name, stage=DATA_REPLICATION, zip_file_name=partition_list,
                 xml_file_name=file_name, send_email=send
             )
