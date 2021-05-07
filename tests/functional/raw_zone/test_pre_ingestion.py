@@ -52,7 +52,7 @@ class TestPreIngetion(unittest.TestCase):
         zip_file = self.get_zip_file(zip_path)
         manifest = self.get_manifest_file(zip_file)
         config = self.get_config()
-        file_name = extract_files._extract_xml_file(zip_file=zip_file, output_path=tmp_path, json_config=config,
+        file_name, ccp_name, dataset_name = extract_files._extract_xml_file(zip_file=zip_file, output_path=tmp_path, json_config=config,
                                                     manifest_xml_object=manifest, zip_file_name='test', sender='',
                                                     recipient='', send=False, env='dev')
         file_path = os.path.join(path, 'resources/tmp/' + file_name)

@@ -7,7 +7,7 @@ from datetime import datetime
 from etl_framework.common.data_access.fs import open_file
 from etl_framework.common.utils import master_ingestion_log as mil
 from etl_framework.common.utils.master_ingestion_log import MilStageMessage, MilStageName, MilStageStatus
-from etl_framework.common.utils.shell_interface import get_hdfs_file_contents
+from etl_framework.common.utils.shell_interface import get_hdfs_file_contents, remove_file_from_hdfs
 from etl_framework.common.utils.util_functions import get_file_name_without_extension, write_data_to_text_file
 from etl_framework.common.utils.xml_utilities.general_functions import get_xml_object_from_raw_input, \
     get_xsd_object_from_xsd_contents, get_element_tree_from_xml_contents
@@ -16,7 +16,7 @@ from etl_framework.common.utils.xml_utilities.validation_functions import is_xml
 from app.common import root
 from app.common.constants.constants import LQ_DATASET_NAME, CR_DATASET_NAME, EMAIL_LQ_DATASET_NAME, \
     EMAIL_CR_DATASET_NAME, RAW_ZONE, INVALID_DATASET, DATASET_NOT_AVAILABLE
-from app.common.constants.regex_constants import XML_FILE_NAME_REGEX, XSD_WARNING_PATTERN_REGEX
+from app.common.constants.regex_constants import XML_FILE_NAME_REGEX, XSD_WARNING_PATTERN_REGEX, CCP_NAME_REGEX
 from app.common.utils.ccpsst_email_builder import *
 from app.common.utils.master_ingestion_log_utils import generate_mil_fxd_fields_manifest
 from app.common.utils.util_functions import extract_ccp_identity_from_filename, file_exists
@@ -83,14 +83,22 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
     manifest_values = extract_values_from_xml_as_dict(manifest_element_tree, config, 'tag_value', 'path_to_tag',
                                                       'tag_name', 'column_name')
     xml_name = manifest_values['xml_file_name']
-    xml_hdfs_absolute_path = os.path.join(xml_hdfs_path, xml_name)
+    xml_file_name = re.search(XML_FILE_NAME_REGEX, xml_name).group()
 
-    log.info('Checking if file ' + xml_name + ' exists on HDFS path' + xml_hdfs_path)
+    ccp_from_filename_dict = extract_ccp_identity_from_filename(xml_file_name)
+
+    dataset_name = ccp_from_filename_dict['DATASET_NAME']
+    ccp_name = re.search(CCP_NAME_REGEX, xml_file_name).group()
+
+    xml_hdfs_path = xml_hdfs_path + '/' + ccp_name + '/' + dataset_name
+    xml_hdfs_absolute_path = xml_hdfs_path + '/' + xml_name
+
+    log.info('Checking if file ' + xml_name + ' exists on HDFS path ' + xml_hdfs_path)
 
     if not file_exists(xml_hdfs_absolute_path):
         exit_with_ccpsst_notification(
             message=MSG.FILE_NOT_AVAILABLE % xml_name, sender=sender, recipient=recipient, env=environment,
-            dataset_name=DATASET_NOT_AVAILABLE, stage=RAW_ZONE, zip_file_name=input_file_name, xml_file_name=xml_name,
+            dataset_name=dataset_name, stage=RAW_ZONE, zip_file_name=input_file_name, xml_file_name=xml_name,
             send_email=send
         )
 
@@ -99,14 +107,13 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
     xml_object = get_xml_object_from_raw_input(xml_file_contents)
 
     log.info('Removing zip file name from XML name')
-    xml_file_name = re.search(XML_FILE_NAME_REGEX, xml_name).group()
+
     static_fields_dict = generate_mil_fxd_fields_manifest(ingestion_id, manifest_values, manifest_file_name,
                                                           xml_file_name)
     mil.initialize(environment, hc, static_fields_dict, database=ref_mil_database, table=mil_table)
     mil.load_ingestion_log_record(MilStageName.INITIATION, MilStageMessage.INITIATION_SUCCESS, datetime.now(),
                                   MilStageStatus.SUCCESS)
 
-    ccp_from_filename_dict = extract_ccp_identity_from_filename(xml_file_name)
     if ccp_from_filename_dict['DATASET_NAME'] == LQ_DATASET_NAME:
         dataset_name = EMAIL_LQ_DATASET_NAME
         xsd_contents = open_file(package_path=root, file_path=xsd_liquidity_path).read()
@@ -125,10 +132,12 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
     xsd = get_xsd_object_from_xsd_contents(xsd_contents)
 
     if is_xml_valid_against_xsd(xsd, xml_object):
-        log.info('The XML file is valid')
+        log.info('The XML file is valid, adding validation entry in MIL table')
         mil.load_ingestion_log_record(MilStageName.VALIDATION, MilStageMessage.VALIDATION_SUCCESS, datetime.now(),
                                       MilStageStatus.SUCCESS)
-        return xml_file_name, config, xml_hdfs_absolute_path, manifest_values, manifest_hdfs_absolute_path
+        log.info("Removing manifest file from HDFS location.")
+        remove_file_from_hdfs(manifest_hdfs_absolute_path)
+        return xml_file_name, config, xml_hdfs_absolute_path, manifest_values
 
     else:
         error_log_file = write_data_to_text_file(

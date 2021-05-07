@@ -79,12 +79,12 @@ def remove_file_except_given(abs_hdfs_path):
         remove_file_from_hdfs(filePath)
 
 
-def list_files_in_hdfs(hdfs_path):
+def list_hdfs_files_absolute_path(parent_dir):
     """
-    To give list of files/folder inside given hdfs path
-    @param hdfs_path: hdfs path
-    @return: List of files inside hdfs path
+    To list absolute path of all files within given hdfs dir
+    @param parent_dir: given hdfs parent folder
+    @return: list of all files within given folder with their absolute path
     """
-    cmd = 'hdfs dfs -ls ' + hdfs_path + ' | awk \'{print $8}\''
+    cmd = 'hdfs dfs -ls ' + parent_dir + ' |  awk \'{print $8}\''
     files = subprocess.check_output(cmd, shell=True).strip().split('\n')
     return files
