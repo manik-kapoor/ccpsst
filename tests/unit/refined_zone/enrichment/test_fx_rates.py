@@ -7,7 +7,6 @@ from app.refined_zone.enrichment.fx_rates import join_submission_table_with_fxra
 from app.refined_zone.tables.liquidity.clearing_members_accounts import ClearingMemberAccountsRefined as TBL_B
 from app.refined_zone.tables.liquidity.collateral_received import CollateralReceivedRefined as TBL_C
 from app.refined_zone.tables.enrichment.fxrates import FXRates as FX_TBL
-from tests import session as hc
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
 
@@ -15,6 +14,7 @@ class TestFXRates(EtlFrameworkSparkTestCase):
 
     @classmethod
     def setUp(cls):
+        TestFXRates.initialize_spark_session()
         cls.data = [
             ('GBP', 'GBP', 'BoE', Decimal('3.13'), datetime.strptime('2020-01-01', '%Y-%m-%d')),
             ('EUR', 'CAD', 'BLOOMBERG', Decimal('1.03'), datetime.strptime('2020-01-01', '%Y-%m-%d')),
@@ -35,7 +35,7 @@ class TestFXRates(EtlFrameworkSparkTestCase):
 
         cls.schema = StructType(cls.fields)
 
-        cls.fx_rates_df = hc.createDataFrame(cls.data, cls.schema)
+        cls.fx_rates_df = cls.session.createDataFrame(cls.data, cls.schema)
 
     def test_join_clearing_members_accounts_with_fxrates(self):
         data = [
@@ -52,13 +52,13 @@ class TestFXRates(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        df = hc.createDataFrame(data, schema)
+        df = self.session.createDataFrame(data, schema)
 
         expected_data = [
             ('GBP', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('4.10'), Decimal('3.13'), True,
-             Decimal('12.8330')),
+             Decimal('1.309904')),
             ('EUR', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('3.12'), Decimal('5.31'), True,
-             Decimal('16.5672')),
+             Decimal('0.587571')),
             ('SGD', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('1.92'), None, False, None),
             ('INR', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('4.12'), None, False, None)
         ]
@@ -75,12 +75,12 @@ class TestFXRates(EtlFrameworkSparkTestCase):
             StructField(TBL_B.PROFIT_AND_LOSS_SCENARIO_AMOUNT, DecimalType(38, 2)),
             StructField(TBL_B.EDM_FX_MID_RATE, DecimalType(38, 2)),
             StructField(TBL_B.EDM_FX_MID_RATE_EXISTS, BooleanType(), False),
-            StructField(TBL_B.PROFIT_AND_LOSS_SCENARIO_AMOUNT_GBP, DecimalType(38, 4))
+            StructField(TBL_B.PROFIT_AND_LOSS_SCENARIO_AMOUNT_GBP, DecimalType(38, 6))
 
         ]
 
         expected_schema = StructType(fields)
-        expected_df = hc.createDataFrame(expected_data, expected_schema)
+        expected_df = self.session.createDataFrame(expected_data, expected_schema)
 
         self.assertDataFrameEqual(expected_df, actual)
 
@@ -102,15 +102,15 @@ class TestFXRates(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        df = hc.createDataFrame(data, schema)
+        df = self.session.createDataFrame(data, schema)
 
         # Expected Dataframe
         expected_data = [
             ('GBP', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('4.10'), Decimal('4.12'), Decimal('4.14'),
-             Decimal('3.13'), True, Decimal('12.8330'), Decimal('12.8956'), Decimal('12.9582')),
+             Decimal('3.13'), True, Decimal('1.309904'), Decimal('1.316294'), Decimal('1.322684')),
 
             ('EUR', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('3.12'), Decimal('1.12'), Decimal('2.12'),
-             Decimal('5.31'), True, Decimal('16.5672'), Decimal('5.9472'), Decimal('11.2572')),
+             Decimal('5.31'), True, Decimal('0.587571'), Decimal('0.210923'), Decimal('0.399247')),
 
             ('SGD', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('1.92'), Decimal('1.93'), Decimal('2.02'),
              None, False, None, None, None),
@@ -127,14 +127,14 @@ class TestFXRates(EtlFrameworkSparkTestCase):
             StructField(TBL_C.COLLATERAL_STRESSED_SCENARIO_VALUE, DecimalType(38, 2)),
             StructField(TBL_C.EDM_FX_MID_RATE, DecimalType(38, 2)),
             StructField(TBL_C.EDM_FX_MID_RATE_EXISTS, BooleanType(), False),
-            StructField(TBL_C.COLLATERAL_MARKET_VALUE_GBP, DecimalType(38, 4)),
-            StructField(TBL_C.COLLATERAL_COVER_VALUE_GBP, DecimalType(38, 4)),
-            StructField(TBL_C.COLLATERAL_STRESSED_SCENARIO_VALUE_GBP, DecimalType(38, 4))
+            StructField(TBL_C.COLLATERAL_MARKET_VALUE_GBP, DecimalType(38, 6)),
+            StructField(TBL_C.COLLATERAL_COVER_VALUE_GBP, DecimalType(38, 6)),
+            StructField(TBL_C.COLLATERAL_STRESSED_SCENARIO_VALUE_GBP, DecimalType(38, 6))
 
         ]
 
         expected_schema = StructType(fields)
-        expected_df = hc.createDataFrame(expected_data, expected_schema)
+        expected_df = self.session.createDataFrame(expected_data, expected_schema)
 
         # Actual Dataframe
         columns_to_calculate = [

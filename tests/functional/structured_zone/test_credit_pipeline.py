@@ -8,6 +8,7 @@ from etl_framework.common.data_access.fs import open_file
 from etl_framework.common.data_access.utils_hive import get_table_name
 from etl_framework.common.utils.core_spark import exclude_columns
 from etl_framework.common.utils.master_ingestion_log import *
+from etl_framework.common.utils.shell_interface import execute_terminal_command
 from etl_framework.common.utils.util_functions import get_file_contents
 from etl_framework.common.utils.util_functions import load_json_file_as_dict
 from etl_framework.common.utils.xml_utilities.general_functions import get_element_tree_from_xml_contents
@@ -21,7 +22,6 @@ from app.structured_zone import complete_manifest_config_path
 from app.structured_zone.manifest.manifest_parser import extract_values_from_xml_as_dict
 from app.structured_zone.xml_ingestion.worker import run_structured
 from cicd.utilities.hive import create_database, drop_database
-from tests import hws, session, sc
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
 database = "test_structured_zone_cr"
@@ -56,12 +56,19 @@ class TestStructuredZoneCreditPipeline(EtlFrameworkSparkTestCase):
 
     def test_xml_pipeline_cr(self):
         config = self.get_file_from_resources('test_xml_config_cr.json')
-        submissions = os.path.join('new_submission_data_cr.xml')
+
         manifest_file_name = 'test_file_cr.manifest'
         file_name = 'CMECE_213800DNG4MAWN176L79_CCPSTC_2020-14-11T154100_CCPSST0001_V1'
         manifest_files_dict = self.get_manifest_values_as_dict(os.path.join(my_path, 'resources/' + manifest_file_name))
 
-        run_structured('dev', hws, submissions, load_json_file_as_dict(config), file_name, manifest_files_dict,
+        submissions = self.get_file_from_resources('new_submission_data_cr.xml')
+        execute_terminal_command(
+            commands=["hdfs", "dfs", "-rm", "-r", "-skipTrash", 'new_submission_data_cr.xml'])
+        execute_terminal_command(
+            commands=["hdfs", "dfs", "-put", submissions])
+
+        submissions = os.path.join('new_submission_data_cr.xml')
+        run_structured('dev', self.hws, submissions, load_json_file_as_dict(config), file_name, manifest_files_dict,
                        database, ref_database, party_table, ref_database, mil_table, '', '', False, 'zip_file_name')
 
         expected_header_data = [
@@ -84,11 +91,11 @@ class TestStructuredZoneCreditPipeline(EtlFrameworkSparkTestCase):
 
         schema = StructType(fields)
 
-        expected_cr_rh_data = session.createDataFrame(expected_header_data, schema)
+        expected_cr_rh_data = self.session.createDataFrame(expected_header_data, schema)
         expected_cr_rh_data = exclude_columns(expected_cr_rh_data,
                                               exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME]).collect()
 
-        df = hws.table(get_table_name(database, reporting_header_table_cr))
+        df = self.hws.table(get_table_name(database, reporting_header_table_cr))
         df = exclude_columns(df, exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME]).collect()
 
         self.assertListEqual(expected_cr_rh_data, df)
@@ -115,17 +122,15 @@ class TestStructuredZoneCreditPipeline(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        expected_cr_skin_data = session.createDataFrame(data, schema).collect()
-        df = hws.table(get_table_name(database, skininthegame_table)).collect()
+        expected_cr_skin_data = self.session.createDataFrame(data, schema).collect()
+        df = self.hws.table(get_table_name(database, skininthegame_table)).collect()
 
         self.assertListEqual(expected_cr_skin_data, df)
 
     def setUp(self):
-        hws.executeUpdate("set hive.exec.dynamic.partition = true")
-        hws.executeUpdate("set hive.exec.dynamic.partition.mode = nonstrict")
-        hws.executeUpdate("set hive.tez.container.size = 1024")
+        TestStructuredZoneCreditPipeline.initialize_spark_session()
 
-        create_database(hws, database)
+        create_database(self.hws, database)
 
         statement = """
                      CREATE TABLE IF NOT EXISTS %s.%s (
@@ -150,7 +155,7 @@ class TestStructuredZoneCreditPipeline(EtlFrameworkSparkTestCase):
             H_TBL.UNIQUE_ID,
             H_TBL.REFERENCE,
             H_TBL.VERSION)
-        hws.executeUpdate(statement)
+        self.hws.executeUpdate(statement)
 
         statement = """
                      CREATE TABLE IF NOT EXISTS %s.%s (
@@ -175,9 +180,9 @@ class TestStructuredZoneCreditPipeline(EtlFrameworkSparkTestCase):
             C_TBL.REFERENCE,
             C_TBL.VERSION)
 
-        hws.executeUpdate(statement)
+        self.hws.executeUpdate(statement)
 
-        create_database(hws, ref_database)
+        create_database(self.hws, ref_database)
 
         statement = """
                     CREATE TABLE IF NOT EXISTS %s.%s (
@@ -188,10 +193,10 @@ class TestStructuredZoneCreditPipeline(EtlFrameworkSparkTestCase):
             P_TBL.LEI,
             P_TBL.LOADTIME_TIMESTAMP)
 
-        hws.executeUpdate(statement)
+        self.hws.executeUpdate(statement)
         schema = StructType([StructField(P_TBL.LEI, StringType()),
                              StructField(P_TBL.LOADTIME_TIMESTAMP, TimestampType())])
-        party_df = session.createDataFrame(
+        party_df = self.session.createDataFrame(
             [('F0000000000000000000', datetime.strptime('1957-08-13 00:00:00', '%Y-%m-%d %H:%M:%S')),
              ('213800DNG4MAWN176L79', datetime.strptime('1957-08-13 00:00:00', '%Y-%m-%d %H:%M:%S'))], schema)
         write_dataframe_to_hive_table(party_df, ref_database, party_table, HIVE_OVERWRITE)
@@ -209,7 +214,7 @@ class TestStructuredZoneCreditPipeline(EtlFrameworkSparkTestCase):
             MasterIngestionLogTable.DATA_FILE_NAME,
             MasterIngestionLogTable.DATASET_NAME)
 
-        hws.executeUpdate(statement)
+        self.hws.executeUpdate(statement)
         mil_fields = [
             StructField(MasterIngestionLogTable.INGESTION_ID, StringType()),
             StructField(MasterIngestionLogTable.STAGE_NAME, StringType()),
@@ -222,15 +227,17 @@ class TestStructuredZoneCreditPipeline(EtlFrameworkSparkTestCase):
         schema_mil = StructType(mil_fields)
         data_mil = [
             ('1234', MilStageName.VALIDATION, MilStageMessage.VALIDATION_SUCCESS, datetime.now(),
-             MilStageStatus.SUCCESS, 'CMECE_213800DNG4MAWN176L79_CCPSTC_2020-14-11T154100_CCPSST0001_V1', 'CCPSTL')
+             MilStageStatus.SUCCESS, 'CMECE_213800DNG4MAWN176L79_CCPSTC_2020-14-11T154100_CCPSST0001_V1', 'CCPSTC')
         ]
-        df_mil = session.createDataFrame(data_mil, schema_mil)
+        df_mil = self.session.createDataFrame(data_mil, schema_mil)
         write_dataframe_to_hive_table(df_mil, ref_database, mil_table, HIVE_APPEND)
 
     def tearDown(self):
-        sc.stop()
-        drop_database(hws, database)
-        drop_database(hws, ref_database)
+        self.sc.stop()
+        execute_terminal_command(
+            commands=["hdfs", "dfs", "-rm", "-r", "-skipTrash", 'new_submission_data_cr.xml'])
+        drop_database(self.hws, database)
+        drop_database(self.hws, ref_database)
 
 
 if __name__ == '__main__':

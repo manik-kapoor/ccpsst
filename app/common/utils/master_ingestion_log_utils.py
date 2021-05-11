@@ -59,6 +59,7 @@ def get_master_ingestion_log(hc, ref_database, table, input_file_name, current_s
                 F.col(MasterIngestionLogTable.STAGE_STATUS) == MilStageStatus.SUCCESS) & (
                 F.col(MasterIngestionLogTable.STAGE_NAME) == current_stage)
     )
+
     if is_dataframe_non_empty(df_current_stage):
         log.warn(current_stage + msg.SUCCESS_ALREADY_MIL)
         exit_with_ccpsst_notification(

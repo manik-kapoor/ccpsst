@@ -1,12 +1,15 @@
 import hashlib
 import os
+import subprocess
 import unittest
 from itertools import izip
 from decimal import Decimal
 
-from pyspark.sql import functions as F
+from pyspark.sql import functions as F, SparkSession
 from pyspark.sql import types as T
 from unittest import TestCase
+
+from pyspark_llap import HiveWarehouseSession
 
 _HDP_3_1_0_JARS = (
     "/usr/hdp/current/hive_warehouse_connector/hive-warehouse-connector-assembly-1.0.0.3.1.0.0-78.jar",
@@ -44,6 +47,51 @@ class EtlFrameworkSparkTestCase(TestCase):
         """
         if methodName:
             unittest.TestCase.__init__(self, methodName)
+
+    @classmethod
+    def initialize_spark_session(cls):
+        define_extra_jars()
+
+        if "TEST_JDBC_CONN" in os.environ:
+            jdbc = os.environ["TEST_JDBC_CONN"]
+        else:
+            if "HOSTNAME" in os.environ:
+                host = os.environ["HOSTNAME"]
+            else:
+                host = subprocess.check_output(['hostname'])
+                host = host.rstrip('\n')
+                host = host.rstrip(' ')
+
+            jdbc = "jdbc:hive2://" + host + \
+                   ":2181/;serviceDiscoveryMode=zooKeeper;zooKeeperNamespace=hiveserver2-interactive"
+
+        sparkSession = (
+            SparkSession.builder
+                .appName("TestCCP_" + cls.__name__)
+                .master("yarn")
+                .config("hive.exec.dynamic.partition", "true")
+                .config("hive.exec.dynamic.partition.mode", "nonstrict")
+                .config("spark.sql.orc.impl", "native")
+                .config("spark.sql.hive.convertMetastoreOrc", "true")
+                .config("spark.sql.crossJoin.enabled", "true")
+                .config("spark.sql.hive.llap", "true")
+                .config("spark.driver.memory", "2g")
+                .config("spark.sql.hive.hiveserver2.jdbc.url", jdbc)
+                .config("spark.hadoop.hive.llap.daemon.service.hosts", "@llap0")
+                .enableHiveSupport()
+                .getOrCreate()
+        )
+
+        cls.session = sparkSession
+
+        cls.sc = sparkSession.sparkContext
+
+        cls.hws = HiveWarehouseSession.session(sparkSession).build()
+        cls.hws.executeUpdate("set hive.tez.container.size = 1024")
+        cls.hws.executeUpdate("set hive.exec.dynamic.partition = true")
+        cls.hws.executeUpdate("set hive.exec.dynamic.partition.mode = nonstrict")
+
+        cls.sc.setLogLevel("ERROR")
 
     def assertListEqual(self, list1, list2, msg=None):
         """

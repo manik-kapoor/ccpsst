@@ -14,7 +14,6 @@ from app.refined_zone.tables.liquidity.liquidity_facilities import LiquidityFaci
 from app.refined_zone.tables.liquidity.default_fund_contribution import DefaultFundContributionRefined as tbl_i
 from app.refined_zone.tables.liquidity.operational_requirements import OperationalRequirementsRefined as tbl_j
 from app.refined_zone.tables.enrichment.currency_codes import CurrencyCodesTable as curr_codes
-from tests import session as hc
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
 
@@ -22,6 +21,7 @@ class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
 
     @classmethod
     def setUp(cls):
+        TestEDMCurrencyCodes.initialize_spark_session()
         cls.data = [
             ('2020-01-01 18:37:24', 'INR'),
             ('2020-01-01 18:37:24', 'GBP'),
@@ -35,7 +35,7 @@ class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
 
         cls.schema = StructType(cls.fields)
 
-        cls.currency_codes_df = hc.createDataFrame(cls.data, cls.schema)
+        cls.currency_codes_df = cls.session.createDataFrame(cls.data, cls.schema)
 
     def test_join_clearing_members_accounts(self):
         data = [
@@ -50,7 +50,7 @@ class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        df = hc.createDataFrame(data, schema)
+        df = self.session.createDataFrame(data, schema)
 
         expected_data = [
             ('INR', datetime.strptime('2020-01-01', '%Y-%m-%d'), True),
@@ -62,7 +62,7 @@ class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
                                       StructField(tbl_b.REPORTING_PERIOD_START, DateType()),
                                       StructField(tbl_b.INITIALMARGIN_ISO_CURRENCY_EXISTS_EDM, BooleanType(), False)])
 
-        expected_df = hc.createDataFrame(expected_data, expected_schema)
+        expected_df = self.session.createDataFrame(expected_data, expected_schema)
         actual_df = currency_codes.join_submission_table(df, self.currency_codes_df,
                                                          tbl_b, tbl_b.INITIALMARGIN_ISO_CURRENCY,
                                                          tbl_b.INITIALMARGIN_ISO_CURRENCY_EXISTS_EDM)
@@ -81,7 +81,7 @@ class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        df = hc.createDataFrame(data, schema)
+        df = self.session.createDataFrame(data, schema)
 
         expected_data = [
             ('FJD', datetime.strptime('2020-01-01', '%Y-%m-%d'), False),
@@ -92,7 +92,7 @@ class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
                                       StructField(tbl_c.REPORTING_PERIOD_START, DateType()),
                                       StructField(tbl_c.COLLATERAL_ISO_CURRENCY_EXISTS_EDM, BooleanType(), False)])
 
-        expected_df = hc.createDataFrame(expected_data, expected_schema)
+        expected_df = self.session.createDataFrame(expected_data, expected_schema)
         actual_df = currency_codes.join_submission_table(df, self.currency_codes_df,
                                                          tbl_c, tbl_c.COLLATERAL_ISO_CURRENCY,
                                                          tbl_c.COLLATERAL_ISO_CURRENCY_EXISTS_EDM)
@@ -119,8 +119,8 @@ class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
         schema_collateral = StructType(fields_collateral)
         schema = StructType(fields)
 
-        df = hc.createDataFrame(data, schema)
-        df_collateral = hc.createDataFrame(data, schema_collateral)
+        df = self.session.createDataFrame(data, schema)
+        df_collateral = self.session.createDataFrame(data, schema_collateral)
 
         expected_data = [
             ('INR', datetime.strptime('2020-01-01', '%Y-%m-%d'), True),
@@ -137,8 +137,8 @@ class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
                                                  StructField(tbl_d.COLLATERAL_ISO_CURRENCY_EXISTS_EDM, BooleanType(),
                                                              False)])
 
-        expected_df = hc.createDataFrame(expected_data, expected_schema)
-        expected_collateral_df = hc.createDataFrame(expected_data, expected_schema_collateral)
+        expected_df = self.session.createDataFrame(expected_data, expected_schema)
+        expected_collateral_df = self.session.createDataFrame(expected_data, expected_schema_collateral)
 
         actual_df = currency_codes.join_submission_table(df, self.currency_codes_df,
                                                          tbl_d, tbl_d.CASH_ISO_CURRENCY,
@@ -160,7 +160,7 @@ class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        df = hc.createDataFrame(data, schema)
+        df = self.session.createDataFrame(data, schema)
 
         expected_data = []
 
@@ -169,7 +169,7 @@ class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
                                       StructField(tbl_e.INVESTMENT_CASHVALUE_ISO_CURRENCY_EXISTS_EDM, BooleanType(),
                                                   False)])
 
-        expected_df = hc.createDataFrame(expected_data, expected_schema)
+        expected_df = self.session.createDataFrame(expected_data, expected_schema)
         actual_df = currency_codes.join_submission_table(df, self.currency_codes_df,
                                                          tbl_e, tbl_e.INVESTMENT_CASHVALUE_ISO_CURRENCY,
                                                          tbl_e.INVESTMENT_CASHVALUE_ISO_CURRENCY_EXISTS_EDM)
@@ -188,7 +188,7 @@ class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        df = hc.createDataFrame(data, schema)
+        df = self.session.createDataFrame(data, schema)
 
         expected_data = [
             ('INR',  datetime.strptime('2020-01-02', '%Y-%m-%d'), False),
@@ -199,7 +199,7 @@ class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
                                       StructField(tbl_f.REPORTING_PERIOD_START, DateType()),
                                       StructField(tbl_f.ISO_CURRENCY_EXISTS_EDM, BooleanType(), False)])
 
-        expected_df = hc.createDataFrame(expected_data, expected_schema)
+        expected_df = self.session.createDataFrame(expected_data, expected_schema)
         actual_df = currency_codes.join_submission_table(df, self.currency_codes_df,
                                                          tbl_f, tbl_f.ISO_CURRENCY,
                                                          tbl_f.ISO_CURRENCY_EXISTS_EDM)
@@ -226,8 +226,8 @@ class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
         schema_instrument = StructType(fields_instrument)
         schema = StructType(fields)
 
-        df = hc.createDataFrame(data, schema)
-        df_instrument = hc.createDataFrame(data, schema_instrument)
+        df = self.session.createDataFrame(data, schema)
+        df_instrument = self.session.createDataFrame(data, schema_instrument)
 
         expected_data = [
             ('INR', datetime.strptime('2020-01-02', '%Y-%m-%d'), False),
@@ -244,8 +244,8 @@ class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
                                                  StructField(tbl_g.INSTRUMENT_MAIN_ISO_CURRENCY_EXISTS_EDM, BooleanType(),
                                                              False)])
 
-        expected_df = hc.createDataFrame(expected_data, expected_schema)
-        expected_instrument_df = hc.createDataFrame(expected_data, expected_schema_instrument)
+        expected_df = self.session.createDataFrame(expected_data, expected_schema)
+        expected_instrument_df = self.session.createDataFrame(expected_data, expected_schema_instrument)
 
         actual_df = currency_codes.join_submission_table(df, self.currency_codes_df,
                                                          tbl_g, tbl_g.CASHLEG_ISO_CURRENCY,
@@ -276,8 +276,8 @@ class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
         schema_provided = StructType(fields_provided)
         schema = StructType(fields)
 
-        df = hc.createDataFrame(data, schema)
-        df_provided = hc.createDataFrame(data, schema_provided)
+        df = self.session.createDataFrame(data, schema)
+        df_provided = self.session.createDataFrame(data, schema_provided)
 
         expected_data = [
             ('INR', datetime.strptime('2020-01-01', '%Y-%m-%d'), True)
@@ -292,8 +292,8 @@ class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
                                                StructField(tbl_h.CASH_ISO_CURRENCY_PROVIDED_EXISTS_EDM, BooleanType(),
                                                            False)])
 
-        expected_df = hc.createDataFrame(expected_data, expected_schema)
-        expected_provided_df = hc.createDataFrame(expected_data, expected_schema_provided)
+        expected_df = self.session.createDataFrame(expected_data, expected_schema)
+        expected_provided_df = self.session.createDataFrame(expected_data, expected_schema_provided)
 
         actual_df = currency_codes.join_submission_table(df, self.currency_codes_df,
                                                          tbl_h, tbl_h.ISO_CURRENCY_OBTAINED,
@@ -315,7 +315,7 @@ class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        df = hc.createDataFrame(data, schema)
+        df = self.session.createDataFrame(data, schema)
 
         expected_data = []
 
@@ -323,7 +323,7 @@ class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
                                       StructField(tbl_i.REPORTING_PERIOD_START, DateType()),
                                       StructField(tbl_i.ISO_CURRENCY_EXISTS_EDM, BooleanType(), False)])
 
-        expected_df = hc.createDataFrame(expected_data, expected_schema)
+        expected_df = self.session.createDataFrame(expected_data, expected_schema)
         actual_df = currency_codes.join_submission_table(df, self.currency_codes_df,
                                                          tbl_i, tbl_i.ISO_CURRENCY,
                                                          tbl_i.ISO_CURRENCY_EXISTS_EDM)
@@ -342,7 +342,7 @@ class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        df = hc.createDataFrame(data, schema)
+        df = self.session.createDataFrame(data, schema)
 
         expected_data = [
             ('CZK', datetime.strptime('2020-01-01', '%Y-%m-%d'), False),
@@ -353,7 +353,7 @@ class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
                                       StructField(tbl_j.REPORTING_PERIOD_START, DateType()),
                                       StructField(tbl_j.ISO_CURRENCY_EXISTS_EDM, BooleanType(), False)])
 
-        expected_df = hc.createDataFrame(expected_data, expected_schema)
+        expected_df = self.session.createDataFrame(expected_data, expected_schema)
         actual_df = currency_codes.join_submission_table(df, self.currency_codes_df,
                                                          tbl_j, tbl_j.ISO_CURRENCY,
                                                          tbl_j.ISO_CURRENCY_EXISTS_EDM)

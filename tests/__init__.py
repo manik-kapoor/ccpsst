@@ -1,13 +1,10 @@
 import glob
-import logging
 import os
-import subprocess
 
+import logging
 from pyspark import SparkConf
 from pyspark import SparkContext
-from pyspark.sql import SparkSession
 from pyspark.sql import SQLContext
-from pyspark_llap import HiveWarehouseSession
 
 logger = logging.getLogger(__name__)
 
@@ -68,46 +65,3 @@ def bootstrap_test_spark_sql_context(sc=None, conf=None):
     """
     sc = sc or bootstrap_test_spark_context(conf)
     return SQLContext(sc)
-
-
-jars = _external_libraries(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../external-jars"))
-hwc_jar = "/usr/hdp/current/hive_warehouse_connector/hive-warehouse-connector-assembly-1.0.0.3.1.4.0-315.jar"
-
-os.environ["PYSPARK_SUBMIT_ARGS"] = "--jars '" + jars + "','" +\
-                                    hwc_jar + "' " + \
-                                    "--conf 'spark.driver.extraJavaOptions=-Dderby.system.home=/home/" + os.getenv(
-    'USER') + \
-                                    "' pyspark-shell"
-
-if "TEST_JDBC_CONN" in os.environ:
-    jdbc = os.environ["TEST_JDBC_CONN"]
-else:
-    if "HOSTNAME" in os.environ:
-        host = os.environ["HOSTNAME"]
-    else:
-        host = subprocess.check_output(['hostname'])
-        host = host.rstrip('\n')
-        host = host.rstrip(' ')
-
-    jdbc = "jdbc:hive2://" + host + \
-           ":2181/;serviceDiscoveryMode=zooKeeper;zooKeeperNamespace=hiveserver2-interactive"
-
-
-conf = SparkConf().setAppName("CCP-SST-UnitTesting")
-session = SparkSession.builder \
-    .config(conf=conf) \
-    .config("spark.sql.orc.impl", "native") \
-    .config("spark.sql.hive.convertMetastoreOrc", "true") \
-    .config("spark.sql.crossJoin.enabled", "true") \
-    .config("spark.sql.hive.llap", "true") \
-    .config("spark.sql.hive.hiveserver2.jdbc.url", jdbc) \
-    .config("spark.hadoop.hive.llap.daemon.service.hosts", "@llap0") \
-    .enableHiveSupport() \
-    .getOrCreate()
-
-
-
-hws = HiveWarehouseSession.session(session).build()
-sc = session.sparkContext
-
-quiet_py4j(sc)
