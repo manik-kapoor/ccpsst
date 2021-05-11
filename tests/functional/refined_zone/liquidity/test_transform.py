@@ -1,3 +1,5 @@
+import unittest
+
 from datetime import datetime
 from decimal import Decimal
 
@@ -11,7 +13,6 @@ from app.refined_zone.tables.enrichment.currency_codes import CurrencyCodesTable
 from app.refined_zone.tables.enrichment.fxrates import FXRates as FX_TBL
 from app.refined_zone.tables.enrichment.party import PartyTable as p
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as rh
-from tests import session as hc
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
 
@@ -19,6 +20,7 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
 
     @classmethod
     def setUp(cls):
+        TestRefinedZoneTransform.initialize_spark_session()
         data = [
             ('213800UC9Y217JGUQ791', 'CMECE_Liquidity_2020-08-21T195301_BTL3254981_V2',
              datetime.strptime('2020-01-01', '%Y-%m-%d'),
@@ -49,10 +51,14 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        cls.df = hc.createDataFrame(data, schema)
+        cls.df = cls.session.createDataFrame(data, schema)
+
+    @classmethod
+    def tearDown(self):
+        self.sc.stop()
 
     @staticmethod
-    def get_reporting_header_dataframe():
+    def get_reporting_header_dataframe(cls):
         data = [
             ('213800UC9Y217JGUQ791', 'CMECE', 'CMEC', datetime.strptime('2020-01-01', '%Y-%m-%d'),
              datetime.strptime('2020-01-30', '%Y-%m-%d'))
@@ -68,10 +74,10 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
 
         schema = StructType(fields)
 
-        return hc.createDataFrame(data, schema)
+        return cls.session.createDataFrame(data, schema)
 
     @staticmethod
-    def get_party_dataframe():
+    def get_party_dataframe(cls):
         data = [
             (300078321, '213800UC9Y217JGUQ791', 'CME', 'Party name 1', '2020-01-01 18:37:24', 300055783),
             (300055783, '213800LG4U725KXYFF25', 'Nex', 'Party name 1', '2020-01-01 18:37:24', None),
@@ -93,10 +99,10 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
 
         schema = StructType(fields)
 
-        return hc.createDataFrame(data, schema)
+        return cls.session.createDataFrame(data, schema)
 
     @staticmethod
-    def get_currency_codes():
+    def get_currency_codes(cls):
         data = [
             ('2020-01-01 18:37:24', 'INR'),
             ('2020-01-01 18:37:24', 'GBP'),
@@ -110,10 +116,10 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
 
         schema = StructType(fields)
 
-        return hc.createDataFrame(data, schema)
+        return cls.session.createDataFrame(data, schema)
 
     @staticmethod
-    def get_country_codes():
+    def get_country_codes(cls):
         data = [
             ('2020-01-01 18:37:24', 'IND')
         ]
@@ -125,10 +131,10 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
 
         schema = StructType(fields)
 
-        return hc.createDataFrame(data, schema)
+        return cls.session.createDataFrame(data, schema)
 
     @staticmethod
-    def get_fx_rates():
+    def get_fx_rates(cls):
         data = [
             ('GBP', 'GBP', 'BOE', Decimal('3.13'), datetime.strptime('2020-11-12', '%Y-%m-%d')),
             ('EUR', 'CAD', 'BLOOMBERG', Decimal('1.03'), datetime.strptime('2020-01-01', '%Y-%m-%d')),
@@ -149,10 +155,10 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
 
         schema = StructType(fields)
 
-        return hc.createDataFrame(data, schema)
+        return cls.session.createDataFrame(data, schema)
 
     @staticmethod
-    def get_clearing_members_dataframe():
+    def get_clearing_members_dataframe(cls):
         table_b_data = [('defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_fullname',
                          'edm_clearingmember_ultimateparent_fullname', 'account_type', 'other_account_type',
                          '5555555', 'CMECE_Liquidity_2020-08-21T195301_BTL3254981_V2')]
@@ -170,7 +176,7 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        df = hc.createDataFrame(table_b_data, schema)
+        df = cls.session.createDataFrame(table_b_data, schema)
         dfs = {"ti_lq_clearingmembersaccounts_1": [df]}
         return dfs
 
@@ -201,9 +207,9 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
              True,
              Decimal('5.31'),
              True,
-             Decimal('26.55'),
-             Decimal('53.10'),
-             Decimal('106.20')
+             Decimal('0.94161958568738229755178908'),
+             Decimal('1.88323917137476459510357815'),
+             Decimal('3.76647834274952919020715631')
              )
         ]
 
@@ -233,21 +239,23 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
             StructField(cr.COLLATERAL_COUNTRY_ISO_CODE_EXISTS_EDM, BooleanType(), False),
             StructField(cr.EDM_FX_MID_RATE, DecimalType(38, 2), True),
             StructField(cr.EDM_FX_MID_RATE_EXISTS, BooleanType(), False),
-            StructField(cr.COLLATERAL_MARKET_VALUE_GBP, DecimalType(38, 2), True),
-            StructField(cr.COLLATERAL_COVER_VALUE_GBP, DecimalType(38, 2), True),
-            StructField(cr.COLLATERAL_STRESSED_SCENARIO_VALUE_GBP, DecimalType(38, 2), True),
+            StructField(cr.COLLATERAL_MARKET_VALUE_GBP, DecimalType(38, 26), True),
+            StructField(cr.COLLATERAL_COVER_VALUE_GBP, DecimalType(38, 26), True),
+            StructField(cr.COLLATERAL_STRESSED_SCENARIO_VALUE_GBP, DecimalType(38, 26), True),
 
         ])
 
-        expected = hc.createDataFrame(expected_data, schema)
-        actual = CollateralReceived(hc, 'sz_db', 'rz_db', 'test_table').transform(self.df,
-                                                                                  self.get_reporting_header_dataframe(),
-                                                                                  self.get_party_dataframe(),
-                                                                                  self.get_currency_codes(),
-                                                                                  self.get_country_codes(),
-                                                                                  self.get_clearing_members_dataframe(),
-                                                                                  self.get_fx_rates())
-        # expected.show()
-        # actual.show()
-        # self.assertTrue(False)
+        expected = self.session.createDataFrame(expected_data, schema)
+        actual = CollateralReceived(self.session, 'sz_db', 'rz_db', 'test_table').transform(self.df,
+                                                                                  self.get_reporting_header_dataframe(self),
+                                                                                  self.get_party_dataframe(self),
+                                                                                  self.get_currency_codes(self),
+                                                                                  self.get_country_codes(self),
+                                                                                  self.get_clearing_members_dataframe(self),
+                                                                                  self.get_fx_rates(self))
+        #ac = actual.collect()
         self.assertDataFrameEqual(expected, actual)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -14,7 +14,6 @@ from app.refined_zone.tables.liquidity.liquidity_facilities import LiquidityFaci
 from app.refined_zone.tables.liquidity.default_fund_contribution import DefaultFundContributionRefined as tbl_i
 from app.refined_zone.tables.enrichment.party import PartyTable as p
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as r
-from tests import session as hc
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
 
@@ -22,6 +21,7 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
 
     @classmethod
     def setUp(cls):
+        TestEDMParty.initialize_spark_session()
         cls.data = [
             (300078321, '213800UC9Y217JGUQ791', 'CME', 'Party name 1', '2020-01-01 18:37:24', 300055783, 'legal_1'),
             (300055783, '213800LG4U725KXYFF25', 'Nex', 'Party name 1', '2020-01-01 18:37:24', None, 'legal_2'),
@@ -44,7 +44,7 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
 
         cls.schema = StructType(cls.fields)
 
-        cls.party_df = hc.createDataFrame(cls.data, cls.schema)
+        cls.party_df = cls.session.createDataFrame(cls.data, cls.schema)
 
     def test_join_reporting_header(self):
         data = [
@@ -58,7 +58,7 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        df = hc.createDataFrame(data, schema)
+        df = self.session.createDataFrame(data, schema)
 
         expected_data = [
             ('213800UC9Y217JGUQ791', 1, datetime.strptime('2020-01-01', '%Y-%m-%d'), 'CME')
@@ -69,7 +69,7 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
                                       StructField(r.REPORTING_PERIOD_START, DateType()),
                                       StructField(r.EDM_CCP_NAME, StringType())])
 
-        expected_df = hc.createDataFrame(expected_data, expected_schema)
+        expected_df = self.session.createDataFrame(expected_data, expected_schema)
         actual_df = party.join_reporting_header(df, self.party_df)
 
         self.assertDataFrameEqual(expected_df, actual_df)
@@ -88,7 +88,7 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        df = hc.createDataFrame(data, schema)
+        df = self.session.createDataFrame(data, schema)
 
         # Expected Dataframe
         expected_fields = [
@@ -105,7 +105,7 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
             ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'OWI', 'IDE')
 
         ]
-        expected = hc.createDataFrame(expected_data, expected_schema)
+        expected = self.session.createDataFrame(expected_data, expected_schema)
 
         # Actual dataframe
         actual = party.join_submission_table(df, self.party_df, tbl_a, tbl_a.ENTITY_LEI,
@@ -125,7 +125,7 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        df = hc.createDataFrame(data, schema)
+        df = self.session.createDataFrame(data, schema)
 
         # Expected Dataframe
         expected_fields = [
@@ -141,7 +141,7 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
             ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'OWI', 'IDE')
 
         ]
-        expected = hc.createDataFrame(expected_data, expected_schema)
+        expected = self.session.createDataFrame(expected_data, expected_schema)
 
         # Actual dataframe
         actual = party.join_submission_table(df, self.party_df, tbl_b, tbl_b.CLEARINGMEMBER_LEI,
@@ -164,7 +164,7 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        df = hc.createDataFrame(data, schema)
+        df = self.session.createDataFrame(data, schema)
 
         # Expected Dataframe
         expected_fields = [
@@ -181,7 +181,7 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
             ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-03', '%Y-%m-%d'), None, None)
 
         ]
-        expected = hc.createDataFrame(expected_data, expected_schema)
+        expected = self.session.createDataFrame(expected_data, expected_schema)
 
         # Actual dataframe
         actual = party.join_submission_table(df, self.party_df, tbl_c, tbl_c.COLLATERAL_CUSTODIAN_LEI,
@@ -213,9 +213,9 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
         schema_investmentagent = StructType(fields_investmentagent)
         schema_custodian = StructType(fields_custodian)
 
-        df_counterparty = hc.createDataFrame(data, schema_counterparty)
-        df_investmentagent = hc.createDataFrame(data, schema_investmentagent)
-        df_custodian = hc.createDataFrame(data, schema_custodian)
+        df_counterparty = self.session.createDataFrame(data, schema_counterparty)
+        df_investmentagent = self.session.createDataFrame(data, schema_investmentagent)
+        df_custodian = self.session.createDataFrame(data, schema_custodian)
 
         # Expected Dataframe
         expected_fields_counterparty = [
@@ -243,9 +243,9 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
 
         expected_data = []
 
-        expected_counterparty = hc.createDataFrame(expected_data, expected_schema_counterparty)
-        expected_investmentagent = hc.createDataFrame(expected_data, expected_schema_investmentagent)
-        expected_custodian = hc.createDataFrame(expected_data, expected_schema_custodian)
+        expected_counterparty = self.session.createDataFrame(expected_data, expected_schema_counterparty)
+        expected_investmentagent = self.session.createDataFrame(expected_data, expected_schema_investmentagent)
+        expected_custodian = self.session.createDataFrame(expected_data, expected_schema_custodian)
 
         # Actual dataframe
         actual_counterparty = party.join_submission_table(df_counterparty, self.party_df, tbl_d,
@@ -292,9 +292,9 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
         schema_investmentagent = StructType(fields_investmentagent)
         schema_custodian = StructType(fields_custodian)
 
-        df_counterparty = hc.createDataFrame(data, schema_counterparty)
-        df_investmentagent = hc.createDataFrame(data, schema_investmentagent)
-        df_custodian = hc.createDataFrame(data, schema_custodian)
+        df_counterparty = self.session.createDataFrame(data, schema_counterparty)
+        df_investmentagent = self.session.createDataFrame(data, schema_investmentagent)
+        df_custodian = self.session.createDataFrame(data, schema_custodian)
 
         # Expected Dataframe
         expected_fields_counterparty = [
@@ -326,9 +326,9 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
             ('512392UC9Y217JGUQ792', datetime.strptime('2020-01-01', '%Y-%m-%d'), None, None)
         ]
 
-        expected_counterparty = hc.createDataFrame(expected_data, expected_schema_counterparty)
-        expected_investmentagent = hc.createDataFrame(expected_data, expected_schema_investmentagent)
-        expected_custodian = hc.createDataFrame(expected_data, expected_schema_custodian)
+        expected_counterparty = self.session.createDataFrame(expected_data, expected_schema_counterparty)
+        expected_investmentagent = self.session.createDataFrame(expected_data, expected_schema_investmentagent)
+        expected_custodian = self.session.createDataFrame(expected_data, expected_schema_custodian)
 
         # Actual dataframe
         actual_counterparty = party.join_submission_table(df_counterparty, self.party_df, tbl_e,
@@ -369,8 +369,8 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
         schema_associated = StructType(fields_associated)
         schema_backup = StructType(fields_backup)
 
-        df_associated = hc.createDataFrame(data, schema_associated)
-        df_backup = hc.createDataFrame(data, schema_backup)
+        df_associated = self.session.createDataFrame(data, schema_associated)
+        df_backup = self.session.createDataFrame(data, schema_backup)
 
         # Expected Dataframe
         expected_fields_associated = [
@@ -395,8 +395,8 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
             ('512392UC9Y217JGUQ790', datetime.strptime('2020-01-01', '%Y-%m-%d'), None, None)
         ]
 
-        expected_associated = hc.createDataFrame(expected_data, expected_schema_associated)
-        expected_backup = hc.createDataFrame(expected_data, expected_schema_backup)
+        expected_associated = self.session.createDataFrame(expected_data, expected_schema_associated)
+        expected_backup = self.session.createDataFrame(expected_data, expected_schema_backup)
 
         # Actual dataframe
         actual_associated = party.join_submission_table(df_associated, self.party_df, tbl_f,
@@ -425,7 +425,7 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        df = hc.createDataFrame(data, schema)
+        df = self.session.createDataFrame(data, schema)
 
         # Expected Dataframe
         expected_fields = [
@@ -442,7 +442,7 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
             ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-02', '%Y-%m-%d'), None, None)
 
         ]
-        expected = hc.createDataFrame(expected_data, expected_schema)
+        expected = self.session.createDataFrame(expected_data, expected_schema)
 
         # Actual dataframe
         actual = party.join_submission_table(df, self.party_df, tbl_h, tbl_h.LIQUIDITY_PROVIDER_LEI,
@@ -465,7 +465,7 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        df = hc.createDataFrame(data, schema)
+        df = self.session.createDataFrame(data, schema)
 
         # Expected Dataframe
         expected_fields = [
@@ -482,7 +482,7 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
             ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'OWI', 'IDE')
 
         ]
-        expected = hc.createDataFrame(expected_data, expected_schema)
+        expected = self.session.createDataFrame(expected_data, expected_schema)
 
         # Actual dataframe
         actual = party.join_submission_table(df, self.party_df, tbl_i,

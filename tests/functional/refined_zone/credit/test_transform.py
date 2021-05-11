@@ -1,5 +1,6 @@
-from datetime import datetime
+import unittest
 
+from datetime import datetime
 from pyspark.sql.types import StructType, StructField, StringType, IntegerType, DateType
 
 from app.refined_zone.etl.credit.ccp_member_entities import CCPMemberEntitiesCredit
@@ -7,7 +8,6 @@ from app.refined_zone.tables.credit.ccp_member_entities import CCPMemberEntities
 from app.refined_zone.tables.enrichment.ccp import CCPTable as ccp
 from app.refined_zone.tables.enrichment.party import PartyTable as p
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as rh
-from tests import session as hc
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
 
@@ -15,6 +15,7 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
 
     @classmethod
     def setUp(cls):
+        TestRefinedZoneTransform.initialize_spark_session()
         data = [
             ('213800UC9Y217JGUQ791', 'CMECE_Liquidity_2020-08-21T195301_BTL3254981_V2',
              datetime.strptime('2020-01-01', '%Y-%m-%d'),
@@ -31,10 +32,14 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        cls.df = hc.createDataFrame(data, schema)
+        cls.df = cls.session.createDataFrame(data, schema)
+
+    @classmethod
+    def tearDown(self):
+        self.sc.stop()
 
     @staticmethod
-    def get_reporting_header_dataframe():
+    def get_reporting_header_dataframe(self):
         data = [
             ('213800UC9Y217JGUQ791', 'CMECE', 'CMEC', datetime.strptime('2020-01-01', '%Y-%m-%d'),
              datetime.strptime('2020-01-30', '%Y-%m-%d'))
@@ -50,10 +55,10 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
 
         schema = StructType(fields)
 
-        return hc.createDataFrame(data, schema)
+        return self.session.createDataFrame(data, schema)
 
     @staticmethod
-    def get_party_dataframe():
+    def get_party_dataframe(self):
         data = [
             (300078321, '213800UC9Y217JGUQ791', 'CME', 'Party name 1', '2020-01-01 18:37:24', 300055783, 'LJ'),
             (300055783, '213800LG4U725KXYFF25', 'Nex', 'Party name 1', '2020-01-01 18:37:24', None, 'Legal Jur.'),
@@ -75,10 +80,10 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
 
         schema = StructType(fields)
 
-        return hc.createDataFrame(data, schema)
+        return self.session.createDataFrame(data, schema)
 
     @staticmethod
-    def get_ccp_data():
+    def get_ccp_data(self):
         data = [
             ('LMEC', '213800UC9Y217JGUQ791', 'PRIM'),
             ('LMEC', '213800UC9Y217JGUQ791', 'HIGR'),
@@ -95,7 +100,7 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
 
         schema = StructType(fields)
 
-        return hc.createDataFrame(data, schema)
+        return self.session.createDataFrame(data, schema)
 
     def test_pipeline_transform(self):
         expected_data = [
@@ -120,9 +125,13 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
 
         expected_schema = StructType(fields)
 
-        expected_df = hc.createDataFrame(expected_data, expected_schema)
-        actual = CCPMemberEntitiesCredit(hc, 'sz_db', 'rz_db', 'test_table').transform(df=self.df,
-                                                                                       rh_df=self.get_reporting_header_dataframe(),
-                                                                                       party_df=self.get_party_dataframe(),
-                                                                                       ccp_df=self.get_ccp_data())
+        expected_df = self.session.createDataFrame(expected_data, expected_schema)
+        actual = CCPMemberEntitiesCredit(self.session, 'sz_db', 'rz_db', 'test_table').transform(df=self.df,
+                                                                                            rh_df=self.get_reporting_header_dataframe(self),
+                                                                                            party_df=self.get_party_dataframe(self),
+                                                                                            ccp_df=self.get_ccp_data(self))
         self.assertDataFrameEqual(expected_df, actual)
+
+
+if __name__ == '__main__':
+    unittest.main()

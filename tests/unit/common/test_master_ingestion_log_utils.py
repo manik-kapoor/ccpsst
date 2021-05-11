@@ -27,7 +27,7 @@ class TestMasterIngestionLogUtils(EtlFrameworkSparkTestCase):
     def test_mil_update(self):
         data = [
             ('F0000000000000000001', MilStageName.CONSUME, MilStageMessage.HDFS_SUCCESS, datetime.now(),
-             MilStageStatus.SUCCESS, '213800DNG4MAWN176L80', '1')
+             MilStageStatus.SUCCESS, 'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1', 'CCPSTL')
         ]
         fields = [
             StructField(mil.INGESTION_ID, StringType()),
@@ -80,7 +80,7 @@ class TestMasterIngestionLogUtils(EtlFrameworkSparkTestCase):
 
         cls.data = [
             ('F0000000000000000001', MilStageName.REFINED, MilStageMessage.HDFS_SUCCESS, datetime.now(),
-             MilStageStatus.SUCCESS, '213800DNG4MAWN176L80', '1')
+             MilStageStatus.SUCCESS, 'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1', 'CCPSTL')
         ]
 
         cls.fields = [
