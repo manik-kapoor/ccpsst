@@ -25,7 +25,7 @@ from app.common.utils.ccpsst_email_builder import exit_with_ccpsst_notification
 from app.common.utils.data_replication import DataReplicator
 from app.common.utils.master_ingestion_log_utils import update_mil
 from app.common.utils.util_functions import extract_ccp_identity_from_filename, list_hdfs_files_absolute_path, \
-    rename_hdfs_file
+    rename_hdfs_file, file_exists
 from app.consume_zone import liquidity_tables_list, credit_tables_list
 from app.refined_zone import reporting_header_table_lq, reporting_header_table_cr
 
@@ -180,21 +180,30 @@ def run(hws, arguments):
             log.info("Changing ready to replicate file to running state")
             ready_to_replicate_file_absolute_path = list_hdfs_files_absolute_path(arguments.xml_hdfs_path + '/*/*/' +
                                                                                   file_ready_to_replicate)[0]
-            rename_hdfs_file(ready_to_replicate_file_absolute_path,
-                             ready_to_replicate_file_absolute_path.replace(READY_TO_REPLICATE, RUNNING))
-            run_dr(
-                hws=hws,
-                environment=arguments.environment,
-                xml_file=files.replace(READY_TO_REPLICATE, ''),
-                dataset_name=dataset_name,
-                partition_list=partition_list,
-                cz_database=arguments.cz_database,
-                ref_mil_database=arguments.gov_database,
-                mil_table=arguments.mil_table_name,
-                df=df,
-                sender=arguments.sender_email,
-                recipient=arguments.recipient_email,
-                send=send)
+            if file_exists(files):
+                if not file_exists(ready_to_replicate_file_absolute_path.replace(READY_TO_REPLICATE, RUNNING)):
+                    rename_hdfs_file(ready_to_replicate_file_absolute_path,
+                                     ready_to_replicate_file_absolute_path.replace(READY_TO_REPLICATE, RUNNING))
+                    run_dr(
+                        hws=hws,
+                        environment=arguments.environment,
+                        xml_file=files.replace(READY_TO_REPLICATE, ''),
+                        dataset_name=dataset_name,
+                        partition_list=partition_list,
+                        cz_database=arguments.cz_database,
+                        ref_mil_database=arguments.gov_database,
+                        mil_table=arguments.mil_table_name,
+                        df=df,
+                        sender=arguments.sender_email,
+                        recipient=arguments.recipient_email,
+                        send=send)
+            else:
+                exit_with_ccpsst_notification(
+                    message='There is no file to replicate at xml hdfs path, it has been picked up by other process to replicate',
+                    sender=arguments.sender_email, recipient=arguments.recipient_email, env=arguments.environment,
+                    dataset_name=DATASET_NOT_AVAILABLE, stage=DATA_REPLICATION, zip_file_name=None,
+                    xml_file_name=None, send_email=send
+                )
     else:
         exit_with_ccpsst_notification(
             message='There is no file to replicate at xml hdfs path',
