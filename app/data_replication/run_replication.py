@@ -61,24 +61,26 @@ def run_dr(hws, environment, xml_file, dataset_name, partition_list, cz_database
     @param ref_mil_database: Governance DB
     @param cz_database: Consume zone DB
     """
-    try:
-        log.info(
-            "There is Consume zone success entry available in MIL table for given values of ccp_lei, reference "
-            "and version.")
-        log.info("Staring Data Replication, calling constructor")
-        replicator = DataReplicator(environment, hws)
-        tables_list = liquidity_tables_list if dataset_name == LQ_DATASET_NAME else credit_tables_list
-        reporting_header_table = reporting_header_table_lq if dataset_name == LQ_DATASET_NAME \
-            else reporting_header_table_cr
 
-        for table in tables_list:
-            if table == reporting_header_table:
-                replicator.create_table_replication(cz_database + "." + table, BLANK_STRING)
-            else:
-                replicator.create_table_replication(cz_database + "." + table, partition_list)
+    log.info(
+        "There is Consume zone success entry available in MIL table for given values of ccp_lei, reference "
+        "and version.")
+    log.info("Staring Data Replication, calling constructor")
+    replicator = DataReplicator(environment, hws)
+    tables_list = liquidity_tables_list if dataset_name == LQ_DATASET_NAME else credit_tables_list
+    reporting_header_table = reporting_header_table_lq if dataset_name == LQ_DATASET_NAME \
+        else reporting_header_table_cr
 
-        log.info("calling process_outstanding_replications method")
-        replicator.process_outstanding_replications(CCPSST_DATASET)
+    for table in tables_list:
+        if table == reporting_header_table:
+            replicator.create_table_replication(cz_database + "." + table, BLANK_STRING)
+        else:
+            replicator.create_table_replication(cz_database + "." + table, partition_list)
+
+    log.info("calling process_outstanding_replications method")
+    success = replicator.process_outstanding_replications(dataset=CCPSST_DATASET, partition_values=partition_list)
+
+    if success:
         log.info("Data replication has been completed.")
 
         mil_df = update_mil(df, MilStageName.DATA_REPLICATION, MilStageMessage.DATA_REPLICATION_SUCCESS,
@@ -95,7 +97,7 @@ def run_dr(hws, environment, xml_file, dataset_name, partition_list, cz_database
             dataset_name=dataset_name, stage=DATA_REPLICATION, zip_file_name=partition_list,
             xml_file_name=xml_file.split('/')[-1], send_email=send, success=True
         )
-    except Exception as e:
+    else:
         log.error(
             'Data Replication process has failed. Please check individual emails sent for each table progress.')
         mil_df = update_mil(df, MilStageName.CONSUME, MilStageMessage.HIVE_FAILURE, MilStageStatus.FAILURE)

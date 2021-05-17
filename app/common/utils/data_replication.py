@@ -224,13 +224,15 @@ class ReplicationIO(object):
 
         return self.execute_updates(insert_table_replication, insert_table_replication_cluster)
 
-    def get_outstanding_exports(self, dataset):
+    def get_outstanding_exports(self, dataset, partition_values=None):
         """
         Returns a list of all the tables that need to be exported.
         :param dataset: If specified, limits the results to those belonging to the dataset.
         :type dataset: basestring
+        :@param partition_values : partition value as string
         """
-        dataset_predicate = "WHERE dataset = '{}'".format(dataset) if dataset else ""
+        predicate = "WHERE dataset = '{0}' and partition_values = \"{1}\"".format(dataset, partition_values) if partition_values else "WHERE dataset = '{0}'".format(dataset)
+        dataset_predicate = predicate if dataset else ""
 
         sql = """
 SELECT   table_replication_id,
@@ -314,8 +316,10 @@ FROM       {0}.vw_outstanding_transfers
 
         return self._hive_warehouse_session.executeQuery(sql).collect()
 
-    def get_outstanding_imports(self, dataset):
-        dataset_predicate = "WHERE dataset = '{}'".format(dataset) if dataset else ""
+    def get_outstanding_imports(self, dataset, partition_values=None):
+
+        predicate = "WHERE dataset = '{0}' and partition_values = \"{1}\"".format(dataset, partition_values) if partition_values else "WHERE dataset = '{0}'".format(dataset)
+        dataset_predicate = predicate if dataset else ""
 
         sql = """
 SELECT     table_replication_id, 
@@ -737,11 +741,11 @@ class DataReplicator(object):
             for p in partition_keys
         ]
 
-    def _process_outstanding_exports(self, dataset):
+    def _process_outstanding_exports(self, dataset, partition_values=None):
         """
         Identifies any outstanding table_replication records that have not been exported yet, and exports them.
         """
-        outstanding_exports = self._repl_io.get_outstanding_exports(dataset)
+        outstanding_exports = self._repl_io.get_outstanding_exports(dataset, partition_values)
 
         for row in outstanding_exports:
             table_replication_id = row["table_replication_id"]
@@ -824,12 +828,12 @@ class DataReplicator(object):
 
         return True
 
-    def _process_outstanding_imports(self, dataset):
+    def _process_outstanding_imports(self, dataset, partition_values=None):
         """
         Identifies any transferred data that has not yet been imported into Hive, and imports it.
         :param self: the current instance
         """
-        outstanding_imports = self._repl_io.get_outstanding_imports(dataset)
+        outstanding_imports = self._repl_io.get_outstanding_imports(dataset, partition_values)
 
         all_succeeded = True
 
@@ -897,7 +901,7 @@ class DataReplicator(object):
 
         return all_succeeded
 
-    def process_outstanding_replications(self, dataset=None):
+    def process_outstanding_replications(self, dataset=None, partition_values=None):
         """
         Processes all outstanding replications, at whatever stage.
 
@@ -905,13 +909,14 @@ class DataReplicator(object):
         :param dataset: If specified, restricts the processing to those replications belonging to the specified dataset
         (e.g. TR, CSDR etc.)
         :type dataset: basestring
+        :param partition_values: partition value as basestring
         :return: True if everything was successfully replicated; otherwise False.
         :rtype: bool
         """
         try:
             _state_logger.info("Checking for outstanding exports")
 
-            success = self._process_outstanding_exports(dataset)
+            success = self._process_outstanding_exports(dataset, partition_values)
 
             if success:
                 _state_logger.info("Checking for outstanding transfers")
@@ -921,7 +926,7 @@ class DataReplicator(object):
             if success:
                 _state_logger.info("Checking for outstanding imports")
 
-                success = self._process_outstanding_imports(dataset)
+                success = self._process_outstanding_imports(dataset, partition_values)
 
             if success:
                 _state_logger.info("all done")
@@ -930,9 +935,9 @@ class DataReplicator(object):
 
             _state_logger.info("cleaning up any completed replications")
 
-            success = self._repl_io.cleanup_exported_data(dataset)
+            success_cleanup = self._repl_io.cleanup_exported_data(dataset)
 
-            if success:
+            if success_cleanup:
                 _state_logger.info("Clean up completed")
             else:
                 _state_logger.error("Clean up failed")
