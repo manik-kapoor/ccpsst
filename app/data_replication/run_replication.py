@@ -152,7 +152,7 @@ def run(hws, arguments):
                 (F.col(MasterIngestionLogTable.STAGE_NAME) == MilStageName.DATA_REPLICATION)
             )
 
-            partition_list = [Row(ccp_lei=ccp_lei, reference=reference, version=version)]
+            partition_list = [Row(ccp_lei=ccp_lei,reference=reference,version=version)]
 
             if is_dataframe_non_empty(df_current_stage):
                 log.warn("Master Ingestion table already has Data Replication success entry for given partition. "
