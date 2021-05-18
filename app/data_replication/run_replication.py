@@ -78,7 +78,7 @@ def run_dr(hws, environment, xml_file, dataset_name, partition_list, cz_database
             replicator.create_table_replication(cz_database + "." + table, partition_list)
 
     log.info("calling process_outstanding_replications method")
-    partition_values = str(partition_list).replace("[Row(","").replace(")]","")
+    partition_values = str(partition_list).replace("[Row(","").replace(")]","").replace(" ","")
     success = replicator.process_outstanding_replications(dataset=CCPSST_DATASET, partition_values=partition_values)
 
     if success:
@@ -152,7 +152,7 @@ def run(hws, arguments):
                 (F.col(MasterIngestionLogTable.STAGE_NAME) == MilStageName.DATA_REPLICATION)
             )
 
-            partition_list = [Row(ccp_lei=ccp_lei,reference=reference,version=version)]
+            partition_list = [Row(ccp_lei=ccp_lei, reference=reference, version=version)]
 
             if is_dataframe_non_empty(df_current_stage):
                 log.warn("Master Ingestion table already has Data Replication success entry for given partition. "
