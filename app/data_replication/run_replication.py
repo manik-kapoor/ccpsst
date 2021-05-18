@@ -78,7 +78,8 @@ def run_dr(hws, environment, xml_file, dataset_name, partition_list, cz_database
             replicator.create_table_replication(cz_database + "." + table, partition_list)
 
     log.info("calling process_outstanding_replications method")
-    success = replicator.process_outstanding_replications(dataset=CCPSST_DATASET, partition_values=partition_list)
+    partition_values = str(partition_list).replace("[Row(","").replace(")]","")
+    success = replicator.process_outstanding_replications(dataset=CCPSST_DATASET, partition_values=partition_values)
 
     if success:
         log.info("Data replication has been completed.")
@@ -172,7 +173,7 @@ def run(hws, arguments):
             if is_dataframe_empty(df):
                 exit_with_ccpsst_notification(
                     message='Data Replication process has not started for this file.'
-                            ' As there is no success entry for given partition in Master ingestion table',
+                            ' As there is no Consume Zone success entry for given partition in Master ingestion table',
                     sender=arguments.sender_email, recipient=arguments.recipient_email, env=arguments.environment,
                     dataset_name=dataset_name, stage=DATA_REPLICATION, zip_file_name=partition_list,
                     xml_file_name=file_name, send_email=send
