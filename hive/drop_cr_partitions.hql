@@ -67,6 +67,7 @@ delete from ti_lq_reportingheader_1 where ccp_lei='${hivevar:ccp_lei}' and refer
 analyze table ti_lq_reportingheader_1 compute statistics;
 alter table ti_cr_skininthegame_1                       drop if exists partition(ccp_lei='${hivevar:ccp_lei}', reference='${hivevar:reference}', version=${hivevar:version}) purge;
 msck repair table ti_cr_skininthegame_1;
+
 -- Refined Zone
 use ${hivevar:rz_db};
 
@@ -205,6 +206,4 @@ msck repair table ti_cr_power_of_assessment_1;
 delete from ti_lq_reportingheader_1 where ccp_lei='${hivevar:ccp_lei}' and reference='${hivevar:reference}' and version=${hivevar:version};
 analyze table ti_lq_reportingheader_1 compute statistics;
 alter table ti_cr_skininthegame_1                       drop if exists partition(ccp_lei='${hivevar:ccp_lei}', reference='${hivevar:reference}', version=${hivevar:version}) purge;
-msck repair table ti_cr_skininthegame_1;
-
---delete from boe_uat_hub_data_gov.master_ingestion_log where project_name='CCP-SST' and dataset_name='CCPSTC' and stage_message like '%successful%' and stage_name in ('${hivevar:stage_name}') and reference= '${hivevar:reference}' and version=${hivevar:version}) ;
+msck repair table ti_cr_skininthegame_1;   
