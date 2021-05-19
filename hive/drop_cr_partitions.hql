@@ -63,8 +63,8 @@ alter table ti_cr_margin_requirements_1                 drop if exists partition
 msck repair table ti_cr_margin_requirements_1;
 alter table ti_cr_power_of_assessment_1                 drop if exists partition(ccp_lei='${hivevar:ccp_lei}', reference='${hivevar:reference}', version=${hivevar:version}) purge;
 msck repair table ti_cr_power_of_assessment_1;
-delete from ti_lq_reportingheader_1 where ccp_lei='${hivevar:ccp_lei}' and reference='${hivevar:reference}' and version=${hivevar:version};
-analyze table ti_lq_reportingheader_1 compute statistics;
+delete from ti_cr_reportingheader_1 where ccp_lei='${hivevar:ccp_lei}' and reference='${hivevar:reference}' and version=${hivevar:version};
+analyze table ti_cr_reportingheader_1 compute statistics;
 alter table ti_cr_skininthegame_1                       drop if exists partition(ccp_lei='${hivevar:ccp_lei}', reference='${hivevar:reference}', version=${hivevar:version}) purge;
 msck repair table ti_cr_skininthegame_1;
 
@@ -133,8 +133,8 @@ alter table ti_cr_margin_requirements_1                 drop if exists partition
 msck repair table ti_cr_margin_requirements_1;
 alter table ti_cr_power_of_assessment_1                 drop if exists partition(ccp_lei='${hivevar:ccp_lei}', reference='${hivevar:reference}', version=${hivevar:version}) purge;
 msck repair table ti_cr_power_of_assessment_1;
-delete from ti_lq_reportingheader_1 where ccp_lei='${hivevar:ccp_lei}' and reference='${hivevar:reference}' and version=${hivevar:version};
-analyze table ti_lq_reportingheader_1 compute statistics;
+delete from ti_cr_reportingheader_1 where ccp_lei='${hivevar:ccp_lei}' and reference='${hivevar:reference}' and version=${hivevar:version};
+analyze table ti_cr_reportingheader_1 compute statistics;
 alter table ti_cr_skininthegame_1                       drop if exists partition(ccp_lei='${hivevar:ccp_lei}', reference='${hivevar:reference}', version=${hivevar:version}) purge;
 msck repair table ti_cr_skininthegame_1;
 
@@ -203,7 +203,7 @@ alter table ti_cr_margin_requirements_1                 drop if exists partition
 msck repair table ti_cr_margin_requirements_1;
 alter table ti_cr_power_of_assessment_1                 drop if exists partition(ccp_lei='${hivevar:ccp_lei}', reference='${hivevar:reference}', version=${hivevar:version}) purge;
 msck repair table ti_cr_power_of_assessment_1;
-delete from ti_lq_reportingheader_1 where ccp_lei='${hivevar:ccp_lei}' and reference='${hivevar:reference}' and version=${hivevar:version};
-analyze table ti_lq_reportingheader_1 compute statistics;
+delete from ti_cr_reportingheader_1 where ccp_lei='${hivevar:ccp_lei}' and reference='${hivevar:reference}' and version=${hivevar:version};
+analyze table ti_cr_reportingheader_1 compute statistics;
 alter table ti_cr_skininthegame_1                       drop if exists partition(ccp_lei='${hivevar:ccp_lei}', reference='${hivevar:reference}', version=${hivevar:version}) purge;
 msck repair table ti_cr_skininthegame_1;   
