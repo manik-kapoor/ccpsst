@@ -1,0 +1,13 @@
+class LqDefaultFundContributionTable(object):
+    CLEARING_MEMBER_LEI = 'clearingmember_lei'
+    ISO_CURRENCY = 'iso_currency'
+    DEFAULTFUND = 'defaultfund'
+    DEFAULTFUND_CONTRIBUTION_VALUE = 'defaultfund_contribution_value'
+    LOAD_TIME = 'load_timestamp'
+    FILE_NAME = 'data_file_name'
+    UNIQUE_ID = 'unique_id'
+    REPORTING_PERIOD_START = 'reporting_period_start'
+    REPORTING_PERIOD_END = 'reporting_period_end'
+    CCP_LEI = 'ccp_lei'
+    REFERENCE = 'reference'
+    VERSION = 'version'

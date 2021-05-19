@@ -1,0 +1,10 @@
+class CurrencyCodesTable(object):
+    CURRENCY_NUMERIC_CODE = 'currency_numeric_code'
+    CURRENCY_CODE = 'currency_code'
+    CURRENCY_NAME = 'currency_name'
+    DECIMAL_PRECISION = 'decimal_precision'
+    NON_STANDARD_CURRENCY_INDICATOR = 'non_standard_currency_indicator'
+    REASON_FOR_NON_STANDARD_CURRENCY = 'reason_for_non_standard_currency'
+    UNIQUE_ID = 'unique_id'
+    FILE_NAME = 'file_name'
+    LOADTIME_TIMESTAMP = 'loaded_date'

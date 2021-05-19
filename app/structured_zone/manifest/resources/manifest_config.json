@@ -1,0 +1,154 @@
+{
+  "tag_value": [
+    {
+      "path_to_tag": "submissionPackDistribution/entity",
+      "tag_name": "ID",
+      "column_name":"entity_id"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/entity",
+      "tag_name": "entityReference",
+      "column_name":"entity_reference"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/entity/entityNames",
+      "tag_name": "entityName",
+      "column_name":"entity_name"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/entity",
+      "tag_name": "entityFiscalYearEnd",
+      "column_name":"entity_fiscalyearend"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack",
+      "tag_name": "ID",
+      "column_name":"submissionpack_id"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack/names",
+      "tag_name": "name",
+      "column_name":"submissionpack_name"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack",
+      "tag_name": "reference",
+      "column_name":"submissionpack_reference"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack",
+      "tag_name": "reportingEndDate",
+      "column_name":"submissionpack_reportingenddate"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack",
+      "tag_name": "dueDate",
+      "column_name":"submissionpack_duedate"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack",
+      "tag_name": "submissionDateTime",
+      "column_name":"submissionpack_submissiondatetime"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack/submittedByUser",
+      "tag_name": "ID",
+      "column_name":"submissionpack_submittedbyuser_id"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack/submittedByUser",
+      "tag_name": "name",
+      "column_name":"submissionpack_submittedbyuser_name"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack/submittedByUser",
+      "tag_name": "email",
+      "column_name":"submissionpack_submittedbyuser_email"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack",
+      "tag_name": "submissionPackVersion",
+      "column_name":"submissionpack_submissionpackversion"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack",
+      "tag_name": "submissionPackInstanceID",
+      "column_name":"submissionpack_submissionpackinstanceid"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack",
+      "tag_name": "status",
+      "column_name":"submissionpack_status"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack",
+      "tag_name": "submissionHasErrors",
+      "column_name":"submissionpack_submissionhaserrors"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack",
+      "tag_name": "submissionHasWarnings",
+      "column_name":"submissionpack_submissionhaswarnings"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack/formSets/formSet",
+      "tag_name": "ID",
+      "column_name":"formset_id"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack/formSets/formSet",
+      "tag_name": "guid",
+      "column_name":"formset_guid"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack/formSets/formSet",
+      "tag_name": "version",
+      "column_name":"formset_version"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack/formSets/formSet/names",
+      "tag_name": "name",
+      "column_name":"formset_name"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack/formSets/formSet/labels",
+      "tag_name": "label",
+      "column_name":"formset_label"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack/formSets/formSet/mappedSchema",
+      "tag_name": "ID",
+      "column_name":"mappedschema_id"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack/formSets/formSet/mappedSchema",
+      "tag_name": "guid",
+      "column_name":"mappedschema_guid"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack/formSets/formSet/mappedSchema",
+      "tag_name": "version",
+      "column_name":"mappedschema_version"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack/formSets/formSet/mappedSchema",
+      "tag_name": "name",
+      "column_name":"mappedschema_name"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack/formSets/formSet",
+      "tag_name": "schemaDataXMLFileName",
+      "column_name":"schemadata_xml_filename"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack/formSets/formSet",
+      "tag_name": "originalFileUploaded",
+      "column_name":"original_file_uploaded"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack",
+      "tag_name": "XMLFileName",
+      "column_name":"xml_file_name"
+    }
+  ]
+}

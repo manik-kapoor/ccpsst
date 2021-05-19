@@ -1,0 +1,40 @@
+{
+  "tag_value": [
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack",
+      "tag_name": "submissionPackVersion"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack",
+      "tag_name": "submissionDateTime"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/entity/entityNames",
+      "tag_name": "entityName"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack/names",
+      "tag_name": "name"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack",
+      "tag_name": "reference"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack/formSets/formSet",
+      "tag_name": "originalFileUploaded"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack",
+      "tag_name": "XMLFileName"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/entity",
+      "tag_name": "ID"
+    },
+    {
+      "path_to_tag": "submissionPackDistribution/submissionPack",
+      "tag_name": "ID"
+    }
+  ]
+}

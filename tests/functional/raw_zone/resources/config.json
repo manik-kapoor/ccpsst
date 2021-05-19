@@ -1,0 +1,8 @@
+{
+  "submission_file_header_path": "ReportingHeader",
+  "submission_file_version_tag": "RevisionNumber",
+  "submission_file_ccp_name_tag": "FirmName",
+  "manifest_xml_file_name_path": "submissionPackDistribution/submissionPack",
+  "manifest_xml_file_name_tag": "XMLFileName",
+  "xsd_path": "path_to_xsd/test_schema.xsd"
+}

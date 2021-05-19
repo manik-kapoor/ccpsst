@@ -1,0 +1,246 @@
+import json
+import os
+import unittest
+from decimal import Decimal
+
+from etl_framework.common.constants.constants import HIVE_OVERWRITE
+from etl_framework.common.data_access.fs import open_file
+from etl_framework.common.data_access.utils_hive import get_table_name
+from etl_framework.common.utils.master_ingestion_log import *
+from etl_framework.common.utils.shell_interface import execute_terminal_command
+from etl_framework.common.utils.util_functions import get_file_contents
+from etl_framework.common.utils.util_functions import load_json_file_as_dict
+from etl_framework.common.utils.xml_utilities.general_functions import get_element_tree_from_xml_contents
+from pyspark.sql.types import *
+
+from app.common import root
+from app.constants.tables.lq_defaultfund_contribution import LqDefaultFundContributionTable as D_TBL
+from app.constants.tables.lq_reporting_header import LqReportingHeaderTable as H_TBL
+from app.refined_zone.tables.enrichment.party import PartyTable as P_TBL
+from app.structured_zone import complete_manifest_config_path
+from app.structured_zone.manifest.manifest_parser import extract_values_from_xml_as_dict
+from app.structured_zone.xml_ingestion.worker import run_structured
+from cicd.utilities.hive import create_database, drop_database
+from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+
+database = "test_structured_zone"
+ref_database = "test_ref_database_lq"
+reporting_header_table = 'ti_lq_reportingheader_1'
+defaultfund_table = 'ti_lq_defaultfundcontribution_1'
+
+my_path = os.path.abspath(os.path.dirname(__file__))
+party_table = 'test_party'
+mil_table = "master_ingestion_log"
+
+
+class TestStructuredZoneLiquidityPipeline(EtlFrameworkSparkTestCase):
+    """
+    Test case for the ingestion of the XML submission data.
+    The test runs with a small subset of a config file.
+    """
+
+    @staticmethod
+    def get_file_from_resources(file_name):
+        resource = 'resources/%s' % file_name
+        file_path = os.path.join(os.path.dirname(__file__), resource)
+        return file_path
+
+    @staticmethod
+    def get_manifest_values_as_dict(manifest_path):
+        manifest_file_contents = get_file_contents(manifest_path)
+        manifest_element_tree = get_element_tree_from_xml_contents(manifest_file_contents)
+        manifest_config = json.loads(open_file(package_path=root, file_path=complete_manifest_config_path).read())
+        values_dict = extract_values_from_xml_as_dict(manifest_element_tree, manifest_config, 'tag_value',
+                                                      'path_to_tag', 'tag_name', 'column_name')
+        return values_dict
+
+    def test_xml_pipeline(self):
+        file_name = "CMECE_B111111111111A111111_CCPSTL_2020-02-01T000000_BTL3254981_V1"
+        manifest_file_name = 'test_file.manifest'
+        config = self.get_file_from_resources('test_xml_config.json')
+        submissions = self.get_file_from_resources('new_submission_data.xml')
+        execute_terminal_command(
+            commands=["hdfs", "dfs", "-rm", "-r", "-skipTrash", 'new_submission_data.xml'])
+        execute_terminal_command(
+            commands=["hdfs", "dfs", "-put", submissions])
+
+        submissions = os.path.join('new_submission_data.xml')
+        manifest_files_dict = self.get_manifest_values_as_dict(os.path.join(my_path, 'resources/' + manifest_file_name))
+
+        run_structured('dev', self.hws, submissions, load_json_file_as_dict(config), file_name, manifest_files_dict,
+                       database, ref_database, party_table, ref_database, mil_table, '', '', False, 'zip_file_name')
+
+        expected_header_data = [
+            ('F0000000000000000000', 'String', datetime.strptime('1957-08-13', '%Y-%m-%d'),
+             datetime.strptime('1957-08-13', '%Y-%m-%d'),
+             file_name, datetime.now(), '12345', 'BTL3254981', 2)
+        ]
+
+        fields = [
+            StructField(H_TBL.CCP_LEI, StringType()),
+            StructField(H_TBL.CCP_NAME, StringType()),
+            StructField(H_TBL.REPORTING_PERIOD_START, DateType()),
+            StructField(H_TBL.REPORTING_PERIOD_END, DateType()),
+            StructField(H_TBL.FILE_NAME, StringType()),
+            StructField(H_TBL.LOAD_TIME, TimestampType()),
+            StructField(H_TBL.UNIQUE_ID, StringType()),
+            StructField(H_TBL.REFERENCE, StringType()),
+            StructField(H_TBL.VERSION, IntegerType())
+        ]
+
+        schema = StructType(fields)
+
+        expected_lq_rh_data = self.session.createDataFrame(expected_header_data, schema)
+
+        df = self.hws.table(get_table_name(database, reporting_header_table))
+
+        self.assertDataFrameEqual(expected_lq_rh_data, df, exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME])
+
+        data = [
+            ('F0000000000000000000', 'AAA', 'String', Decimal(0),
+             '1234', datetime.strptime('1957-08-13', '%Y-%m-%d'),
+             datetime.strptime('1957-08-13', '%Y-%m-%d'),
+             'F0000000000000000000', 'BTL3254981', 2),
+            ('F0000000000000000001', 'AAA', 'String', Decimal(0),
+             '1234', datetime.strptime('1957-08-13', '%Y-%m-%d'),
+             datetime.strptime('1957-08-13', '%Y-%m-%d'),
+             'F0000000000000000000', 'BTL3254981', 2)
+        ]
+
+        fields = [
+            StructField(D_TBL.CLEARING_MEMBER_LEI, StringType()),
+            StructField(D_TBL.ISO_CURRENCY, StringType()),
+            StructField(D_TBL.DEFAULTFUND, StringType()),
+            StructField(D_TBL.DEFAULTFUND_CONTRIBUTION_VALUE, DecimalType(38, 2)),
+            StructField(D_TBL.UNIQUE_ID, StringType()),
+            StructField(D_TBL.REPORTING_PERIOD_START, DateType()),
+            StructField(D_TBL.REPORTING_PERIOD_END, DateType()),
+            StructField(D_TBL.CCP_LEI, StringType()),
+            StructField(D_TBL.REFERENCE, StringType()),
+            StructField(D_TBL.VERSION, IntegerType())
+        ]
+
+        schema = StructType(fields)
+
+        expected_lq_df_data = self.session.createDataFrame(data, schema)
+        df = self.hws.table(get_table_name(database, defaultfund_table))
+
+        self.assertDataFrameEqual(expected_lq_df_data, df, exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME])
+
+    def setUp(self):
+        TestStructuredZoneLiquidityPipeline.initialize_spark_session()
+
+        create_database(self.hws, database)
+
+        statement = """
+                    CREATE TABLE IF NOT EXISTS %s.%s (
+                    %s STRING,
+                    %s STRING,
+                    %s DATE,
+                    %s DATE,
+                    %s STRING,
+                    %s TIMESTAMP,
+                    %s STRING,
+                    %s STRING,
+                    %s INT
+                    ) stored as orc
+                    """ % (
+            database, reporting_header_table,
+            H_TBL.CCP_LEI,
+            H_TBL.CCP_NAME,
+            H_TBL.REPORTING_PERIOD_START,
+            H_TBL.REPORTING_PERIOD_END,
+            H_TBL.FILE_NAME,
+            H_TBL.LOAD_TIME,
+            H_TBL.UNIQUE_ID,
+            H_TBL.REFERENCE,
+            H_TBL.VERSION)
+
+        self.hws.executeUpdate(statement)
+
+        statement = """
+                    CREATE TABLE IF NOT EXISTS %s.%s (
+                    %s STRING, %s STRING,
+                    %s STRING, %s DECIMAL(38,2),
+                    %s STRING, %s DATE, %s DATE)
+
+                    PARTITIONED BY (
+                        %s STRING,
+                        %s STRING,
+                        %s INT
+                    ) stored as orc
+                    """ % (
+            database, defaultfund_table,
+            D_TBL.CLEARING_MEMBER_LEI,
+            D_TBL.ISO_CURRENCY,
+            D_TBL.DEFAULTFUND,
+            D_TBL.DEFAULTFUND_CONTRIBUTION_VALUE,
+            D_TBL.UNIQUE_ID,
+            D_TBL.REPORTING_PERIOD_START,
+            D_TBL.REPORTING_PERIOD_END,
+            D_TBL.CCP_LEI,
+            D_TBL.REFERENCE,
+            D_TBL.VERSION)
+
+        self.hws.executeUpdate(statement)
+
+        create_database(self.hws, ref_database)
+
+        statement = """
+                    CREATE TABLE IF NOT EXISTS %s.%s (
+                    %s STRING, %s TIMESTAMP
+                    ) stored as orc
+                    """ % (
+            ref_database, party_table,
+            P_TBL.LEI,
+            P_TBL.LOADTIME_TIMESTAMP)
+
+        self.hws.executeUpdate(statement)
+        schema = StructType([StructField(P_TBL.LEI, StringType()),
+                             StructField(P_TBL.LOADTIME_TIMESTAMP, TimestampType())])
+        party_df = self.session.createDataFrame(
+            [('F0000000000000000000', datetime.strptime('1957-08-13 00:00:00', '%Y-%m-%d %H:%M:%S')),
+             ('213800DNG4MAWN176L79', datetime.strptime('1957-08-13 00:00:00', '%Y-%m-%d %H:%M:%S'))], schema)
+        write_dataframe_to_hive_table(party_df, ref_database, party_table, HIVE_OVERWRITE)
+
+        statement = """CREATE TABLE IF NOT EXISTS %s.%s (
+                                %s STRING, %s STRING, %s STRING, %s TIMESTAMP,
+                                %s STRING, %s STRING,%s STRING
+                                ) stored as orc
+                            """ % (
+            ref_database, mil_table, MasterIngestionLogTable.INGESTION_ID,
+            MasterIngestionLogTable.STAGE_NAME,
+            MasterIngestionLogTable.STAGE_MESSAGE,
+            MasterIngestionLogTable.STAGE_TIMESTAMP,
+            MasterIngestionLogTable.STAGE_STATUS,
+            MasterIngestionLogTable.DATA_FILE_NAME,
+            MasterIngestionLogTable.DATASET_NAME)
+
+        self.hws.executeUpdate(statement)
+        mil_fields = [
+            StructField(MasterIngestionLogTable.INGESTION_ID, StringType()),
+            StructField(MasterIngestionLogTable.STAGE_NAME, StringType()),
+            StructField(MasterIngestionLogTable.STAGE_MESSAGE, StringType()),
+            StructField(MasterIngestionLogTable.STAGE_TIMESTAMP, TimestampType()),
+            StructField(MasterIngestionLogTable.STAGE_STATUS, StringType()),
+            StructField(MasterIngestionLogTable.DATA_FILE_NAME, StringType()),
+            StructField(MasterIngestionLogTable.DATASET_NAME, StringType())
+        ]
+        schema_mil = StructType(mil_fields)
+        data_mil = [
+            ('1234', MilStageName.VALIDATION, MilStageMessage.VALIDATION_SUCCESS, datetime.now(),
+             MilStageStatus.SUCCESS, 'CMECE_B111111111111A111111_CCPSTL_2020-02-01T000000_BTL3254981_V1', 'CCPSTL')
+        ]
+        df_mil = self.session.createDataFrame(data_mil, schema_mil)
+        write_dataframe_to_hive_table(df_mil, ref_database, mil_table, HIVE_APPEND)
+
+    def tearDown(self):
+        self.sc.stop()
+        execute_terminal_command(
+                commands=["hdfs", "dfs", "-rm", "-r", "-skipTrash", 'new_submission_data.xml'])
+        drop_database(self.hws, database)
+        drop_database(self.hws, ref_database)
+
+
+if __name__ == '__main__':
+    unittest.main()

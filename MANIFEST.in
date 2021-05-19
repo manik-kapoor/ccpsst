@@ -1,0 +1,11 @@
+include app/raw_zone/resources/*.xsd
+include app/raw_zone/pre_ingestion/resources/*.json
+include app/raw_zone/pre_ingestion/scripts/*.sh
+include app/structured_zone/manifest/resources/*.json
+include app/structured_zone/xml_ingestion/resources/*.json
+include hive/drop_lq_partitions.hql
+include hive/drop_cr_partitions.hql
+include app/monitoring/resources/*.config
+include app/monitoring/scripts/*.sh
+
+exclude README.md

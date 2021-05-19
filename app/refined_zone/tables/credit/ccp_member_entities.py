@@ -1,0 +1,12 @@
+class CCPMemberEntities(object):
+    ENTITY_FULLNAME = 'entity_fullname'
+    ENTITY_LEI = 'entity_lei'
+    EDM_ENTITY_FULLNAME = 'edm_entity_fullname'
+    ULTIMATEPARENT_FULLNAME = 'ultimateparent_fullname'
+    ULTIMATEPARENT_LEI = 'ultimateparent_lei'
+    EDM_ULTIMATEPARENT_FULLNAME = 'edm_ultimateparent_fullname'
+    EDM_LEGAL_JURISDICTION = 'edm_legal_jurisdiction'
+    CCP_CM_CREDIT_RATING = 'ccp_cm_credit_rating'
+    EDM_CCP_NAME = 'edm_ccp_name'
+    REPORTING_PERIOD_START = 'reporting_period_start'
+    REPORTING_PERIOD_END = 'reporting_period_end'

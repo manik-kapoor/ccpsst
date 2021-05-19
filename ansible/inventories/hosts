@@ -1,0 +1,2 @@
+[bedrock_node]
+10.66.10.30     ansible_connection=ssh      ansible_user=boedamdev
