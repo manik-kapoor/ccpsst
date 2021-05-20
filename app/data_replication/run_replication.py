@@ -124,8 +124,9 @@ def run(hws, arguments):
     send = is_email_valid([arguments.sender_email, arguments.recipient_email])
 
     list_files = list_hdfs_files_absolute_path(arguments.xml_hdfs_path + '/*/*/*' + READY_TO_REPLICATE)
+    list_files_running = list_hdfs_files_absolute_path(arguments.xml_hdfs_path + '/*/*/*' + RUNNING)
 
-    if len(list_files) > 0:
+    if (len(list_files) > 0) & (len(list_files_running) == 0):
         for files in list_files:
             log.info("Validating xml file - " + files + " for Data Replication ")
             file_ready_to_replicate = files.split('/')[-1]
@@ -202,14 +203,15 @@ def run(hws, arguments):
                         send=send)
             else:
                 exit_with_ccpsst_notification(
-                    message='There is no file to replicate at xml hdfs path, it has been picked up by other process to replicate',
+                    message='There is no file to replicate at xml hdfs path, '
+                            'it has been picked up by other process to replicate',
                     sender=arguments.sender_email, recipient=arguments.recipient_email, env=arguments.environment,
                     dataset_name=DATASET_NOT_AVAILABLE, stage=DATA_REPLICATION, zip_file_name=None,
                     xml_file_name=None, send_email=send
                 )
     else:
         exit_with_ccpsst_notification(
-            message='There is no file to replicate at xml hdfs path',
+            message='There is no file to replicate at xml hdfs path or already a replication process running on',
             sender=arguments.sender_email, recipient=arguments.recipient_email, env=arguments.environment,
             dataset_name=DATASET_NOT_AVAILABLE, stage=DATA_REPLICATION, zip_file_name=None,
             xml_file_name=None, send_email=send
