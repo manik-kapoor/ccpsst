@@ -5,7 +5,6 @@ import logging
 from datetime import datetime
 from etl_framework.common.constants.constants import HIVE_APPEND
 from etl_framework.common.constants.date_formats import DATE_FILENAME_FORMAT
-from etl_framework.common.constants.operators import BLANK_STRING
 from etl_framework.common.data_access import utils_hdfs as hdfs
 from etl_framework.common.data_access.utils_hive import read_dataframe_from_hive_table, get_table_partitions, \
     write_dataframe_to_hive_table
@@ -27,7 +26,6 @@ from app.common.utils.master_ingestion_log_utils import update_mil
 from app.common.utils.util_functions import extract_ccp_identity_from_filename, list_hdfs_files_absolute_path, \
     rename_hdfs_file, file_exists
 from app.consume_zone import liquidity_tables_list, credit_tables_list
-from app.refined_zone import reporting_header_table_lq, reporting_header_table_cr
 
 
 def describe_environments(args):
@@ -68,17 +66,12 @@ def run_dr(hws, environment, xml_file, dataset_name, partition_list, cz_database
     log.info("Staring Data Replication, calling constructor")
     replicator = DataReplicator(environment, hws)
     tables_list = liquidity_tables_list if dataset_name == LQ_DATASET_NAME else credit_tables_list
-    reporting_header_table = reporting_header_table_lq if dataset_name == LQ_DATASET_NAME \
-        else reporting_header_table_cr
 
     for table in tables_list:
-        if table == reporting_header_table:
-            replicator.create_table_replication(cz_database + "." + table, BLANK_STRING)
-        else:
-            replicator.create_table_replication(cz_database + "." + table, partition_list)
+        replicator.create_table_replication(cz_database + "." + table, partition_list)
 
     log.info("calling process_outstanding_replications method")
-    partition_values = str(partition_list).replace("[Row(","").replace(")]","").replace(" ","")
+    partition_values = str(partition_list).replace("[Row(", "").replace(")]", "").replace(" ", "")
     success = replicator.process_outstanding_replications(dataset=CCPSST_DATASET, partition_values=partition_values)
 
     if success:
@@ -86,7 +79,6 @@ def run_dr(hws, environment, xml_file, dataset_name, partition_list, cz_database
 
         mil_df = update_mil(df, MilStageName.DATA_REPLICATION, MilStageMessage.DATA_REPLICATION_SUCCESS,
                             MilStageStatus.SUCCESS)
-
         write_dataframe_to_hive_table(mil_df, ref_mil_database, mil_table, HIVE_APPEND,
                                       partitions=get_table_partitions(hws, ref_mil_database, mil_table))
         log.info("Data Replication success entry has inserted in Master Ingestion Log")
