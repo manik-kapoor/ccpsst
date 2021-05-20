@@ -126,7 +126,7 @@ def run(hws, arguments):
     list_files = list_hdfs_files_absolute_path(arguments.xml_hdfs_path + '/*/*/*' + READY_TO_REPLICATE)
     list_files_running = list_hdfs_files_absolute_path(arguments.xml_hdfs_path + '/*/*/*' + RUNNING)
 
-    if (len(list_files) > 0) & (len(list_files_running) == 0):
+    if list_files[0] and not list_files_running[0]:
         for files in list_files:
             log.info("Validating xml file - " + files + " for Data Replication ")
             file_ready_to_replicate = files.split('/')[-1]
