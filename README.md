@@ -46,6 +46,16 @@ This application is located at `app/consume_zone`.
 
 For more detail regarding the Consume Zone process please refer to the [Consume Zone documentation](app/consume_zone/README.md).
 
+
+#### Data Replication - Consume Zone to Target DB
+
+The Spark application available in the data_replication package is responsible for the data replication process.
+
+This application is located at `app/data_replication/run_replication.py`.
+
+For more detail regarding the Data Replication process please refer to the (app/data_replication/README.md).
+
+
 #### Drop Partitions
 
 While running the pipeline, if any failure occurs and we need to re-submit a zip file for the ingestion, it might be needed to
