@@ -63,7 +63,8 @@ class TestFXRates(EtlFrameworkSparkTestCase):
              Decimal('0.587571')),
             ('SGD', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('1.92'), None, False, None),
             ('INR', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('4.12'), None, False, None),
-            ('CNH', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('4.15'), None, False, None)
+            ('CNY', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('4.15'), Decimal('2.30'), True,
+             Decimal('1.804348'))
         ]
 
         actual = join_submission_table_with_fxrates(df, self.fx_rates_df, TBL_B.INITIALMARGIN_ISO_CURRENCY,

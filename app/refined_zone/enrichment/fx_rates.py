@@ -1,8 +1,9 @@
-from decimal import Decimal
-
+from etl_framework.common.utils.utils_spark import is_dataframe_empty
 from pyspark.sql import functions as F
 
 from etl_framework.common.constants.constants import BOE, GBP
+
+from app.refined_zone.constants.currency_code_constants import CNH, CNY
 from app.refined_zone.tables.enrichment.fxrates import FXRates as FX_TBL
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as TBL
 
@@ -17,16 +18,19 @@ def _join_dataframes(df, fxrates, iso_currency):
     :param iso_currency: Key to use on join
     :return: Joined dataframe
     """
-    fxrates = fxrates.filter(
+    fx_rates = fxrates.filter(
         (F.upper(F.col(FX_TBL.DATA_PROVIDER)) == BOE) & (F.col(FX_TBL.BASE_CURRENCY_CODE) == GBP)
     )
+
+    if is_dataframe_empty(fx_rates.filter(F.col(FX_TBL.QUOTE_CURRENCY_CODE) == CNH)):
+        df = df.withColumn(iso_currency, F.when(df[iso_currency] == CNH, CNY).otherwise(df[iso_currency]))
 
     join_condition = [
         F.col(TBL.REPORTING_PERIOD_START) == F.col(FX_TBL.PRICE_DATE),
         F.col(iso_currency) == F.col(FX_TBL.QUOTE_CURRENCY_CODE)
     ]
 
-    return df.join(fxrates, join_condition, 'left')
+    return df.join(fx_rates, join_condition, 'left')
 
 
 def _calculate_amount_gbp(df, columns_to_calculate, output_column_names, iso_currency):
