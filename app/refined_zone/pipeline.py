@@ -4,14 +4,15 @@ from etl_framework.common.data_access.utils_hive import get_table_name, write_da
     get_table_partitions, read_dataframe_from_hive_table
 from etl_framework.common.constants.constants import HIVE_APPEND
 from etl_framework.common.utils.master_ingestion_log import MilStageStatus, MilStageName, MilStageMessage
-from etl_framework.common.utils.utils_spark import is_dataframe_non_empty, reorder_columns_according_to_table
+from etl_framework.common.utils.utils_spark import is_dataframe_non_empty, reorder_columns_according_to_table, \
+    is_dataframe_empty
 from etl_framework.common.constants.messages import EmailMessage as MSG
 from pyspark.sql import functions as F
 
 from app.common.constants.constants import LQ_DATASET_NAME, CR_DATASET_NAME, REFINED_ZONE
 from app.common.utils.ccpsst_email_builder import *
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
-from app.common.utils.util_functions import extract_ccp_identity_from_filename
+from app.common.utils.util_functions import extract_ccp_identity_from_filename, get_last_available_date
 from app.refined_zone import *
 from app.refined_zone.constants.error_message import ExceptionMessage as MSSG
 from app.refined_zone.etl.refined_table import RefinedTable
@@ -45,13 +46,20 @@ def _load_reference_tables(hive_context, database, tables, reporting_period_star
     reference_tables = []
     for table, subset in zip(tables, ref_columns):
         if table == fx_rates:
-            load_time = F.col(f.PRICE_DATE)
+            col_name = f.PRICE_DATE
+            load_time = F.col(col_name)
         else:
-            load_time = F.to_date(p.LOADTIME_TIMESTAMP)
-        reference_tables.append(
-            read_dataframe_from_hive_table(hc=hive_context, database_name=database, table_name=table,
-                                           columns=subset).filter(
-                load_time == reporting_period_start_date))
+            col_name = p.LOADTIME_TIMESTAMP
+            load_time = F.to_date(col_name)
+
+            df = read_dataframe_from_hive_table(hc=hive_context, database_name=database, table_name=table,
+                                                columns=subset).filter(load_time == reporting_period_start_date)
+            if is_dataframe_empty(df) and is_dataframe_non_empty(df.filter(load_time < reporting_period_start_date)):
+                last_available_date = get_last_available_date(df, col_name)
+                df = read_dataframe_from_hive_table(hc=hive_context, database_name=database, table_name=table,
+                                                    columns=subset).filter(load_time == last_available_date)
+
+            reference_tables.append(df)
 
     return reference_tables
 

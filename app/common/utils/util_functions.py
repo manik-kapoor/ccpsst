@@ -1,6 +1,7 @@
 import re
 import subprocess
 
+from pyspark.sql import functions as F
 from etl_framework.common.constants.constants import HDFS, DFS
 from etl_framework.common.constants.operators import COMMA
 from etl_framework.common.data_access.utils_hdfs import execute_hdfs_command
@@ -102,3 +103,13 @@ def rename_hdfs_file(old_file_location, new_file_location):
     log.info("Renaming file " + old_file_location + " to hdfs path " + new_file_location)
     return execute_terminal_command(
         commands=[hdfs, dfs, move_file, old_file_location, new_file_location])
+
+
+def get_last_available_date(df, date_column):
+    """
+    To provide last available date value within dataframe date column
+    @param df: dataframe to check for
+    @param date_column: column to check date for
+    @return: last available date as string
+    """
+    return df.sort(F.col(date_column).desc()).first()[date_column].split(" ")[0]
