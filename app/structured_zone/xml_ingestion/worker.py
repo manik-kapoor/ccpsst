@@ -42,6 +42,7 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
         submission_tables_partitions = config['reporting_header']['submission_tables_partitions']
         submission_tables_partitions = submission_tables_partitions.split(COMMA)
 
+        tag = "*.:ReportingHeader"
         header_df = read_xml_as_dataframe(hc, xml_path, tag)
         party_df = read_dataframe_from_hive_table(hc, ref_database, party)
         check_duplicate_submission(hc, database, input_file_name, sender_email, recipient_email, send,
