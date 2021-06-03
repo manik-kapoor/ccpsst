@@ -2,16 +2,15 @@ import unittest
 
 from datetime import datetime
 from decimal import Decimal
-
 from pyspark.sql.types import StructType, StructField, StringType, IntegerType, DateType, DecimalType, BooleanType
 
 from app.refined_zone.etl.liquidity.collateral_received import CollateralReceived
-from app.refined_zone.tables.liquidity.clearing_members_accounts import ClearingMemberAccountsRefined as tbl_b
-from app.refined_zone.tables.liquidity.collateral_received import CollateralReceivedRefined as cr
 from app.refined_zone.tables.enrichment.country_codes import CountryCodesTable as count_codes
 from app.refined_zone.tables.enrichment.currency_codes import CurrencyCodesTable as curr_codes
 from app.refined_zone.tables.enrichment.fxrates import FXRates as FX_TBL
 from app.refined_zone.tables.enrichment.party import PartyTable as p
+from app.refined_zone.tables.liquidity.clearing_members_accounts import ClearingMemberAccountsRefined as tbl_b
+from app.refined_zone.tables.liquidity.collateral_received import CollateralReceivedRefined as cr
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as rh
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
@@ -207,9 +206,9 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
              True,
              Decimal('5.31'),
              True,
-             Decimal('0.94161958568738229755178908'),
-             Decimal('1.88323917137476459510357815'),
-             Decimal('3.76647834274952919020715631')
+             Decimal('5.00000000000000000000000000'),
+             Decimal('10.00000000000000000000000000'),
+             Decimal('20.00000000000000000000000000')
              )
         ]
 
