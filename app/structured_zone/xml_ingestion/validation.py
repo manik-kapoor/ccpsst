@@ -1,3 +1,5 @@
+import logging
+
 from etl_framework.common.data_access.utils_hive import read_dataframe_from_hive_table
 from etl_framework.common.utils.utils_spark import is_dataframe_empty, is_dataframe_non_empty
 from pyspark.sql import functions as F
@@ -10,6 +12,8 @@ from app.refined_zone.tables.enrichment.party import PartyTable as P_TBL
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as TBL
 from app.structured_zone.xml_ingestion.constants.error_message import ExceptionMessage as MSG
 from app.structured_zone.xml_ingestion.tables import lq_reporting_header_table, cr_reporting_header_table
+
+log = logging.getLogger('Execution')
 
 
 def is_lei_missing(rh_df, party_df):
@@ -30,6 +34,7 @@ def is_lei_missing(rh_df, party_df):
 
     if is_dataframe_empty(df) and is_dataframe_non_empty(party_df):
         last_available_date = get_last_available_date(party_df, P_TBL.LOADTIME_TIMESTAMP)
+        log.info("Last Available date in party table is " + last_available_date)
         df = party_df.filter((F.to_date(P_TBL.LOADTIME_TIMESTAMP) == last_available_date) & (F.col(P_TBL.LEI) == lei))
 
     return df.rdd.isEmpty()

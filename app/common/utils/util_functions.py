@@ -2,7 +2,7 @@ import re
 import subprocess
 
 from etl_framework.common.constants.constants import HDFS, DFS, HIVE_CSV_FORMAT
-from etl_framework.common.constants.hdfs_constants import hdfs, dfs, move_file
+from etl_framework.common.constants.hdfs_constants import hdfs, dfs, move_file, rm_flag
 from etl_framework.common.constants.operators import COMMA
 from etl_framework.common.data_access.utils_hdfs import execute_hdfs_command
 from etl_framework.common.utils.shell_interface import remove_file_from_hdfs, execute_terminal_command
@@ -11,6 +11,7 @@ from etl_framework.common.utils.utils_spark import get_spark_sql_data_type
 from pyspark.sql import functions as F
 
 from app.common.constants import regex_constants as regex
+from app.common.constants.constants import SKIPTRASH
 
 
 def extract_ccp_identity_from_filename(submission_file_name):
@@ -112,7 +113,9 @@ def get_last_available_date(df, date_column):
     @param date_column: column to check date for
     @return: last available date as string
     """
-    return df.sort(F.col(date_column).desc()).first()[date_column].split(" ")[0]
+    last_avail_date = df.sort(F.col(date_column).desc()).first()[date_column].split(" ")[0]
+    log.info("Last available date is - " + last_avail_date)
+    return last_avail_date
 
 
 def read_xml_as_dataframe_top_n(hws, file_path, limit):
@@ -126,3 +129,15 @@ def read_xml_as_dataframe_top_n(hws, file_path, limit):
     :return: Dataframe
     """
     return hws.session().read.format(HIVE_CSV_FORMAT).load(file_path).limit(limit)
+
+
+def remove_file_from_hdfs_with_skiptrash(hdfs_file_location):
+    """
+    Method to remove file from HDFS with skiptrash.
+
+    - :param hdfs_file_location: The file in hdfs.
+    - :return: True if the file was removed, False if not.
+    """
+    log.info("Removing " + hdfs_file_location + " from hdfs")
+    return execute_terminal_command(commands=[hdfs, dfs, rm_flag, SKIPTRASH, hdfs_file_location])
+
