@@ -26,4 +26,3 @@ RUNNING = '_running'
 
 SKIPTRASH = '-skipTrash'
 
-
