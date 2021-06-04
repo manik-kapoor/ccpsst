@@ -8,9 +8,10 @@ from etl_framework.common.data_access.utils_hdfs import execute_hdfs_command
 from etl_framework.common.utils.shell_interface import remove_file_from_hdfs, execute_terminal_command
 from etl_framework.common.utils.util_functions import log
 from etl_framework.common.utils.utils_spark import get_spark_sql_data_type
-from etl_framework.common.constants.hdfs_constants import hdfs, dfs, move_file
+from etl_framework.common.constants.hdfs_constants import hdfs, dfs, move_file, rm_flag
 
 from app.common.constants import regex_constants as regex
+from app.common.constants.constants import SKIPTRASH
 
 
 def extract_ccp_identity_from_filename(submission_file_name):
@@ -115,3 +116,15 @@ def get_last_available_date(df, date_column):
     last_avail_date = df.sort(F.col(date_column).desc()).first()[date_column].split(" ")[0]
     log.info("Last available date is - " + last_avail_date)
     return last_avail_date
+
+
+def remove_file_from_hdfs_with_skiptrash(hdfs_file_location):
+    """
+    Method to remove file from HDFS.
+
+    - :param hdfs_file_location: The file in hdfs.
+    - :return: True if the file was removed, False if not.
+    """
+    log.info("Removing " + hdfs_file_location + " from hdfs")
+
+    return execute_terminal_command(commands=[hdfs, dfs, rm_flag, SKIPTRASH, hdfs_file_location])
