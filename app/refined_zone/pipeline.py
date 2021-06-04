@@ -56,6 +56,7 @@ def _load_reference_tables(hive_context, database, tables, reporting_period_star
                                                 columns=subset).filter(load_time == reporting_period_start_date)
             if is_dataframe_empty(df) and is_dataframe_non_empty(df.filter(load_time < reporting_period_start_date)):
                 last_available_date = get_last_available_date(df, col_name)
+                log.info("Last available date in " + table + " is - " + last_available_date)
                 df = read_dataframe_from_hive_table(hc=hive_context, database_name=database, table_name=table,
                                                     columns=subset).filter(load_time == last_available_date)
 
