@@ -26,22 +26,22 @@ def is_lei_missing(rh_df, party_df):
     :param party_df: Party dataframe
     :return: True if there is no matching data for the Reporting Header LEI, False otherwise
     """
-    log.info("Checking missing LEI")
+    #log.info("Checking missing LEI")
     header_data = rh_df.first()
-    log.info(" Header data is - "+ header_data)
-    log.info("RH df is -" + rh_df.collect())
+    #log.info(" Header data is - "+ header_data)
+    #log.info("RH df is -" + rh_df.collect())
 
     lei = header_data[TBL.CCP_LEI]
-    log.info("LEI is - " + lei)
+    #log.info("LEI is - " + lei)
 
     reporting_start = header_data[TBL.REPORTING_PERIOD_START]
-    log.info("Reporting Start date " + reporting_start)
+    #log.info("Reporting Start date " + reporting_start)
     df = party_df.filter((F.to_date(P_TBL.LOADTIME_TIMESTAMP) == reporting_start) & (F.col(P_TBL.LEI) == lei))
     party_df = party_df.filter(F.to_date(P_TBL.LOADTIME_TIMESTAMP) < reporting_start)
 
     if is_dataframe_empty(df) and is_dataframe_non_empty(party_df):
         last_available_date = get_last_available_date(party_df, P_TBL.LOADTIME_TIMESTAMP)
-        log.info("Last Available date in party table is " + last_available_date)
+        #log.info("Last Available date in party table is " + last_available_date)
         df = party_df.filter((F.to_date(P_TBL.LOADTIME_TIMESTAMP) == last_available_date) & (F.col(P_TBL.LEI) == lei))
 
     return df.rdd.isEmpty()
