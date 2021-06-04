@@ -115,15 +115,14 @@ def get_last_available_date(df, date_column):
     return df.sort(F.col(date_column).desc()).first()[date_column].split(" ")[0]
 
 
-def read_xml_as_dataframe_top_n(hws, file_path, limit, schema=None):
+def read_xml_as_dataframe_top_n(hws, file_path, limit):
     """
-    Reads XML file as a dataframe.
+    Reads XML file as text file with top rows as a dataframe.
     Uses an option rowTag to specify from which tag should the XML be parsed
 
     :param hws: HiveWarehouseSession
     :param file_path: Path to the XML File
     :param limit: read no of records
-    :param schema: xml schema
     :return: Dataframe
     """
     return hws.session().read.format(HIVE_CSV_FORMAT).load(file_path).limit(limit)
