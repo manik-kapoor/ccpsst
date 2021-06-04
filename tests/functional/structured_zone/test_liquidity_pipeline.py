@@ -55,7 +55,8 @@ class TestStructuredZoneLiquidityPipeline(EtlFrameworkSparkTestCase):
         return values_dict
 
     def test_xml_pipeline(self):
-        file_name = "CMECE_B111111111111A111111_CCPSTL_2020-02-01T000000_BTL3254981_V1"
+        #file_name = "CMECE_B111111111111A111111_CCPSTL_2020-02-01T000000_BTL3254981_V1"
+        file_name = "ICEU_5R6J7JCQRIPQR1EEP713_CCPSTL_2021-06-04T143024_CCPSTL265038_V1"
         manifest_file_name = 'test_file.manifest'
         config = self.get_file_from_resources('test_xml_config.json')
         submissions = self.get_file_from_resources('new_submission_data.xml')
@@ -229,7 +230,7 @@ class TestStructuredZoneLiquidityPipeline(EtlFrameworkSparkTestCase):
         schema_mil = StructType(mil_fields)
         data_mil = [
             ('1234', MilStageName.VALIDATION, MilStageMessage.VALIDATION_SUCCESS, datetime.now(),
-             MilStageStatus.SUCCESS, 'CMECE_B111111111111A111111_CCPSTL_2020-02-01T000000_BTL3254981_V1', 'CCPSTL')
+             MilStageStatus.SUCCESS, 'ICEU_5R6J7JCQRIPQR1EEP713_CCPSTL_2021-06-04T143024_CCPSTL265038_V1', 'CCPSTL')
         ]
         df_mil = self.session.createDataFrame(data_mil, schema_mil)
         write_dataframe_to_hive_table(df_mil, ref_database, mil_table, HIVE_APPEND)
