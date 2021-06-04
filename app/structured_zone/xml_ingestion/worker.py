@@ -57,6 +57,7 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
                                    ccp_from_filename_dict, zip_file_name, environment)
         header_df = transform_reporting_header(hc, header_df, config, input_file_name, manifest_values,
                                                columns_to_add, database, table, namespace)
+        log.info("Transformation done for header table")
         if is_lei_missing(header_df, party_df):
             mil_df = update_mil(mil_df, MilStageName.STRUCTURED, MilStageMessage.HIVE_FAILURE, MilStageStatus.FAILURE)
             write_dataframe_to_hive_table(mil_df, ref_mil_database, mil_table_name, HIVE_APPEND,
