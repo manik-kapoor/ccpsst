@@ -13,7 +13,7 @@ from app.constants.tables.lq_reporting_header import LqReportingHeaderTable as T
 log = logging.getLogger('Execution')
 
 
-def transform_reporting_header(hc, df, config, input_file_name, manifest_values, columns_to_add, database, table):
+def transform_reporting_header(hc, df, config, input_file_name, manifest_values, columns_to_add, database, table, namespace=None):
     """
     Transforms the reporting header dataframe:
         - Renames all the columns
@@ -30,6 +30,7 @@ def transform_reporting_header(hc, df, config, input_file_name, manifest_values,
             :param columns_to_add          : Columns to be added to the intermediary reporting header dataframe
             :param database                : Database name (dev/uat/live)
             :param table                   : Name of the reporting header table, i.e ti_cr_reportingheader_1/ti_lq_reportingheader_1
+            :param namespace               : Namespace used in input xml file other than boeccp
 
         Return Parameters:
             :param df                      : Final Reporting Header dataframe, which is fit to be written to the reporting header table
@@ -38,8 +39,16 @@ def transform_reporting_header(hc, df, config, input_file_name, manifest_values,
     header = config['reporting_header']
 
     # Transforms xml header tag structure
-    df = cast_columns(df, header['columns_to_cast'])
-    df = rename_columns(df, header['columns_to_rename'])
+    if namespace:
+        columns_to_cast = header['columns_to_cast']
+        columns_to_rename = header['columns_to_rename']
+        columns_to_cast = [namespace + re.sub(r'^.*?:', ':', w) for w in columns_to_cast]
+        columns_to_rename = [namespace + re.sub(r'^.*?:', ':', w) for w in columns_to_rename]
+        df = cast_columns(df, columns_to_cast)
+        df = rename_columns(df, columns_to_rename)
+    else:
+        df = cast_columns(df, header['columns_to_cast'])
+        df = rename_columns(df, header['columns_to_rename'])
 
     # Adds extra columns
     if columns_to_add:
@@ -61,7 +70,7 @@ def transform_reporting_header(hc, df, config, input_file_name, manifest_values,
     return df
 
 
-def transform_submission(hc, df, header, submission, columns_to_add, submission_exclude_columns, database):
+def transform_submission(hc, df, header, submission, columns_to_add, submission_exclude_columns, database, namespace=None):
     """
     Transforms the submission table dataframe:
        - Renames all the columns
@@ -76,6 +85,7 @@ def transform_submission(hc, df, header, submission, columns_to_add, submission_
             :param columns_to_add          : Columns to be added to the intermediary submission table dataframe
             :param database                : Database name (dev/uat/live)
             :param submission_exclude_columns : Columns which needs to be removed after joining with the Reporting Header dataframe
+            :param namespace                : Namespace used in input xml file other than boeccp
 
         Return Parameters:
             :param df                      : Final submission table dataframe, which is fit to be written to the submission table
@@ -88,8 +98,16 @@ def transform_submission(hc, df, header, submission, columns_to_add, submission_
     add_unique_id = False
 
     # Transforms xml tag structure
-    df = cast_columns(df, submission['columns_to_cast'])
-    df = rename_columns(df, submission['columns_to_rename'])
+    if namespace:
+        columns_to_cast = submission['columns_to_cast']
+        columns_to_rename = submission['columns_to_rename']
+        columns_to_cast = [namespace + re.sub(r'^.*?:', ':', w) for w in columns_to_cast]
+        columns_to_rename = [namespace + re.sub(r'^.*?:', ':', w) for w in columns_to_rename]
+        df = cast_columns(df, columns_to_cast)
+        df = rename_columns(df, columns_to_rename)
+    else:
+        df = cast_columns(df, submission['columns_to_cast'])
+        df = rename_columns(df, submission['columns_to_rename'])
 
     # Joins with reporting header
     df = add_column_to_dataframe(df, TMP_JOIN, 1)

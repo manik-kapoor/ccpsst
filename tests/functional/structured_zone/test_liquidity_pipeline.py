@@ -1,8 +1,8 @@
 import json
 import os
 import unittest
-from decimal import Decimal
 
+from decimal import Decimal
 from etl_framework.common.constants.constants import HIVE_OVERWRITE
 from etl_framework.common.data_access.fs import open_file
 from etl_framework.common.data_access.utils_hive import get_table_name

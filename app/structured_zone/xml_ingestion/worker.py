@@ -9,7 +9,7 @@ from etl_framework.common.utils.xml_utilities.transformation_functions import re
 from app.common.constants.constants import STRUCTURED_ZONE
 from app.common.utils.ccpsst_email_builder import *
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
-from app.common.utils.util_functions import extract_ccp_identity_from_filename
+from app.common.utils.util_functions import extract_ccp_identity_from_filename, read_xml_as_dataframe_top_n
 from app.structured_zone.xml_ingestion.constants.error_message import ExceptionMessage as MSG
 from app.structured_zone.xml_ingestion.transform import transform_reporting_header, transform_submission, logging
 from app.structured_zone.xml_ingestion.validation import is_lei_missing, check_duplicate_submission
@@ -41,14 +41,22 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
         submission_exclude_columns = config['reporting_header']['submission_exclude_columns']
         submission_tables_partitions = config['reporting_header']['submission_tables_partitions']
         submission_tables_partitions = submission_tables_partitions.split(COMMA)
+        namespace = None
 
-        tag = "*.:ReportingHeader"
         header_df = read_xml_as_dataframe(hc, xml_path, tag)
+
+        if is_dataframe_empty(header_df):
+            file_head_df = read_xml_as_dataframe_top_n(hc, xml_path, 100)
+            df_rh_rh = file_head_df.filter(F.col("_c0").rlike(":ReportingHeader")).collect()[0]
+            namespace = re.findall("<(.+):ReportingHeader>", str(df_rh_rh))[0]
+            tag = namespace + re.sub(r'^.*?:', ':', tag)
+            header_df = read_xml_as_dataframe(hc, xml_path, tag)
+
         party_df = read_dataframe_from_hive_table(hc, ref_database, party)
         check_duplicate_submission(hc, database, input_file_name, sender_email, recipient_email, send,
                                    ccp_from_filename_dict, zip_file_name, environment)
         header_df = transform_reporting_header(hc, header_df, config, input_file_name, manifest_values,
-                                               columns_to_add, database, table)
+                                               columns_to_add, database, table, namespace)
         if is_lei_missing(header_df, party_df):
             mil_df = update_mil(mil_df, MilStageName.STRUCTURED, MilStageMessage.HIVE_FAILURE, MilStageStatus.FAILURE)
             write_dataframe_to_hive_table(mil_df, ref_mil_database, mil_table_name, HIVE_APPEND,
@@ -69,11 +77,13 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
 
         for submission in config['submissions']:
             log.info('Reading data for table ' + submission['table'] + ' into a dataframe')
-            df = read_xml_as_dataframe(hc, xml_path, submission['tag'])
+            tag = submission['tag']
+            tag = namespace + re.sub(r'^.*?:', ':', tag) if namespace else tag
+            df = read_xml_as_dataframe(hc, xml_path, tag)
             df.cache()
             if is_dataframe_non_empty(df):
                 df = transform_submission(hc, df, header_df, submission, columns_to_add, submission_exclude_columns,
-                                          database)
+                                          database, namespace)
                 write_dataframe_to_hive_table(df, database, submission['table'], HIVE_APPEND,
                                               partitions=submission_tables_partitions, cache_df=True)
             else:

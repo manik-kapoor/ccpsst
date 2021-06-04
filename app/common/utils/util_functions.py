@@ -1,14 +1,14 @@
 import re
 import subprocess
 
-from pyspark.sql import functions as F
-from etl_framework.common.constants.constants import HDFS, DFS
+from etl_framework.common.constants.constants import HDFS, DFS, HIVE_CSV_FORMAT
+from etl_framework.common.constants.hdfs_constants import hdfs, dfs, move_file
 from etl_framework.common.constants.operators import COMMA
 from etl_framework.common.data_access.utils_hdfs import execute_hdfs_command
 from etl_framework.common.utils.shell_interface import remove_file_from_hdfs, execute_terminal_command
 from etl_framework.common.utils.util_functions import log
 from etl_framework.common.utils.utils_spark import get_spark_sql_data_type
-from etl_framework.common.constants.hdfs_constants import hdfs, dfs, move_file
+from pyspark.sql import functions as F
 
 from app.common.constants import regex_constants as regex
 
@@ -113,3 +113,17 @@ def get_last_available_date(df, date_column):
     @return: last available date as string
     """
     return df.sort(F.col(date_column).desc()).first()[date_column].split(" ")[0]
+
+
+def read_xml_as_dataframe_top_n(hws, file_path, limit, schema=None):
+    """
+    Reads XML file as a dataframe.
+    Uses an option rowTag to specify from which tag should the XML be parsed
+
+    :param hws: HiveWarehouseSession
+    :param file_path: Path to the XML File
+    :param limit: read no of records
+    :param schema: xml schema
+    :return: Dataframe
+    """
+    return hws.session().read.format(HIVE_CSV_FORMAT).load(file_path).limit(limit)
