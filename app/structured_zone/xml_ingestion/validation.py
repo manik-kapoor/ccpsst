@@ -26,9 +26,11 @@ def is_lei_missing(rh_df, party_df):
     :param party_df: Party dataframe
     :return: True if there is no matching data for the Reporting Header LEI, False otherwise
     """
+    log.info("Checking missing LEI")
     header_data = rh_df.first()
     lei = header_data[TBL.CCP_LEI]
     reporting_start = header_data[TBL.REPORTING_PERIOD_START]
+    log.info("Reporting Start date " + reporting_start)
     df = party_df.filter((F.to_date(P_TBL.LOADTIME_TIMESTAMP) == reporting_start) & (F.col(P_TBL.LEI) == lei))
     party_df = party_df.filter(F.to_date(P_TBL.LOADTIME_TIMESTAMP) < reporting_start)
 
