@@ -47,7 +47,7 @@ def _load_reference_tables(hive_context, database, tables, reporting_period_star
     for table, subset in zip(tables, ref_columns):
         if table == fx_rates:
             col_name = f.PRICE_DATE
-            load_time = F.col(col_name)
+            load_time = F.to_date(col_name)
         else:
             col_name = p.LOADTIME_TIMESTAMP
             load_time = F.to_date(col_name)
