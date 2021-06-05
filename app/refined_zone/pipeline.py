@@ -122,7 +122,7 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
 
         reference_tables = [party, country, currency, fx_rates, ]
         party, country, currency, fx_rates, = _load_reference_tables(hc, mosr_database, reference_tables,
-                                                                     reporting_header_data[tbl.REPORTING_PERIOD_START],
+                                                                     str(reporting_header_data[tbl.REPORTING_PERIOD_START]),
                                                                      fx_rates)
 
         log.info("Number of records of Party dataframe: " + str(party.count()))
