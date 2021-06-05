@@ -29,13 +29,11 @@ def is_lei_missing(rh_df, party_df):
     log.info("Checking missing LEI")
     header_data = rh_df.first()
 
-    log.info("RH df is -" + str(rh_df.collect()))
-
     lei = header_data[TBL.CCP_LEI]
     log.info("LEI is - " + lei)
 
-    reporting_start = header_data[TBL.REPORTING_PERIOD_START]
-    log.info("Reporting Start date " + str(reporting_start))
+    reporting_start = str(header_data[TBL.REPORTING_PERIOD_START])
+    log.info("Reporting Start date " + reporting_start)
 
     df = party_df.filter((F.to_date(P_TBL.LOADTIME_TIMESTAMP) == reporting_start) & (F.col(P_TBL.LEI) == lei))
     party_df = party_df.filter(F.to_date(P_TBL.LOADTIME_TIMESTAMP) < reporting_start)

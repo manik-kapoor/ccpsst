@@ -113,7 +113,7 @@ def get_last_available_date(df, date_column):
     @param date_column: column to check date for
     @return: last available date as string
     """
-    last_avail_date = df.sort(F.col(date_column).desc()).first()[date_column].split(" ")[0]
+    last_avail_date = str(df.sort(F.col(date_column).desc()).first()[date_column]).split(" ")[0]
     log.info("Last available date is - " + last_avail_date)
     return last_avail_date
 
