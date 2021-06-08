@@ -69,7 +69,6 @@ def transform_reporting_header(hc, df, config, input_file_name, manifest_values,
 
     # Reorders the dataframe
     df = reorder_columns_according_to_table(hc, df, get_table_name(database, table))
-    df_coll = df.collect()
     return df
 
 
