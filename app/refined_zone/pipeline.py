@@ -51,16 +51,19 @@ def _load_reference_tables(hive_context, database, tables, reporting_period_star
         else:
             col_name = p.LOADTIME_TIMESTAMP
             load_time = F.to_date(col_name)
+        log.info("Reporting start date is - " + reporting_period_start_date)
+        read_table_df = read_dataframe_from_hive_table(hc=hive_context, database_name=database, table_name=table,
+                                                       columns=subset)
+        start_date_df = read_table_df.filter(load_time == reporting_period_start_date)
 
-            df = read_dataframe_from_hive_table(hc=hive_context, database_name=database, table_name=table,
-                                                columns=subset).filter(load_time == reporting_period_start_date)
-            if is_dataframe_empty(df) and is_dataframe_non_empty(df.filter(load_time < reporting_period_start_date)):
-                last_available_date = get_last_available_date(df, col_name)
+        if is_dataframe_empty(start_date_df):
+            prev_date_df = read_table_df.filter(load_time < reporting_period_start_date)
+            if is_dataframe_non_empty(prev_date_df):
+                last_available_date = get_last_available_date(prev_date_df, col_name)
                 log.info("Last available date in " + table + " is - " + last_available_date)
-                df = read_dataframe_from_hive_table(hc=hive_context, database_name=database, table_name=table,
-                                                    columns=subset).filter(load_time == last_available_date)
+                start_date_df = read_table_df.filter(load_time == last_available_date)
 
-            reference_tables.append(df)
+        reference_tables.append(start_date_df)
 
     return reference_tables
 
@@ -122,7 +125,7 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
 
         reference_tables = [party, country, currency, fx_rates, ]
         party, country, currency, fx_rates, = _load_reference_tables(hc, mosr_database, reference_tables,
-                                                                     reporting_header_data[tbl.REPORTING_PERIOD_START],
+                                                                     str(reporting_header_data[tbl.REPORTING_PERIOD_START]),
                                                                      fx_rates)
 
         log.info("Number of records of Party dataframe: " + str(party.count()))
