@@ -47,20 +47,20 @@ def _load_reference_tables(hive_context, database, tables, reporting_period_star
     for table, subset in zip(tables, ref_columns):
         if table == fx_rates:
             col_name = f.PRICE_DATE
-            load_time = F.to_date(col_name)
+            load_time = F.col(col_name)
         else:
             col_name = p.LOADTIME_TIMESTAMP
             load_time = F.to_date(col_name)
-
+        log.info("Reporting start date is - " + reporting_period_start_date)
+        df = read_dataframe_from_hive_table(hc=hive_context, database_name=database, table_name=table,
+                                            columns=subset).filter(load_time == reporting_period_start_date)
+        if is_dataframe_empty(df) and is_dataframe_non_empty(df.filter(load_time < reporting_period_start_date)):
+            last_available_date = get_last_available_date(df, col_name)
+            log.info("Last available date in " + table + " is - " + last_available_date)
             df = read_dataframe_from_hive_table(hc=hive_context, database_name=database, table_name=table,
-                                                columns=subset).filter(load_time == reporting_period_start_date)
-            if is_dataframe_empty(df) and is_dataframe_non_empty(df.filter(load_time < reporting_period_start_date)):
-                last_available_date = get_last_available_date(df, col_name)
-                log.info("Last available date in " + table + " is - " + last_available_date)
-                df = read_dataframe_from_hive_table(hc=hive_context, database_name=database, table_name=table,
-                                                    columns=subset).filter(load_time == last_available_date)
+                                                columns=subset).filter(load_time == last_available_date)
 
-            reference_tables.append(df)
+        reference_tables.append(df)
 
     return reference_tables
 
