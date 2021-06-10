@@ -15,8 +15,7 @@ def join_submission_table(df, currency_codes_df, submission_table_refined,
     :return df: dataframe with currency column added
     """
     condition = [
-        F.col(submission_curr_code_equivalent) == F.col(curr_codes.CURRENCY_CODE),
-        F.col(submission_table_refined.REPORTING_PERIOD_START) == F.to_date(curr_codes.LOADTIME_TIMESTAMP)
+        F.col(submission_curr_code_equivalent) == F.col(curr_codes.CURRENCY_CODE)
     ]
 
     df = df.join(currency_codes_df, condition, 'left').select(

@@ -15,8 +15,7 @@ def join_submission_table(df, country_codes_df, submission_table_refined,
     :return df: dataframe with country column added
     """
     condition = [
-        F.col(submission_country_code_equivalent) == F.col(count_codes.ISO_3_DIGIT_CODE),
-        F.col(submission_table_refined.REPORTING_PERIOD_START) == F.to_date(count_codes.LOADTIME_TIMESTAMP)
+        F.col(submission_country_code_equivalent) == F.col(count_codes.ISO_3_DIGIT_CODE)
     ]
 
     df = df.join(country_codes_df, condition, 'left').select(

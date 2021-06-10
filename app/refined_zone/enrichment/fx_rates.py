@@ -23,14 +23,18 @@ def _join_dataframes(df, fxrates, iso_currency):
     )
 
     if is_dataframe_empty(fx_rates.filter(F.col(FX_TBL.QUOTE_CURRENCY_CODE) == CNH)):
-        df = df.withColumn(iso_currency, F.when(df[iso_currency] == CNH, CNY).otherwise(df[iso_currency]))
-
-    join_condition = [
-        F.col(TBL.REPORTING_PERIOD_START) == F.col(FX_TBL.PRICE_DATE),
-        F.col(iso_currency) == F.col(FX_TBL.QUOTE_CURRENCY_CODE)
-    ]
-
-    return df.join(fx_rates, join_condition, 'left')
+        df = df.withColumn('iso_currency_temporary_column', F.when(df[iso_currency] == CNH, CNY).otherwise(df[iso_currency]))
+        join_condition = [
+            F.col('iso_currency_temporary_column') == F.col(FX_TBL.QUOTE_CURRENCY_CODE)
+        ]
+        joined_df = df.join(fx_rates, join_condition, 'left')
+        joined_df = joined_df.drop('iso_currency_temporary_column')
+        return joined_df
+    else:
+        join_condition = [
+            F.col(iso_currency) == F.col(FX_TBL.QUOTE_CURRENCY_CODE)
+        ]
+        return df.join(fx_rates, join_condition, 'left')
 
 
 def _calculate_amount_gbp(df, columns_to_calculate, output_column_names, iso_currency):

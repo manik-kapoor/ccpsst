@@ -15,8 +15,7 @@ def join_reporting_header(df, party):
     party = party.select(p.FULL_NAME, p.LEI, p.LOADTIME_TIMESTAMP)
 
     condition = [
-        F.col(r.CCP_LEI) == F.col(p.LEI),
-        F.col(r.REPORTING_PERIOD_START) == F.to_date(p.LOADTIME_TIMESTAMP)
+        F.col(r.CCP_LEI) == F.col(p.LEI)
     ]
 
     df = df.join(party, condition, 'left').select(df.columns + [party[p.FULL_NAME].alias(r.EDM_CCP_NAME)])
@@ -43,8 +42,7 @@ def join_submission_table(df, party, submission_table_refined, input_column_name
     :return: df with new full name columns from party data
     """
     condition_1 = [
-        F.col(input_column_name) == F.col(p.LEI),
-        F.col(submission_table_refined.REPORTING_PERIOD_START) == F.to_date(p.LOADTIME_TIMESTAMP)
+        F.col(input_column_name) == F.col(p.LEI)
     ]
 
     alias = 'tmp_'
