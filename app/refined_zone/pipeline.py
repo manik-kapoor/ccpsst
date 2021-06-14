@@ -128,6 +128,9 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
                                                                      str(reporting_header_data[tbl.REPORTING_PERIOD_START]),
                                                                      fx_rates)
 
+        log.info("Extracting unique country codes for country table")
+        country = country.drop(count_codes.LOADTIME_TIMESTAMP).distinct()
+
         log.info("Number of records of Party dataframe: " + str(party.count()))
         log.info("Number of records of Country Codes dataframe: " + str(country.count()))
         log.info("Number of records of Currency Codes dataframe: " + str(currency.count()))
