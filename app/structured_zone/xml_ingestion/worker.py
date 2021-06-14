@@ -46,9 +46,11 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
         header_df = read_xml_as_dataframe(hc, xml_path, tag)
 
         if is_dataframe_empty(header_df):
+            log.info("As namespace is not boeccp, looking for namespace in xml file")
             file_head_df = read_xml_as_dataframe_top_n(hc, xml_path, 100)
             df_rh_rh = file_head_df.filter(F.col("_c0").rlike(":ReportingHeader")).collect()[0]
             namespace = re.findall("<(.+):ReportingHeader>", str(df_rh_rh))[0]
+            log.info("Namespace is - " + namespace)
             tag = namespace + re.sub(r'^.*?:', ':', tag)
             header_df = read_xml_as_dataframe(hc, xml_path, tag)
 
