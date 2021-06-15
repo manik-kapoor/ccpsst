@@ -1,5 +1,5 @@
-from etl_framework.common.constants.operators import COMMA
 from etl_framework.common.constants.constants import TMP_JOIN
+from etl_framework.common.constants.operators import COMMA
 from etl_framework.common.data_access.utils_hive import *
 from etl_framework.common.utils.master_ingestion_log import *
 from etl_framework.common.utils.shell_interface import remove_file_from_hdfs
@@ -9,7 +9,7 @@ from etl_framework.common.utils.xml_utilities.transformation_functions import re
 from app.common.constants.constants import STRUCTURED_ZONE
 from app.common.utils.ccpsst_email_builder import *
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
-from app.common.utils.util_functions import extract_ccp_identity_from_filename, read_xml_as_dataframe_top_n
+from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from app.structured_zone.xml_ingestion.constants.error_message import ExceptionMessage as MSG
 from app.structured_zone.xml_ingestion.transform import transform_reporting_header, transform_submission, logging
 from app.structured_zone.xml_ingestion.validation import is_lei_missing, check_duplicate_submission
@@ -47,8 +47,10 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
 
         if is_dataframe_empty(header_df):
             log.info("As namespace is not boeccp, looking for namespace in xml file")
-            file_head_df = read_xml_as_dataframe_top_n(hc, xml_path, 100)
-            df_rh_rh = file_head_df.filter(F.col("_c0").rlike(":ReportingHeader")).collect()[0]
+            file_head_df = hc.session().read.text(xml_path).limit(50)
+            file_header_list =  [ele.__getattr__('value') for ele in file_head_df.collect()]
+            r = re.compile(".*:ReportingHeader>")
+            df_rh_rh = filter(r.match, file_header_list)[0]
             namespace = re.findall("<(.+):ReportingHeader>", str(df_rh_rh))[0]
             log.info("Namespace is - " + namespace)
             tag = namespace + re.sub(r'^.*?:', ':', tag)

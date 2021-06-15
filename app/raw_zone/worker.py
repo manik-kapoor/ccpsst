@@ -96,6 +96,7 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
     log.info('Checking if file ' + xml_name + ' exists on HDFS path ' + xml_hdfs_path)
 
     if not file_exists(xml_hdfs_absolute_path):
+        remove_file_from_hdfs(manifest_hdfs_absolute_path)
         exit_with_ccpsst_notification(
             message=MSG.FILE_NOT_AVAILABLE % xml_name, sender=sender, recipient=recipient, env=environment,
             dataset_name=dataset_name, stage=RAW_ZONE, zip_file_name=input_file_name, xml_file_name=xml_name,
@@ -123,6 +124,8 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
         xsd_contents = open_file(package_path=root, file_path=xsd_credit_path).read()
         config = json.loads(open_file(package_path=root, file_path=cr_xml_config_path).read())
     else:
+        remove_file_from_hdfs(manifest_hdfs_absolute_path)
+        remove_file_from_hdfs(xml_hdfs_absolute_path)
         exit_with_ccpsst_notification(
             message=MSG.DATASET_NAME_INVALID % ccp_from_filename_dict['DATASET_NAME'],
             sender=sender, recipient=recipient, env=environment,
@@ -154,7 +157,8 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
                    BEEDS_ZIP_FILE_FAILURE=MSG.BEEDS_ZIP_FILE_FAILURE, input_file_name=input_file_name,
                    XSD_VALIDATION_FAILURE_LINE2=MSG.XSD_VALIDATION_FAILURE_LINE2, xml_file_name=xml_file_name,
                    XSD_VALIDATION_FAILURE_LINE3=MSG.XSD_VALIDATION_FAILURE_LINE3)
-
+        remove_file_from_hdfs(manifest_hdfs_absolute_path)
+        remove_file_from_hdfs(xml_hdfs_absolute_path)
         exit_with_ccpsst_notification(
             message=failure_message,
             sender=sender, recipient=recipient, env=environment,
