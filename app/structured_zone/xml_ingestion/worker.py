@@ -48,7 +48,6 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
         if is_dataframe_empty(header_df):
             log.info("As namespace is not boeccp, looking for namespace in xml file")
             file_head_df = hc.session().read.text(xml_path).limit(50)
-            file_head_df.cache()
             file_header_list =  [ele.__getattr__('value') for ele in file_head_df.collect()]
             r = re.compile(".*:ReportingHeader>")
             df_rh_rh = filter(r.match, file_header_list)[0]
