@@ -49,13 +49,14 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
             log.info("As namespace is not boeccp, looking for namespace in xml file")
             file_head_df = hc.session().read.text(xml_path).limit(100)
             file_head_df.cache()
+            log.info("Content is -")
+            log.info(file_head_df.collect())
             df_rh_rh = file_head_df.filter(F.col('value').rlike(":ReportingHeader>")).collect()[0]
             namespace = re.findall("<(.+):ReportingHeader>", str(df_rh_rh))[0]
             log.info("Namespace is - " + namespace)
             tag = namespace + re.sub(r'^.*?:', ':', tag)
             header_df = read_xml_as_dataframe(hc, xml_path, tag)
 
-        header_df.cache()
         party_df = read_dataframe_from_hive_table(hc, ref_database, party)
         check_duplicate_submission(hc, database, input_file_name, sender_email, recipient_email, send,
                                    ccp_from_filename_dict, zip_file_name, environment)
