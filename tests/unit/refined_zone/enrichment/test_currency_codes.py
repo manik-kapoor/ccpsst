@@ -191,7 +191,7 @@ class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
         df = self.session.createDataFrame(data, schema)
 
         expected_data = [
-            ('INR',  datetime.strptime('2020-01-02', '%Y-%m-%d'), False),
+            ('INR',  datetime.strptime('2020-01-02', '%Y-%m-%d'), True),
             ('EUR',  datetime.strptime('2020-01-01', '%Y-%m-%d'), False)
         ]
 
@@ -230,9 +230,9 @@ class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
         df_instrument = self.session.createDataFrame(data, schema_instrument)
 
         expected_data = [
-            ('INR', datetime.strptime('2020-01-02', '%Y-%m-%d'), False),
-            ('USD', datetime.strptime('2020-01-04', '%Y-%m-%d'), False),
-            ('GBP', datetime.strptime('2020-01-03', '%Y-%m-%d'), False)
+            ('INR', datetime.strptime('2020-01-02', '%Y-%m-%d'), True),
+            ('USD', datetime.strptime('2020-01-04', '%Y-%m-%d'), True),
+            ('GBP', datetime.strptime('2020-01-03', '%Y-%m-%d'), True)
         ]
 
         expected_schema = StructType([StructField(tbl_g.CASHLEG_ISO_CURRENCY, StringType()),
