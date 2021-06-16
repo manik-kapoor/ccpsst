@@ -164,6 +164,8 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
                                                            fail_on_schema=False)
                 dfs[instance.table] = (df_rz, instance)
             else:
+                log.info("caching empty table cached_{0}_{1}".format(rz_database, table))
+                df.cache().createOrReplaceTempView("cached_{0}_{1}".format(rz_database, table))
                 log.info(MSSG.SKIP_TABLE_REFINED + instance.table)
 
         for df, instance in dfs.values():
