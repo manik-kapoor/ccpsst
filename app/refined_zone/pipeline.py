@@ -150,12 +150,12 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
             log.info('Starting ETL process for table ' + instance.table)
             df = instance.extract(read_cached_version=True)
 
-            df = df.filter((F.col(tbl.CCP_LEI) == ccp_from_filename_dict['CCP_LEI']) &
-                           (F.col(tbl.REFERENCE) == ccp_from_filename_dict['REFERENCE']) &
-                           (F.col(tbl.VERSION) == ccp_from_filename_dict['VERSION']))
-
-            df.cache()
             if is_dataframe_non_empty(df):
+                df = df.filter((F.col(tbl.CCP_LEI) == ccp_from_filename_dict['CCP_LEI']) &
+                               (F.col(tbl.REFERENCE) == ccp_from_filename_dict['REFERENCE']) &
+                               (F.col(tbl.VERSION) == ccp_from_filename_dict['VERSION']))
+
+                df.cache()
                 df_rz = instance.transform(df=df, rh_df=rh_df_rz, party_df=party, currency_codes_df=currency,
                                            country_codes_df=country, dfs=dfs, fx_rates_df=fx_rates, ccp_df=ccp)
                 check_dataframe_count(hc, df, df_rz, instance.table, mil_df, ref_database, mil_table_name, sender_email,
