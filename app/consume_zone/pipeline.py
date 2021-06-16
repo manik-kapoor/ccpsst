@@ -36,11 +36,11 @@ def read_refined_tables(hc, rz_database, cz_database, tables, ccp_from_filename_
     for table in tables:
         log.info('Starting Consume Zone pipeline for table ' + table)
         df = read_dataframe_from_hive_table(hc, rz_database, table, read_cached_version=read_cached_version)
-        df = df.filter((F.col(LqReportingHeaderTable.CCP_LEI) == ccp_from_filename_dict['CCP_LEI']) &
-                       (F.col(LqReportingHeaderTable.REFERENCE) == ccp_from_filename_dict['REFERENCE']) &
-                       (F.col(LqReportingHeaderTable.VERSION) == ccp_from_filename_dict['VERSION']))
-        df.cache()
         if is_dataframe_non_empty(df):
+            df = df.filter((F.col(LqReportingHeaderTable.CCP_LEI) == ccp_from_filename_dict['CCP_LEI']) &
+                           (F.col(LqReportingHeaderTable.REFERENCE) == ccp_from_filename_dict['REFERENCE']) &
+                           (F.col(LqReportingHeaderTable.VERSION) == ccp_from_filename_dict['VERSION']))
+            df.cache()
             df = reorder_columns_according_to_table(hc, df, get_table_name(cz_database, table))
             log.info("Column matching between Refined and Consume zone has validated for table -" + table)
             dfs.append((df, table))
