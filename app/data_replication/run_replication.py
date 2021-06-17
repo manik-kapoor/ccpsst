@@ -1,8 +1,8 @@
+import logging
 import os
 import sys
-
-import logging
 from datetime import datetime
+
 from etl_framework.common.constants.constants import HIVE_APPEND
 from etl_framework.common.constants.date_formats import DATE_FILENAME_FORMAT
 from etl_framework.common.data_access import utils_hdfs as hdfs
@@ -12,7 +12,6 @@ from etl_framework.common.utils.app_logger import initialize_logging
 from etl_framework.common.utils.context import initialize_hive_warehouse_session
 from etl_framework.common.utils.master_ingestion_log import MilStageName, MasterIngestionLogTable, MilStageStatus, \
     MilStageMessage
-from etl_framework.common.utils.shell_interface import remove_file_from_hdfs
 from etl_framework.common.utils.util_functions import is_email_valid
 from etl_framework.common.utils.utils_spark import is_dataframe_non_empty, is_dataframe_empty
 from pyspark import Row
@@ -24,7 +23,7 @@ from app.common.utils.ccpsst_email_builder import exit_with_ccpsst_notification
 from app.common.utils.data_replication import DataReplicator
 from app.common.utils.master_ingestion_log_utils import update_mil
 from app.common.utils.util_functions import extract_ccp_identity_from_filename, list_hdfs_files_absolute_path, \
-    rename_hdfs_file, file_exists
+    rename_hdfs_file, file_exists, remove_file_from_hdfs_with_skiptrash
 from app.consume_zone import liquidity_tables_list, credit_tables_list
 
 
@@ -82,7 +81,7 @@ def run_dr(hws, environment, xml_file, dataset_name, partition_list, cz_database
         write_dataframe_to_hive_table(mil_df, ref_mil_database, mil_table, HIVE_APPEND,
                                       partitions=get_table_partitions(hws, ref_mil_database, mil_table))
         log.info("Data Replication success entry has inserted in Master Ingestion Log")
-        remove_file_from_hdfs(xml_file + RUNNING)
+        remove_file_from_hdfs_with_skiptrash(xml_file + RUNNING)
         log.info('Finished Data Replication process, Sending Success mail.')
         exit_with_ccpsst_notification(
             message='Data Replication process has Successfully completed.',
@@ -150,7 +149,7 @@ def run(hws, arguments):
             if is_dataframe_non_empty(df_current_stage):
                 log.warn("Master Ingestion table already has Data Replication success entry for given partition. "
                          "Removing the file from xml folder")
-                remove_file_from_hdfs(files)
+                remove_file_from_hdfs_with_skiptrash(files)
                 exit_with_ccpsst_notification(
                     message='Master Ingestion table already has Data Replication success entry for given partition.',
                     sender=arguments.sender_email, recipient=arguments.recipient_email, env=arguments.environment,

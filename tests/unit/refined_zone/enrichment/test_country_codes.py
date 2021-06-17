@@ -79,7 +79,7 @@ class TestEDMCountryCodes(EtlFrameworkSparkTestCase):
         df = self.session.createDataFrame(data, schema)
 
         expected_data = [
-            ('IND', datetime.strptime('2020-01-02', '%Y-%m-%d'), False),
+            ('IND', datetime.strptime('2020-01-02', '%Y-%m-%d'), True),
             ('PRT', datetime.strptime('2020-01-01', '%Y-%m-%d'), False)
         ]
 

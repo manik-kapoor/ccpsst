@@ -178,7 +178,7 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
         expected_data = [
             ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'CME', 'Nex'),
             ('AAAA', datetime.strptime('2020-01-02', '%Y-%m-%d'), None, None),
-            ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-03', '%Y-%m-%d'), None, None)
+            ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-03', '%Y-%m-%d'), 'OWI', 'IDE')
 
         ]
         expected = self.session.createDataFrame(expected_data, expected_schema)
@@ -390,7 +390,7 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
         expected_schema_backup = StructType(expected_fields_backup)
 
         expected_data = [
-            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-02', '%Y-%m-%d'), None, None),
+            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-02', '%Y-%m-%d'), 'CME', 'Nex'),
             ('AAAA', datetime.strptime('2020-01-01', '%Y-%m-%d'), None, None),
             ('512392UC9Y217JGUQ790', datetime.strptime('2020-01-01', '%Y-%m-%d'), None, None)
         ]
@@ -437,9 +437,9 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
 
         expected_schema = StructType(expected_fields)
         expected_data = [
-            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-02', '%Y-%m-%d'), None, None),
+            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-02', '%Y-%m-%d'), 'CME', 'Nex'),
             ('AAAA', datetime.strptime('2020-01-01', '%Y-%m-%d'), None, None),
-            ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-02', '%Y-%m-%d'), None, None)
+            ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-02', '%Y-%m-%d'), 'OWI', 'IDE')
 
         ]
         expected = self.session.createDataFrame(expected_data, expected_schema)

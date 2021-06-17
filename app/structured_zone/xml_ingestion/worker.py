@@ -92,6 +92,8 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
                 write_dataframe_to_hive_table(df, database, submission['table'], HIVE_APPEND,
                                               partitions=submission_tables_partitions, cache_df=True)
             else:
+                log.info("caching empty table cached_{0}_{1}".format(database, submission['table']))
+                df.cache().createOrReplaceTempView("cached_{0}_{1}".format(database, submission['table']))
                 log.info(MSG.SKIP_TABLE_STRUCTURED + submission['table'])
 
         mil_df = update_mil(mil_df, MilStageName.STRUCTURED, MilStageMessage.HIVE_SUCCESS, MilStageStatus.SUCCESS)
