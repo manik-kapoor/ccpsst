@@ -1,4 +1,5 @@
 import logging
+import re
 
 from etl_framework.common.data_access.utils_hive import get_table_name, write_dataframe_to_hive_table, \
     get_table_partitions, read_dataframe_from_hive_table
@@ -9,6 +10,7 @@ from etl_framework.common.utils.utils_spark import is_dataframe_non_empty, reord
 from etl_framework.common.constants.messages import EmailMessage as MSG
 from pyspark.sql import functions as F
 
+from app.common.constants.regex_constants import CCP_NAME_REGEX
 from app.common.constants.constants import LQ_DATASET_NAME, CR_DATASET_NAME, REFINED_ZONE
 from app.common.utils.ccpsst_email_builder import *
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
@@ -77,9 +79,10 @@ def _load_ccp(hws, database, table, reporting_header_data):
     :param reporting_header_data: Reporting Header dictionary
     :return: CCP Dataframe
     """
-    ccp_name = reporting_header_data[tbl.CCP_NAME]
+    xml_file_name = reporting_header_data[tbl.FILE_NAME]
+    regex_ccp_name = re.findall(CCP_NAME_REGEX, xml_file_name)
+    ccp_name = "".join(regex_ccp_name)
     reporting_period_end = reporting_header_data[tbl.REPORTING_PERIOD_END]
-
     log.info('Loading ccp data filtered by CCP ' + str(ccp_name) + ' and reporting date ' + str(reporting_period_end))
 
     columns = [CCP.CCP, CCP.LEIID, CCP.REPORTINGDATE, CCP.CREDITQUALITY]
