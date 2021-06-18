@@ -16,8 +16,6 @@ class LiquidityFacilitiesRefined(object):
     COLLATERAL_PROVIDED_ISO_COUNTRYCODE_EXISTS_EDM = 'collateral_provided_iso_countrycode_exists_edm'
     EXCLUSIVE = 'exclusive'
     LIQUIDITY_AMOUNT_GBP = 'liquidity_amount_gbp'
-    FILE_NAME = 'file_name'
-    LOAD_TIME = 'load_time'
     UNIQUE_ID = 'unique_id'
     REPORTING_PERIOD_START = 'reporting_period_start'
     REPORTING_PERIOD_END = 'reporting_period_end'
