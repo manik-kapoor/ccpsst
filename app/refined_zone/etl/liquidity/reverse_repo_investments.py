@@ -34,6 +34,11 @@ class ReverseRepoInvestments(RefinedTable):
                                          output_full_name=TBL.EDM_REVERSEREPO_INVESTMENTAGENT_FULL_NAME,
                                          output_parent_name=TBL.EDM_REVERSEREPO_INVESTMENTAGENT_ULTIMATE_PARENT_FULL_NAME)
 
+        df = party.join_submission_table(df, party_df, TBL,
+                                         input_column_name=TBL.COLLATERAL_CUSTODIAN_LEI,
+                                         output_full_name=TBL.EDM_COLLATERAL_CUSTODIAN_FULL_NAME,
+                                         output_parent_name=TBL.EDM_COLLATERAL_CUSTODIAN_ULTIMATE_PARENT_FULL_NAME)
+
         # Country and Currency codes
         df = currency_codes.join_submission_table(df, currency_codes_df, TBL,
                                                   TBL.CASH_ISO_CURRENCY,
