@@ -16,8 +16,6 @@ class CCPMemberEntitiesRefined(object):
     UNCOMMITTED_UNSECURED_LIQUIDITYPROVIDER_FLAG = 'uncommitted_unsecured_liquidityprovider_flag'
     COMMITTED_FXPROVIDER_FLAG = 'committed_fxprovider_flag'
     UNCOMMITTED_FXPROVIDER_FLAG = 'uncommitted_fxprovider_flag'
-    FILE_NAME = 'file_name'
-    LOAD_TIME = 'load_time'
     UNIQUE_ID = 'unique_id'
     REPORTING_PERIOD_START = 'reporting_period_start'
     REPORTING_PERIOD_END = 'reporting_period_end'

@@ -11,6 +11,8 @@ CREATE TABLE IF NOT EXISTS ti_lq_otherinvestments_1
 ,investment_custodian_lei			                    string
 ,edm_investment_counterparty_full_name                  string
 ,edm_investment_counterparty_ultimate_parent_full_name  string
+,edm_investment_custodian_full_name                     string
+,edm_investment_custodian_ultimate_parent_full_name     string
 ,investment_isin					                    string
 ,investment_maturity_date			                    date
 ,investment_iso_countrycode			                    string

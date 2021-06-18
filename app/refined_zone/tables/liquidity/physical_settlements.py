@@ -26,8 +26,6 @@ class PhysicalSettlementsRefined(object):
     SCENARIO_ID = 'scenario_id'
     VALUE_OF_NONCASHLEG_UNDER_SCENARIO = 'value_of_noncashleg_under_scenario'
     VALUE_OF_NONCASHLEG_UNDER_SCENARIO_GBP = 'value_of_noncashleg_under_scenario_gbp'
-    FILE_NAME = 'file_name'
-    LOAD_TIME = 'load_time'
     UNIQUE_ID = 'unique_id'
     REPORTING_PERIOD_START = 'reporting_period_start'
     REPORTING_PERIOD_END = 'reporting_period_end'

@@ -15,8 +15,6 @@ class ClearingMemberAccountsRefined(object):
     EDM_FX_MID_RATE = 'edm_fx_mid_rate'
     PROFIT_AND_LOSS_SCENARIO_AMOUNT_GBP = 'profit_and_loss_scenario_amount_gbp'
     PROFIT_AND_LOSS_DATE = 'profit_and_loss_date'
-    FILE_NAME = 'file_name'
-    LOAD_TIME = 'load_time'
     UNIQUE_ID = 'unique_id'
     REPORTING_PERIOD_START = 'reporting_period_start'
     REPORTING_PERIOD_END = 'reporting_period_end'
