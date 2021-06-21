@@ -1,13 +1,12 @@
 import logging
-
 from etl_framework.common.constants.constants import *
-from etl_framework.common.data_access.utils_hive import *
 from etl_framework.common.constants.operators import *
+from etl_framework.common.data_access.utils_hive import *
 from etl_framework.common.utils.utils_spark import rename_columns, reorder_columns_according_to_table, \
-    add_column_to_dataframe, add_hashed_column_to_dataframe, add_time_column_to_dataframe
+    add_column_to_dataframe, add_time_column_to_dataframe
 
 from app.common.utils.column_parser import replace_values
-from app.common.utils.util_functions import cast_columns
+from app.common.utils.util_functions import cast_columns, add_hashed_column_with_null_values_to_dataframe
 from app.constants.tables.lq_reporting_header import LqReportingHeaderTable as TBL
 
 log = logging.getLogger('Execution')
@@ -65,7 +64,7 @@ def transform_reporting_header(hc, df, config, input_file_name, manifest_values,
                 df = add_column_to_dataframe(df, key, value.replace(SPACE, BLANK_STRING))
 
         if TBL.UNIQUE_ID in columns_to_add[0]:
-            df = add_hashed_column_to_dataframe(df, TBL.UNIQUE_ID, *df.columns)
+            df = add_hashed_column_with_null_values_to_dataframe(df, TBL.UNIQUE_ID, *df.columns)
 
     # Reorders the dataframe
     df = reorder_columns_according_to_table(hc, df, get_table_name(database, table))
@@ -125,7 +124,7 @@ def transform_submission(hc, df, header, submission, columns_to_add, submission_
     df = df.select([col for col in df.columns if col not in exclude_columns])
 
     if add_unique_id:
-        df = add_hashed_column_to_dataframe(df, TBL.UNIQUE_ID, *df.columns)
+        df = add_hashed_column_with_null_values_to_dataframe(df, TBL.UNIQUE_ID, *df.columns)
 
     df = reorder_columns_according_to_table(hc, df, get_table_name(database, submission_table), fail_on_schema=False)
 
