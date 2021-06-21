@@ -82,12 +82,12 @@ def _load_ccp(hws, database, table, reporting_header_data):
     xml_file_name = reporting_header_data[tbl.FILE_NAME]
     regex_ccp_name = re.findall(CCP_NAME_REGEX, xml_file_name)
     ccp_name = "".join(regex_ccp_name)
-    reporting_period_end = reporting_header_data[tbl.REPORTING_PERIOD_END]
-    log.info('Loading ccp data filtered by CCP ' + str(ccp_name) + ' and reporting date ' + str(reporting_period_end))
+    reporting_period_start = reporting_header_data[tbl.REPORTING_PERIOD_START]
+    log.info('Loading ccp data filtered by CCP ' + str(ccp_name) + ' and reporting date ' + str(reporting_period_start))
 
     columns = [CCP.CCP, CCP.LEIID, CCP.REPORTINGDATE, CCP.CREDITQUALITY]
     ccp_df = read_dataframe_from_hive_table(hws, database, table, columns)
-    ccp_df = ccp_df.where((ccp_df[CCP.CCP] == ccp_name) & (ccp_df[CCP.REPORTINGDATE] == reporting_period_end))
+    ccp_df = ccp_df.where((ccp_df[CCP.CCP] == ccp_name) & (ccp_df[CCP.REPORTINGDATE] == reporting_period_start))
     return ccp_df
 
 
