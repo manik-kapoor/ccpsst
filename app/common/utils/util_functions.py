@@ -141,3 +141,14 @@ def remove_file_from_hdfs_with_skiptrash(hdfs_file_location):
     log.info("Removing " + hdfs_file_location + " from hdfs")
     return execute_terminal_command(commands=[hdfs, dfs, rm_flag, SKIPTRASH, hdfs_file_location])
 
+
+def add_hashed_column_with_null_values_to_dataframe(df, column_name, *columns):
+    """
+    Function to add a column with a 32 character hashed value based on the values of other columns concatenated.
+
+    :param df: DataFrame
+    :param column_name: Name of the column
+    :return: Dataframe
+    """
+    return df.withColumn(column_name, F.md5(F.concat_ws("", *columns)))
+
