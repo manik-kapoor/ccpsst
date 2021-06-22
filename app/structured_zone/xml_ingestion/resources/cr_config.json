@@ -33,12 +33,12 @@
         "boeccp:CommittedSecuredLiquidityProviderFlag,committed_secured_liquidityprovider_flag",
         "boeccp:CommittedUnsecuredLiquidityProviderFlag,committed_unsecured_liquidityprovider_flag",
         "boeccp:CustodianFlag,custodian_flag",
-        "boeccp:EntityFullName,entity_full_name",
+        "boeccp:EntityFullName,entity_fullname",
         "boeccp:EntityLEI,entity_lei",
         "boeccp:InvestmentAgentFlag,investment_agent_flag",
         "boeccp:InvestmentCounterpartyFlag,investment_counterparty_flag",
         "boeccp:PaymentBankFlag,paymentbank_flag",
-        "boeccp:UltimateParentFullName,ultimateparent_full_name",
+        "boeccp:UltimateParentFullName,ultimateparent_fullname",
         "boeccp:UltimateParentLEI,ultimateparent_lei",
         "boeccp:UncommittedFXProviderFlag,uncommitted_fxprovider_flag",
         "boeccp:UncommittedSecuredLiquidityProviderFlag,uncommitted_secured_liquidityprovider_flag",
@@ -132,9 +132,9 @@
         "boeccp:AccountID,account_id",
 		"boeccp:MarginType,margin_type",
 		"boeccp:AdditionalMarginOrOtherType,additional_margin_or_other_type",
-		"boeccp:RequirementISOCurrency, requirement_iso_currency",
-		"boeccp:RequirementAmount, requirement_amount",
-		"boeccp:CrossDefaultFundOffset, cross_default_fund_offset"
+		"boeccp:RequirementISOCurrency,requirement_iso_currency",
+		"boeccp:RequirementAmount,requirement_amount",
+		"boeccp:CrossDefaultFundOffset,cross_default_fund_offset"
 	],
       "table": "ti_cr_margin_requirements_1",
       "columns_to_cast": [
