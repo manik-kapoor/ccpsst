@@ -15,7 +15,7 @@ liquidity_facilities_id				             string
 ,iso_currency_obtained_exists_edm		         boolean
 ,cash_iso_currency_provided			             string
 ,cash_iso_currency_provided_exists_edm	         boolean
-,collateral_provided_iso_countrycode             string
+,collateral_provided_iso_countrycodes             string
 ,collateral_provided_iso_countrycode_exists_edm  string
 ,exclusive							             boolean
 ,liquidity_amount_gbp					         decimal(38,2)
