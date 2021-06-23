@@ -179,7 +179,9 @@
       "columns_to_cast": [
         "boeccp:PaymentReceiptAmount,decimal",
         "boeccp:PaymentReceiptDate,date",
-        "boeccp:ScenarioID,integer"
+        "boeccp:ScenarioID,integer",
+        "boeccp:AssociatedPaymentBankNAFlag,string",
+        "boeccp:BackupPaymentBankNAFlag,string"
       ]
     },
     {
