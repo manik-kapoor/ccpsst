@@ -218,7 +218,7 @@
         "boeccp:FirstUsableDate,first_usable_date",
         "boeccp:ISOCurrencyObtained,iso_currency_obtained",
         "boeccp:CashISOCurrencyProvided,cash_iso_currency_provided",
-        "boeccp:CollateralProvidedISOCountryCode,collateral_provided_iso_countrycode",
+        "boeccp:CollateralProvidedISOCountryCodes,collateral_provided_iso_countrycodes",
         "boeccp:Exclusive,exclusive",
         "boeccp:LiquidityAmountGBP,liquidity_amount_gbp"
       ],
