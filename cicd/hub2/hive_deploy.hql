@@ -1,2 +1,2 @@
 use ${hiveconf:structured_db};
-drop table if exists jen_test;
+alter table ti_lq_liquidityfacilities_1 change collateral_provided_iso_countrycode collateral_provided_iso_countrycodes string;

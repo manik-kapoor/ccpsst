@@ -11,7 +11,7 @@ liquidity_facilities_id				 string
 ,first_usable_date					 date
 ,iso_currency_obtained				 string
 ,cash_iso_currency_provided			 string
-,collateral_provided_iso_countrycode string
+,collateral_provided_iso_countrycodes string
 ,exclusive							 boolean
 ,liquidity_amount_gbp				 decimal(38,2)
 ,unique_id						     string    comment "Unique ID generated for each row in HUB"
