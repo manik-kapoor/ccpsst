@@ -427,7 +427,7 @@
         "boeccp:AccountID,account_id",
         "boeccp:ISOCurrency,iso_currency",
         "boeccp:ProductClass,product_class",
-        "boeccp:SubAssetClass,transaction_type",
+        "boeccp:SubAssetClass,sub_asset_class",
         "boeccp:Category,category",
 		"boeccp:UnderlyingName,underlying_name",
 		"boeccp:MaturityBucket,maturity_bucket",
@@ -762,7 +762,7 @@
      "columns_to_rename": [
         "boeccp:ISOCurrency,iso_currency",
         "boeccp:ProductClass,product_class",
-        "boeccp:SubAssetClass,transaction_type",
+        "boeccp:SubAssetClass,sub_asset_class",
         "boeccp:Category,category",
 		"boeccp:UnderlyingName,underlying_name",
 		"boeccp:MaturityBucket,maturity_bucket",

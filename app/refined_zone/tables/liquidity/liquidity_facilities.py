@@ -12,7 +12,7 @@ class LiquidityFacilitiesRefined(object):
     ISO_CURRENCY_OBTAINED_EXISTS_EDM = 'iso_currency_obtained_exists_edm'
     CASH_ISO_CURRENCY_PROVIDED = 'cash_iso_currency_provided'
     CASH_ISO_CURRENCY_PROVIDED_EXISTS_EDM = 'cash_iso_currency_provided_exists_edm'
-    COLLATERAL_PROVIDED_ISO_COUNTRYCODE = 'collateral_provided_iso_countrycode'
+    COLLATERAL_PROVIDED_ISO_COUNTRYCODE = 'collateral_provided_iso_countrycodes'
     COLLATERAL_PROVIDED_ISO_COUNTRYCODE_EXISTS_EDM = 'collateral_provided_iso_countrycode_exists_edm'
     EXCLUSIVE = 'exclusive'
     LIQUIDITY_AMOUNT_GBP = 'liquidity_amount_gbp'

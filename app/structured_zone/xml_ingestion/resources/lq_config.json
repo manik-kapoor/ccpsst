@@ -179,7 +179,9 @@
       "columns_to_cast": [
         "boeccp:PaymentReceiptAmount,decimal",
         "boeccp:PaymentReceiptDate,date",
-        "boeccp:ScenarioID,integer"
+        "boeccp:ScenarioID,integer",
+        "boeccp:AssociatedPaymentBankNAFlag,string",
+        "boeccp:BackupPaymentBankNAFlag,string"
       ]
     },
     {
@@ -218,7 +220,7 @@
         "boeccp:FirstUsableDate,first_usable_date",
         "boeccp:ISOCurrencyObtained,iso_currency_obtained",
         "boeccp:CashISOCurrencyProvided,cash_iso_currency_provided",
-        "boeccp:CollateralProvidedISOCountryCode,collateral_provided_iso_countrycode",
+        "boeccp:CollateralProvidedISOCountryCodes,collateral_provided_iso_countrycodes",
         "boeccp:Exclusive,exclusive",
         "boeccp:LiquidityAmountGBP,liquidity_amount_gbp"
       ],
