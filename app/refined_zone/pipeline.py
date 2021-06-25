@@ -122,6 +122,9 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
 
         log.info('Filtering reporting header data frame by filename')
         rh_df = rh_df.filter(F.col(tbl.FILE_NAME) == input_file_name)
+        log.info("Input file name is -" + input_file_name)
+
+        log.info("is df empty - " + is_dataframe_empty(rh_df))
 
         reporting_header_data = rh_df.first()
         log.info("Reporting period start date: " + str(reporting_header_data[tbl.REPORTING_PERIOD_START]))
