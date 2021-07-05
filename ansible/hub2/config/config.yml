@@ -38,18 +38,18 @@ liv_hive_connection:  "jdbc:hive2://dhc-ll-hmr-0003.dh.boe.bankofengland.co.uk:2
 liv_hadoop_keytab_cmd: "kinit -kt /etc/security/keytabs/zdp-one-s638b8.headless.keytab zdp-one-s638b8@DH.BOE.BANKOFENGLAND.CO.UK"
 liv_hive_structured_db: "boe_liv_ccpsst_structured"
 liv_hive_refined_db: "boe_liv_ccpsst_refined"
-liv_hive_consume_db: "boe_liv_ccpsst_conume"
+liv_hive_consume_db: "boe_liv_ccpsst_consume"
 
 # Hive SYS env Vars
 sys_hive_connection:  "jdbc:hive2://dhd-dl-hmr-0003.dh.boe.bankofengland.co.uk:2181/default;principal=hive/_HOST@DH.BOE.BANKOFENGLAND.CO.UK;serviceDiscoveryMode=zooKeeper;ssl=true;zooKeeperNamespace=hiveserver2"
 sys_hadoop_keytab_cmd: "kinit -kt /etc/security/keytabs/zdp-one-fb1793.headless.keytab zdp-one-fb1793@DH.BOE.BANKOFENGLAND.CO.UK"
 sys_hive_structured_db: "boe_sys_ccpsst_structured"
 sys_hive_refined_db: "boe_sys_ccpsst_refined"
-sys_hive_consume_db: "boe_sys_ccpsst_conume"
+sys_hive_consume_db: "boe_sys_ccpsst_consume"
 
 # Hive UAT env Vars
 uat_hive_connection:  "jdbc:hive2://dhu-ul-hmr-0003.dh.boe.bankofengland.co.uk:2181/default;principal=hive/_HOST@DH.BOE.BANKOFENGLAND.CO.UK;serviceDiscoveryMode=zooKeeper;ssl=true;zooKeeperNamespace=hiveserver2"
 uat_hadoop_keytab_cmd: "kinit -kt /etc/security/keytabs/zdp-one-i7f025.headless.keytab zdp-one-i7f025@DH.BOE.BANKOFENGLAND.CO.UK"
 uat_hive_structured_db: "boe_uat_ccpsst_structured"
 uat_hive_refined_db: "boe_uat_ccpsst_refined"
-uat_hive_consume_db: "boe_uat_ccpsst_conume"
+uat_hive_consume_db: "boe_uat_ccpsst_consume"
