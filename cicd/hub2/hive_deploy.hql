@@ -35,6 +35,7 @@ TBLPROPERTIES (
     'orc.compress'='SNAPPY');
 
 use ${hiveconf:consume_db};
+drop table ti_lq_liquidityfacilities_1;
 CREATE TABLE IF NOT EXISTS ti_lq_liquidityfacilities_1
 (
 liquidity_facilities_id				             string
