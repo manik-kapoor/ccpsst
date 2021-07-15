@@ -1,7 +1,8 @@
 use ${hiveconf:structured_db};
-drop table if exists ti_lq_operationalrequirements_1;
 alter table ti_lq_clearingmembersaccounts_1 change profit_and_loss_scenario_amount profit_and_loss_scenario_amount decimal(38,2);
 alter table ti_cr_clearingmembersaccounts_1 change profit_and_loss_scenario_amount profit_and_loss_scenario_amount decimal(38,2);
+alter table ti_cr_collateralreceived_1 change uniqueid unique_id string;
+drop table if exists ti_lq_operationalrequirements_1;
 CREATE TABLE ti_lq_operationalrequirements_1(
    payment_name string,
    requirement_category string,
@@ -58,6 +59,7 @@ CREATE TABLE ti_lq_liquidityfacilities_1(
 use ${hiveconf:refined_db};
 alter table ti_lq_clearingmembersaccounts_1 change profit_and_loss_scenario_amount profit_and_loss_scenario_amount decimal(38,2);
 alter table ti_cr_clearingmembersaccounts_1 change profit_and_loss_scenario_amount profit_and_loss_scenario_amount decimal(38,2);
+alter table ti_cr_collateralreceived_1 change uniqueid unique_id string;
 drop table if exists ti_lq_operationalrequirements_1;
 CREATE TABLE ti_lq_operationalrequirements_1(
    payment_name string,
@@ -124,6 +126,7 @@ CREATE TABLE ti_lq_liquidityfacilities_1(
  use ${hiveconf:consume_db};
 alter table ti_lq_clearingmembersaccounts_1 change profit_and_loss_scenario_amount profit_and_loss_scenario_amount decimal(38,2);
 alter table ti_cr_clearingmembersaccounts_1 change profit_and_loss_scenario_amount profit_and_loss_scenario_amount decimal(38,2);
+alter table ti_cr_collateralreceived_1 change uniqueid unique_id string;
  drop table if exists ti_lq_operationalrequirements_1;
  CREATE TABLE ti_lq_operationalrequirements_1(
    payment_name string,
