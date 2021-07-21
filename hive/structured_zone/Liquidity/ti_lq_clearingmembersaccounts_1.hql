@@ -10,7 +10,7 @@ defaultfund						    string
 ,account_id							string
 ,initialmargin_iso_currency			string
 ,scenario_id						int
-,profit_and_loss_scenario_amount	decimal(38,12)
+,profit_and_loss_scenario_amount	decimal(38,2)
 ,profit_and_loss_date				date
 ,unique_id							string    comment "Unique ID generated for each row in HUB"
 ,reporting_period_start						  date 	  comment "this is from reportingheader table - format YYYY-MM-DD"

@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS ti_lq_clearingmembersaccounts_1
 ,initialmargin_iso_currency			          string           
 ,initialmargin_iso_currency_exists_edm		  boolean          comment 'Check in EDM Currency table True if currecny exists False if not'
 ,scenario_id						          int
-,profit_and_loss_scenario_amount	          decimal(38,12)
+,profit_and_loss_scenario_amount	          decimal(38,2)
 ,edm_fx_mid_rate_exists                       boolean          comment 'check in EDM fx_rates if currecy exists - True if exixts else False'
 ,edm_fx_mid_rate                              decimal(38,12)   comment 'If currcny exists in EDM fxrate get the mid_rate else NULL'
 ,profit_and_loss_scenario_amount_gbp          decimal(38,2)    comment 'if currecny exists in EDM fxrate then profit_and_loss_scenario_amount * edm_fx_mid_rate'

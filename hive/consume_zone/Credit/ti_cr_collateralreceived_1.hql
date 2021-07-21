@@ -31,7 +31,7 @@ defaultfund                                        string          COMMENT "From
 ,scenario_id                                        int             COMMENT "Stress test scenario id, this is to allow for multiple scenario's values to be submitted"
 ,collateral_stressed_scenario_value                 decimal(38,2)   COMMENT "The value of the collateral under the market scenario"
 ,collateral_stressed_scenario_value_gbp             decimal(38,2)   COMMENT "if currecny exists in EDM fxrate then collateral_stressed_scenario_value * edm_fx_mid_rate else NULL"
-,uniqueid                                           string          COMMENT "Unique ID generated for each row in HUB"
+,unique_id                                           string          COMMENT "Unique ID generated for each row in HUB"
 ,reporting_period_start                             date            COMMENT "From reportingheader format YYYY-MM-DD"
 ,reporting_period_end                               date            COMMENT "From reportingheader format YYYY-MM-DD"
 ,edm_ccp_name                                       string )
