@@ -39,7 +39,7 @@ def _load_reference_tables(hive_context, database, tables, reporting_period_star
     log.info('Loading reference data')
 
     ref_columns = [
-        [p.FULL_NAME, p.ULTIMATE_PARENT, p.LEI, p.LOADTIME_TIMESTAMP, p.EDM_PARTY_IDENTIFIER, p.LEGAL_JURISDICTION],
+        [p.FULL_NAME, p.IS_ULTIMATELY_CONSOLIDATED_BY, p.LEI, p.LOADTIME_TIMESTAMP, p.LEGAL_JURISDICTION],
         [count_codes.LOADTIME_TIMESTAMP, count_codes.ISO_3_DIGIT_CODE],
         [curr_codes.CURRENCY_CODE, curr_codes.LOADTIME_TIMESTAMP],
         [f.DATA_PROVIDER, f.BASE_CURRENCY_CODE, f.PRICE_DATE, f.QUOTE_CURRENCY_CODE, f.MID_PRICE, f.LOADTIME_TIMESTAMP]
