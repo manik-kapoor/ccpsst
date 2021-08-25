@@ -50,12 +50,12 @@ def join_submission_table(df, party, submission_table_refined, input_column_name
         df.columns + [
             party[p.FULL_NAME].alias(output_full_name),
             party[p.LOADTIME_TIMESTAMP].alias(alias + p.LOADTIME_TIMESTAMP),
-            party[p.ULTIMATE_PARENT].alias(alias + p.ULTIMATE_PARENT)
+            party[p.IS_ULTIMATELY_CONSOLIDATED_BY].alias(alias + p.IS_ULTIMATELY_CONSOLIDATED_BY)
         ]
     )
 
     condition_2 = [
-        F.col(alias + p.ULTIMATE_PARENT) == F.col(p.EDM_PARTY_IDENTIFIER),
+        F.col(alias + p.IS_ULTIMATELY_CONSOLIDATED_BY) == F.col(p.LEI),
         F.col(alias + p.LOADTIME_TIMESTAMP) == F.col(p.LOADTIME_TIMESTAMP)
     ]
 
