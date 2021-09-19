@@ -34,7 +34,7 @@ def _current_timestamp():
     return datetime.utcnow().isoformat()
 
 
-def _generate_export_location(dataset, export_id, environment, hdfs_endpoint=""):
+def _generate_export_location(environment, dataset, export_id, hdfs_endpoint=""):
     """
     Returns the standard location to which files will be exported.
 
@@ -49,11 +49,11 @@ def _generate_export_location(dataset, export_id, environment, hdfs_endpoint="")
     :return: the directory for the exported data
     :rtype: str
     """
-    user = os.environ["USER"]
-    return "{0}/user/{1}/{2}/data/export/{3}/{4}".format(hdfs_endpoint, user, environment, dataset, export_id)
+    #user = os.environ["USER"]
+    return "{0}/boe-data/{1}/replication/export/{2}/{3}".format(hdfs_endpoint, environment, dataset, export_id)
 
 
-def _generate_import_location(dataset, import_id, hdfs_endpoint=""):
+def _generate_import_location(environment, dataset, import_id, hdfs_endpoint=""):
     """
     Returns the standard location from which data will be imported.
 
@@ -66,7 +66,7 @@ def _generate_import_location(dataset, import_id, hdfs_endpoint=""):
     :return: the path to the directory containing the data being imported
     :rtype: str
     """
-    return "{0}/tmp/import/{1}/{2}".format(hdfs_endpoint, dataset, import_id)
+    return "{0}/boe-data/{1}/replication/import/{2}/{3}".format(hdfs_endpoint, environment, dataset, import_id)
 
 
 class ReplicationIO(object):
