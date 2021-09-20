@@ -419,7 +419,7 @@ AND    destination_cluster_code = {4}""".format(self._replication_db,
         :type partition_values: str
         :return: True if the beeline command that executes the import process completed successfully.
         """
-        import_location = _generate_import_location(dataset, table_replication_id, hdfs_endpoint)
+        import_location = _generate_import_location(dataset, table_replication_id, self._export_env_dir, hdfs_endpoint)
 
         if partition_values:
             del_cmd = "ALTER TABLE {0} DROP IF EXISTS PARTITION ({1});".format(destination_table,
@@ -495,7 +495,7 @@ AND    destination_cluster_code = {4}""".format(self._replication_db,
         :param hdfs_endpoint: the endpoint of the cluster being cleaned up
         :return: True if the folder was deleted successfully.
         """
-        import_folder = _generate_import_location(dataset, table_replication_id, hdfs_endpoint)
+        import_folder = _generate_import_location(dataset, table_replication_id,self._export_env_dir, hdfs_endpoint)
 
         return remove_file_from_hdfs(import_folder)
 
@@ -798,7 +798,7 @@ class DataReplicator(object):
 
             src = _generate_export_location(tfr_dataset, table_replication_id, self.export_env_dir)
 
-            dest = _generate_import_location(tfr_dataset, table_replication_id, destination_hdfs_endpoint)
+            dest = _generate_import_location(tfr_dataset, table_replication_id,self.export_env_dir, destination_hdfs_endpoint)
 
             transfer_start_ts = _current_timestamp()
 
