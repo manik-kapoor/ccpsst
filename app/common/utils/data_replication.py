@@ -53,7 +53,7 @@ def _generate_export_location(dataset, export_id, environment, hdfs_endpoint="")
     return "{0}/boe-data/{1}/replication/export/{2}/{3}".format(hdfs_endpoint, environment, dataset, export_id)
 
 
-def _generate_import_location(dataset, export_id, environment, hdfs_endpoint=""):
+def _generate_import_location(dataset, import_id, environment, hdfs_endpoint=""):
     """
     Returns the standard location from which data will be imported.
 
