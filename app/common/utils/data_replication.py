@@ -49,11 +49,11 @@ def _generate_export_location(dataset, export_id, environment, hdfs_endpoint="")
     :return: the directory for the exported data
     :rtype: str
     """
-    user = os.environ["USER"]
-    return "{0}/user/{1}/{2}/data/export/{3}/{4}".format(hdfs_endpoint, user, environment, dataset, export_id)
+    #user = os.environ["USER"]
+    return "{0}/boe-data/{1}/replication/export/{2}/{3}".format(hdfs_endpoint, environment, dataset, export_id)
 
 
-def _generate_import_location(dataset, import_id, hdfs_endpoint=""):
+def _generate_import_location(dataset, import_id, environment, hdfs_endpoint=""):
     """
     Returns the standard location from which data will be imported.
 
@@ -66,7 +66,7 @@ def _generate_import_location(dataset, import_id, hdfs_endpoint=""):
     :return: the path to the directory containing the data being imported
     :rtype: str
     """
-    return "{0}/tmp/import/{1}/{2}".format(hdfs_endpoint, dataset, import_id)
+    return "{0}/boe-data/{1}/replication/import/{2}/{3}".format(hdfs_endpoint, environment, dataset, import_id)
 
 
 class ReplicationIO(object):
@@ -419,7 +419,7 @@ AND    destination_cluster_code = {4}""".format(self._replication_db,
         :type partition_values: str
         :return: True if the beeline command that executes the import process completed successfully.
         """
-        import_location = _generate_import_location(dataset, table_replication_id, hdfs_endpoint)
+        import_location = _generate_import_location(dataset, table_replication_id, self._export_env_dir, hdfs_endpoint)
 
         if partition_values:
             del_cmd = "ALTER TABLE {0} DROP IF EXISTS PARTITION ({1});".format(destination_table,
@@ -495,7 +495,7 @@ AND    destination_cluster_code = {4}""".format(self._replication_db,
         :param hdfs_endpoint: the endpoint of the cluster being cleaned up
         :return: True if the folder was deleted successfully.
         """
-        import_folder = _generate_import_location(dataset, table_replication_id, hdfs_endpoint)
+        import_folder = _generate_import_location(dataset, table_replication_id,self._export_env_dir, hdfs_endpoint)
 
         return remove_file_from_hdfs(import_folder)
 
@@ -798,7 +798,7 @@ class DataReplicator(object):
 
             src = _generate_export_location(tfr_dataset, table_replication_id, self.export_env_dir)
 
-            dest = _generate_import_location(tfr_dataset, table_replication_id, destination_hdfs_endpoint)
+            dest = _generate_import_location(tfr_dataset, table_replication_id,self.export_env_dir, destination_hdfs_endpoint)
 
             transfer_start_ts = _current_timestamp()
 
