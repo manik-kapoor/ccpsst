@@ -1,6 +1,6 @@
 USE ${hiveconf:ccpsst_rz_db};
 
-CCREATE TABLE ti_lq_operationalrequirements_1(
+CREATE TABLE ti_lq_operationalrequirements_1(
    payment_name string,
    requirement_category string,
    payment_date date,
