@@ -105,6 +105,63 @@ with DAG(dag_id='ccpsst_etl_pipeline',
                 'destination_dir': BOE_CCPSST_ETL_PIPELINE["hdfs_raw_dir"]}
         )
 
+    post_ingestion_task = BashOperator(
+        task_id='ccpsst_post_ingestion',
+        trigger_rule=TriggerRule.ALL_SUCCESS,
+        # Runs using python 2.7 system env
+        bash_command='export PYTHONPATH="$PYTHONPATH:/opt/miniconda2/bin/python/:{{ params.pythonpath }}:' +
+                     '{{ params.etl_framework_egg }}"; export HDP_VERSION="3.1.4.0-315";PYSPARK_DRIVER_PYTHON=python2 ' +
+                     'PYSPARK_PYTHON=python2 spark-submit --master yarn --deploy-mode cluster ' +
+                     '{{ params.spark_options }} ' +
+                     '{{ params.etl_pipeline_python_file }} ' +
+                     '--app-name {{ params.app_name }} ' +
+                     '--environment {{ params.env_name }} ' +
+                     '--input-file-name ' +
+                     '{{ ti.xcom_pull(task_ids="ccpsst_file_sensor", key="file_name") }} ' +
+                     '--xml-hdfs-path {{ params.hdfs_xml_dir }} ' +
+                     '--logs-hdfs-path {{ params.hdfs_log_dir }} ' +
+                     '--manifest-hdfs-path {{ params.hdfs_manifest_dir }} ' +
+                     '--sender-email {{ params.sender }} ' +
+                     '--recipient-email {{params.recipients}} ' +
+                     '--ingestion-id {{ run_id }} ' +
+                     '--sz-database {{ params.sz_database }} ' +
+                     '--rz-database {{ params.rz_database }} ' +
+                     '--gov-database {{ params.gov_database }} ' +
+                     '--mil-table-name {{ params.mil_table_name }} ' +
+                     '--ref-database {{ params.ref_database }} ' +
+                     '--country-table {{ params.country_table }} ' +
+                     '--currency-table {{ params.currency_table }} ' +
+                     '--fx-rates-table {{ params.fx_rates_table }} ' +
+                     '--party-table {{ params.party_table }} ' +
+                     '--ccp-database {{ params.ccp_database }} ' +
+                     '--ccp-table {{ params.ccp_table }} ' +
+                     '--cz-database {{ params.cz_database }}',
+        params={'app_name': BOE_CCPSST_ETL_PIPELINE["app_name"],
+                'env_name': BOE_CCPSST_ETL_PIPELINE["env_name"],
+                'etl_pipeline_python_file': BOE_CCPSST_ETL_PIPELINE["etl_pipeline_python_file"],
+                'sender': BOE_CCPSST_ETL_PIPELINE["sender"],
+                'recipients': BOE_CCPSST_ETL_PIPELINE["recipients"],
+                'pythonpath': BOE_CCPSST_ETL_PIPELINE["pythonpath"],
+                'hdfs_xml_dir': BOE_CCPSST_ETL_PIPELINE["hdfs_xml_dir"],
+                'hdfs_log_dir': BOE_CCPSST_ETL_PIPELINE["hdfs_log_dir"],
+                'hdfs_manifest_dir': BOE_CCPSST_ETL_PIPELINE["hdfs_manifest_dir"],
+                'sz_database': BOE_CCPSST_ETL_PIPELINE["sz_database"],
+                'rz_database': BOE_CCPSST_ETL_PIPELINE["rz_database"],
+                'cz_database': BOE_CCPSST_ETL_PIPELINE["cz_database"],
+                'gov_database': BOE_CCPSST_ETL_PIPELINE["gov_database"],
+                'mil_table_name': BOE_CCPSST_ETL_PIPELINE["mil_table_name"],
+                'ref_database': BOE_CCPSST_ETL_PIPELINE["ref_database"],
+                'party_table': BOE_CCPSST_ETL_PIPELINE["party_table"],
+                'country_table': BOE_CCPSST_ETL_PIPELINE["country_table"],
+                'currency_table': BOE_CCPSST_ETL_PIPELINE["currency_table"],
+                'fx_rates_table': BOE_CCPSST_ETL_PIPELINE["fx_rates_table"],
+                'ccp_database': BOE_CCPSST_ETL_PIPELINE["ccp_database"],
+                'ccp_table': BOE_CCPSST_ETL_PIPELINE["ccp_table"],
+                'etl_framework_egg': BOE_CCPSST_ETL_PIPELINE["etl_framework_egg"],
+                'spark_options': BOE_CCPSST_ETL_PIPELINE["spark_options"]
+                }
+    )
+
     # Data Replication not working on VM6, so will need to wait until on cluster
     # trigger_data_replication_task = TriggerDagRunOperator(
     #     task_id="md_btl_trigger_data_replication",
@@ -112,9 +169,9 @@ with DAG(dag_id='ccpsst_etl_pipeline',
     #     conf={'base_dataset': 'btl',
     #           'input_file': '{{ params.source_dir }}/{{ ti.xcom_pull(task_ids="md_btl_file_sensor", key="file_name") }}',
     #           'hdfs_log_dir': '{{ params.hdfs_log_dir }}'},
-    #     params={'source_dir': BOE_MD_BTL_ETL_PIPELINE["source_dir"],
-    #             'hdfs_log_dir': BOE_MD_BTL_ETL_PIPELINE["hdfs_log_dir"],
+    #     params={'source_dir': BOE_CCPSST_ETL_PIPELINE["source_dir"],
+    #             'hdfs_log_dir': BOE_CCPSST_ETL_PIPELINE["hdfs_log_dir"],
     #             }
     # )
 
-file_sensor_task >> pre_ingestion_task >> file_ingestion_task >> check_ingestion_task #>> trigger_data_replication_task
+file_sensor_task >> pre_ingestion_task >> file_ingestion_task >> check_ingestion_task >> post_ingestion_task #>> trigger_data_replication_task
