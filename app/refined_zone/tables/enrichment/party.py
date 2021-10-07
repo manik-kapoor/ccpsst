@@ -57,3 +57,4 @@ class PartyTable(object):
     IS_ULTIMATELY_CONSOLIDATED_BY = 'is_ultimately_consolidated_by'
     FILE_NAME = 'ingest_filename'
     LOADTIME_TIMESTAMP = 'loaded_date'
+    FILE_DATE = 'file_date'

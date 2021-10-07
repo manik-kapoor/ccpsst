@@ -23,19 +23,19 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
     def setUp(cls):
         TestEDMParty.initialize_spark_session()
         cls.data = [
-            ('213800UC9Y217JGUQ791', 'CME', 'Party name 1', '2020-01-01 18:37:24', '90910930819ISIJIJE12', 'legal_1'),
-            ('213800LG4U725KXYFF25', 'Nex', 'Party name 1', '2020-01-01 18:37:24', None, 'legal_2'),
-            ('512392UC9Y217JGUQ791', 'OWI', 'Party name 1', '2020-01-01 18:37:24', None, 'legal_3'),
-            ('90910930819ISIJIJE12', 'IDE', 'Party name 1', '2020-01-01 18:37:24', None, 'legal_4'),
-            ('90910930819ISIJIJE11', 'IDE', 'Party name 1', '2020-01-01 18:37:24', '213800LG4U725KXYFF25', 'legal_5'),
-            ('90910930819ISIJIJE13', 'Nex', 'Party name 1', '2020-01-01 18:37:24', '213800LG4U725KXYFF25', 'legal_6')
+            ('213800UC9Y217JGUQ791', 'CME', 'Party name 1', datetime.strptime('2020-01-01','%Y-%m-%d'), '90910930819ISIJIJE12', 'legal_1'),
+            ('213800LG4U725KXYFF25', 'Nex', 'Party name 1', datetime.strptime('2020-01-01','%Y-%m-%d'), None, 'legal_2'),
+            ('512392UC9Y217JGUQ791', 'OWI', 'Party name 1', datetime.strptime('2020-01-01','%Y-%m-%d'), None, 'legal_3'),
+            ('90910930819ISIJIJE12', 'IDE', 'Party name 1', datetime.strptime('2020-01-01','%Y-%m-%d'), None, 'legal_4'),
+            ('90910930819ISIJIJE11', 'IDE', 'Party name 1', datetime.strptime('2020-01-01','%Y-%m-%d'), '213800LG4U725KXYFF25', 'legal_5'),
+            ('90910930819ISIJIJE13', 'Nex', 'Party name 1', datetime.strptime('2020-01-01','%Y-%m-%d'), '213800LG4U725KXYFF25', 'legal_6')
         ]
 
         cls.fields = [
             StructField(p.LEI, StringType()),
             StructField(p.FULL_NAME, StringType()),
             StructField(p.FILE_NAME, StringType()),
-            StructField(p.LOADTIME_TIMESTAMP, StringType()),
+            StructField(p.FILE_DATE, DateType()),
             StructField(p.IS_ULTIMATELY_CONSOLIDATED_BY, StringType()),
             StructField(p.LEGAL_JURISDICTION, StringType())
 
