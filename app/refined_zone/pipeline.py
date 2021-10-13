@@ -135,7 +135,7 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
                                                                      fx_rates)
 
         log.info("Extracting unique country codes for country table")
-        country = country.drop(count_codes.LOADTIME_TIMESTAMP).distinct()
+        country = country.drop(count_codes.FILE_DATE).distinct()
 
         log.info("Number of records of Party dataframe: " + str(party.count()))
         log.info("Number of records of Country Codes dataframe: " + str(country.count()))
