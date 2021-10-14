@@ -58,11 +58,11 @@ while getopts i:j:p:x:m:r:s:b:l:y:z:e:d: option; do
         ;;
     esac
 done
+
 if [ "{environment}" = "uat" ]
 then
   kinit -kt /etc/security/keytabs/zdp-one-i7f025.headless.keytab zdp-one-i7f025@DH.BOE.BANKOFENGLAND.CO.UK
-elsif
-[ "{environment}" = "liv" ]
+elif [ "{environment}" = "liv" ]
 then
   kinit -kt /etc/security/keytabs/zdp-one-s638b8.headless.keytab zdp-one-s638b8@DH.BOE.BANKOFENGLAND.CO.UK
 fi
