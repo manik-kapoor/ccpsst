@@ -58,6 +58,14 @@ while getopts i:j:p:x:m:r:s:b:l:y:z:e:d: option; do
         ;;
     esac
 done
+if [ "{environment}" = "uat" ]
+then
+  kinit -kt /etc/security/keytabs/zdp-one-i7f025.headless.keytab zdp-one-i7f025@DH.BOE.BANKOFENGLAND.CO.UK
+elsif
+[ "{environment}" = "liv" ]
+then
+  kinit -kt /etc/security/keytabs/zdp-one-s638b8.headless.keytab zdp-one-s638b8@DH.BOE.BANKOFENGLAND.CO.UK
+fi
 
 export PYTHONPATH="${python_path}:${PYTHONPATH}:${dependency}"
 python ${python_script_location} --input-file ${input_file} --json-config ${json_config} --xml-output-path ${xml_output_path} --manifest-output-path ${manifest_output_path} --sender-email ${sender_email} --recipient-email ${recipient_email} --log-location ${log_location} --xml-hdfs-path ${xml_hdfs_path} --manifest-hdfs-path ${manifest_hdfs_path} --env ${environment}
