@@ -12,7 +12,7 @@ def join_reporting_header(df, party):
     :param party: Party dataframe
     :return: dataframe with additional ccp name column added
     """
-    party = party.select(p.FULL_NAME, p.LEI, p.LOADTIME_TIMESTAMP)
+    party = party.select(p.FULL_NAME, p.LEI, p.FILE_DATE)
 
     condition = [
         F.col(r.CCP_LEI) == F.col(p.LEI)
@@ -49,14 +49,14 @@ def join_submission_table(df, party, submission_table_refined, input_column_name
     filtered_df = df.join(party, condition_1, 'left').select(
         df.columns + [
             party[p.FULL_NAME].alias(output_full_name),
-            party[p.LOADTIME_TIMESTAMP].alias(alias + p.LOADTIME_TIMESTAMP),
+            party[p.FILE_DATE].alias(alias + p.FILE_DATE),
             party[p.IS_ULTIMATELY_CONSOLIDATED_BY].alias(alias + p.IS_ULTIMATELY_CONSOLIDATED_BY)
         ]
     )
 
     condition_2 = [
         F.col(alias + p.IS_ULTIMATELY_CONSOLIDATED_BY) == F.col(p.LEI),
-        F.col(alias + p.LOADTIME_TIMESTAMP) == F.col(p.LOADTIME_TIMESTAMP)
+        F.col(alias + p.FILE_DATE) == F.col(p.FILE_DATE)
     ]
 
     if credit:

@@ -39,9 +39,9 @@ def _load_reference_tables(hive_context, database, tables, reporting_period_star
     log.info('Loading reference data')
 
     ref_columns = [
-        [p.FULL_NAME, p.IS_ULTIMATELY_CONSOLIDATED_BY, p.LEI, p.LOADTIME_TIMESTAMP, p.LEGAL_JURISDICTION],
-        [count_codes.LOADTIME_TIMESTAMP, count_codes.ISO_3_DIGIT_CODE],
-        [curr_codes.CURRENCY_CODE, curr_codes.LOADTIME_TIMESTAMP],
+        [p.FULL_NAME, p.IS_ULTIMATELY_CONSOLIDATED_BY, p.LEI, p.FILE_DATE, p.LEGAL_JURISDICTION],
+        [count_codes.FILE_DATE, count_codes.ISO_3_DIGIT_CODE],
+        [curr_codes.CURRENCY_CODE, curr_codes.FILE_DATE],
         [f.DATA_PROVIDER, f.BASE_CURRENCY_CODE, f.PRICE_DATE, f.QUOTE_CURRENCY_CODE, f.MID_PRICE, f.LOADTIME_TIMESTAMP]
     ]
 
@@ -51,8 +51,8 @@ def _load_reference_tables(hive_context, database, tables, reporting_period_star
             col_name = f.PRICE_DATE
             load_time = F.col(col_name)
         else:
-            col_name = p.LOADTIME_TIMESTAMP
-            load_time = F.to_date(col_name)
+            col_name = p.FILE_DATE
+            load_time = F.col(col_name)
         log.info("Reporting start date is - " + reporting_period_start_date)
         read_table_df = read_dataframe_from_hive_table(hc=hive_context, database_name=database, table_name=table,
                                                        columns=subset)
@@ -135,7 +135,7 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
                                                                      fx_rates)
 
         log.info("Extracting unique country codes for country table")
-        country = country.drop(count_codes.LOADTIME_TIMESTAMP).distinct()
+        country = country.drop(count_codes.FILE_DATE).distinct()
 
         log.info("Number of records of Party dataframe: " + str(party.count()))
         log.info("Number of records of Country Codes dataframe: " + str(country.count()))

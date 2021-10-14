@@ -35,13 +35,13 @@ def is_lei_missing(rh_df, party_df):
     reporting_start = str(header_data[TBL.REPORTING_PERIOD_START])
     log.info("Reporting Start date " + reporting_start)
 
-    df = party_df.filter((F.to_date(P_TBL.LOADTIME_TIMESTAMP) == reporting_start) & (F.col(P_TBL.LEI) == lei))
-    party_df = party_df.filter(F.to_date(P_TBL.LOADTIME_TIMESTAMP) < reporting_start)
+    df = party_df.filter((F.to_date(P_TBL.FILE_DATE) == reporting_start) & (F.col(P_TBL.LEI) == lei))
+    party_df = party_df.filter(F.col(P_TBL.FILE_DATE) < reporting_start)
 
     if is_dataframe_empty(df) and is_dataframe_non_empty(party_df):
-        last_available_date = get_last_available_date(party_df, P_TBL.LOADTIME_TIMESTAMP)
+        last_available_date = get_last_available_date(party_df, P_TBL.FILE_DATE)
         log.info("Last Available date in party table is " + last_available_date)
-        df = party_df.filter((F.to_date(P_TBL.LOADTIME_TIMESTAMP) == last_available_date) & (F.col(P_TBL.LEI) == lei))
+        df = party_df.filter((F.col(P_TBL.FILE_DATE) == last_available_date) & (F.col(P_TBL.LEI) == lei))
 
     return df.rdd.isEmpty()
 

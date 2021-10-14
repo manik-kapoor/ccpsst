@@ -23,13 +23,13 @@ class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
     def setUp(cls):
         TestEDMCurrencyCodes.initialize_spark_session()
         cls.data = [
-            ('2020-01-01 18:37:24', 'INR'),
-            ('2020-01-01 18:37:24', 'GBP'),
-            ('2020-01-01 18:37:24', 'USD')
+            (datetime.strptime('2020-01-01', '%Y-%m-%d'), 'INR'),
+            (datetime.strptime('2020-01-01', '%Y-%m-%d'), 'GBP'),
+            (datetime.strptime('2020-01-01', '%Y-%m-%d'), 'USD')
         ]
 
         cls.fields = [
-            StructField(curr_codes.LOADTIME_TIMESTAMP, StringType()),
+            StructField(curr_codes.FILE_DATE, DateType()),
             StructField(curr_codes.CURRENCY_CODE, StringType())
         ]
 
