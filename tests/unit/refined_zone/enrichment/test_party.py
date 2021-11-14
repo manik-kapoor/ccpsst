@@ -512,24 +512,24 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
         expected_fields = [
             StructField(tbl_cr.ENTITY_LEI, StringType()),
             StructField(tbl_cr.REPORTING_PERIOD_START, DateType()),
-            StructField(tbl_cr.EDM_ENTITY_FULL_NAME, StringType()),
-            StructField(tbl_cr.EDM_ULTIMATEPARENT_FULL_NAME, StringType()),
+            StructField(tbl_cr.EDM_ENTITY_FULLNAME, StringType()),
+            StructField(tbl_cr.EDM_ULTIMATEPARENT_FULLNAME, StringType()),
             StructField(tbl_cr.EDM_LEGAL_JURISDICTION, StringType())
         ]
 
         expected_schema = StructType(expected_fields)
         expected_data = [
-            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'CME', 'IDE', 'legal jr'),
-            ('AAAA', datetime.strptime('2020-01-01', '%Y-%m-%d'), None, None, 'legal jr'),
-            ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'OWI', None, 'legal jr')
+            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'CME', 'IDE', 'legal_1'),
+            ('AAAA', datetime.strptime('2020-01-01', '%Y-%m-%d'), None, None, None),
+            ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'OWI', None, 'legal_3')
 
         ]
         expected = self.session.createDataFrame(expected_data, expected_schema)
 
         # Actual dataframe
         actual = party.join_submission_table(df, self.party_df, tbl_cr, tbl_cr.ENTITY_LEI,
-                                             tbl_cr.EDM_ENTITY_FULL_NAME,
-                                             tbl_cr.EDM_ULTIMATEPARENT_FULL_NAME,
+                                             tbl_cr.EDM_ENTITY_FULLNAME,
+                                             tbl_cr.EDM_ULTIMATEPARENT_FULLNAME,
                                              credit=True,
                                              credit_output_column=tbl_cr.EDM_LEGAL_JURISDICTION)
         self.assertDataFrameEqual(expected, actual)
