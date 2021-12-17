@@ -81,7 +81,7 @@ class ReplicationIO(object):
 
         :param hive_warehouse_session: The current connection to Hive
         :type hive_warehouse_session: HiveWarehouseSessionImpl
-        :param replication_db: the name of the database that contains the deplication data.
+        :param replication_db: the name of the database that contains the replication data.
         :type replication_db: str
         :param email_server_address: the address of the email server that can be used to send notification messages
         :type email_server_address: str
@@ -630,7 +630,7 @@ class DataReplicator(object):
         'dev': ('boe_dev_replication_management', 'dhp-ll-mai0001.dh.boe.bankofengland.co.uk:25', 'dev'),
         'sys': ('boe_sys_replication_management', "dhp-ll-mai0001.dh.boe.bankofengland.co.uk:25", 'sys'),
         'uat': ('boe_uat_replication_management', 'dhp-ll-mai0001.dh.boe.bankofengland.co.uk:25', 'uat'),
-        'liv': ('boe_liv_replication_management', 'dhp-ll-mai0001.dh.boe.bankofengland.co.uk:25', 'live')
+        'liv': ('boe_liv_replication_management', 'dhp-ll-mai0001.dh.boe.bankofengland.co.uk:25', 'liv')
     }
 
     def __init__(self, env, hive_warehouse_session, repl_io=None):
