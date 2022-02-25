@@ -25,19 +25,19 @@ defaultfund                                              string         comment 
 ,edm_backup_paymentbank_ultimate_parent_full_name       string
 ,scenario_id					                        int
 ,payment_receipt_amount			                        decimal(38,2)
-,edm_fx_mid_rate_exists		                            boolean		comment "TRUE if edm_fx_mid_rate got a value, FALSE otherwise"
-,edm_fx_mid_rate				                            decimal(38,12)
-,payment_receipt_amount_gbp                              decimal(38,2)
-,unique_id						                        string    comment "Unique ID generated for each row in HUB"
-,reporting_period_start			                        			  date 	  comment "this is from reportingheader table - format YYYY-MM-DD"
-,reporting_period_end			                        date 	  comment "this is from reportingheader table - format YYYY-MM-DD" 
+,edm_fx_mid_rate_exists                                 boolean  comment "TRUE if edm_fx_mid_rate got a value, FALSE otherwise"
+,edm_fx_mid_rate                                        decimal(38,12)
+,payment_receipt_amount_gbp                             decimal(38,2)
+,unique_id                                              string    comment "Unique ID generated for each row in HUB"
+,reporting_period_start                                 date      comment "this is from reportingheader table - format YYYY-MM-DD"
+,reporting_period_end                                   date      comment "this is from reportingheader table - format YYYY-MM-DD"
 ,edm_ccp_name                                           string
 )                                                       
 partitioned  by                                         
 (                                                       
-ccp_lei							                        string comment "this is from reportingheader table"
-,reference						                        string comment "From BEEDS manifest file - for unique idenfication of submission"
-,version                                                int    comment "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1"    
+ccp_lei                                                 string comment "this is from reportingheader table"
+,reference                                              string comment "From BEEDS manifest file - for unique idenfication of submission"
+,version                                                int    comment "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1"
 )
 stored as orc
 TBLPROPERTIES (

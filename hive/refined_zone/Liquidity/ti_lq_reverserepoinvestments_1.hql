@@ -20,7 +20,7 @@ unique_instrument_id					                   int
 ,cash_iso_currency_exists_edm                              boolean        comment "True if curreny exixts in EDM Currency else False"
 ,cash_amountleg_1						                   decimal(38,2)
 ,cash_amountleg_2						                   decimal(38,2)
-,edm_fx_mid_rate_leg_exists					           boolean        comment "True if fxmidrate exixts in EDM fxrates else False"
+,edm_fx_mid_rate_leg_exists                                boolean        comment "True if fxmidrate exixts in EDM fxrates else False"
 ,edm_fx_mid_rate_leg				                       decimal(38,12) comment "Midrate from EDM Fxrate if exixts  else NULL"
 ,cash_amountleg_1_gbp                                      decimal(38,2)  comment "Midrate * cash_amountleg_1  NULL if midrate is NULL"
 ,cash_amountleg_2_gbp                                      decimal(38,2)  comment "Midrate * cash_amountleg_1  NULL if midrate is NULL"
@@ -40,16 +40,16 @@ unique_instrument_id					                   int
 ,scenario_id							                   int
 ,collateral_stressed_scenario_value		                   decimal(38,2)
 ,collateral_stressed_scenario_value_gbp                    decimal(38,2) comment "Midrate * collateral_stressed_scenario_value  NULL if midrate is NULL"
-,unique_id								                   string        comment "Unique ID generated for each row in HUB"
-,reporting_period_start					                   date 	     comment "this is from reportingheader table - format YYYY-MM-DD"
-,reporting_period_end					                   date 	     comment "this is from reportingheader table - format YYYY-MM-DD" 
+,unique_id                                                 string        comment "Unique ID generated for each row in HUB"
+,reporting_period_start                                    date          comment "this is from reportingheader table - format YYYY-MM-DD"
+,reporting_period_end                                      date          comment "this is from reportingheader table - format YYYY-MM-DD"
 ,edm_ccp_name                                              string        comment "EDM Party CCP Full Name"
 )
 partitioned  by
 (
-ccp_lei									string comment "this is from reportingheader table"
-,reference								string comment "From BEEDS manifest file - for unique idenfication of submission"
-,version                                int    comment "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1"    
+ccp_lei                                 string comment "this is from reportingheader table"
+,reference                              string comment "From BEEDS manifest file - for unique idenfication of submission"
+,version                                int    comment "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1"
 )
 stored as orc
 TBLPROPERTIES (

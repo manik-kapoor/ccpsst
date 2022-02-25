@@ -21,4 +21,8 @@ ICEU_LONG_NAME = 'ICE Clear Europe Limited'
 LCHL_LONG_NAME = 'LCH Limited'
 LMEC_LONG_NAME = 'LME Clear Limited'
 
+READY_TO_REPLICATE = '_ready_to_replicate'
+RUNNING = '_running'
+
+SKIPTRASH = '-skipTrash'
 

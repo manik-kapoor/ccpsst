@@ -110,6 +110,7 @@ def run(hive_context, arguments):
         ref_database=arguments.gov_database,
         mil_table_name=arguments.mil_table_name,
         input_file_name=xml_file_name,
+        absolute_xml_hdfs_path=xml_hdfs_path,
         sender_email=arguments.sender_email,
         recipient_email=arguments.recipient_email,
         send=send,

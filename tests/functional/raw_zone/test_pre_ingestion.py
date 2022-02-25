@@ -1,15 +1,20 @@
 import os
 import shutil
 import unittest
+import sys
 
 from app.raw_zone.pre_ingestion import extract_files
+from app.raw_zone.pre_ingestion.arguments import get_options
+
 from etl_framework.common.utils.xml_utilities.general_functions import get_xml_object_from_raw_input
 from etl_framework.common.utils.utils_zip import get_contents_from_file_inside_zip, get_source_zip_file
 
 path = os.path.abspath(os.path.dirname(__file__))
 config_path = os.path.join(path, 'resources/config.json')
 zip_path = os.path.join(path, 'resources/test.zip')
+nested_zip_path = os.path.join(path, 'resources/nested_test.zip')
 tmp_path = os.path.join(path, 'resources/tmp')
+hdfs_path = './to_be_processed'
 
 
 class TestPreIngetion(unittest.TestCase):
@@ -38,7 +43,8 @@ class TestPreIngetion(unittest.TestCase):
             "zip_submission_file_path": "ShreddedFiles",
             "ccp_lei_file_path": "XML",
             "ccp_lei_path": "Root/ARD/Legal_x0020_Entity_x0020_Identifier_x0020__x0028_LEI_x0029_",
-            "ccp_lei_tag": "value"
+            "ccp_lei_tag": "value",
+            "output_path": os.path.join(path, "/resources/tmp/")
         }
         return config
 
@@ -52,22 +58,69 @@ class TestPreIngetion(unittest.TestCase):
         zip_file = self.get_zip_file(zip_path)
         manifest = self.get_manifest_file(zip_file)
         config = self.get_config()
-        file_name, ccp_name, dataset_name = extract_files._extract_xml_file(zip_file=zip_file, output_path=tmp_path, json_config=config,
-                                                    manifest_xml_object=manifest, zip_file_name='test', sender='',
-                                                    recipient='', send=False, env='dev')
+        file_name, ccp_name, dataset_name = extract_files._extract_xml_file(zip_file=zip_file, output_path=tmp_path,
+                                                                            json_config=config,
+                                                                            manifest_xml_object=manifest,
+                                                                            zip_file_name='test', sender='',
+                                                                            recipient='', send=False, env='dev')
+        file_path = os.path.join(path, 'resources/tmp/' + file_name)
+        self.assertTrue(os.path.exists(file_path))
+
+    def test_pre_ingestion_process_with_nested_xml(self):
+        zip_file = self.get_zip_file(nested_zip_path)
+        manifest = self.get_manifest_file(zip_file)
+        config = self.get_config()
+        file_name, ccp_name, dataset_name = extract_files._extract_xml_file(zip_file=zip_file, output_path=tmp_path,
+                                                                            json_config=config,
+                                                                            manifest_xml_object=manifest,
+                                                                            zip_file_name='test', sender='',
+                                                                            recipient='', send=False, env='dev')
         file_path = os.path.join(path, 'resources/tmp/' + file_name)
         self.assertTrue(os.path.exists(file_path))
 
     def test_pre_ingestion_process_manifest(self):
-        zip_file = self.get_zip_file(zip_path)
+        zip_file = self.get_zip_file(nested_zip_path)
         manifest = self.get_manifest_file(zip_file)
-
+        print manifest
         config = self.get_config()
         extract_files._extract_manifest_file(output_path=tmp_path, zip_file=zip_file, manifest_xml_object=manifest,
-                                             json_config=config, xml_file_name='test_xml')
+                                             json_config=config, xml_file_name='sample_xml')
         file_path = os.path.join(path, 'resources/tmp/manifest.manifest')
-        print(file_path)
         self.assertTrue(os.path.exists(file_path))
+
+    def test_pre_ingestion_to_process_xml_and_manifest_from_zip(self):
+        test_args = ['prog', '-i', zip_path, '--xml-output-path', tmp_path, '--manifest-output-path', tmp_path,
+                     '-j', config_path, '-s', 'sender', '-r', 'recipient', '--xml-hdfs-path', hdfs_path,
+                     '--manifest-hdfs-path', tmp_path, '-s', 'sender', '-l', tmp_path, '-e', 'dev']
+        sys.argv = test_args
+        arguments = get_options(sys.argv)
+
+        zip_file = self.get_zip_file(zip_path)
+        config = self.get_config()
+        new_xml_file_name, manifest_file_name, ccp_name, dataset_name = extract_files.extract_manifest_and_xml(
+            arguments=arguments, json_config=config, send_email=False,
+            zip_file=zip_file, zip_file_name='test', env='dev')
+        xml_file_path = os.path.join(path, 'resources/tmp/' + new_xml_file_name)
+        manifest_file_path = os.path.join(path, 'resources/tmp/manifest.manifest')
+        self.assertTrue(os.path.exists(xml_file_path))
+        self.assertTrue(os.path.exists(manifest_file_path))
+
+    def test_pre_ingestion_to_process_xml_and_manifest_from_nested_zip(self):
+        test_args = ['prog', '-i', nested_zip_path, '--xml-output-path', tmp_path, '--manifest-output-path', tmp_path,
+                     '-j', config_path, '-s', 'sender', '-r', 'recipient', '--xml-hdfs-path', hdfs_path,
+                     '--manifest-hdfs-path', tmp_path, '-s', 'sender', '-l', tmp_path, '-e', 'dev']
+        sys.argv = test_args
+        arguments = get_options(sys.argv)
+
+        zip_file = self.get_zip_file(nested_zip_path)
+        config = self.get_config()
+        new_xml_file_name, manifest_file_name, ccp_name, dataset_name = extract_files.extract_manifest_and_xml(
+            arguments=arguments, json_config=config, send_email=False,
+            zip_file=zip_file, zip_file_name='test', env='dev')
+        xml_file_path = os.path.join(path, 'resources/tmp/' + new_xml_file_name)
+        manifest_file_path = os.path.join(path, 'resources/tmp/manifest.manifest')
+        self.assertTrue(os.path.exists(xml_file_path))
+        self.assertTrue(os.path.exists(manifest_file_path))
 
     def setUp(self):
         if not os.path.exists(tmp_path):

@@ -1,5 +1,5 @@
 from etl_framework.common.utils.utils_spark import add_columns_from_other_dataframe
-from app.refined_zone.enrichment import currency_codes
+from app.refined_zone.enrichment import currency_codes, fx_rates
 from app.refined_zone.etl.refined_table import RefinedTable
 from app.refined_zone.tables.liquidity.operational_requirements import OperationalRequirementsRefined as TBL
 
@@ -27,5 +27,11 @@ class OperationalRequirements(RefinedTable):
         df = currency_codes.join_submission_table(df, currency_codes_df, TBL,
                                                   TBL.ISO_CURRENCY,
                                                   TBL.ISO_CURRENCY_EXISTS_EDM)
+
+        df = fx_rates.join_submission_table_with_fxrates(df, fx_rates_df, TBL.ISO_CURRENCY,
+                                                         TBL.EDM_FX_MID_RATE,
+                                                         TBL.EDM_FX_MID_RATE_EXISTS,
+                                                         [TBL.CURRENCY_AMOUNT],
+                                                         [TBL.CURRENCY_AMOUNT_GBP])
 
         return df

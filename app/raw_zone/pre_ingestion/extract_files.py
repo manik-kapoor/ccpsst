@@ -2,6 +2,7 @@ import re
 
 from etl_framework.common.constants.operators import BLANK_STRING, RETURN_DETAILS
 from etl_framework.common.utils import utils_zip as zu
+from etl_framework.common.data_access import utils_paths as up
 from etl_framework.common.utils.app_logger import get_logger
 from etl_framework.common.utils.util_functions import extract_integer_from_number_in_string_format
 from etl_framework.common.utils.utils_datetime import convert_current_timestamp_to_string
@@ -35,21 +36,38 @@ def extract_manifest_and_xml(arguments, json_config, send_email, zip_file, zip_f
     zip_contains_manifest = zu.is_file_in_zip(zip_file=zip_file, file_extension='manifest')
     zip_contains_xml = zu.is_file_in_zip(zip_file=zip_file, file_extension='xml',
                                          folder=json_config['zip_submission_file_path'])
+    if not zip_contains_xml:
+        # The outer zip doesn't contain an xml file. Check whether there is an inner zip and look for an xml file there.
+        child_zip_file_path = zu.get_child_zip_file_path(zip_file=zip_file)
+
+        if child_zip_file_path is not None and len(child_zip_file_path) != 0:
+            child_zip_file = zu.get_child_zip_file_inside_zip_file(parent_zip_file=zip_file,
+                                                                child_zip_file_path=child_zip_file_path)
+
+            if child_zip_file is not None:
+                zip_contains_xml = zu.is_file_in_zip(zip_file=child_zip_file, file_extension='xml', folder='')
+                # Need to re-open the parent zip file after opening the child zip
+                parent_zip_file_full_path = zip_file.filename
+                zip_file = zu.get_source_zip_file(path=parent_zip_file_full_path)
 
     if zip_contains_manifest and zip_contains_xml:
         manifest_contents = zu.get_contents_from_file_inside_zip(zip_file=zip_file)
         manifest_xml_object = get_xml_object_from_raw_input(xml_raw_input=manifest_contents)
 
-        new_xml_file_name, ccp_name, dataset_name = _extract_xml_file(output_path=arguments.xml_output_path, json_config=json_config,
-                                              manifest_xml_object=manifest_xml_object, zip_file=zip_file,
-                                              zip_file_name=zip_file_name,
-                                              sender=arguments.sender_email, recipient=arguments.recipient_email,
-                                              send=send_email, env=env)
+        new_xml_file_name, ccp_name, dataset_name = _extract_xml_file(output_path=arguments.xml_output_path,
+                                                                      json_config=json_config,
+                                                                      manifest_xml_object=manifest_xml_object,
+                                                                      zip_file=zip_file,
+                                                                      zip_file_name=zip_file_name,
+                                                                      sender=arguments.sender_email,
+                                                                      recipient=arguments.recipient_email,
+                                                                      send=send_email, env=env)
 
         manifest_file_name = _extract_manifest_file(output_path=arguments.manifest_output_path, zip_file=zip_file,
                                                     manifest_xml_object=manifest_xml_object, json_config=json_config,
                                                     xml_file_name=new_xml_file_name)
         return new_xml_file_name, manifest_file_name, ccp_name, dataset_name
+
     else:
         log.error(ErrorMessage.MISSING_FILE)
         exit_with_ccpsst_notification(
@@ -72,18 +90,47 @@ def _extract_xml_file(output_path, json_config, manifest_xml_object, zip_file, z
     :param send: Send email if emails are valid
     :param env: Environment name
     """
-    log.info('Start extracting XML File')
-    file_path = zu.get_file_path_from_folder_in_zip(zip_file=zip_file, folder=json_config['zip_submission_file_path'],
-                                                    extension='xml')
-    new_file_name, ccp_name, dataset_name = generate_xml_filename(json_config=json_config,
-                                                                  manifest_file=manifest_xml_object,
-                                                                  zip_file_name=zip_file_name, zip_file=zip_file,
-                                                                  sender=sender,
-                                                                  recipient=recipient, send=send, env=env)
-    write_file_contents_from_zip_to_destination(zip_file=zip_file, path_inside_zip=file_path,
-                                                file_name=new_file_name,
-                                                destination_path=output_path)
-    log.info('Finished writing XML File to %s' % output_path)
+    log.info('Check if xml is in nested zip file')
+    child_zip_file_path = zu.get_child_zip_file_path(zip_file=zip_file)
+    # if child_zip_file_path is none then there is no sub-level zip folders
+    if child_zip_file_path == "":
+        log.info('Start extracting XML File')
+        file_path = zu.get_file_path_from_folder_in_zip(zip_file=zip_file,
+                                                        folder=json_config['zip_submission_file_path'],
+                                                        extension='xml')
+        new_file_name, ccp_name, dataset_name = generate_xml_filename(json_config=json_config,
+                                                                      manifest_file=manifest_xml_object,
+                                                                      zip_file_name=zip_file_name, zip_file=zip_file,
+                                                                      sender=sender,
+                                                                      recipient=recipient, send=send, env=env)
+        write_file_contents_from_zip_to_destination(zip_file=zip_file, path_inside_zip=file_path,
+                                                    file_name=new_file_name,
+                                                    destination_path=output_path)
+        log.info('Finished writing XML File to %s' % output_path)
+    else:
+        log.info('XML is in nested zip file, start extracting XML File')
+        child_zip_file = zu.get_child_zip_file_inside_zip_file(parent_zip_file=zip_file,
+                                                               child_zip_file_path=child_zip_file_path)
+
+        file_path = zu.get_file_path_from_folder_in_zip(zip_file=child_zip_file,
+                                                        folder='',
+                                                        extension='xml')
+        # Need to reopen the parent zip file after opening child zip file
+        parent_zip_file_full_path = zip_file.filename
+        zip_file = zu.get_source_zip_file(path=parent_zip_file_full_path)
+
+        new_file_name, ccp_name, dataset_name = generate_xml_filename(json_config=json_config,
+                                                                      manifest_file=manifest_xml_object,
+                                                                      zip_file_name=zip_file_name,
+                                                                      zip_file=zip_file,
+                                                                      sender=sender,
+                                                                      recipient=recipient, send=send, env=env)
+        write_file_contents_from_zip_to_destination(zip_file=child_zip_file, path_inside_zip=file_path,
+                                                    file_name=new_file_name,
+                                                    destination_path=output_path)
+
+        log.info('Finished writing XML File to %s' % output_path)
+
     return new_file_name, ccp_name, dataset_name
 
 

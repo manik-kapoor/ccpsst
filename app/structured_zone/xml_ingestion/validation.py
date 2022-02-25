@@ -1,13 +1,19 @@
+import logging
+
 from etl_framework.common.data_access.utils_hive import read_dataframe_from_hive_table
+from etl_framework.common.utils.utils_spark import is_dataframe_empty, is_dataframe_non_empty
 from pyspark.sql import functions as F
 
 from app.common.constants.constants import LQ_DATASET_NAME, CR_DATASET_NAME, STRUCTURED_ZONE
 from app.common.utils.ccpsst_email_builder import *
+from app.common.utils.util_functions import get_last_available_date
 from app.constants.tables.lq_reporting_header import LqReportingHeaderTable
 from app.refined_zone.tables.enrichment.party import PartyTable as P_TBL
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as TBL
 from app.structured_zone.xml_ingestion.constants.error_message import ExceptionMessage as MSG
 from app.structured_zone.xml_ingestion.tables import lq_reporting_header_table, cr_reporting_header_table
+
+log = logging.getLogger('Execution')
 
 
 def is_lei_missing(rh_df, party_df):
@@ -20,10 +26,22 @@ def is_lei_missing(rh_df, party_df):
     :param party_df: Party dataframe
     :return: True if there is no matching data for the Reporting Header LEI, False otherwise
     """
+    log.info("Checking missing LEI")
     header_data = rh_df.first()
+
     lei = header_data[TBL.CCP_LEI]
-    reporting_start = header_data[TBL.REPORTING_PERIOD_START]
-    df = party_df.filter((F.to_date(P_TBL.LOADTIME_TIMESTAMP) == reporting_start) & (F.col(P_TBL.LEI) == lei))
+    log.info("LEI is - " + lei)
+
+    reporting_start = str(header_data[TBL.REPORTING_PERIOD_START])
+    log.info("Reporting Start date " + reporting_start)
+
+    df = party_df.filter((F.to_date(P_TBL.FILE_DATE) == reporting_start) & (F.col(P_TBL.LEI) == lei))
+    party_df = party_df.filter(F.col(P_TBL.FILE_DATE) < reporting_start)
+
+    if is_dataframe_empty(df) and is_dataframe_non_empty(party_df):
+        last_available_date = get_last_available_date(party_df, P_TBL.FILE_DATE)
+        log.info("Last Available date in party table is " + last_available_date)
+        df = party_df.filter((F.col(P_TBL.FILE_DATE) == last_available_date) & (F.col(P_TBL.LEI) == lei))
 
     return df.rdd.isEmpty()
 

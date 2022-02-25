@@ -1,0 +1,2 @@
+CNH = 'CNH'
+CNY = 'CNY'

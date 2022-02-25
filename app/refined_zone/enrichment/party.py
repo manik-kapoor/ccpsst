@@ -12,11 +12,10 @@ def join_reporting_header(df, party):
     :param party: Party dataframe
     :return: dataframe with additional ccp name column added
     """
-    party = party.select(p.FULL_NAME, p.LEI, p.LOADTIME_TIMESTAMP)
+    party = party.select(p.FULL_NAME, p.LEI, p.FILE_DATE)
 
     condition = [
-        F.col(r.CCP_LEI) == F.col(p.LEI),
-        F.col(r.REPORTING_PERIOD_START) == F.to_date(p.LOADTIME_TIMESTAMP)
+        F.col(r.CCP_LEI) == F.col(p.LEI)
     ]
 
     df = df.join(party, condition, 'left').select(df.columns + [party[p.FULL_NAME].alias(r.EDM_CCP_NAME)])
@@ -43,31 +42,44 @@ def join_submission_table(df, party, submission_table_refined, input_column_name
     :return: df with new full name columns from party data
     """
     condition_1 = [
-        F.col(input_column_name) == F.col(p.LEI),
-        F.col(submission_table_refined.REPORTING_PERIOD_START) == F.to_date(p.LOADTIME_TIMESTAMP)
+        F.col(input_column_name) == F.col(p.LEI)
     ]
-
     alias = 'tmp_'
-    filtered_df = df.join(party, condition_1, 'left').select(
-        df.columns + [
-            party[p.FULL_NAME].alias(output_full_name),
-            party[p.LOADTIME_TIMESTAMP].alias(alias + p.LOADTIME_TIMESTAMP),
-            party[p.ULTIMATE_PARENT].alias(alias + p.ULTIMATE_PARENT)
-        ]
-    )
-
-    condition_2 = [
-        F.col(alias + p.ULTIMATE_PARENT) == F.col(p.EDM_PARTY_IDENTIFIER),
-        F.col(alias + p.LOADTIME_TIMESTAMP) == F.col(p.LOADTIME_TIMESTAMP)
-    ]
 
     if credit:
-        party_output_columns = [output_full_name, party[p.FULL_NAME].alias(output_parent_name),
-                                party[p.LEGAL_JURISDICTION].alias(credit_output_column)]
 
+        filtered_df = df.join(party, condition_1, 'left').select(
+            df.columns + [
+                party[p.FULL_NAME].alias(output_full_name),
+                party[p.FILE_DATE].alias(alias + p.FILE_DATE),
+                party[p.IS_ULTIMATELY_CONSOLIDATED_BY].alias(alias + p.IS_ULTIMATELY_CONSOLIDATED_BY),
+                party[p.LEGAL_JURISDICTION].alias(credit_output_column)
+            ]
+        )
+
+        condition_2 = [
+            F.col(alias + p.IS_ULTIMATELY_CONSOLIDATED_BY) == F.col(p.LEI),
+            F.col(alias + p.FILE_DATE) == F.col(p.FILE_DATE)
+        ]
+        party_output_columns = [output_full_name, party[p.FULL_NAME].alias(output_parent_name),
+                                credit_output_column]
+        df = filtered_df.join(party, condition_2, 'left').select(df.columns + party_output_columns)
     else:
+
+        filtered_df = df.join(party, condition_1, 'left').select(
+            df.columns + [
+                party[p.FULL_NAME].alias(output_full_name),
+                party[p.FILE_DATE].alias(alias + p.FILE_DATE),
+                party[p.IS_ULTIMATELY_CONSOLIDATED_BY].alias(alias + p.IS_ULTIMATELY_CONSOLIDATED_BY)
+            ]
+        )
+
+        condition_2 = [
+            F.col(alias + p.IS_ULTIMATELY_CONSOLIDATED_BY) == F.col(p.LEI),
+            F.col(alias + p.FILE_DATE) == F.col(p.FILE_DATE)
+        ]
         party_output_columns = [output_full_name, party[p.FULL_NAME].alias(output_parent_name)]
 
-    df = filtered_df.join(party, condition_2, 'left').select(df.columns + party_output_columns)
+        df = filtered_df.join(party, condition_2, 'left').select(df.columns + party_output_columns)
 
     return df

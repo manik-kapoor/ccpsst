@@ -18,13 +18,13 @@ class TestEDMCountryCodes(EtlFrameworkSparkTestCase):
     def setUp(cls):
         TestEDMCountryCodes.initialize_spark_session()
         cls.data = [
-            ('2020-01-01 18:37:24', 'IND'),
-            ('2020-01-01 18:37:24', 'IRL'),
-            ('2020-01-01 18:37:24', 'FRA')
+            (datetime.strptime('2020-01-01', '%Y-%m-%d'), 'IND'),
+            (datetime.strptime('2020-01-01', '%Y-%m-%d'), 'IRL'),
+            (datetime.strptime('2020-01-01', '%Y-%m-%d'), 'FRA')
         ]
 
         cls.fields = [
-            StructField(count_codes.LOADTIME_TIMESTAMP, StringType()),
+            StructField(count_codes.FILE_DATE, DateType()),
             StructField(count_codes.ISO_3_DIGIT_CODE, StringType())
         ]
 
@@ -79,7 +79,7 @@ class TestEDMCountryCodes(EtlFrameworkSparkTestCase):
         df = self.session.createDataFrame(data, schema)
 
         expected_data = [
-            ('IND', datetime.strptime('2020-01-02', '%Y-%m-%d'), False),
+            ('IND', datetime.strptime('2020-01-02', '%Y-%m-%d'), True),
             ('PRT', datetime.strptime('2020-01-01', '%Y-%m-%d'), False)
         ]
 

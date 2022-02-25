@@ -29,8 +29,6 @@ class CollateralReceivedRefined(object):
     SCENARIO_ID = 'scenario_id'
     COLLATERAL_STRESSED_SCENARIO_VALUE = 'collateral_stressed_scenario_value'
     COLLATERAL_STRESSED_SCENARIO_VALUE_GBP = 'collateral_stressed_scenario_value_gbp'
-    FILE_NAME = 'file_name'
-    LOAD_TIME = 'load_time'
     UNIQUE_ID = 'unique_id'
     REPORTING_PERIOD_START = 'reporting_period_start'
     REPORTING_PERIOD_END = 'reporting_period_end'

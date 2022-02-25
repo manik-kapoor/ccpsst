@@ -9,7 +9,7 @@ defaultfund                                                    string          C
 ,account_id                                                     string          COMMENT "Unique identifier for each account, of each clearing member, in each clearing service"
 ,initialmargin_iso_currency                                     string          COMMENT "The initial margin currency of the account"
 ,scenario_id                                                    int             COMMENT "Stress test scenario id, this is to allow for multiple scenarios"
-,profit_and_loss_scenario_amount                                decimal(38,12)  COMMENT "The stress profit or loss on the account resulting from Scenario 1"
+,profit_and_loss_scenario_amount                                decimal(38,2)  COMMENT "The stress profit or loss on the account resulting from Scenario 1"
 ,profit_and_loss_date                                           date            COMMENT "The date on which the P/L is realised"
 ,unique_id                                                      string          COMMENT "Unique ID generated for each row in HUB"
 ,reporting_period_start                                         date            COMMENT "From reportingheader format YYYY-MM-DD"

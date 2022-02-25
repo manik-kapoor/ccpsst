@@ -10,12 +10,12 @@ from etl_framework.common.utils.utils_spark import is_dataframe_non_empty, reord
 from etl_framework.common.constants.messages import EmailMessage as msg
 
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
-from app.common.utils.util_functions import extract_ccp_identity_from_filename
+from app.common.utils.util_functions import extract_ccp_identity_from_filename, rename_hdfs_file
 from app.constants.tables.lq_reporting_header import LqReportingHeaderTable
 from app.consume_zone import credit_tables_list, liquidity_tables_list
 from app.consume_zone.constants.error_message import ExceptionMessage as mssg
 from app.common.utils.ccpsst_email_builder import *
-from app.common.constants.constants import CONZUME_ZONE, LQ_DATASET_NAME
+from app.common.constants.constants import CONZUME_ZONE, LQ_DATASET_NAME, READY_TO_REPLICATE
 
 log = logging.getLogger('Execution')
 
@@ -36,11 +36,11 @@ def read_refined_tables(hc, rz_database, cz_database, tables, ccp_from_filename_
     for table in tables:
         log.info('Starting Consume Zone pipeline for table ' + table)
         df = read_dataframe_from_hive_table(hc, rz_database, table, read_cached_version=read_cached_version)
-        df = df.filter((F.col(LqReportingHeaderTable.CCP_LEI) == ccp_from_filename_dict['CCP_LEI']) &
-                       (F.col(LqReportingHeaderTable.REFERENCE) == ccp_from_filename_dict['REFERENCE']) &
-                       (F.col(LqReportingHeaderTable.VERSION) == ccp_from_filename_dict['VERSION']))
-        df.cache()
         if is_dataframe_non_empty(df):
+            df = df.filter((F.col(LqReportingHeaderTable.CCP_LEI) == ccp_from_filename_dict['CCP_LEI']) &
+                           (F.col(LqReportingHeaderTable.REFERENCE) == ccp_from_filename_dict['REFERENCE']) &
+                           (F.col(LqReportingHeaderTable.VERSION) == ccp_from_filename_dict['VERSION']))
+            df.cache()
             df = reorder_columns_according_to_table(hc, df, get_table_name(cz_database, table))
             log.info("Column matching between Refined and Consume zone has validated for table -" + table)
             dfs.append((df, table))
@@ -50,7 +50,7 @@ def read_refined_tables(hc, rz_database, cz_database, tables, ccp_from_filename_
     return dfs
 
 
-def run_consume(hc, rz_database, cz_database, ref_database, mil_table_name, input_file_name, sender_email,
+def run_consume(hc, rz_database, cz_database, ref_database, mil_table_name, input_file_name, absolute_xml_hdfs_path, sender_email,
                 recipient_email, send, environment, zip_file_name):
     """
     ETL process to Transfer data from Refined zone to Consume zone for each of the submission tables and the
@@ -64,6 +64,7 @@ def run_consume(hc, rz_database, cz_database, ref_database, mil_table_name, inpu
     :param ref_database: reference database
     :param mil_table_name: master ingestion log table
     :param input_file_name: input file name
+    :@param absolute_xml_hdfs_path : absolute xml file hdfs path
     :param sender_email: Sender email address
     :param recipient_email: Recipient email addresses
     :param send: Flag to control email notification
@@ -94,6 +95,9 @@ def run_consume(hc, rz_database, cz_database, ref_database, mil_table_name, inpu
                                       partitions=get_table_partitions(hc, ref_database, mil_table_name))
         log.info("Consume zone success entry has inserted in Master Ingestion Log")
         log.info('Finished Consume Zone pipeline, Sending Success mail.')
+
+        log.info("Renaming input xml file to picked up for data replication")
+        rename_hdfs_file(absolute_xml_hdfs_path, absolute_xml_hdfs_path + READY_TO_REPLICATE)
 
         exit_with_ccpsst_notification(
             message=MilStageName.CONSUME + msg.INGESTION_SUCCESS,

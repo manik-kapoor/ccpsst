@@ -9,6 +9,6 @@ class CountryCodesTable(object):
     ISO_4_DIGIT_CODE = 'iso_4_digit_code'
     NON_STANDARD_COUNTRY_INDICATOR = 'non_standard_country_indicator'
     REASON_FOR_NON_STANDARD_COUNTRY = 'reason_for_non_standard_country'
-    UNIQUE_ID = 'unique_id'
-    FILE_NAME = 'file_name'
+    FILE_NAME = 'ingest_filename'
     LOADTIME_TIMESTAMP = 'loaded_date'
+    FILE_DATE = 'file_date'
