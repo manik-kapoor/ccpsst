@@ -35,6 +35,9 @@
       dest: "{{ deployment_path }}"
       remote_src: yes
       mode: "0770"
+    environment:
+      https_proxy: http://browse.vip.dmz.bankofengland.co.uk:8080
+      http_proxy: http://browse.vip.dmz.bankofengland.co.uk:8080
 
   - name: Rename unarchived folder to remove version number
     command: "mv {{ deployment_path }}/{{ package_name }}-{{ artefact_version }} {{ deployment_path }}/{{ package_name }}"
