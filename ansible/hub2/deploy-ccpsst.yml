@@ -46,6 +46,9 @@
     uri:
       url: "{{ artefact_egg_url }}"
       dest: "{{ deployment_path }}/{{ package_name }}/{{ egg_package_name }}"
+    environment:
+      https_proxy: http://browse.vip.dmz.bankofengland.co.uk:8080
+      http_proxy: http://browse.vip.dmz.bankofengland.co.uk:8080
 
   - name: Remove unecessary files
     file:
