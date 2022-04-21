@@ -19,8 +19,8 @@ hive_script_output_path: "/opt/zaloni/shared/code/ccpsst/{{ deploy_env }}/deploy
 # Artifactory Vars
 #artefact_egg_url: "https://binarycentral.boe.bankofengland.co.uk/artifactory/boe-pypi-local-repo/ccpsst/ccpsst-{{ artefact_version }}-py2.7.egg"
 #artefact_tar_url: "https://binarycentral.boe.bankofengland.co.uk/artifactory/boe-pypi-local-repo/ccpsst/ccpsst-{{ artefact_version }}.tar.gz"
-artefact_egg_url: "https://246783:AKCp8krVQkTyEMUurCNFscAZdwgLJ2WtLovqn9CY6aL2UPhS3VGXuQkgon7q4V5N6gpsVThRU@binarycentral.jfrog.io/artifactory/pypi-common-boe-prod-local/ccpsst/ccpsst-{{ artefact_version }}-py2.7.egg"
-artefact_tar_url: "https://246783:AKCp8krVQkTyEMUurCNFscAZdwgLJ2WtLovqn9CY6aL2UPhS3VGXuQkgon7q4V5N6gpsVThRU@binarycentral.jfrog.io/artifactory/pypi-common-boe-prod-local/ccpsst/ccpsst-{{ artefact_version }}.tar.gz"
+artefact_egg_url: "https://binarycentral.jfrog.io/artifactory/pypi-common-boe-prod-local/ccpsst/ccpsst-{{ artefact_version }}-py2.7.egg"
+artefact_tar_url: "https://binarycentral.jfrog.io/artifactory/pypi-common-boe-prod-local/ccpsst/ccpsst-{{ artefact_version }}.tar.gz"
 timestamp: "{{ lookup('pipe', 'date +%Y-%m-%dT%H-%M-%S') }}"
 egg_package_name: "ccpsst.egg"
 package_name: "ccpsst"
