@@ -162,16 +162,4 @@ with DAG(dag_id='ccpsst_etl_pipeline',
                 }
     )
 
-    # Data Replication not working on VM6, so will need to wait until on cluster
-    # trigger_data_replication_task = TriggerDagRunOperator(
-    #     task_id="md_btl_trigger_data_replication",
-    #     trigger_dag_id="md_data_replication",
-    #     conf={'base_dataset': 'btl',
-    #           'input_file': '{{ params.source_dir }}/{{ ti.xcom_pull(task_ids="md_btl_file_sensor", key="file_name") }}',
-    #           'hdfs_log_dir': '{{ params.hdfs_log_dir }}'},
-    #     params={'source_dir': BOE_CCPSST_ETL_PIPELINE["source_dir"],
-    #             'hdfs_log_dir': BOE_CCPSST_ETL_PIPELINE["hdfs_log_dir"],
-    #             }
-    # )
-
-file_sensor_task >> pre_ingestion_task >> file_ingestion_task >> check_ingestion_task >> post_ingestion_task #>> trigger_data_replication_task
+file_sensor_task >> pre_ingestion_task >> file_ingestion_task >> check_ingestion_task >> post_ingestion_task
