@@ -19,10 +19,12 @@ default_args = {
 # Extract config values from database for the appropriate environment (See Airflow UI > Variables)
 # Get the Environment this DAG is running in.  To override this set the env in the DAG, e.g. env = 'DEV'
 env = Variable.get("BOE_DAG_ENV")
+lz_env = Variable.get("BOE_DAG_ENV_LZ")
 
 # Method below uses a single config file for all environments, replacing the [env_name] with appropriate environment
 boe_ccpsst_etl_pipeline_config = Variable.get("BOE_CCPSST_ETL_PIPELINE_CONFIG", deserialize_json=False)
 boe_ccpsst_etl_pipeline_config = boe_ccpsst_etl_pipeline_config.replace('[env_name]', env)
+boe_ccpsst_etl_pipeline_config = boe_ccpsst_etl_pipeline_config.replace('[lz_env_name]', lz_env)
 BOE_CCPSST_ETL_PIPELINE = loads(boe_ccpsst_etl_pipeline_config)
 
 with DAG(dag_id='ccpsst_etl_pipeline',
