@@ -8,11 +8,11 @@ from operators.file_sensor import OmegaFileSensor
 from airflow.utils.trigger_rule import TriggerRule
 
 default_args = {
-    'owner': 'airflow',
+    'owner': 'zdp-one-fb1793',
     'depends_on_past': False,
     'start_date': datetime(2021, 5, 2),
     'provide_context': True,
-    'retries': 2,
+    'retries': 0,
     'retry_delay': timedelta(seconds=30)
 }
 
@@ -27,34 +27,34 @@ BOE_CCPSST_ETL_PIPELINE = loads(boe_ccpsst_etl_pipeline_config)
 
 with DAG(dag_id='ccpsst_etl_pipeline',
          default_args=default_args,
-         schedule_interval="0/10 * * * *",
+         schedule_interval=None,
          catchup=False,
          max_active_runs=1,
-         concurrency=1) as dag:
+         concurrency=1,
+         tags=['ccpsst','file_sensor']) as dag:
 
-    file_sensor_task = OmegaFileSensor(
+    ccpsst_file_sensor_task = OmegaFileSensor(
         # File sensor derived from base sensor operator
-        task_id='ccpsst_file_sensor',
+        task_id='ccpsst_file_sensor_task',
         filepath=BOE_CCPSST_ETL_PIPELINE["source_dir"],
         filepattern=BOE_CCPSST_ETL_PIPELINE["file_pattern"],
         mode='reschedule',
         poke_interval=60,
         # NOTE: polling must stop before the next DAG run otherwise have multiple file sensors running.  Since the DAG
         # runs every 10 minutes we stop polling (timeout) after 9 minutes
-        timeout=9*60,
         retries=0,
         # soft_fail is set to True so that we do not get a DAG failure if there are no files there
         soft_fail=True
     )
 
-    pre_ingestion_task = BashOperator(
-        task_id='ccpsst_pre_ingestion',
+    ccpsst_pre_ingestion_task = BashOperator(
+        task_id='ccpsst_pre_ingestion_task',
         # Runs using python 2.7 system env
-        bash_command='export PYTHONPATH="$PYTHONPATH:/opt/miniconda2/bin/python/:{{ params.pythonpath }}:' +
-                     '{{ params.etl_framework_egg }}"; /opt/miniconda2/bin/python ' +
+        bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ params.pythonpath }}:' +
+                     '{{ params.etl_framework_egg }}"; /bin/python ' +
                      '{{ params.pre_ingest_python_file }} ' +
                      '--input-file ' +
-                     '{{ params.source_dir }}{{ ti.xcom_pull(task_ids="ccpsst_file_sensor", key="file_name") }} ' +
+                     '{{ params.source_dir }}{{ ti.xcom_pull(task_ids="ccpsst_file_sensor_task", key="file_name") }} ' +
                      '--xml-output-path {{ params.ccpsst_xml_etl_path }} ' +
                      '--xml-hdfs-path {{ params.hdfs_xml_dir }} ' +
                      '--manifest-output-path {{ params.ccpsst_manifest_etl_path }} ' +
@@ -80,36 +80,40 @@ with DAG(dag_id='ccpsst_etl_pipeline',
                 }
     )
 
-    file_ingestion_task = BashOperator(
-        task_id='ccpsst_ingest_file',
-        bash_command='export AIRFLOW_HOME="/etc/airflow/";export PYTHONPATH="$PYTHONPATH:/opt/miniconda2/bin/python/:' +
-                     '$AIRFLOW_HOME/plugins"; /opt/miniconda2/bin/python /data/airflow/dags/scripts/ingestion.py ' +
+    ccpsst_file_ingestion_task = BashOperator(
+        task_id='ccpsst_file_ingestion_task',
+        bash_command='export PLUGINS="{{ params.plugins_path }}"; ' +
+                     'export PYTHONPATH="$PYTHONPATH:/bin/python/:$PLUGINS"; ' +
+                     '/bin/python $PLUGINS/filesystem/ingestion.py ' +
                      '"{{ params.source_dir }}" "{{ params.destination_dir }}" ' +
-                     '"{{ ti.xcom_pull(task_ids="ccpsst_file_sensor", key="file_name") }}"',
+                     '"{{ ti.xcom_pull(task_ids="ccpsst_file_sensor_task", key="file_name") }}"',
         params={'source_dir': BOE_CCPSST_ETL_PIPELINE["source_dir"],
-                'destination_dir': BOE_CCPSST_ETL_PIPELINE["hdfs_raw_dir"]}
+                'destination_dir': BOE_CCPSST_ETL_PIPELINE["hdfs_raw_dir"],
+                'plugins_path': BOE_CCPSST_ETL_PIPELINE["plugins_path"]}
         )
 
-    check_ingestion_task = BashOperator(
-        task_id='ccpsst_check_ingestion',
+    ccpsst_check_ingestion_task = BashOperator(
+        task_id='ccpsst_check_ingestion_task',
         # This task should be called when ingestion has completed, if it has succeeded or failed but not skipped.
         # This is because it ensures the file is moved out of the landing zone folder and into archive or failed.
         trigger_rule=TriggerRule.NONE_SKIPPED,
         # Task is just checking file has been ingested, and failure means it hasn't been so it should not retry.
         retries=0,
-        bash_command='export AIRFLOW_HOME="/etc/airflow/";export PYTHONPATH="$PYTHONPATH:/opt/miniconda2/bin/python/:' +
-                     '$AIRFLOW_HOME/plugins"; /opt/miniconda2/bin/python /data/airflow/dags/scripts/check_ingestion.py ' +
+        bash_command='export PLUGINS="{{ params.plugins_path }}"; ' +
+                     'export PYTHONPATH="$PYTHONPATH:/bin/python/:$PLUGINS"; ' +
+                     '/bin/python $PLUGINS/filesystem/check_ingestion.py ' +
                      '"{{ params.source_dir }}" "{{ params.destination_dir }}" ' +
-                     '"{{ ti.xcom_pull(task_ids="ccpsst_file_sensor", key="file_name") }}"',
+                     '"{{ ti.xcom_pull(task_ids="ccpsst_file_sensor_task", key="file_name") }}"',
         params={'source_dir': BOE_CCPSST_ETL_PIPELINE["source_dir"],
-                'destination_dir': BOE_CCPSST_ETL_PIPELINE["hdfs_raw_dir"]}
+                'destination_dir': BOE_CCPSST_ETL_PIPELINE["hdfs_raw_dir"],
+                'plugins_path': BOE_CCPSST_ETL_PIPELINE["plugins_path"]}
         )
 
-    post_ingestion_task = BashOperator(
-        task_id='ccpsst_post_ingestion',
+    ccpsst_post_ingestion_task = BashOperator(
+        task_id='ccpsst_post_ingestion_task',
         trigger_rule=TriggerRule.ALL_SUCCESS,
         # Runs using python 2.7 system env
-        bash_command='export PYTHONPATH="$PYTHONPATH:/opt/miniconda2/bin/python/:{{ params.pythonpath }}:' +
+        bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ params.pythonpath }}:' +
                      '{{ params.etl_framework_egg }}"; export HDP_VERSION="3.1.4.0-315";PYSPARK_DRIVER_PYTHON=python2 ' +
                      'PYSPARK_PYTHON=python2 spark-submit --master yarn --deploy-mode cluster ' +
                      '{{ params.spark_options }} ' +
@@ -117,7 +121,7 @@ with DAG(dag_id='ccpsst_etl_pipeline',
                      '--app-name {{ params.app_name }} ' +
                      '--environment {{ params.env_name }} ' +
                      '--input-file-name ' +
-                     '{{ ti.xcom_pull(task_ids="ccpsst_file_sensor", key="file_name") }} ' +
+                     '{{ ti.xcom_pull(task_ids="ccpsst_file_sensor_task", key="file_name") }} ' +
                      '--xml-hdfs-path {{ params.hdfs_xml_dir }} ' +
                      '--logs-hdfs-path {{ params.hdfs_log_dir }} ' +
                      '--manifest-hdfs-path {{ params.hdfs_manifest_dir }} ' +
@@ -162,4 +166,5 @@ with DAG(dag_id='ccpsst_etl_pipeline',
                 }
     )
 
-file_sensor_task >> pre_ingestion_task >> file_ingestion_task >> check_ingestion_task >> post_ingestion_task
+ccpsst_file_sensor_task >> ccpsst_pre_ingestion_task >> ccpsst_file_ingestion_task >> \
+    ccpsst_check_ingestion_task >> ccpsst_post_ingestion_task
