@@ -2,7 +2,7 @@ import logging
 import re
 
 from etl_framework.common.data_access.utils_hive import get_table_name, write_dataframe_to_hive_table, \
-    get_table_partitions, read_dataframe_from_hive_table
+    get_table_partitions, read_dataframe_from_hive_table, read_dataframe_from_hive_table_via_sql_get_nearest_partition
 from etl_framework.common.constants.constants import HIVE_APPEND
 from etl_framework.common.utils.master_ingestion_log import MilStageStatus, MilStageName, MilStageMessage
 from etl_framework.common.utils.utils_spark import is_dataframe_non_empty, reorder_columns_according_to_table, \
@@ -37,6 +37,7 @@ def _load_reference_tables(hive_context, database, tables, reporting_period_star
     contains
     """
     log.info('Loading reference data')
+    log.info("Reporting start date is - " + reporting_period_start_date)
 
     ref_columns = [
         [p.FULL_NAME, p.IS_ULTIMATELY_CONSOLIDATED_BY, p.LEI, p.FILE_DATE, p.LEGAL_JURISDICTION],
@@ -45,27 +46,38 @@ def _load_reference_tables(hive_context, database, tables, reporting_period_star
         [f.DATA_PROVIDER, f.BASE_CURRENCY_CODE, f.PRICE_DATE, f.QUOTE_CURRENCY_CODE, f.MID_PRICE, f.LOADTIME_TIMESTAMP]
     ]
 
+    ref_columns_filters = [
+        "%s='%s'" % (p.FILE_DATE, reporting_period_start_date),
+                           "%s='%s'" % (count_codes.FILE_DATE, reporting_period_start_date),
+                           "%s='%s'" % (curr_codes.FILE_DATE, reporting_period_start_date),
+                           "%s='%s'" % (f.PRICE_DATE, reporting_period_start_date)]
+
     reference_tables = []
-    for table, subset in zip(tables, ref_columns):
-        if table == fx_rates:
-            col_name = f.PRICE_DATE
-            load_time = F.col(col_name)
-        else:
-            col_name = p.FILE_DATE
-            load_time = F.col(col_name)
-        log.info("Reporting start date is - " + reporting_period_start_date)
-        read_table_df = read_dataframe_from_hive_table(hc=hive_context, database_name=database, table_name=table,
-                                                       columns=subset)
-        start_date_df = read_table_df.filter(load_time == reporting_period_start_date)
+    for table, subset, filter in zip(tables, ref_columns, ref_columns_filters):
+        # if table == fx_rates:
+        #     col_name = f.PRICE_DATE
+        #     load_time = F.col(col_name)
+        # else:
+        #     col_name = p.FILE_DATE
+        #     load_time = F.col(col_name)
 
-        if is_dataframe_empty(start_date_df):
-            prev_date_df = read_table_df.filter(load_time < reporting_period_start_date)
-            if is_dataframe_non_empty(prev_date_df):
-                last_available_date = get_last_available_date(prev_date_df, col_name)
-                log.info("Last available date in " + table + " is - " + last_available_date)
-                start_date_df = read_table_df.filter(load_time == last_available_date)
+        # read_table_df = read_dataframe_from_hive_table(hc=hive_context, database_name=database, table_name=table,
+        #                                                columns=subset)
+        # start_date_df = read_table_df.filter(load_time == reporting_period_start_date)
 
-        reference_tables.append(start_date_df)
+        log.info("Get data from " + table + " as near to " + reporting_period_start_date)
+        df = read_dataframe_from_hive_table_via_sql_get_nearest_partition(
+            hws=hive_context, database=database, table=table, predicate=filter, columns=subset)
+
+        # if is_dataframe_empty(start_date_df):
+        #     prev_date_df = read_table_df.filter(load_time < reporting_period_start_date)
+        #     if is_dataframe_non_empty(prev_date_df):
+        #         last_available_date = get_last_available_date(prev_date_df, col_name)
+        #         log.info("Last available date in " + table + " is - " + last_available_date)
+        #         start_date_df = read_table_df.filter(load_time == last_available_date)
+        #
+        # reference_tables.append(start_date_df)
+        reference_tables.append(df)
 
     return reference_tables
 
