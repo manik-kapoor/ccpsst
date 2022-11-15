@@ -32,7 +32,7 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        cls.df = cls.session.createDataFrame(data, schema)
+        cls.df = cls.sparkSession.createDataFrame(data, schema)
 
     @classmethod
     def tearDown(self):
@@ -55,17 +55,18 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
 
         schema = StructType(fields)
 
-        return self.session.createDataFrame(data, schema)
+        return self.sparkSession.createDataFrame(data, schema)
 
     @staticmethod
     def get_party_dataframe(self):
         data = [
-            (300078321, '213800UC9Y217JGUQ791', 'CME', 'Party name 1', '2020-01-01 18:37:24', 300055783, 'LJ'),
-            (300055783, '213800LG4U725KXYFF25', 'Nex', 'Party name 1', '2020-01-01 18:37:24', None, 'Legal Jur.'),
-            (500000000, '512392UC9Y217JGUQ791', 'OWI', 'Party name 1', '2020-01-01 18:37:24', 122222222, 'Legal Jur.'),
-            (122222222, '90910930819ISIJIJE12', 'IDE', 'Party name 1', '2020-01-01 18:37:24', None, 'Legal Jur.'),
-            (122222221, '90910930819ISIJIJE11', 'IDE', 'Party name 1', '2020-01-01 18:37:24', 122222221, 'LJ'),
-            (122222111, '90910930819ISIJIJE13', 'Nex', 'Party name 1', '2020-01-01 18:37:24', 122221111, 'Legal Jur.')
+            (300078321, '213800UC9Y217JGUQ791', 'CME', 'file_n', '2020-01-01', 301022397, 'LJ', 'LCZ7XYGSLJUHFXXNXD88'),
+            (301022397, 'LCZ7XYGSLJUHFXXNXD88', 'CME Gr', 'file_n', '2020-01-01', None, 'US', None),
+            (300055783, '213800LG4U725KXYFF25', 'Nex', 'file_n', '2020-01-01', None, 'Legal Jur.', 'UC'),
+            (500000000, '512392UC9Y217JGUQ791', 'OWI', 'file_n', '2020-01-01', 122222222, 'Legal Jur.', 'UC'),
+            (122222222, '90910930819ISIJIJE12', 'IDE', 'file_n', '2020-01-01', None, 'Legal Jur.', 'UC'),
+            (122222221, '90910930819ISIJIJE11', 'IDE', 'file_n', '2020-01-01', 122222221, 'LJ', 'UC'),
+            (122222111, '90910930819ISIJIJE13', 'Nex', 'file_n', '2020-01-01', 122221111, 'Legal Jur.', 'UC')
         ]
 
         fields = [
@@ -73,14 +74,15 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
             StructField(p.LEI, StringType()),
             StructField(p.FULL_NAME, StringType()),
             StructField(p.FILE_NAME, StringType()),
-            StructField(p.LOADTIME_TIMESTAMP, StringType()),
+            StructField(p.FILE_DATE, StringType()),
             StructField(p.ULTIMATE_PARENT, IntegerType()),
-            StructField(p.LEGAL_JURISDICTION, StringType())
+            StructField(p.LEGAL_JURISDICTION, StringType()),
+            StructField(p.IS_ULTIMATELY_CONSOLIDATED_BY, StringType())
         ]
 
         schema = StructType(fields)
 
-        return self.session.createDataFrame(data, schema)
+        return self.sparkSession.createDataFrame(data, schema)
 
     @staticmethod
     def get_ccp_data(self):
@@ -100,14 +102,14 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
 
         schema = StructType(fields)
 
-        return self.session.createDataFrame(data, schema)
+        return self.sparkSession.createDataFrame(data, schema)
 
     def test_pipeline_transform(self):
         expected_data = [
             ('213800UC9Y217JGUQ791', 'CMECE_Liquidity_2020-08-21T195301_BTL3254981_V2',
              datetime.strptime('2020-01-01', '%Y-%m-%d'),
              datetime.strptime('2020-01-01', '%Y-%m-%d'),
-             'CMEC', 'HISP', 'CME', 'Nex', 'Legal Jur.'
+             'CMEC', 'HISP', 'CME', 'CME Gr', 'LJ'
              )
         ]
 
@@ -125,8 +127,8 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
 
         expected_schema = StructType(fields)
 
-        expected_df = self.session.createDataFrame(expected_data, expected_schema)
-        actual = CCPMemberEntitiesCredit(self.session, 'sz_db', 'rz_db', 'test_table').transform(df=self.df,
+        expected_df = self.sparkSession.createDataFrame(expected_data, expected_schema)
+        actual = CCPMemberEntitiesCredit(self.sparkSession, 'sz_db', 'rz_db', 'test_table').transform(df=self.df,
                                                                                             rh_df=self.get_reporting_header_dataframe(self),
                                                                                             party_df=self.get_party_dataframe(self),
                                                                                             ccp_df=self.get_ccp_data(self))

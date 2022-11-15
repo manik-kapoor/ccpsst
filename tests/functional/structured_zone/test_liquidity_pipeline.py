@@ -67,7 +67,7 @@ class TestStructuredZoneLiquidityPipeline(EtlFrameworkSparkTestCase):
         submissions = os.path.join('new_submission_data.xml')
         manifest_files_dict = self.get_manifest_values_as_dict(os.path.join(my_path, 'resources/' + manifest_file_name))
 
-        run_structured('dev', self.hws, submissions, load_json_file_as_dict(config), file_name, manifest_files_dict,
+        run_structured('dev', self.hive_warehouse_session, submissions, load_json_file_as_dict(config), file_name, manifest_files_dict,
                        database, ref_database, party_table, ref_database, mil_table, '', '', False, 'zip_file_name')
 
         expected_header_data = [
@@ -90,9 +90,9 @@ class TestStructuredZoneLiquidityPipeline(EtlFrameworkSparkTestCase):
 
         schema = StructType(fields)
 
-        expected_lq_rh_data = self.session.createDataFrame(expected_header_data, schema)
+        expected_lq_rh_data = self.sparkSession.createDataFrame(expected_header_data, schema)
 
-        df = self.hws.table(get_table_name(database, reporting_header_table))
+        df = self.hive_warehouse_session.table(get_table_name(database, reporting_header_table))
 
         self.assertDataFrameEqual(expected_lq_rh_data, df, exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME])
 
@@ -122,15 +122,15 @@ class TestStructuredZoneLiquidityPipeline(EtlFrameworkSparkTestCase):
 
         schema = StructType(fields)
 
-        expected_lq_df_data = self.session.createDataFrame(data, schema)
-        df = self.hws.table(get_table_name(database, defaultfund_table))
+        expected_lq_df_data = self.sparkSession.createDataFrame(data, schema)
+        df = self.hive_warehouse_session.table(get_table_name(database, defaultfund_table))
 
         self.assertDataFrameEqual(expected_lq_df_data, df, exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME])
 
     def setUp(self):
         TestStructuredZoneLiquidityPipeline.initialize_spark_session()
 
-        create_database(self.hws, database)
+        create_database(self.hive_warehouse_session, database)
 
         statement = """
                     CREATE TABLE IF NOT EXISTS %s.%s (
@@ -156,7 +156,7 @@ class TestStructuredZoneLiquidityPipeline(EtlFrameworkSparkTestCase):
             H_TBL.REFERENCE,
             H_TBL.VERSION)
 
-        self.hws.executeUpdate(statement)
+        self.hive_warehouse_session.executeUpdate(statement)
 
         statement = """
                     CREATE TABLE IF NOT EXISTS %s.%s (
@@ -182,30 +182,30 @@ class TestStructuredZoneLiquidityPipeline(EtlFrameworkSparkTestCase):
             D_TBL.REFERENCE,
             D_TBL.VERSION)
 
-        self.hws.executeUpdate(statement)
+        self.hive_warehouse_session.executeUpdate(statement)
 
-        create_database(self.hws, ref_database)
+        create_database(self.hive_warehouse_session, ref_database)
 
         statement = """
                     CREATE TABLE IF NOT EXISTS %s.%s (
-                    %s STRING, %s TIMESTAMP
+                    %s STRING, %s DATE
                     ) stored as orc
                     """ % (
             ref_database, party_table,
             P_TBL.LEI,
-            P_TBL.LOADTIME_TIMESTAMP)
+            P_TBL.FILE_DATE)
 
-        self.hws.executeUpdate(statement)
+        self.hive_warehouse_session.executeUpdate(statement)
         schema = StructType([StructField(P_TBL.LEI, StringType()),
-                             StructField(P_TBL.LOADTIME_TIMESTAMP, TimestampType())])
-        party_df = self.session.createDataFrame(
-            [('F0000000000000000000', datetime.strptime('1957-08-13 00:00:00', '%Y-%m-%d %H:%M:%S')),
-             ('213800DNG4MAWN176L79', datetime.strptime('1957-08-13 00:00:00', '%Y-%m-%d %H:%M:%S'))], schema)
+                             StructField(P_TBL.FILE_DATE, DateType())])
+        party_df = self.sparkSession.createDataFrame(
+            [('F0000000000000000000', datetime.strptime('1957-08-13', '%Y-%m-%d')),
+             ('213800DNG4MAWN176L79', datetime.strptime('1957-08-13', '%Y-%m-%d'))], schema)
         write_dataframe_to_hive_table(party_df, ref_database, party_table, HIVE_OVERWRITE)
 
         statement = """CREATE TABLE IF NOT EXISTS %s.%s (
                                 %s STRING, %s STRING, %s STRING, %s TIMESTAMP,
-                                %s STRING, %s STRING,%s STRING
+                                %s STRING, %s STRING, %s STRING, %s STRING
                                 ) stored as orc
                             """ % (
             ref_database, mil_table, MasterIngestionLogTable.INGESTION_ID,
@@ -214,9 +214,10 @@ class TestStructuredZoneLiquidityPipeline(EtlFrameworkSparkTestCase):
             MasterIngestionLogTable.STAGE_TIMESTAMP,
             MasterIngestionLogTable.STAGE_STATUS,
             MasterIngestionLogTable.DATA_FILE_NAME,
+            MasterIngestionLogTable.PROJECT_NAME,
             MasterIngestionLogTable.DATASET_NAME)
 
-        self.hws.executeUpdate(statement)
+        self.hive_warehouse_session.executeUpdate(statement)
         mil_fields = [
             StructField(MasterIngestionLogTable.INGESTION_ID, StringType()),
             StructField(MasterIngestionLogTable.STAGE_NAME, StringType()),
@@ -224,22 +225,24 @@ class TestStructuredZoneLiquidityPipeline(EtlFrameworkSparkTestCase):
             StructField(MasterIngestionLogTable.STAGE_TIMESTAMP, TimestampType()),
             StructField(MasterIngestionLogTable.STAGE_STATUS, StringType()),
             StructField(MasterIngestionLogTable.DATA_FILE_NAME, StringType()),
+            StructField(MasterIngestionLogTable.PROJECT_NAME, StringType()),
             StructField(MasterIngestionLogTable.DATASET_NAME, StringType())
         ]
         schema_mil = StructType(mil_fields)
         data_mil = [
             ('1234', MilStageName.VALIDATION, MilStageMessage.VALIDATION_SUCCESS, datetime.now(),
-             MilStageStatus.SUCCESS, 'CMECE_B111111111111A111111_CCPSTL_2020-02-01T000000_BTL3254981_V1', 'CCPSTL')
+             MilStageStatus.SUCCESS, 'CMECE_B111111111111A111111_CCPSTL_2020-02-01T000000_BTL3254981_V1', 'CCP-SST',
+             'CCPSTL')
         ]
-        df_mil = self.session.createDataFrame(data_mil, schema_mil)
+        df_mil = self.sparkSession.createDataFrame(data_mil, schema_mil)
         write_dataframe_to_hive_table(df_mil, ref_database, mil_table, HIVE_APPEND)
 
     def tearDown(self):
         self.sc.stop()
         execute_terminal_command(
                 commands=["hdfs", "dfs", "-rm", "-r", "-skipTrash", 'new_submission_data.xml'])
-        drop_database(self.hws, database)
-        drop_database(self.hws, ref_database)
+        drop_database(self.hive_warehouse_session, database)
+        drop_database(self.hive_warehouse_session, ref_database)
 
 
 if __name__ == '__main__':

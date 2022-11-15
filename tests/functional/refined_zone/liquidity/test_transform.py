@@ -50,7 +50,7 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        cls.df = cls.session.createDataFrame(data, schema)
+        cls.df = cls.sparkSession.createDataFrame(data, schema)
 
     @classmethod
     def tearDown(self):
@@ -73,17 +73,18 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
 
         schema = StructType(fields)
 
-        return cls.session.createDataFrame(data, schema)
+        return cls.sparkSession.createDataFrame(data, schema)
 
     @staticmethod
     def get_party_dataframe(cls):
         data = [
-            (300078321, '213800UC9Y217JGUQ791', 'CME', 'Party name 1', '2020-01-01 18:37:24', 300055783),
-            (300055783, '213800LG4U725KXYFF25', 'Nex', 'Party name 1', '2020-01-01 18:37:24', None),
-            (500000000, '512392UC9Y217JGUQ791', 'OWI', 'Party name 1', '2020-01-01 18:37:24', 122222222),
-            (122222222, '90910930819ISIJIJE12', 'IDE', 'Party name 1', '2020-01-01 18:37:24', None),
-            (122222221, '90910930819ISIJIJE11', 'IDE', 'Party name 1', '2020-01-01 18:37:24', 122222221),
-            (122222111, '90910930819ISIJIJE13', 'Nex', 'Party name 1', '2020-01-01 18:37:24', 122221111)
+            (300078321, '213800UC9Y217JGUQ791', 'CME', 'file_n', '2020-01-01', 300055783, 'LCZ7XYGSLJUHFXXNXD88'),
+            (301022397, 'LCZ7XYGSLJUHFXXNXD88', 'CME Gr', 'file_n', '2020-01-01', None, 'UC'),
+            (300055783, '213800LG4U725KXYFF25', 'Nex', 'file_n', '2020-01-01', None, 'UC'),
+            (500000000, '512392UC9Y217JGUQ791', 'OWI', 'file_n', '2020-01-01', 122222222, 'UC'),
+            (122222222, '90910930819ISIJIJE12', 'IDE', 'file_n', '2020-01-01', None, 'UC'),
+            (122222221, '90910930819ISIJIJE11', 'IDE', 'file_n', '2020-01-01', 122222221, 'UC'),
+            (122222111, '90910930819ISIJIJE13', 'Nex', 'file_n', '2020-01-01', 122221111, 'UC')
         ]
 
         fields = [
@@ -91,14 +92,14 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
             StructField(p.LEI, StringType()),
             StructField(p.FULL_NAME, StringType()),
             StructField(p.FILE_NAME, StringType()),
-            StructField(p.LOADTIME_TIMESTAMP, StringType()),
+            StructField(p.FILE_DATE, StringType()),
             StructField(p.ULTIMATE_PARENT, IntegerType()),
-
+            StructField(p.IS_ULTIMATELY_CONSOLIDATED_BY, StringType())
         ]
 
         schema = StructType(fields)
 
-        return cls.session.createDataFrame(data, schema)
+        return cls.sparkSession.createDataFrame(data, schema)
 
     @staticmethod
     def get_currency_codes(cls):
@@ -115,7 +116,7 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
 
         schema = StructType(fields)
 
-        return cls.session.createDataFrame(data, schema)
+        return cls.sparkSession.createDataFrame(data, schema)
 
     @staticmethod
     def get_country_codes(cls):
@@ -130,7 +131,7 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
 
         schema = StructType(fields)
 
-        return cls.session.createDataFrame(data, schema)
+        return cls.sparkSession.createDataFrame(data, schema)
 
     @staticmethod
     def get_fx_rates(cls):
@@ -154,7 +155,7 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
 
         schema = StructType(fields)
 
-        return cls.session.createDataFrame(data, schema)
+        return cls.sparkSession.createDataFrame(data, schema)
 
     @staticmethod
     def get_clearing_members_dataframe(cls):
@@ -175,7 +176,7 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        df = cls.session.createDataFrame(table_b_data, schema)
+        df = cls.sparkSession.createDataFrame(table_b_data, schema)
         dfs = {"ti_lq_clearingmembersaccounts_1": [df]}
         return dfs
 
@@ -186,7 +187,7 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
              '213800UC9Y217JGUQ791', 'CMECE_Liquidity_2020-08-21T195301_BTL3254981_V2',
              datetime.strptime('2020-01-01', '%Y-%m-%d'), datetime.strptime('2020-01-01', '%Y-%m-%d'),
              '213800UC9Y217JGUQ791', 'GBP', 'IND', Decimal('5.00'), Decimal('10.00'), Decimal('20.00'),
-             '5555555', 'CMEC', 'CME', 'Nex', True, True, Decimal('5.31'), True,
+             '5555555', 'CMEC', 'CME', 'CME Gr', True, True, Decimal('5.31'), True,
              Decimal('5.00000000000000000000000000'), Decimal('10.00000000000000000000000000'), Decimal('20.00000000000000000000000000')
              ),
             ('defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_fullname',
@@ -194,7 +195,7 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
              '213800UC9Y217JGUQ791', 'CMECE_Liquidity_2020-08-21T195301_BTL3254981_V2',
              datetime.strptime('2020-01-01', '%Y-%m-%d'), datetime.strptime('2020-01-01', '%Y-%m-%d'),
              '213800UC9Y217JGUQ791', 'GBP', 'IND', Decimal('5.00'), Decimal('10.00'), Decimal('20.00'),
-             '5555555', 'CMEC', 'CME', 'Nex', True, True, Decimal('3.13'), True,
+             '5555555', 'CMEC', 'CME', 'CME Gr', True, True, Decimal('3.13'), True,
              Decimal('5.00000000000000000000000000'), Decimal('10.00000000000000000000000000'),
              Decimal('20.00000000000000000000000000')
              ),
@@ -203,7 +204,7 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
              '213800UC9Y217JGUQ791', 'CMECE_Liquidity_2020-08-21T195301_BTL3254981_V2',
              datetime.strptime('2020-01-01', '%Y-%m-%d'), datetime.strptime('2020-01-01', '%Y-%m-%d'),
              '213800UC9Y217JGUQ791', 'GBP', 'IND', Decimal('5.00'), Decimal('10.00'), Decimal('20.00'),
-             '5555555', 'CMEC', 'CME', 'Nex', True, True, Decimal('7.29'), True,
+             '5555555', 'CMEC', 'CME', 'CME Gr', True, True, Decimal('7.29'), True,
              Decimal('5.00000000000000000000000000'), Decimal('10.00000000000000000000000000'),
              Decimal('20.00000000000000000000000000')
              )
@@ -241,15 +242,14 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
 
         ])
 
-        expected = self.session.createDataFrame(expected_data, schema)
-        actual = CollateralReceived(self.session, 'sz_db', 'rz_db', 'test_table').transform(self.df,
+        expected = self.sparkSession.createDataFrame(expected_data, schema)
+        actual = CollateralReceived(self.sparkSession, 'sz_db', 'rz_db', 'test_table').transform(self.df,
                                                                                   self.get_reporting_header_dataframe(self),
                                                                                   self.get_party_dataframe(self),
                                                                                   self.get_currency_codes(self),
                                                                                   self.get_country_codes(self),
                                                                                   self.get_clearing_members_dataframe(self),
                                                                                   self.get_fx_rates(self))
-        #ac = actual.collect()
         self.assertDataFrameEqual(expected, actual)
 
 
