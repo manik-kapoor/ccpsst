@@ -2,52 +2,82 @@ import unittest
 
 from datetime import datetime
 from decimal import Decimal
+from pyspark.sql import functions as F
 from pyspark.sql.types import StructType, StructField, StringType, IntegerType, DateType, DecimalType, BooleanType
 
 from app.refined_zone.pipeline import _load_reference_tables
+from app.refined_zone.tables.enrichment.country_codes import CountryCodesTable as count_codes
+from app.refined_zone.tables.enrichment.currency_codes import CurrencyCodesTable as curr_codes
+from app.refined_zone.tables.enrichment.fxrates import FXRates as f
+from app.refined_zone.tables.enrichment.party import PartyTable as p
+from cicd.utilities.hive import create_database, drop_database
 
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+from tests.functional.refined_zone.refined_test_data import create_currency_table, create_country_table, \
+    create_fx_table, create_party_table, get_currency_codes, get_country_codes, get_fx_rates, get_party_dataframe
+
+
+ref_database = "test_rz_refdata"
+curr_table = "curr_rz_test"
+country_table = "country_rz_test"
+fx_table = "fx_rz_test"
+party_table = "party_rz_test"
 
 
 class TestRefinedZonePipelineFunc(EtlFrameworkSparkTestCase):
 
     @classmethod
-    def setUp(cls):
+    def setUpClass(self):
         TestRefinedZonePipelineFunc.initialize_spark_session()
-        # data = [
-        #     ('213800UC9Y217JGUQ791', 'CMECE_Liquidity_2020-08-21T195301_BTL3254981_V2',
-        #      datetime.strptime('2020-01-01', '%Y-%m-%d'),
-        #      datetime.strptime('2020-01-01', '%Y-%m-%d'),
-        #      '213800UC9Y217JGUQ791',
-        #      'GBP',
-        #      'IND',
-        #      Decimal('5.0'),
-        #      Decimal('10.0'),
-        #      Decimal('20.0'),
-        #      '5555555'
-        #      )
-        # ]
-        #
-        # fields = [
-        #     StructField(cr.CCP_LEI, StringType()),
-        #     StructField('data_file_name', StringType()),
-        #     StructField(rh.REPORTING_PERIOD_START, DateType()),
-        #     StructField(rh.REPORTING_PERIOD_END, DateType()),
-        #     StructField(cr.COLLATERAL_CUSTODIAN_LEI, StringType()),
-        #     StructField(cr.COLLATERAL_ISO_CURRENCY, StringType()),
-        #     StructField(cr.COLLATERAL_COUNTRY_ISO_CODE, StringType()),
-        #     StructField(cr.COLLATERAL_MARKET_VALUE, DecimalType()),
-        #     StructField(cr.COLLATERAL_COVER_VALUE, DecimalType()),
-        #     StructField(cr.COLLATERAL_STRESSED_SCENARIO_VALUE, DecimalType()),
-        #     StructField(cr.ACCOUNT_ID, StringType())
-        #
-        # ]
-        #
-        # schema = StructType(fields)
-        # cls.df = cls.sparkSession.createDataFrame(data, schema)
+        create_database(self.hive_warehouse_session, ref_database)
+
+        create_currency_table(hws=self.hive_warehouse_session, sparkSession=self.sparkSession, database=ref_database,
+                              table=curr_table)
+        create_country_table(hws=self.hive_warehouse_session, sparkSession=self.sparkSession, database=ref_database,
+                             table=country_table)
+        create_fx_table(hws=self.hive_warehouse_session, sparkSession=self.sparkSession, database=ref_database,
+                        table=fx_table)
+        create_party_table(hws=self.hive_warehouse_session, sparkSession=self.sparkSession, database=ref_database,
+                           table=party_table)
+
+    @classmethod
+    def tearDownClass(self):
+        self.sc.stop()
+        drop_database(self.hive_warehouse_session, ref_database)
 
     def test_load_reference_tables(self):
-        # todo - fill in this test
-        # todo - scrap fx rates param?
-        actual = _load_reference_tables(hive_context=self.hive_warehouse_session, database=1, tables=2,
-                                        reporting_period_start_date=3, fx_rates=4)
+        """
+        Test reading of ref data. Do tests where reporting_period_start_date is in the tables and also where it is the
+        previous day.
+        """
+        reference_tables = [party_table, country_table, curr_table, fx_table, ]
+        reporting_period_start_date_in_table = '2020-01-01'
+        reporting_period_start_date_future = '2020-01-03'
+
+        actual1 = _load_reference_tables(hive_context=self.hive_warehouse_session, database=ref_database,
+                                         tables=reference_tables,
+                                         reporting_period_start_date=reporting_period_start_date_in_table)
+
+        actual2 = _load_reference_tables(hive_context=self.hive_warehouse_session, database=ref_database,
+                                         tables=reference_tables,
+                                         reporting_period_start_date=reporting_period_start_date_future)
+
+        ref_columns = [
+            [p.FULL_NAME, p.IS_ULTIMATELY_CONSOLIDATED_BY, p.LEI, p.FILE_DATE, p.LEGAL_JURISDICTION],
+            [count_codes.FILE_DATE, count_codes.ISO_3_DIGIT_CODE],
+            [curr_codes.CURRENCY_CODE, curr_codes.FILE_DATE],
+            [f.DATA_PROVIDER, f.BASE_CURRENCY_CODE, f.PRICE_DATE, f.QUOTE_CURRENCY_CODE, f.MID_PRICE]
+        ]
+
+        fx_filter = (F.col(f.PRICE_DATE) == reporting_period_start_date_in_table)
+
+        expected = [get_party_dataframe(self.sparkSession).select(ref_columns[0]),
+                    get_country_codes(self.sparkSession).select(ref_columns[1]),
+                    get_currency_codes(self.sparkSession).select(ref_columns[2]),
+                    get_fx_rates(self.sparkSession).select(ref_columns[3]).filter(fx_filter)]
+
+        for a, e in zip(actual1, expected):
+            self.assertDataFrameEqual(a, e)
+
+        for a, e in zip(actual2, expected):
+            self.assertDataFrameEqual(a, e)

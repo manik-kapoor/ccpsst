@@ -20,7 +20,7 @@ from pyspark.sql import functions as F
 from app.common.constants.constants import PROJECT_NAME, CCPSST_DATASET, DATA_REPLICATION, \
     LQ_DATASET_NAME, READY_TO_REPLICATE, DATASET_NOT_AVAILABLE, RUNNING
 from app.common.utils.ccpsst_email_builder import exit_with_ccpsst_notification
-from app.common.utils.data_replication import DataReplicator
+from etl_framework.common.utils.data_replication import DataReplicator
 from app.common.utils.master_ingestion_log_utils import update_mil
 from app.common.utils.util_functions import extract_ccp_identity_from_filename, list_hdfs_files_absolute_path, \
     rename_hdfs_file, file_exists, remove_file_from_hdfs_with_skiptrash
@@ -70,8 +70,7 @@ def run_dr(hws, environment, xml_file, dataset_name, partition_list, cz_database
         replicator.create_table_replication(cz_database + "." + table, partition_list)
 
     log.info("calling process_outstanding_replications method")
-    partition_values = str(partition_list).replace("[Row(", "").replace(")]", "").replace(" ", "")
-    success = replicator.process_outstanding_replications(dataset=CCPSST_DATASET, partition_values=partition_values)
+    success = replicator.process_outstanding_replications(dataset=CCPSST_DATASET)
 
     if success:
         log.info("Data replication has been completed.")

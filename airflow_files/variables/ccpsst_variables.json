@@ -1,21 +1,8 @@
 {
     "BOE_CCPSST_DATA_REPLICATION_CONFIG": {
         "app_name": "ccpsst-dr-pipeline",
-        "cz_database": "boe_[env_name]_ccpsst_consume",
         "data_replication_python_file": "/opt/zaloni/shared/code/ccpsst/[env_name]/ccpsst/app/data_replication/run_replication.py",
-        "env_name": "[env_name]",
-        "etl_framework_egg": "/opt/zaloni/shared/code/ccpsst/[env_name]/ccpsst/boe_datahub_etl_framework-1.1.2-py2.7.egg",
-        "gov_database": "boe_[env_name]_data_governance",
-        "hdfs_log_dir": "/boe-data/[env_name]/data/raw/ccpsst/logs",
-        "hdfs_xml_dir": "/boe-data/[env_name]/data/raw/ccpsst/xml",
-        "mil_table_name": "master_ingestion_log",
-        "pythonpath": "/opt/zaloni/shared/code/ccpsst/[env_name]/ccpsst/:/usr/hdp/3.1.4.0-315/spark2/python/lib/py4j-0.10.7-src.zip:/usr/hdp/3.1.4.0-315/spark2/python/lib/pyspark.zip:/usr/hdp/current/hive_warehouse_connector/pyspark_hwc-1.0.0.3.1.4.0-315.zip",
-        "recipients": "DataHubLiveTechSupport@bankofengland.co.uk",
-        "sender": "noreply_[env_name]_datahub2@bankofengland.co.uk",
-        "smtp_port": 25,
-        "smtp_server": "dhp-ll-mai0001.dh.boe.bankofengland.co.uk",
-        "spark_options": "--name [env_name]_ccpsst_dr_pipeline --files /etc/spark2/conf/hive-site.xml --py-files /opt/zaloni/shared/code/ccpsst/[env_name]/ccpsst/ccpsst.egg,/opt/zaloni/shared/code/ccpsst/[env_name]/ccpsst/boe_datahub_etl_framework-1.1.2-py2.7.egg,/usr/hdp/current/hive_warehouse_connector/pyspark_hwc-1.0.0.3.1.4.0-315.zip --jars /usr/hdp/3.1.4.0-315/spark2/jars/datanucleus-api-jdo-4.2.1.jar,/usr/hdp/3.1.4.0-315/spark2/jars/datanucleus-rdbms-4.1.7.jar,/usr/hdp/3.1.4.0-315/spark2/jars/datanucleus-core-4.1.6.jar,/usr/hdp/current/hive_warehouse_connector/hive-warehouse-connector-assembly-1.0.0.3.1.4.0-315.jar --queue default --conf spark.hadoop.hive.llap.daemon.service.hosts=@llap0 --conf spark.executor.cores=2 --conf spark.driver.memory=10g --conf spark.executor.memory=10g --conf spark.serializer=org.apache.spark.serializer.KryoSerializer --conf spark.kryoserializer.buffer.max=512m --conf spark.executor.instances=2 --conf spark.hadoop.yarn.resourcemanager.am.max-attempts=1",
-        "yarn_queue": "default"
+        "spark_options": "--name [env_name]_ccpsst_dr_pipeline --files /etc/spark2/conf/hive-site.xml --py-files /opt/zaloni/shared/code/ccpsst/[env_name]/ccpsst/ccpsst.egg,/opt/zaloni/shared/code/ccpsst/[env_name]/ccpsst/boe_datahub_etl_framework-1.1.2-py2.7.egg,/usr/hdp/current/hive_warehouse_connector/pyspark_hwc-1.0.0.3.1.4.0-315.zip --jars /usr/hdp/3.1.4.0-315/spark2/jars/datanucleus-api-jdo-4.2.1.jar,/usr/hdp/3.1.4.0-315/spark2/jars/datanucleus-rdbms-4.1.7.jar,/usr/hdp/3.1.4.0-315/spark2/jars/datanucleus-core-4.1.6.jar,/usr/hdp/current/hive_warehouse_connector/hive-warehouse-connector-assembly-1.0.0.3.1.4.0-315.jar --queue default --conf spark.hadoop.hive.llap.daemon.service.hosts=@llap0 --conf spark.executor.cores=2 --conf spark.driver.memory=10g --conf spark.executor.memory=10g --conf spark.serializer=org.apache.spark.serializer.KryoSerializer --conf spark.kryoserializer.buffer.max=512m --conf spark.executor.instances=2 --conf spark.hadoop.yarn.resourcemanager.am.max-attempts=1"
     },
     "BOE_CCPSST_ETL_PIPELINE_CONFIG": {
         "app_name": "ccpsst-etl-pipeline",

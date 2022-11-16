@@ -27,6 +27,10 @@ boe_ccpsst_etl_pipeline_config = boe_ccpsst_etl_pipeline_config.replace('[env_na
 boe_ccpsst_etl_pipeline_config = boe_ccpsst_etl_pipeline_config.replace('[lz_env_name]', lz_env)
 BOE_CCPSST_ETL_PIPELINE = loads(boe_ccpsst_etl_pipeline_config)
 
+boe_ccpsst_data_replication_config = Variable.get("BOE_CCPSST_DATA_REPLICATION_CONFIG", deserialize_json=False)
+boe_ccpsst_data_replication_config = boe_ccpsst_data_replication_config.replace('[env_name]', env)
+BOE_CCPSST_DATA_REPLICATION = loads(boe_ccpsst_data_replication_config)
+
 with DAG(dag_id='ccpsst_etl_pipeline',
          default_args=default_args,
          schedule_interval=None,
@@ -168,5 +172,38 @@ with DAG(dag_id='ccpsst_etl_pipeline',
                 }
     )
 
+    ccpsst_etl_rr_data_replication_task = BashOperator(
+        task_id='ccpsst_etl_rr_data_replication_task',
+        # Runs using python 2.7 system env
+        bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ params.pythonpath }}:' +
+                     '{{ params.etl_framework_egg }}"; export HDP_VERSION="3.1.4.0-315";PYSPARK_DRIVER_PYTHON=python2 ' +
+                     'PYSPARK_PYTHON=python2 spark-submit --master yarn --deploy-mode client ' +
+                     '{{ params.spark_options }} ' +
+                     '{{ params.data_replication_python_file }} ' +
+                     '--app-name {{ params.app_name }} ' +
+                     '--xml-hdfs-path {{ params.hdfs_xml_dir }} ' +
+                     '--sender-email {{ params.sender }} ' +
+                     '--recipient-email {{ params.recipients }} ' +
+                     '--logs-hdfs-path {{ params.hdfs_log_dir }} ' +
+                     '--gov-database {{ params.gov_database }} ' +
+                     '--mil-table-name {{ params.mil_table_name }} ' +
+                     '--cz-database {{ params.cz_database }} ' +
+                     '--environment {{ params.env_name }}',
+        params = {'app_name': BOE_CCPSST_DATA_REPLICATION["app_name"],
+                  'env_name': BOE_CCPSST_ETL_PIPELINE["env_name"],
+                  'data_replication_python_file': BOE_CCPSST_DATA_REPLICATION["data_replication_python_file"],
+                  'sender': BOE_CCPSST_ETL_PIPELINE["sender"],
+                  'recipients': BOE_CCPSST_ETL_PIPELINE["recipients"],
+                  'pythonpath': BOE_CCPSST_ETL_PIPELINE["pythonpath"],
+                  'hdfs_xml_dir': BOE_CCPSST_ETL_PIPELINE["hdfs_xml_dir"],
+                  'hdfs_log_dir': BOE_CCPSST_ETL_PIPELINE["hdfs_log_dir"],
+                  'gov_database': BOE_CCPSST_ETL_PIPELINE["gov_database"],
+                  'mil_table_name': BOE_CCPSST_ETL_PIPELINE["mil_table_name"],
+                  'cz_database': BOE_CCPSST_ETL_PIPELINE["cz_database"],
+                  'etl_framework_egg': BOE_CCPSST_ETL_PIPELINE["etl_framework_egg"],
+                  'spark_options': BOE_CCPSST_DATA_REPLICATION["spark_options"]
+                  }
+    )
+
 ccpsst_file_sensor_task >> ccpsst_pre_ingestion_task >> ccpsst_file_ingestion_task >> \
-    ccpsst_check_ingestion_task >> ccpsst_post_ingestion_task
+    ccpsst_check_ingestion_task >> ccpsst_post_ingestion_task >> ccpsst_etl_rr_data_replication_task

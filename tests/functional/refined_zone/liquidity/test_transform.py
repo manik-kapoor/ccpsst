@@ -5,14 +5,11 @@ from decimal import Decimal
 from pyspark.sql.types import StructType, StructField, StringType, IntegerType, DateType, DecimalType, BooleanType
 
 from app.refined_zone.etl.liquidity.collateral_received import CollateralReceived
-from app.refined_zone.tables.enrichment.country_codes import CountryCodesTable as count_codes
-from app.refined_zone.tables.enrichment.currency_codes import CurrencyCodesTable as curr_codes
-from app.refined_zone.tables.enrichment.fxrates import FXRates as FX_TBL
-from app.refined_zone.tables.enrichment.party import PartyTable as p
-from app.refined_zone.tables.liquidity.clearing_members_accounts import ClearingMemberAccountsRefined as tbl_b
 from app.refined_zone.tables.liquidity.collateral_received import CollateralReceivedRefined as cr
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as rh
 from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+from tests.functional.refined_zone.refined_test_data import get_currency_codes, get_country_codes, get_fx_rates, \
+    get_party_dataframe, get_clearing_members_dataframe
 
 
 class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
@@ -74,111 +71,6 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
         schema = StructType(fields)
 
         return cls.sparkSession.createDataFrame(data, schema)
-
-    @staticmethod
-    def get_party_dataframe(cls):
-        data = [
-            (300078321, '213800UC9Y217JGUQ791', 'CME', 'file_n', '2020-01-01', 300055783, 'LCZ7XYGSLJUHFXXNXD88'),
-            (301022397, 'LCZ7XYGSLJUHFXXNXD88', 'CME Gr', 'file_n', '2020-01-01', None, 'UC'),
-            (300055783, '213800LG4U725KXYFF25', 'Nex', 'file_n', '2020-01-01', None, 'UC'),
-            (500000000, '512392UC9Y217JGUQ791', 'OWI', 'file_n', '2020-01-01', 122222222, 'UC'),
-            (122222222, '90910930819ISIJIJE12', 'IDE', 'file_n', '2020-01-01', None, 'UC'),
-            (122222221, '90910930819ISIJIJE11', 'IDE', 'file_n', '2020-01-01', 122222221, 'UC'),
-            (122222111, '90910930819ISIJIJE13', 'Nex', 'file_n', '2020-01-01', 122221111, 'UC')
-        ]
-
-        fields = [
-            StructField(p.EDM_PARTY_IDENTIFIER, IntegerType()),
-            StructField(p.LEI, StringType()),
-            StructField(p.FULL_NAME, StringType()),
-            StructField(p.FILE_NAME, StringType()),
-            StructField(p.FILE_DATE, StringType()),
-            StructField(p.ULTIMATE_PARENT, IntegerType()),
-            StructField(p.IS_ULTIMATELY_CONSOLIDATED_BY, StringType())
-        ]
-
-        schema = StructType(fields)
-
-        return cls.sparkSession.createDataFrame(data, schema)
-
-    @staticmethod
-    def get_currency_codes(cls):
-        data = [
-            ('2020-01-01 18:37:24', 'INR'),
-            ('2020-01-01 18:37:24', 'GBP'),
-            ('2020-01-01 18:37:24', 'USD')
-        ]
-
-        fields = [
-            StructField(curr_codes.LOADTIME_TIMESTAMP, StringType()),
-            StructField(curr_codes.CURRENCY_CODE, StringType())
-        ]
-
-        schema = StructType(fields)
-
-        return cls.sparkSession.createDataFrame(data, schema)
-
-    @staticmethod
-    def get_country_codes(cls):
-        data = [
-            ('2020-01-01 18:37:24', 'IND')
-        ]
-
-        fields = [
-            StructField(count_codes.LOADTIME_TIMESTAMP, StringType()),
-            StructField(count_codes.ISO_3_DIGIT_CODE, StringType())
-        ]
-
-        schema = StructType(fields)
-
-        return cls.sparkSession.createDataFrame(data, schema)
-
-    @staticmethod
-    def get_fx_rates(cls):
-        data = [
-            ('GBP', 'GBP', 'BOE', Decimal('3.13'), datetime.strptime('2020-11-12', '%Y-%m-%d')),
-            ('EUR', 'CAD', 'BLOOMBERG', Decimal('1.03'), datetime.strptime('2020-01-01', '%Y-%m-%d')),
-            ('GBP', 'GBP', 'BoE', Decimal('5.31'), datetime.strptime('2020-01-01', '%Y-%m-%d')),
-            ('GBP', 'GBP', 'BoE', Decimal('7.29'), datetime.strptime('2019-01-21', '%Y-%m-%d')),
-            ('GBP', 'NOK', 'REUTERS', Decimal('4.39'), datetime.strptime('2020-01-01', '%Y-%m-%d')),
-            ('GBP', 'NZD', 'BLOOMBERG', Decimal('2.30'), datetime.strptime('2020-01-01', '%Y-%m-%d'))
-        ]
-
-        fields = [
-            StructField(FX_TBL.BASE_CURRENCY_CODE, StringType()),
-            StructField(FX_TBL.QUOTE_CURRENCY_CODE, StringType()),
-            StructField(FX_TBL.DATA_PROVIDER, StringType()),
-            StructField(FX_TBL.MID_PRICE, DecimalType(38, 2)),
-            StructField(FX_TBL.PRICE_DATE, DateType())
-
-        ]
-
-        schema = StructType(fields)
-
-        return cls.sparkSession.createDataFrame(data, schema)
-
-    @staticmethod
-    def get_clearing_members_dataframe(cls):
-        table_b_data = [('defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_fullname',
-                         'edm_clearingmember_ultimateparent_fullname', 'account_type', 'other_account_type',
-                         '5555555', 'CMECE_Liquidity_2020-08-21T195301_BTL3254981_V2')]
-
-        fields = [
-            StructField(tbl_b.DEFAULTFUND, StringType()),
-            StructField(tbl_b.CLEARINGSERVICE, StringType()),
-            StructField(tbl_b.CLEARINGMEMBER_LEI, StringType()),
-            StructField(tbl_b.EDM_CLEARINGMEMBER_FULL_NAME, StringType()),
-            StructField(tbl_b.EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULL_NAME, StringType()),
-            StructField(tbl_b.ACCOUNT_TYPE, StringType()),
-            StructField(tbl_b.OTHERACCOUNT_TYPE, StringType()),
-            StructField(tbl_b.ACCOUNT_ID, StringType()),
-            StructField('data_file_name', StringType())
-        ]
-
-        schema = StructType(fields)
-        df = cls.sparkSession.createDataFrame(table_b_data, schema)
-        dfs = {"ti_lq_clearingmembersaccounts_1": [df]}
-        return dfs
 
     def test_pipeline_transform(self):
         expected_data = [
@@ -243,13 +135,14 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
         ])
 
         expected = self.sparkSession.createDataFrame(expected_data, schema)
-        actual = CollateralReceived(self.sparkSession, 'sz_db', 'rz_db', 'test_table').transform(self.df,
-                                                                                  self.get_reporting_header_dataframe(self),
-                                                                                  self.get_party_dataframe(self),
-                                                                                  self.get_currency_codes(self),
-                                                                                  self.get_country_codes(self),
-                                                                                  self.get_clearing_members_dataframe(self),
-                                                                                  self.get_fx_rates(self))
+        actual = CollateralReceived(self.sparkSession, 'sz_db', 'rz_db', 'test_table').transform(
+            self.df,
+            self.get_reporting_header_dataframe(self),
+            get_party_dataframe(self.sparkSession),
+            get_currency_codes(self.sparkSession),
+            get_country_codes(self.sparkSession),
+            get_clearing_members_dataframe(self.sparkSession),
+            get_fx_rates(self.sparkSession))
         self.assertDataFrameEqual(expected, actual)
 
 
