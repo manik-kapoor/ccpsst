@@ -39,8 +39,8 @@
         "source_dir": "/mnt/landing/[lz_env_name]/ccpsst/",
         "spark_files": "--files /etc/spark2/conf/hive-site.xml",
         "spark_jars": "/usr/hdp/3.1.4.0-315/spark2/jars/datanucleus-api-jdo-4.2.1.jar,/usr/hdp/3.1.4.0-315/spark2/jars/datanucleus-rdbms-4.1.7.jar,/usr/hdp/3.1.4.0-315/spark2/jars/datanucleus-core-4.1.6.jar,/usr/hdp/current/hive_warehouse_connector/hive-warehouse-connector-assembly-1.0.0.3.1.4.0-315.jar,/opt/zaloni/shared/jars/spark-xml_2.10-0.4.1.jar",
-        "spark_py_files": "/opt/zaloni/shared/code/ccpsst/[env_name]/ccpsst/ccpsst.egg,/usr/hdp/current/hive_warehouse_connector/pyspark_hwc-1.0.0.3.1.4.0-315.zip",
         "spark_options": "--queue default --conf spark.hadoop.hive.llap.daemon.service.hosts=@llap0 --conf spark.executor.cores=2 --conf spark.driver.memory=20g --conf spark.executor.memory=20g --conf spark.serializer=org.apache.spark.serializer.KryoSerializer --conf spark.kryoserializer.buffer.max=512m --conf spark.executor.instances=6 --conf spark.yarn.executor.memoryOverhead=3000 --conf spark.hadoop.yarn.resourcemanager.am.max-attempts=1",
+        "spark_py_files": "/opt/zaloni/shared/code/ccpsst/[env_name]/ccpsst/ccpsst.egg,/usr/hdp/current/hive_warehouse_connector/pyspark_hwc-1.0.0.3.1.4.0-315.zip",
         "sz_database": "boe_[env_name]_ccpsst_structured",
         "yarn_queue": "default"
     }
