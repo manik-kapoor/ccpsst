@@ -29,10 +29,6 @@
             - "{{ deployment_path }}/{{ egg_package_name }}"
             - "{{ deployment_path }}/{{ package_name }}"
 
-  - name: Check artefact_tar_url
-    debug:
-      msg: "artefact_tar_url: {{ artefact_tar_url }}"
-
   - name: Download and unarchive tar archive from artifactory
     unarchive:
       src: "{{ artefact_tar_url }}"
