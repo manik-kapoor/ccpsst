@@ -29,21 +29,19 @@
             - "{{ deployment_path }}/{{ egg_package_name }}"
             - "{{ deployment_path }}/{{ package_name }}"
 
-  - name: Download archive tar from artifactory
-    uri:
-      url: "{{ artefact_tar_url }}"
-      dest: "{{ deployment_path }}"
-      timeout: 180
-    environment:
-      https_proxy: http://browse.vip.dmz.bankofengland.co.uk:8080
-      http_proxy: http://browse.vip.dmz.bankofengland.co.uk:8080
+  - name: Check artefact_tar_url
+    debug:
+      msg: "artefact_tar_url: {{ artefact_tar_url }}"
 
-  - name: Unarchive tar
+  - name: Download and unarchive tar archive from artifactory
     unarchive:
-      src: "{{ deployment_path }}/{{ tar_name }}"
+      src: "{{ artefact_tar_url }}"
       dest: "{{ deployment_path }}"
       remote_src: yes
       mode: "0770"
+    environment:
+      https_proxy: http://browse.vip.dmz.bankofengland.co.uk:8080
+      http_proxy: http://browse.vip.dmz.bankofengland.co.uk:8080
 
   - name: Rename unarchived folder to remove version number
     command: "mv {{ deployment_path }}/{{ package_name }}-{{ artefact_version }} {{ deployment_path }}/{{ package_name }}"
