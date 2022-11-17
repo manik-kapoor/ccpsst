@@ -126,6 +126,7 @@ with DAG(dag_id='ccpsst_etl_pipeline',
                      '--py-files {{ params.spark_py_files }},{{ params.etl_framework_egg }} ' +
                      '--jars {{ params.spark_jars }} ' +
                      '{{ params.spark_options }} ' +
+                     '{{ params.spark_jdbc_conf }} ' +
                      '{{ params.etl_pipeline_python_file }} ' +
                      '--app-name {{ params.app_name }} ' +
                      '--environment {{ params.env_name }} ' +
@@ -188,6 +189,7 @@ with DAG(dag_id='ccpsst_etl_pipeline',
                      '--py-files {{ params.spark_py_files }},{{ params.etl_framework_egg }} ' +
                      '--jars {{ params.spark_jars }} ' +
                      '{{ params.spark_options }} ' +
+                     '{{ params.spark_jdbc_conf }} ' +
                      '{{ params.data_replication_python_file }} ' +
                      '--app-name {{ params.app_name }} ' +
                      '--xml-hdfs-path {{ params.hdfs_xml_dir }} ' +
@@ -197,6 +199,7 @@ with DAG(dag_id='ccpsst_etl_pipeline',
                      '--gov-database {{ params.gov_database }} ' +
                      '--mil-table-name {{ params.mil_table_name }} ' +
                      '--cz-database {{ params.cz_database }} ' +
+                     '--local-log-path {{ params.local_log_path }} ' +
                      '--environment {{ params.env_name }}',
         params = {'app_name': BOE_CCPSST_DATA_REPLICATION["app_name"],
                   'env_name': BOE_CCPSST_ETL_PIPELINE["env_name"],
@@ -207,6 +210,7 @@ with DAG(dag_id='ccpsst_etl_pipeline',
                   'hdfs_xml_dir': BOE_CCPSST_ETL_PIPELINE["hdfs_xml_dir"],
                   'hdfs_log_dir': BOE_CCPSST_ETL_PIPELINE["hdfs_log_dir"],
                   'gov_database': BOE_CCPSST_ETL_PIPELINE["gov_database"],
+                  'local_log_path': BOE_CCPSST_ETL_PIPELINE["local_log_path"],
                   'mil_table_name': BOE_CCPSST_ETL_PIPELINE["mil_table_name"],
                   'cz_database': BOE_CCPSST_ETL_PIPELINE["cz_database"],
                   'etl_framework_egg': BOE_CCPSST_ETL_PIPELINE["etl_framework_egg"],
