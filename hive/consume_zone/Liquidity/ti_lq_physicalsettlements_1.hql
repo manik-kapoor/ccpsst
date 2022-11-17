@@ -42,5 +42,5 @@ ccp_lei					string comment "this is from reportingheader table"
 )
 stored as orc
 TBLPROPERTIES (
-    'orc.compress'='SNAPPY'
+    'orc.compress'='SNAPPY',
 	'orc.bloom.filter.columns'='edm_ccp_name,edm_clearingmember_ultimateparent_full_name');
