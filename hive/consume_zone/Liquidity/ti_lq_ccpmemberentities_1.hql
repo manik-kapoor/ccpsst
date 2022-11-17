@@ -32,5 +32,5 @@ ccp_lei                            string comment "this is from reportingheader 
 )
 stored as orc
 TBLPROPERTIES (
-    'orc.compress'='SNAPPY'
+    'orc.compress'='SNAPPY',
     'orc.bloom.filter.columns'='edm_ccp_name,file_name');
