@@ -175,6 +175,7 @@ with DAG(dag_id='ccpsst_etl_pipeline',
                 'spark_options': BOE_CCPSST_ETL_PIPELINE["spark_options"],
                 'spark_files': BOE_CCPSST_ETL_PIPELINE["spark_files"],
                 'spark_jars': BOE_CCPSST_ETL_PIPELINE["spark_jars"],
+                'spark_jdbc_conf': BOE_CCPSST_ETL_PIPELINE["spark_jdbc_conf"],
                 'spark_py_files': BOE_CCPSST_ETL_PIPELINE["spark_py_files"]
                 }
     )
@@ -217,6 +218,7 @@ with DAG(dag_id='ccpsst_etl_pipeline',
                   'spark_options': BOE_CCPSST_DATA_REPLICATION["spark_options"],
                   'spark_files': BOE_CCPSST_ETL_PIPELINE["spark_files"],
                   'spark_jars': BOE_CCPSST_ETL_PIPELINE["spark_jars"],
+                  'spark_jdbc_conf': BOE_CCPSST_ETL_PIPELINE["spark_jdbc_conf"],
                   'spark_py_files': BOE_CCPSST_ETL_PIPELINE["spark_py_files"]
                   }
     )
