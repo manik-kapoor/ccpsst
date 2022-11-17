@@ -4,7 +4,7 @@ import subprocess
 from etl_framework.common.constants.constants import HDFS, DFS, HIVE_CSV_FORMAT
 from etl_framework.common.constants.hdfs_constants import hdfs, dfs, move_file, rm_flag
 from etl_framework.common.constants.operators import COMMA
-from etl_framework.common.data_access.utils_hdfs import execute_hdfs_command
+from etl_framework.common.data_access.utils_hdfs import execute_hdfs_command, add_export_hadoop_conf_dir_to_cmd
 from etl_framework.common.utils.shell_interface import remove_file_from_hdfs, execute_terminal_command
 from etl_framework.common.utils.util_functions import log
 from etl_framework.common.utils.utils_spark import get_spark_sql_data_type
@@ -89,6 +89,7 @@ def list_hdfs_files_absolute_path(parent_dir):
     @return: list of all files within given folder with their absolute path
     """
     cmd = 'hdfs dfs -ls ' + parent_dir + ' |  awk \'{print $8}\''
+    cmd = add_export_hadoop_conf_dir_to_cmd(cmd=cmd)
     files = subprocess.check_output(cmd, shell=True).strip().split('\n')
     return files
 
