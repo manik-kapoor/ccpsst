@@ -113,8 +113,13 @@ def run(hws, arguments):
     log.info("Starting Data Replication")
     send = is_email_valid([arguments.sender_email, arguments.recipient_email])
 
-    list_files = list_hdfs_files_absolute_path(arguments.xml_hdfs_path + '/*/*/*' + READY_TO_REPLICATE)
-    list_files_running = list_hdfs_files_absolute_path(arguments.xml_hdfs_path + '/*/*/*' + RUNNING)
+    list_files = hdfs.ls_hdfs_dir(hdfs_file_path=arguments.xml_hdfs_path  + '/*/*/*' + READY_TO_REPLICATE,
+                                  return_found_items=False, recursive=False,  get_full_paths_only=True)
+    list_files_running = hdfs.ls_hdfs_dir(hdfs_file_path=arguments.xml_hdfs_path + '/*/*/*' + RUNNING,
+                                          return_found_items=False, recursive=False, get_full_paths_only=True)
+
+    #list_files = list_hdfs_files_absolute_path(arguments.xml_hdfs_path + '/*/*/*' + READY_TO_REPLICATE)
+    #list_files_running = list_hdfs_files_absolute_path(arguments.xml_hdfs_path + '/*/*/*' + RUNNING)
 
     if list_files[0] and not list_files_running[0]:
         for files in list_files:
