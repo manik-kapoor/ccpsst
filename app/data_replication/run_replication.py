@@ -208,10 +208,6 @@ def run(hws, arguments):
             xml_file_name=None, send_email=send
         )
 
-    log_filename = '_'.join([sc.applicationId, start_time])
-    os.rename(os.path.join(arguments.local_log_path, start_time), log_filename)
-    hdfs.put_file(os.path.join(arguments.local_log_path, log_filename), arguments.logs_hdfs_path, remove_local=True)
-
 
 if __name__ == '__main__':
     from app.data_replication.arguments import get_options
