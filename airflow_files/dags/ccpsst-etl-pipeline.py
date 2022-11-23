@@ -124,7 +124,7 @@ with DAG(dag_id='ccpsst_etl_pipeline',
         bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ params.pythonpath }}:' +
                      '{{ params.etl_framework_egg }}"; export HDP_VERSION="3.1.4.0-315";PYSPARK_DRIVER_PYTHON=python2 ' +
                      'PYSPARK_PYTHON=python2 spark-submit --master yarn --deploy-mode cluster ' +
-                     '--name {{ params.app_name }} {{ params.spark_files }} ' +
+                     '--name {{ params.app_name }} {{ params.spark_files }} --archives {{params.spark_archives}} ' +
                      '--py-files {{ params.spark_py_files }},{{ params.etl_framework_egg }} ' +
                      '--jars {{ params.spark_jars }} ' +
                      '{{ params.spark_options }} ' +
@@ -175,6 +175,7 @@ with DAG(dag_id='ccpsst_etl_pipeline',
                 'ccp_table': BOE_CCPSST_ETL_PIPELINE["ccp_table"],
                 'etl_framework_egg': BOE_CCPSST_ETL_PIPELINE["etl_framework_egg"],
                 'spark_options': BOE_CCPSST_ETL_PIPELINE["spark_options"],
+                'spark_archives': BOE_CCPSST_ETL_PIPELINE["spark_archives"],
                 'spark_files': BOE_CCPSST_ETL_PIPELINE["spark_files"],
                 'spark_jars': BOE_CCPSST_ETL_PIPELINE["spark_jars"],
                 'spark_jdbc_conf': BOE_CCPSST_ETL_PIPELINE["spark_jdbc_conf"],

@@ -37,6 +37,7 @@
         "smtp_port": 25,
         "smtp_server": "dhp-ll-mai0001.dh.boe.bankofengland.co.uk",
         "source_dir": "/mnt/landing/[lz_env_name]/ccpsst/",
+        "spark_archives": "/opt/zaloni/shared/libraries/py/pyspark_venv.tar.gz#environment",
         "spark_files": "",
         "spark_jars": "/opt/cloudera/parcels/CDH/jars/datanucleus-api-jdo-4.2.4.jar,/opt/cloudera/parcels/CDH/jars/datanucleus-rdbms-4.1.19.jar,/opt/cloudera/parcels/CDH/jars/datanucleus-core-4.1.17.jar,/opt/cloudera/parcels/CDH/jars/hive-warehouse-connector-assembly-1.0.0.7.1.7.1000-141.jar,/opt/zaloni/shared/jars/spark-xml_2.10-0.4.1.jar",
         "spark_jdbc_conf": "--conf spark.sql.hive.hiveserver2.jdbc.url='jdbc:hive2://[cluster_server_prefix]-hmr-01.dh.boe.bankofengland.co.uk:2181,[cluster_server_prefix]-hmr-02.dh.boe.bankofengland.co.uk:2181,[cluster_server_prefix]-hmr-03.dh.boe.bankofengland.co.uk:2181/default;ssl=true;serviceDiscoveryMode=zookeeper;zookeeperNamespace=hiverserver2'",

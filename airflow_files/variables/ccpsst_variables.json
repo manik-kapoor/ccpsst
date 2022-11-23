@@ -37,6 +37,7 @@
         "smtp_port": 25,
         "smtp_server": "dhp-ll-mai0001.dh.boe.bankofengland.co.uk",
         "source_dir": "/mnt/landing/[lz_env_name]/ccpsst/",
+        "spark_archives": "/opt/zaloni/shared/libraries/py/pyspark_venv.tar.gz#environment",
         "spark_files": "--files /etc/spark2/conf/hive-site.xml",
         "spark_jars": "/usr/hdp/3.1.4.0-315/spark2/jars/datanucleus-api-jdo-4.2.1.jar,/usr/hdp/3.1.4.0-315/spark2/jars/datanucleus-rdbms-4.1.7.jar,/usr/hdp/3.1.4.0-315/spark2/jars/datanucleus-core-4.1.6.jar,/usr/hdp/current/hive_warehouse_connector/hive-warehouse-connector-assembly-1.0.0.3.1.4.0-315.jar,/opt/zaloni/shared/jars/spark-xml_2.10-0.4.1.jar",
         "spark_jdbc_conf": "",
