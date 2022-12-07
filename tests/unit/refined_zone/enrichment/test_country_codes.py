@@ -30,7 +30,7 @@ class TestEDMCountryCodes(EtlFrameworkSparkTestCase):
 
         cls.schema = StructType(cls.fields)
 
-        cls.country_codes_df = cls.session.createDataFrame(cls.data, cls.schema)
+        cls.country_codes_df = cls.sparkSession.createDataFrame(cls.data, cls.schema)
 
     def test_join_collateral_received(self):
         data = [
@@ -45,7 +45,7 @@ class TestEDMCountryCodes(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        df = self.session.createDataFrame(data, schema)
+        df = self.sparkSession.createDataFrame(data, schema)
 
         expected_data = [
             ('IND', datetime.strptime('2020-01-01', '%Y-%m-%d'), True),
@@ -57,7 +57,7 @@ class TestEDMCountryCodes(EtlFrameworkSparkTestCase):
                                       StructField(tbl_c.REPORTING_PERIOD_START, DateType()),
                                       StructField(tbl_c.COLLATERAL_COUNTRY_ISO_CODE_EXISTS_EDM, BooleanType(), False)])
 
-        expected_df = self.session.createDataFrame(expected_data, expected_schema)
+        expected_df = self.sparkSession.createDataFrame(expected_data, expected_schema)
         actual_df = country_codes.join_submission_table(df, self.country_codes_df,
                                                         tbl_c, tbl_c.COLLATERAL_COUNTRY_ISO_CODE,
                                                         tbl_c.COLLATERAL_COUNTRY_ISO_CODE_EXISTS_EDM)
@@ -76,7 +76,7 @@ class TestEDMCountryCodes(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        df = self.session.createDataFrame(data, schema)
+        df = self.sparkSession.createDataFrame(data, schema)
 
         expected_data = [
             ('IND', datetime.strptime('2020-01-02', '%Y-%m-%d'), True),
@@ -87,7 +87,7 @@ class TestEDMCountryCodes(EtlFrameworkSparkTestCase):
                                       StructField(tbl_d.REPORTING_PERIOD_START, DateType()),
                                       StructField(tbl_d.COLLATERAL_ISO_COUNTRY_CODE_EXISTS_EDM, BooleanType(), False)])
 
-        expected_df = self.session.createDataFrame(expected_data, expected_schema)
+        expected_df = self.sparkSession.createDataFrame(expected_data, expected_schema)
         actual_df = country_codes.join_submission_table(df, self.country_codes_df,
                                                         tbl_d, tbl_d.COLLATERAL_ISO_COUNTRY_CODE,
                                                         tbl_d.COLLATERAL_ISO_COUNTRY_CODE_EXISTS_EDM)
@@ -106,7 +106,7 @@ class TestEDMCountryCodes(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        df = self.session.createDataFrame(data, schema)
+        df = self.sparkSession.createDataFrame(data, schema)
 
         expected_data = [
             ('BGR', datetime.strptime('2020-01-01', '%Y-%m-%d'), False),
@@ -118,7 +118,7 @@ class TestEDMCountryCodes(EtlFrameworkSparkTestCase):
                                       StructField(tbl_e.EDM_INVESTMENT_ISO_COUNTRYCODE_EXISTS_EDM, BooleanType(),
                                                   False)])
 
-        expected_df = self.session.createDataFrame(expected_data, expected_schema)
+        expected_df = self.sparkSession.createDataFrame(expected_data, expected_schema)
         actual_df = country_codes.join_submission_table(df, self.country_codes_df,
                                                         tbl_e, tbl_e.INVESTMENT_ISO_COUNTRYCODE,
                                                         tbl_e.EDM_INVESTMENT_ISO_COUNTRYCODE_EXISTS_EDM)
@@ -134,7 +134,7 @@ class TestEDMCountryCodes(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        df = self.session.createDataFrame(data, schema)
+        df = self.sparkSession.createDataFrame(data, schema)
 
         expected_data = []
 
@@ -143,7 +143,7 @@ class TestEDMCountryCodes(EtlFrameworkSparkTestCase):
                                       StructField(tbl_h.COLLATERAL_PROVIDED_ISO_COUNTRYCODE_EXISTS_EDM, BooleanType(),
                                                   False)])
 
-        expected_df = self.session.createDataFrame(expected_data, expected_schema)
+        expected_df = self.sparkSession.createDataFrame(expected_data, expected_schema)
         actual_df = country_codes.join_submission_table(df, self.country_codes_df,
                                                         tbl_h, tbl_h.COLLATERAL_PROVIDED_ISO_COUNTRYCODE,
                                                         tbl_h.COLLATERAL_PROVIDED_ISO_COUNTRYCODE_EXISTS_EDM)

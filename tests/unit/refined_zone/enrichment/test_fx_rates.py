@@ -36,7 +36,7 @@ class TestFXRates(EtlFrameworkSparkTestCase):
 
         cls.schema = StructType(cls.fields)
 
-        cls.fx_rates_df = cls.session.createDataFrame(cls.data, cls.schema)
+        cls.fx_rates_df = cls.sparkSession.createDataFrame(cls.data, cls.schema)
 
     def test_join_clearing_members_accounts_with_fxrates(self):
         data = [
@@ -54,7 +54,7 @@ class TestFXRates(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        df = self.session.createDataFrame(data, schema)
+        df = self.sparkSession.createDataFrame(data, schema)
 
         expected_data = [
             ('GBP', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('4.10'), Decimal('3.13'), True,
@@ -86,7 +86,7 @@ class TestFXRates(EtlFrameworkSparkTestCase):
         ]
 
         expected_schema = StructType(fields)
-        expected_df = self.session.createDataFrame(expected_data, expected_schema)
+        expected_df = self.sparkSession.createDataFrame(expected_data, expected_schema)
 
         self.assertDataFrameEqual(expected_df, actual)
 
@@ -108,7 +108,7 @@ class TestFXRates(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        df = self.session.createDataFrame(data, schema)
+        df = self.sparkSession.createDataFrame(data, schema)
 
         # Expected Dataframe
         expected_data = [
@@ -140,7 +140,7 @@ class TestFXRates(EtlFrameworkSparkTestCase):
         ]
 
         expected_schema = StructType(fields)
-        expected_df = self.session.createDataFrame(expected_data, expected_schema)
+        expected_df = self.sparkSession.createDataFrame(expected_data, expected_schema)
 
         # Actual Dataframe
         columns_to_calculate = [

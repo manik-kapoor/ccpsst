@@ -8,53 +8,61 @@ from operators.file_sensor import OmegaFileSensor
 from airflow.utils.trigger_rule import TriggerRule
 
 default_args = {
-    'owner': 'airflow',
+    'owner': 'zdp-one-fb1793',
     'depends_on_past': False,
     'start_date': datetime(2021, 5, 2),
     'provide_context': True,
-    'retries': 2,
+    'retries': 0,
     'retry_delay': timedelta(seconds=30)
 }
 
 # Extract config values from database for the appropriate environment (See Airflow UI > Variables)
 # Get the Environment this DAG is running in.  To override this set the env in the DAG, e.g. env = 'DEV'
 env = Variable.get("BOE_DAG_ENV")
+lz_env = Variable.get("BOE_DAG_ENV_LZ")
+cluster_server_prefix = Variable.get("BOE_CLUSTER_SERVER_PREFIX")
 
 # Method below uses a single config file for all environments, replacing the [env_name] with appropriate environment
 boe_ccpsst_etl_pipeline_config = Variable.get("BOE_CCPSST_ETL_PIPELINE_CONFIG", deserialize_json=False)
 boe_ccpsst_etl_pipeline_config = boe_ccpsst_etl_pipeline_config.replace('[env_name]', env)
+boe_ccpsst_etl_pipeline_config = boe_ccpsst_etl_pipeline_config.replace('[lz_env_name]', lz_env)
+boe_ccpsst_etl_pipeline_config = boe_ccpsst_etl_pipeline_config.replace('[cluster_server_prefix]', cluster_server_prefix)
 BOE_CCPSST_ETL_PIPELINE = loads(boe_ccpsst_etl_pipeline_config)
+
+boe_ccpsst_data_replication_config = Variable.get("BOE_CCPSST_DATA_REPLICATION_CONFIG", deserialize_json=False)
+boe_ccpsst_data_replication_config = boe_ccpsst_data_replication_config.replace('[env_name]', env)
+BOE_CCPSST_DATA_REPLICATION = loads(boe_ccpsst_data_replication_config)
 
 with DAG(dag_id='ccpsst_etl_pipeline',
          default_args=default_args,
-         schedule_interval="0/10 * * * *",
+         schedule_interval=None,
          catchup=False,
          max_active_runs=1,
-         concurrency=1) as dag:
+         concurrency=1,
+         tags=['ccpsst','file_sensor']) as dag:
 
-    file_sensor_task = OmegaFileSensor(
+    ccpsst_file_sensor_task = OmegaFileSensor(
         # File sensor derived from base sensor operator
-        task_id='ccpsst_file_sensor',
+        task_id='ccpsst_file_sensor_task',
         filepath=BOE_CCPSST_ETL_PIPELINE["source_dir"],
         filepattern=BOE_CCPSST_ETL_PIPELINE["file_pattern"],
         mode='reschedule',
         poke_interval=60,
         # NOTE: polling must stop before the next DAG run otherwise have multiple file sensors running.  Since the DAG
         # runs every 10 minutes we stop polling (timeout) after 9 minutes
-        timeout=9*60,
         retries=0,
         # soft_fail is set to True so that we do not get a DAG failure if there are no files there
         soft_fail=True
     )
 
-    pre_ingestion_task = BashOperator(
-        task_id='ccpsst_pre_ingestion',
+    ccpsst_pre_ingestion_task = BashOperator(
+        task_id='ccpsst_pre_ingestion_task',
         # Runs using python 2.7 system env
-        bash_command='export PYTHONPATH="$PYTHONPATH:/opt/miniconda2/bin/python/:{{ params.pythonpath }}:' +
-                     '{{ params.etl_framework_egg }}"; /opt/miniconda2/bin/python ' +
+        bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ params.pythonpath }}:' +
+                     '{{ params.etl_framework_egg }}"; /bin/python ' +
                      '{{ params.pre_ingest_python_file }} ' +
                      '--input-file ' +
-                     '{{ params.source_dir }}{{ ti.xcom_pull(task_ids="ccpsst_file_sensor", key="file_name") }} ' +
+                     '{{ params.source_dir }}{{ ti.xcom_pull(task_ids="ccpsst_file_sensor_task", key="file_name") }} ' +
                      '--xml-output-path {{ params.ccpsst_xml_etl_path }} ' +
                      '--xml-hdfs-path {{ params.hdfs_xml_dir }} ' +
                      '--manifest-output-path {{ params.ccpsst_manifest_etl_path }} ' +
@@ -80,44 +88,52 @@ with DAG(dag_id='ccpsst_etl_pipeline',
                 }
     )
 
-    file_ingestion_task = BashOperator(
-        task_id='ccpsst_ingest_file',
-        bash_command='export AIRFLOW_HOME="/etc/airflow/";export PYTHONPATH="$PYTHONPATH:/opt/miniconda2/bin/python/:' +
-                     '$AIRFLOW_HOME/plugins"; /opt/miniconda2/bin/python /data/airflow/dags/scripts/ingestion.py ' +
+    ccpsst_file_ingestion_task = BashOperator(
+        task_id='ccpsst_file_ingestion_task',
+        bash_command='export PLUGINS="{{ params.plugins_path }}"; ' +
+                     'export PYTHONPATH="$PYTHONPATH:/bin/python/:$PLUGINS"; ' +
+                     '/bin/python $PLUGINS/filesystem/ingestion.py ' +
                      '"{{ params.source_dir }}" "{{ params.destination_dir }}" ' +
-                     '"{{ ti.xcom_pull(task_ids="ccpsst_file_sensor", key="file_name") }}"',
+                     '"{{ ti.xcom_pull(task_ids="ccpsst_file_sensor_task", key="file_name") }}"',
         params={'source_dir': BOE_CCPSST_ETL_PIPELINE["source_dir"],
-                'destination_dir': BOE_CCPSST_ETL_PIPELINE["hdfs_raw_dir"]}
+                'destination_dir': BOE_CCPSST_ETL_PIPELINE["hdfs_raw_dir"],
+                'plugins_path': BOE_CCPSST_ETL_PIPELINE["plugins_path"]}
         )
 
-    check_ingestion_task = BashOperator(
-        task_id='ccpsst_check_ingestion',
+    ccpsst_check_ingestion_task = BashOperator(
+        task_id='ccpsst_check_ingestion_task',
         # This task should be called when ingestion has completed, if it has succeeded or failed but not skipped.
         # This is because it ensures the file is moved out of the landing zone folder and into archive or failed.
         trigger_rule=TriggerRule.NONE_SKIPPED,
         # Task is just checking file has been ingested, and failure means it hasn't been so it should not retry.
         retries=0,
-        bash_command='export AIRFLOW_HOME="/etc/airflow/";export PYTHONPATH="$PYTHONPATH:/opt/miniconda2/bin/python/:' +
-                     '$AIRFLOW_HOME/plugins"; /opt/miniconda2/bin/python /data/airflow/dags/scripts/check_ingestion.py ' +
+        bash_command='export PLUGINS="{{ params.plugins_path }}"; ' +
+                     'export PYTHONPATH="$PYTHONPATH:/bin/python/:$PLUGINS"; ' +
+                     '/bin/python $PLUGINS/filesystem/check_ingestion.py ' +
                      '"{{ params.source_dir }}" "{{ params.destination_dir }}" ' +
-                     '"{{ ti.xcom_pull(task_ids="ccpsst_file_sensor", key="file_name") }}"',
+                     '"{{ ti.xcom_pull(task_ids="ccpsst_file_sensor_task", key="file_name") }}"',
         params={'source_dir': BOE_CCPSST_ETL_PIPELINE["source_dir"],
-                'destination_dir': BOE_CCPSST_ETL_PIPELINE["hdfs_raw_dir"]}
+                'destination_dir': BOE_CCPSST_ETL_PIPELINE["hdfs_raw_dir"],
+                'plugins_path': BOE_CCPSST_ETL_PIPELINE["plugins_path"]}
         )
 
-    post_ingestion_task = BashOperator(
-        task_id='ccpsst_post_ingestion',
+    ccpsst_post_ingestion_task = BashOperator(
+        task_id='ccpsst_post_ingestion_task',
         trigger_rule=TriggerRule.ALL_SUCCESS,
         # Runs using python 2.7 system env
-        bash_command='export PYTHONPATH="$PYTHONPATH:/opt/miniconda2/bin/python/:{{ params.pythonpath }}:' +
+        bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ params.pythonpath }}:' +
                      '{{ params.etl_framework_egg }}"; export HDP_VERSION="3.1.4.0-315";PYSPARK_DRIVER_PYTHON=python2 ' +
                      'PYSPARK_PYTHON=python2 spark-submit --master yarn --deploy-mode cluster ' +
+                     '--name {{ params.app_name }} {{ params.spark_files }} --archives {{params.spark_archives}} ' +
+                     '--py-files {{ params.spark_py_files }},{{ params.etl_framework_egg }} ' +
+                     '--jars {{ params.spark_jars }} ' +
                      '{{ params.spark_options }} ' +
+                     '{{ params.spark_jdbc_conf }} ' +
                      '{{ params.etl_pipeline_python_file }} ' +
                      '--app-name {{ params.app_name }} ' +
                      '--environment {{ params.env_name }} ' +
                      '--input-file-name ' +
-                     '{{ ti.xcom_pull(task_ids="ccpsst_file_sensor", key="file_name") }} ' +
+                     '{{ ti.xcom_pull(task_ids="ccpsst_file_sensor_task", key="file_name") }} ' +
                      '--xml-hdfs-path {{ params.hdfs_xml_dir }} ' +
                      '--logs-hdfs-path {{ params.hdfs_log_dir }} ' +
                      '--manifest-hdfs-path {{ params.hdfs_manifest_dir }} ' +
@@ -158,20 +174,57 @@ with DAG(dag_id='ccpsst_etl_pipeline',
                 'ccp_database': BOE_CCPSST_ETL_PIPELINE["ccp_database"],
                 'ccp_table': BOE_CCPSST_ETL_PIPELINE["ccp_table"],
                 'etl_framework_egg': BOE_CCPSST_ETL_PIPELINE["etl_framework_egg"],
-                'spark_options': BOE_CCPSST_ETL_PIPELINE["spark_options"]
+                'spark_options': BOE_CCPSST_ETL_PIPELINE["spark_options"],
+                'spark_archives': BOE_CCPSST_ETL_PIPELINE["spark_archives"],
+                'spark_files': BOE_CCPSST_ETL_PIPELINE["spark_files"],
+                'spark_jars': BOE_CCPSST_ETL_PIPELINE["spark_jars"],
+                'spark_jdbc_conf': BOE_CCPSST_ETL_PIPELINE["spark_jdbc_conf"],
+                'spark_py_files': BOE_CCPSST_ETL_PIPELINE["spark_py_files"]
                 }
     )
 
-    # Data Replication not working on VM6, so will need to wait until on cluster
-    # trigger_data_replication_task = TriggerDagRunOperator(
-    #     task_id="md_btl_trigger_data_replication",
-    #     trigger_dag_id="md_data_replication",
-    #     conf={'base_dataset': 'btl',
-    #           'input_file': '{{ params.source_dir }}/{{ ti.xcom_pull(task_ids="md_btl_file_sensor", key="file_name") }}',
-    #           'hdfs_log_dir': '{{ params.hdfs_log_dir }}'},
-    #     params={'source_dir': BOE_CCPSST_ETL_PIPELINE["source_dir"],
-    #             'hdfs_log_dir': BOE_CCPSST_ETL_PIPELINE["hdfs_log_dir"],
-    #             }
-    # )
+    ccpsst_etl_rr_data_replication_task = BashOperator(
+        task_id='ccpsst_etl_rr_data_replication_task',
+        # Runs using python 2.7 system env
+        bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ params.pythonpath }}:' +
+                     '{{ params.etl_framework_egg }}"; export HDP_VERSION="3.1.4.0-315";PYSPARK_DRIVER_PYTHON=python2 ' +
+                     'PYSPARK_PYTHON=python2 spark-submit --master yarn --deploy-mode client ' +
+                     '--name {{ params.app_name }} {{ params.spark_files }} ' +
+                     '--py-files {{ params.spark_py_files }},{{ params.etl_framework_egg }} ' +
+                     '--jars {{ params.spark_jars }} ' +
+                     '{{ params.spark_options }} ' +
+                     '{{ params.spark_jdbc_conf }} ' +
+                     '{{ params.data_replication_python_file }} ' +
+                     '--app-name {{ params.app_name }} ' +
+                     '--xml-hdfs-path {{ params.hdfs_xml_dir }} ' +
+                     '--sender-email {{ params.sender }} ' +
+                     '--recipient-email {{ params.recipients }} ' +
+                     '--logs-hdfs-path {{ params.hdfs_log_dir }} ' +
+                     '--gov-database {{ params.gov_database }} ' +
+                     '--mil-table-name {{ params.mil_table_name }} ' +
+                     '--cz-database {{ params.cz_database }} ' +
+                     '--local-log-path {{ params.local_log_path }} ' +
+                     '--environment {{ params.env_name }}',
+        params = {'app_name': BOE_CCPSST_DATA_REPLICATION["app_name"],
+                  'env_name': BOE_CCPSST_ETL_PIPELINE["env_name"],
+                  'data_replication_python_file': BOE_CCPSST_DATA_REPLICATION["data_replication_python_file"],
+                  'sender': BOE_CCPSST_ETL_PIPELINE["sender"],
+                  'recipients': BOE_CCPSST_ETL_PIPELINE["recipients"],
+                  'pythonpath': BOE_CCPSST_ETL_PIPELINE["pythonpath"],
+                  'hdfs_xml_dir': BOE_CCPSST_ETL_PIPELINE["hdfs_xml_dir"],
+                  'hdfs_log_dir': BOE_CCPSST_ETL_PIPELINE["hdfs_log_dir"],
+                  'gov_database': BOE_CCPSST_ETL_PIPELINE["gov_database"],
+                  'local_log_path': BOE_CCPSST_ETL_PIPELINE["local_log_path"],
+                  'mil_table_name': BOE_CCPSST_ETL_PIPELINE["mil_table_name"],
+                  'cz_database': BOE_CCPSST_ETL_PIPELINE["cz_database"],
+                  'etl_framework_egg': BOE_CCPSST_ETL_PIPELINE["etl_framework_egg"],
+                  'spark_options': BOE_CCPSST_DATA_REPLICATION["spark_options"],
+                  'spark_files': BOE_CCPSST_ETL_PIPELINE["spark_files"],
+                  'spark_jars': BOE_CCPSST_ETL_PIPELINE["spark_jars"],
+                  'spark_jdbc_conf': BOE_CCPSST_ETL_PIPELINE["spark_jdbc_conf"],
+                  'spark_py_files': BOE_CCPSST_ETL_PIPELINE["spark_py_files"]
+                  }
+    )
 
-file_sensor_task >> pre_ingestion_task >> file_ingestion_task >> check_ingestion_task >> post_ingestion_task #>> trigger_data_replication_task
+ccpsst_file_sensor_task >> ccpsst_pre_ingestion_task >> ccpsst_file_ingestion_task >> \
+    ccpsst_check_ingestion_task >> ccpsst_post_ingestion_task >> ccpsst_etl_rr_data_replication_task
