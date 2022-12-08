@@ -226,5 +226,14 @@ with DAG(dag_id='ccpsst_etl_pipeline',
                   }
     )
 
+     # Re-trigger this DAG so it continues sensing files
+    ccpsst_trigger_file_sensor_ingestion_task = TriggerDagRunOperator(
+        task_id='ccpsst_trigger_file_sensor_ingestion_task',
+        # This task should be called when ingestion has completed, if it has succeeded or failed but not skipped.
+        # This is so that the file sensor will start sensing files again
+        trigger_rule=TriggerRule.NONE_SKIPPED,
+        trigger_dag_id='ccpsst_etl_pipeline')
+
 ccpsst_file_sensor_task >> ccpsst_pre_ingestion_task >> ccpsst_file_ingestion_task >> \
-    ccpsst_check_ingestion_task >> ccpsst_post_ingestion_task >> ccpsst_etl_rr_data_replication_task
+    ccpsst_check_ingestion_task >> ccpsst_post_ingestion_task >> ccpsst_etl_rr_data_replication_task >> \
+    ccpsst_trigger_file_sensor_ingestion_task
