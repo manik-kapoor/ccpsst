@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xs:schema xmlns="urn:boe:ccp:xsd" xmlns:boeccp="urn:boe:ccp:xsd" xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:boe:ccp:xsd" elementFormDefault="qualified">
-	<!-- Bank of England CCP UK Stress Test Liquidity v1.1 -->
+	<!-- Bank of England CCP UK Stress Test Liquidity v1.2-->
 	<xs:simpleType name="CommitmentType">
 		<xs:restriction base="xs:string">
 			<xs:enumeration value="UNCOM">
@@ -74,6 +74,11 @@
 	</xs:simpleType>
 	<xs:simpleType name="FlowType">
 		<xs:restriction base="xs:string">
+			<xs:enumeration value="CIM">
+				<xs:annotation>
+					<xs:documentation>Change in initial margin</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
 			<xs:enumeration value="CSET-FIN">
 				<xs:annotation>
 					<xs:documentation>Cash due to be delivered/ received by the account holder in order to fulfill settlement obligations on financially settled contracts</xs:documentation>
@@ -167,7 +172,7 @@
 			</xs:enumeration>
 			<xs:enumeration value="HOUS">
 				<xs:annotation>
-					<xs:documentation>Account is used to clear the clearing member’s proprietary positions</xs:documentation>
+					<xs:documentation>Account is used to clear the clearing member's proprietary positions</xs:documentation>
 				</xs:annotation>
 			</xs:enumeration>
 			<xs:enumeration value="ISEG">
