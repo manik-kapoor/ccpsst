@@ -2,7 +2,7 @@ from setuptools import setup, find_packages
 
 setup(
     name='ccpsst',
-    version='1.2.0',
+    version='1.2.0b1',
     packages=find_packages(include=['app', 'app.*']),
     url='https://@almplatform.boe.bankofengland.co.uk/tfs/TechnologyCollection/_git/CCP-StressTesting',
     license='bank',
