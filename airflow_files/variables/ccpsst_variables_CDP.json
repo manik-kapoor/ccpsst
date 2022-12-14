@@ -30,7 +30,7 @@
         "plugins_path": "/opt/zaloni/airflow_common/plugins",
         "pre_ingest_python_file": "/opt/zaloni/shared/code/ccpsst/[env_name]/ccpsst/app/raw_zone/pre_ingestion/process_zip.py",
         "pythonpath": "/opt/zaloni/shared/code/ccpsst/[env_name]/ccpsst/:/opt/cloudera/parcels/CDH/lib/spark/python/lib/py4j-0.10.7-src.zip:/opt/cloudera/parcels/CDH/lib/spark/python/lib/pyspark.zip:/opt/cloudera/parcels/CDH/lib/hive_warehouse_connector/pyspark_hwc-1.0.0.7.1.7.1000-141.zip",
-        "recipients": "DataHub[tech_email]TechSupport@bankofengland.co.uk",
+        "recipients": "[tech_email]",
         "ref_database": "boe_[env_name]_refdata",
         "rz_database": "boe_[env_name]_ccpsst_refined",
         "sender": "noreply_[env_name]_datahub2@bankofengland.co.uk",
