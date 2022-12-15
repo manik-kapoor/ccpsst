@@ -9,7 +9,7 @@ from etl_framework.common.utils.app_logger import initialize_logging
 
 from app.common.constants.constants import PRE_INGESTION, DATASET_NOT_AVAILABLE
 from app.common.utils.ccpsst_email_builder import exit_with_ccpsst_notification
-from app.common.utils.util_functions import file_exists
+from app.common.utils.util_functions import file_exists, remove_file_from_hdfs_with_skiptrash
 from app.raw_zone.constants.error_message import ErrorMessage
 from app.raw_zone.pre_ingestion import arguments
 from app.raw_zone.pre_ingestion.extract_files import extract_manifest_and_xml
@@ -79,6 +79,9 @@ def run(arguments, json_config, zip_file_name):
 
     manifest_path = os.path.join(arguments.manifest_output_path, manifest_file_name)
     log.info('Sending file ' + manifest_path + ' to HDFS Path ' + arguments.manifest_hdfs_path)
+
+    if file_exists(arguments.manifest_hdfs_path + '/' + manifest_file_name):
+        remove_file_from_hdfs_with_skiptrash(arguments.manifest_hdfs_path + '/' + manifest_file_name)
 
     hdfs.put_file(manifest_path, arguments.manifest_hdfs_path, True)
 

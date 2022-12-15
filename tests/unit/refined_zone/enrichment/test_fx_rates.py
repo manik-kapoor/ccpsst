@@ -21,7 +21,8 @@ class TestFXRates(EtlFrameworkSparkTestCase):
             ('GBP', 'EUR', 'BoE', Decimal('5.31'), datetime.strptime('2020-01-01', '%Y-%m-%d')),
             ('GBP', 'HKD', 'BoE', Decimal('7.29'), datetime.strptime('2020-01-01', '%Y-%m-%d')),
             ('GBP', 'NOK', 'REUTERS', Decimal('4.39'), datetime.strptime('2020-01-01', '%Y-%m-%d')),
-            ('GBP', 'NZD', 'BLOOMBERG', Decimal('2.30'), datetime.strptime('2020-01-01', '%Y-%m-%d'))
+            ('GBP', 'NZD', 'BLOOMBERG', Decimal('2.30'), datetime.strptime('2020-01-01', '%Y-%m-%d')),
+            ('GBP', 'CNY', 'BOE', Decimal('2.30'), datetime.strptime('2020-01-01', '%Y-%m-%d'))
         ]
 
         cls.fields = [
@@ -42,7 +43,8 @@ class TestFXRates(EtlFrameworkSparkTestCase):
             ('INR', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('4.12')),
             ('SGD', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('1.92')),
             ('EUR', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('3.12')),
-            ('GBP', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('4.10'))
+            ('GBP', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('4.10')),
+            ('CNH', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('4.15'))
         ]
 
         fields = [
@@ -56,11 +58,13 @@ class TestFXRates(EtlFrameworkSparkTestCase):
 
         expected_data = [
             ('GBP', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('4.10'), Decimal('3.13'), True,
-             Decimal('1.309904')),
+             Decimal('4.100000')),
             ('EUR', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('3.12'), Decimal('5.31'), True,
              Decimal('0.587571')),
             ('SGD', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('1.92'), None, False, None),
-            ('INR', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('4.12'), None, False, None)
+            ('INR', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('4.12'), None, False, None),
+            ('CNH', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('4.15'), Decimal('2.30'), True,
+             Decimal('1.804348'))
         ]
 
         actual = join_submission_table_with_fxrates(df, self.fx_rates_df, TBL_B.INITIALMARGIN_ISO_CURRENCY,
@@ -68,6 +72,8 @@ class TestFXRates(EtlFrameworkSparkTestCase):
                                                     TBL_B.EDM_FX_MID_RATE_EXISTS,
                                                     [TBL_B.PROFIT_AND_LOSS_SCENARIO_AMOUNT],
                                                     [TBL_B.PROFIT_AND_LOSS_SCENARIO_AMOUNT_GBP])
+
+        actual_collect = actual.collect()
 
         fields = [
             StructField(TBL_B.INITIALMARGIN_ISO_CURRENCY, StringType()),
@@ -107,7 +113,7 @@ class TestFXRates(EtlFrameworkSparkTestCase):
         # Expected Dataframe
         expected_data = [
             ('GBP', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('4.10'), Decimal('4.12'), Decimal('4.14'),
-             Decimal('3.13'), True, Decimal('1.309904'), Decimal('1.316294'), Decimal('1.322684')),
+             Decimal('3.13'), True, Decimal('4.100000'), Decimal('4.120000'), Decimal('4.140000')),
 
             ('EUR', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('3.12'), Decimal('1.12'), Decimal('2.12'),
              Decimal('5.31'), True, Decimal('0.587571'), Decimal('0.210923'), Decimal('0.399247')),

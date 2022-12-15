@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS  ti_cr_clearingmembersaccounts_1(
 ,initialmargin_iso_currency                   string          COMMENT "The initial margin currency of the account"
 ,initialmargin_iso_currency_exists_edm        boolean         COMMENT "Boolean value for ISO Currency exists in EDM"
 ,scenario_id                                  int             COMMENT "Stress test scenario id, this is to allow for multiple scenarios"
-,profit_and_loss_scenario_amount              decimal(38,12)  COMMENT "The stress profit or loss on the account resulting from Scenario 1"
+,profit_and_loss_scenario_amount              decimal(38,2)  COMMENT "The stress profit or loss on the account resulting from Scenario 1"
 ,edm_fx_mid_rate_exists                       boolean         COMMENT 'check in EDM fx_rates if currecy exists - True if exixts else False'
 ,edm_fx_mid_rate                              decimal(38,12)  COMMENT 'If currcny exists in EDM fxrate get the mid_rate else NULL'
 ,profit_and_loss_scenario_amount_gbp          decimal(38,2)   COMMENT 'if currecny exists in EDM fxrate then profit_and_loss_scenario_amount * edm_fx_mid_rate'

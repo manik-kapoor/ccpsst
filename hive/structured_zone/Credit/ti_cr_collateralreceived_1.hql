@@ -15,7 +15,7 @@ account_id                             string          COMMENT "Unique identifie
 ,collateral_first_usable_date           date            COMMENT "The date at which the CCP could first operationally utilise the collateral to generate liquidity in the event of default on the morning of T+1"
 ,scenario_id                            int             COMMENT "Stress test scenario id, this is to allow for multiple scenario's values to be submitted"
 ,collateral_stressed_scenario_value     decimal(38,2)   COMMENT "The value of the collateral under the market scenario"
-,uniqueid                               string          COMMENT "Unique ID generated for each row in HUB"
+,unique_id                               string          COMMENT "Unique ID generated for each row in HUB"
 ,reporting_period_start                 date            COMMENT "From reportingheader format YYYY-MM-DD"
 ,reporting_period_end                   date            COMMENT "From reportingheader format YYYY-MM-DD")
 PARTITIONED BY (

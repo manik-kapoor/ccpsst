@@ -1,17 +1,20 @@
 import logging
+import re
 
 from etl_framework.common.data_access.utils_hive import get_table_name, write_dataframe_to_hive_table, \
     get_table_partitions, read_dataframe_from_hive_table
 from etl_framework.common.constants.constants import HIVE_APPEND
 from etl_framework.common.utils.master_ingestion_log import MilStageStatus, MilStageName, MilStageMessage
-from etl_framework.common.utils.utils_spark import is_dataframe_non_empty, reorder_columns_according_to_table
+from etl_framework.common.utils.utils_spark import is_dataframe_non_empty, reorder_columns_according_to_table, \
+    is_dataframe_empty
 from etl_framework.common.constants.messages import EmailMessage as MSG
 from pyspark.sql import functions as F
 
+from app.common.constants.regex_constants import CCP_NAME_REGEX
 from app.common.constants.constants import LQ_DATASET_NAME, CR_DATASET_NAME, REFINED_ZONE
 from app.common.utils.ccpsst_email_builder import *
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
-from app.common.utils.util_functions import extract_ccp_identity_from_filename
+from app.common.utils.util_functions import extract_ccp_identity_from_filename, get_last_available_date
 from app.refined_zone import *
 from app.refined_zone.constants.error_message import ExceptionMessage as MSSG
 from app.refined_zone.etl.refined_table import RefinedTable
@@ -36,22 +39,33 @@ def _load_reference_tables(hive_context, database, tables, reporting_period_star
     log.info('Loading reference data')
 
     ref_columns = [
-        [p.FULL_NAME, p.ULTIMATE_PARENT, p.LEI, p.LOADTIME_TIMESTAMP, p.EDM_PARTY_IDENTIFIER, p.LEGAL_JURISDICTION],
-        [count_codes.LOADTIME_TIMESTAMP, count_codes.ISO_3_DIGIT_CODE],
-        [curr_codes.CURRENCY_CODE, curr_codes.LOADTIME_TIMESTAMP],
+        [p.FULL_NAME, p.IS_ULTIMATELY_CONSOLIDATED_BY, p.LEI, p.FILE_DATE, p.LEGAL_JURISDICTION],
+        [count_codes.FILE_DATE, count_codes.ISO_3_DIGIT_CODE],
+        [curr_codes.CURRENCY_CODE, curr_codes.FILE_DATE],
         [f.DATA_PROVIDER, f.BASE_CURRENCY_CODE, f.PRICE_DATE, f.QUOTE_CURRENCY_CODE, f.MID_PRICE, f.LOADTIME_TIMESTAMP]
     ]
 
     reference_tables = []
     for table, subset in zip(tables, ref_columns):
         if table == fx_rates:
-            load_time = F.col(f.PRICE_DATE)
+            col_name = f.PRICE_DATE
+            load_time = F.col(col_name)
         else:
-            load_time = F.to_date(p.LOADTIME_TIMESTAMP)
-        reference_tables.append(
-            read_dataframe_from_hive_table(hc=hive_context, database_name=database, table_name=table,
-                                           columns=subset).filter(
-                load_time == reporting_period_start_date))
+            col_name = p.FILE_DATE
+            load_time = F.col(col_name)
+        log.info("Reporting start date is - " + reporting_period_start_date)
+        read_table_df = read_dataframe_from_hive_table(hc=hive_context, database_name=database, table_name=table,
+                                                       columns=subset)
+        start_date_df = read_table_df.filter(load_time == reporting_period_start_date)
+
+        if is_dataframe_empty(start_date_df):
+            prev_date_df = read_table_df.filter(load_time < reporting_period_start_date)
+            if is_dataframe_non_empty(prev_date_df):
+                last_available_date = get_last_available_date(prev_date_df, col_name)
+                log.info("Last available date in " + table + " is - " + last_available_date)
+                start_date_df = read_table_df.filter(load_time == last_available_date)
+
+        reference_tables.append(start_date_df)
 
     return reference_tables
 
@@ -65,14 +79,15 @@ def _load_ccp(hws, database, table, reporting_header_data):
     :param reporting_header_data: Reporting Header dictionary
     :return: CCP Dataframe
     """
-    ccp_name = reporting_header_data[tbl.CCP_NAME]
-    reporting_period_end = reporting_header_data[tbl.REPORTING_PERIOD_END]
-
-    log.info('Loading ccp data filtered by CCP ' + str(ccp_name) + ' and reporting date ' + str(reporting_period_end))
+    xml_file_name = reporting_header_data[tbl.FILE_NAME]
+    regex_ccp_name = re.findall(CCP_NAME_REGEX, xml_file_name)
+    ccp_name = "".join(regex_ccp_name)
+    reporting_period_start = reporting_header_data[tbl.REPORTING_PERIOD_START]
+    log.info('Loading ccp data filtered by CCP ' + str(ccp_name) + ' and reporting date ' + str(reporting_period_start))
 
     columns = [CCP.CCP, CCP.LEIID, CCP.REPORTINGDATE, CCP.CREDITQUALITY]
     ccp_df = read_dataframe_from_hive_table(hws, database, table, columns)
-    ccp_df = ccp_df.where((ccp_df[CCP.CCP] == ccp_name) & (ccp_df[CCP.REPORTINGDATE] == reporting_period_end))
+    ccp_df = ccp_df.where((ccp_df[CCP.CCP] == ccp_name) & (ccp_df[CCP.REPORTINGDATE] == reporting_period_start))
     return ccp_df
 
 
@@ -103,18 +118,24 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
 
         reporting_header = manager.get_table_instance(
             RefinedTable(hc, sz_database, rz_database, reporting_header_table))
-        rh_df = reporting_header.extract()
+        rh_df = reporting_header.extract(read_cached_version=True)
 
         log.info('Filtering reporting header data frame by filename')
         rh_df = rh_df.filter(F.col(tbl.FILE_NAME) == input_file_name)
+        log.info("Input file name is -" + input_file_name)
+
+        log.info("is df empty - " + str(is_dataframe_empty(rh_df)))
 
         reporting_header_data = rh_df.first()
         log.info("Reporting period start date: " + str(reporting_header_data[tbl.REPORTING_PERIOD_START]))
 
         reference_tables = [party, country, currency, fx_rates, ]
         party, country, currency, fx_rates, = _load_reference_tables(hc, mosr_database, reference_tables,
-                                                                     reporting_header_data[tbl.REPORTING_PERIOD_START],
+                                                                     str(reporting_header_data[tbl.REPORTING_PERIOD_START]),
                                                                      fx_rates)
+
+        log.info("Extracting unique country codes for country table")
+        country = country.drop(count_codes.FILE_DATE).distinct()
 
         log.info("Number of records of Party dataframe: " + str(party.count()))
         log.info("Number of records of Country Codes dataframe: " + str(country.count()))
@@ -135,12 +156,12 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
             log.info('Starting ETL process for table ' + instance.table)
             df = instance.extract(read_cached_version=True)
 
-            df = df.filter((F.col(tbl.CCP_LEI) == ccp_from_filename_dict['CCP_LEI']) &
-                           (F.col(tbl.REFERENCE) == ccp_from_filename_dict['REFERENCE']) &
-                           (F.col(tbl.VERSION) == ccp_from_filename_dict['VERSION']))
-
-            df.cache()
             if is_dataframe_non_empty(df):
+                df = df.filter((F.col(tbl.CCP_LEI) == ccp_from_filename_dict['CCP_LEI']) &
+                               (F.col(tbl.REFERENCE) == ccp_from_filename_dict['REFERENCE']) &
+                               (F.col(tbl.VERSION) == ccp_from_filename_dict['VERSION']))
+
+                df.cache()
                 df_rz = instance.transform(df=df, rh_df=rh_df_rz, party_df=party, currency_codes_df=currency,
                                            country_codes_df=country, dfs=dfs, fx_rates_df=fx_rates, ccp_df=ccp)
                 check_dataframe_count(hc, df, df_rz, instance.table, mil_df, ref_database, mil_table_name, sender_email,
@@ -149,6 +170,8 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
                                                            fail_on_schema=False)
                 dfs[instance.table] = (df_rz, instance)
             else:
+                log.info("caching empty table cached_{0}_{1}".format(rz_database, table))
+                df.cache().createOrReplaceTempView("cached_{0}_{1}".format(rz_database, table))
                 log.info(MSSG.SKIP_TABLE_REFINED + instance.table)
 
         for df, instance in dfs.values():

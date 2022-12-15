@@ -5,6 +5,7 @@ from pyspark.sql.types import StructType, StructField, StringType, IntegerType, 
 
 from app.refined_zone.enrichment import party
 from app.refined_zone.tables.liquidity.ccp_member_entities import CCPMemberEntitiesRefined as tbl_a
+from app.refined_zone.tables.credit.ccp_member_entities import CCPMemberEntities as tbl_cr
 from app.refined_zone.tables.liquidity.clearing_members_accounts import ClearingMemberAccountsRefined as tbl_b
 from app.refined_zone.tables.liquidity.collateral_received import CollateralReceivedRefined as tbl_c
 from app.refined_zone.tables.liquidity.reverse_repo_Investments import ReverseRepoInvestmentsRefined as tbl_d
@@ -23,21 +24,20 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
     def setUp(cls):
         TestEDMParty.initialize_spark_session()
         cls.data = [
-            (300078321, '213800UC9Y217JGUQ791', 'CME', 'Party name 1', '2020-01-01 18:37:24', 300055783, 'legal_1'),
-            (300055783, '213800LG4U725KXYFF25', 'Nex', 'Party name 1', '2020-01-01 18:37:24', None, 'legal_2'),
-            (500000000, '512392UC9Y217JGUQ791', 'OWI', 'Party name 1', '2020-01-01 18:37:24', 122222222, 'legal_3'),
-            (122222222, '90910930819ISIJIJE12', 'IDE', 'Party name 1', '2020-01-01 18:37:24', None, 'legal_4'),
-            (122222221, '90910930819ISIJIJE11', 'IDE', 'Party name 1', '2020-01-01 18:37:24', 122222221, 'legal_5'),
-            (122222111, '90910930819ISIJIJE13', 'Nex', 'Party name 1', '2020-01-01 18:37:24', 122221111, 'legal_6')
+            ('213800UC9Y217JGUQ791', 'CME', 'Party name 1', datetime.strptime('2020-01-01','%Y-%m-%d'), '90910930819ISIJIJE12', 'legal_1'),
+            ('213800LG4U725KXYFF25', 'Nex', 'Party name 1', datetime.strptime('2020-01-01','%Y-%m-%d'), None, 'legal_2'),
+            ('512392UC9Y217JGUQ791', 'OWI', 'Party name 1', datetime.strptime('2020-01-01','%Y-%m-%d'), None, 'legal_3'),
+            ('90910930819ISIJIJE12', 'IDE', 'Party name 1', datetime.strptime('2020-01-01','%Y-%m-%d'), None, 'legal_4'),
+            ('90910930819ISIJIJE11', 'IDE', 'Party name 1', datetime.strptime('2020-01-01','%Y-%m-%d'), '213800LG4U725KXYFF25', 'legal_5'),
+            ('90910930819ISIJIJE13', 'Nex', 'Party name 1', datetime.strptime('2020-01-01','%Y-%m-%d'), '213800LG4U725KXYFF25', 'legal_6')
         ]
 
         cls.fields = [
-            StructField(p.EDM_PARTY_IDENTIFIER, IntegerType()),
             StructField(p.LEI, StringType()),
             StructField(p.FULL_NAME, StringType()),
             StructField(p.FILE_NAME, StringType()),
-            StructField(p.LOADTIME_TIMESTAMP, StringType()),
-            StructField(p.ULTIMATE_PARENT, IntegerType()),
+            StructField(p.FILE_DATE, DateType()),
+            StructField(p.IS_ULTIMATELY_CONSOLIDATED_BY, StringType()),
             StructField(p.LEGAL_JURISDICTION, StringType())
 
         ]
@@ -100,9 +100,9 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
 
         expected_schema = StructType(expected_fields)
         expected_data = [
-            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'CME', 'Nex'),
+            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'CME', 'IDE'),
             ('AAAA', datetime.strptime('2020-01-01', '%Y-%m-%d'), None, None),
-            ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'OWI', 'IDE')
+            ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'OWI', None)
 
         ]
         expected = self.session.createDataFrame(expected_data, expected_schema)
@@ -137,8 +137,8 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
 
         expected_schema = StructType(expected_fields)
         expected_data = [
-            ('90910930819ISIJIJE11', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'IDE', 'IDE'),
-            ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'OWI', 'IDE')
+            ('90910930819ISIJIJE11', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'IDE', 'Nex'),
+            ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'OWI', None)
 
         ]
         expected = self.session.createDataFrame(expected_data, expected_schema)
@@ -176,9 +176,9 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
 
         expected_schema = StructType(expected_fields)
         expected_data = [
-            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'CME', 'Nex'),
+            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'CME', 'IDE'),
             ('AAAA', datetime.strptime('2020-01-02', '%Y-%m-%d'), None, None),
-            ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-03', '%Y-%m-%d'), None, None)
+            ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-03', '%Y-%m-%d'), 'OWI', None)
 
         ]
         expected = self.session.createDataFrame(expected_data, expected_schema)
@@ -321,8 +321,8 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
         expected_schema_custodian = StructType(expected_fields_custodian)
 
         expected_data = [
-            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'CME', 'Nex'),
-            ('90910930819ISIJIJE13', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'Nex', None),
+            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'CME', 'IDE'),
+            ('90910930819ISIJIJE13', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'Nex', 'Nex'),
             ('512392UC9Y217JGUQ792', datetime.strptime('2020-01-01', '%Y-%m-%d'), None, None)
         ]
 
@@ -390,7 +390,7 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
         expected_schema_backup = StructType(expected_fields_backup)
 
         expected_data = [
-            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-02', '%Y-%m-%d'), None, None),
+            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-02', '%Y-%m-%d'), 'CME', 'IDE'),
             ('AAAA', datetime.strptime('2020-01-01', '%Y-%m-%d'), None, None),
             ('512392UC9Y217JGUQ790', datetime.strptime('2020-01-01', '%Y-%m-%d'), None, None)
         ]
@@ -437,9 +437,9 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
 
         expected_schema = StructType(expected_fields)
         expected_data = [
-            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-02', '%Y-%m-%d'), None, None),
+            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-02', '%Y-%m-%d'), 'CME', 'IDE'),
             ('AAAA', datetime.strptime('2020-01-01', '%Y-%m-%d'), None, None),
-            ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-02', '%Y-%m-%d'), None, None)
+            ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-02', '%Y-%m-%d'), 'OWI', None)
 
         ]
         expected = self.session.createDataFrame(expected_data, expected_schema)
@@ -477,9 +477,9 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
 
         expected_schema = StructType(expected_fields)
         expected_data = [
-            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'CME', 'Nex'),
+            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'CME', 'IDE'),
             ('213800LG4U725KXYFF25', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'Nex', None),
-            ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'OWI', 'IDE')
+            ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'OWI', None)
 
         ]
         expected = self.session.createDataFrame(expected_data, expected_schema)
@@ -491,6 +491,49 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
                                              tbl_i.EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULL_NAME)
 
         self.assertDataFrameEqual(expected, actual)
+
+    def test_join_cr_member_entities(self):
+        # Table CR Test Dataframe
+        data = [
+            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d')),
+            ('AAAA', datetime.strptime('2020-01-01', '%Y-%m-%d')),
+            ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'))
+        ]
+
+        fields = [
+            StructField(tbl_cr.ENTITY_LEI, StringType()),
+            StructField(tbl_cr.REPORTING_PERIOD_START, DateType())
+        ]
+
+        schema = StructType(fields)
+        df = self.session.createDataFrame(data, schema)
+
+        # Expected Dataframe
+        expected_fields = [
+            StructField(tbl_cr.ENTITY_LEI, StringType()),
+            StructField(tbl_cr.REPORTING_PERIOD_START, DateType()),
+            StructField(tbl_cr.EDM_ENTITY_FULLNAME, StringType()),
+            StructField(tbl_cr.EDM_ULTIMATEPARENT_FULLNAME, StringType()),
+            StructField(tbl_cr.EDM_LEGAL_JURISDICTION, StringType())
+        ]
+
+        expected_schema = StructType(expected_fields)
+        expected_data = [
+            ('213800UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'CME', 'IDE', 'legal_1'),
+            ('AAAA', datetime.strptime('2020-01-01', '%Y-%m-%d'), None, None, None),
+            ('512392UC9Y217JGUQ791', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'OWI', None, 'legal_3')
+
+        ]
+        expected = self.session.createDataFrame(expected_data, expected_schema)
+
+        # Actual dataframe
+        actual = party.join_submission_table(df, self.party_df, tbl_cr, tbl_cr.ENTITY_LEI,
+                                             tbl_cr.EDM_ENTITY_FULLNAME,
+                                             tbl_cr.EDM_ULTIMATEPARENT_FULLNAME,
+                                             credit=True,
+                                             credit_output_column=tbl_cr.EDM_LEGAL_JURISDICTION)
+        self.assertDataFrameEqual(expected, actual)
+
 
 
 if __name__ == '__main__':

@@ -5,6 +5,6 @@ class CurrencyCodesTable(object):
     DECIMAL_PRECISION = 'decimal_precision'
     NON_STANDARD_CURRENCY_INDICATOR = 'non_standard_currency_indicator'
     REASON_FOR_NON_STANDARD_CURRENCY = 'reason_for_non_standard_currency'
-    UNIQUE_ID = 'unique_id'
-    FILE_NAME = 'file_name'
+    FILE_NAME = 'ingest_filename'
     LOADTIME_TIMESTAMP = 'loaded_date'
+    FILE_DATE = 'file_date'

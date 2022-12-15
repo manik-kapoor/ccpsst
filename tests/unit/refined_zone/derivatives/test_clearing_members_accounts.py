@@ -19,7 +19,7 @@ class TestClearingmembersaccountsDerivation(EtlFrameworkSparkTestCase):
         TestClearingmembersaccountsDerivation.initialize_spark_session()
         self.table_b_data = [('defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_full_name',
                               'edm_clearingmember_ultimateparent_full_name', 'account_type', 'other_account_type',
-                              '5555555', 'CMECE_CCPSTL_2020-08-21T195301_BTL3254981_V2')]
+                              '5555555')]
         self.new_fields = [
             StructField(tbl_g.DEFAULTFUND, StringType()),
             StructField(tbl_g.CLEARINGSERVICE, StringType()),
@@ -37,8 +37,7 @@ class TestClearingmembersaccountsDerivation(EtlFrameworkSparkTestCase):
             StructField(tbl_b.EDM_CLEARINGMEMBER_ULTIMATEPARENT_FULL_NAME, StringType()),
             StructField(tbl_b.ACCOUNT_TYPE, StringType()),
             StructField(tbl_b.OTHERACCOUNT_TYPE, StringType()),
-            StructField(tbl_b.ACCOUNT_ID, StringType()),
-            StructField(tbl_b.FILE_NAME, StringType())
+            StructField(tbl_b.ACCOUNT_ID, StringType())
         ]
 
         self.schema = StructType(self.fields)
@@ -50,8 +49,7 @@ class TestClearingmembersaccountsDerivation(EtlFrameworkSparkTestCase):
             datetime.strptime('1957-08-13', '%Y-%m-%d'), '0', None, None, 'AAA', 'False', Decimal('0.0'),
             Decimal('0.0'), False, Decimal('0.0'), Decimal('0.0'), Decimal('0.0'), 'CM',
             datetime.strptime('1957-08-13', '%Y-%m-%d'), 2, Decimal('0.0'), Decimal('0.0'),
-            'CMECE_CCPSTL_2020-08-21T195301_BTL3254981_V2',
-            datetime.strptime('2020-08-21 19:53:48', '%Y-%m-%d %H:%M:%S'), '2be55e93331796f4b377ab539fa60921',
+            '2be55e93331796f4b377ab539fa60921',
             datetime.strptime('1957-08-13', '%Y-%m-%d'), datetime.strptime('1957-08-13', '%Y-%m-%d'),
             'MARSTONS TRADING LIMITED', '0', 'BTL3254981', 2
         )]
@@ -79,8 +77,6 @@ class TestClearingmembersaccountsDerivation(EtlFrameworkSparkTestCase):
             StructField(tbl_c.SCENARIO_ID, IntegerType()),
             StructField(tbl_c.COLLATERAL_STRESSED_SCENARIO_VALUE, DecimalType()),
             StructField(tbl_c.COLLATERAL_STRESSED_SCENARIO_VALUE_GBP, DecimalType()),
-            StructField(tbl_c.FILE_NAME, StringType()),
-            StructField(tbl_c.LOAD_TIME, DateType()),
             StructField(tbl_c.UNIQUE_ID, StringType()),
             StructField(tbl_c.REPORTING_PERIOD_START, DateType()),
             StructField(tbl_c.REPORTING_PERIOD_END, DateType()),
@@ -101,8 +97,7 @@ class TestClearingmembersaccountsDerivation(EtlFrameworkSparkTestCase):
             datetime.strptime('1957-08-13', '%Y-%m-%d'), '0', None, None, 'AAA', 'False', Decimal('0.0'),
             Decimal('0.0'), False, Decimal('0.0'), Decimal('0.0'), Decimal('0.0'), 'CM',
             datetime.strptime('1957-08-13', '%Y-%m-%d'), 2, Decimal('0.0'), Decimal('0.0'),
-            'CMECE_CCPSTL_2020-08-21T195301_BTL3254981_V2',
-            datetime.strptime('2020-08-21 19:53:48', '%Y-%m-%d %H:%M:%S'), '2be55e93331796f4b377ab539fa60921',
+            '2be55e93331796f4b377ab539fa60921',
             datetime.strptime('1957-08-13', '%Y-%m-%d'), datetime.strptime('1957-08-13', '%Y-%m-%d'),
             'MARSTONS TRADING LIMITED', '0', 'BTL3254981', 2
         )]
@@ -118,8 +113,6 @@ class TestClearingmembersaccountsDerivation(EtlFrameworkSparkTestCase):
             datetime.strptime('1957-08-13', '%Y-%m-%d'), '5555555', 'OTHR',
             'Receive Cash', 'AAA', False,
             'true', '0', None, None, 'true', '0', None, None, 2, Decimal('0.0'), None, None, None,
-            'CMECE_CCPSTL_2020-08-21T195301_BTL3254981_V2',
-            datetime.strptime('2020-08-21 19:53:48', '%Y-%m-%d %H:%M:%S'),
             '5c55c47395a33c3ad6d30a540b5fc25c', datetime.strptime('1957-08-13', '%Y-%m-%d'),
             datetime.strptime('1957-08-13', '%Y-%m-%d'), 'CMECE Limited', '0', 'BTL3254981', 2
         )]
@@ -143,8 +136,6 @@ class TestClearingmembersaccountsDerivation(EtlFrameworkSparkTestCase):
             StructField(tbl_f.EDM_FX_MID_RATE_EXISTS, BooleanType()),
             StructField(tbl_f.EDM_FX_MID_RATE, DecimalType()),
             StructField(tbl_f.PAYMENT_RECEIPT_AMOUNT_GBP, DecimalType()),
-            StructField(tbl_f.FILE_NAME, StringType()),
-            StructField(tbl_f.LOAD_TIME, TimestampType()),
             StructField(tbl_f.UNIQUE_ID, StringType()),
             StructField(tbl_f.REPORTING_PERIOD_START, DateType()),
             StructField(tbl_f.REPORTING_PERIOD_END, DateType()),
@@ -164,8 +155,6 @@ class TestClearingmembersaccountsDerivation(EtlFrameworkSparkTestCase):
             datetime.strptime('1957-08-13', '%Y-%m-%d'), '5555555',
             'OTHR', 'Receive Cash', 'AAA', False,
             'true', '0', None, None, 'true', '0', None, None, 2, Decimal('0.0'), None, None, None,
-            'CMECE_CCPSTL_2020-08-21T195301_BTL3254981_V2',
-            datetime.strptime('2020-08-21 19:53:48', '%Y-%m-%d %H:%M:%S'),
             '5c55c47395a33c3ad6d30a540b5fc25c', datetime.strptime('1957-08-13', '%Y-%m-%d'),
             datetime.strptime('1957-08-13', '%Y-%m-%d'), 'CMECE Limited', '0', 'BTL3254981', 2
         )]
@@ -181,8 +170,7 @@ class TestClearingmembersaccountsDerivation(EtlFrameworkSparkTestCase):
             datetime.strptime('1957-08-13', '%Y-%m-%d'), '5555555',
             '0', 'String', 'AAA', False, 'AAA', False, 'RECEIVE', Decimal('0.0'), None, None, None,
             Decimal('0.0'), None, None, None, 2, Decimal('0.0'), None,
-            'CMECE_CCPSTL_2020-08-21T195301_BTL3254981_V2',
-            datetime.strptime('2020-08-21 15:08:04', '%Y-%m-%d %H:%M:%S'), '596a86325353e9b47df9bbb51dbc46fd',
+            '596a86325353e9b47df9bbb51dbc46fd',
             datetime.strptime('1957-08-13', '%Y-%m-%d'), datetime.strptime('1957-08-13', '%Y-%m-%d'), 'CMECE Limited',
             '213800DNG4MAWN176L79', 'BTL3254981', 2
 
@@ -209,8 +197,6 @@ class TestClearingmembersaccountsDerivation(EtlFrameworkSparkTestCase):
             StructField(tbl_g.SCENARIO_ID, IntegerType()),
             StructField(tbl_g.VALUE_OF_NONCASHLEG_UNDER_SCENARIO, DecimalType()),
             StructField(tbl_g.VALUE_OF_NONCASHLEG_UNDER_SCENARIO_GBP, DecimalType()),
-            StructField(tbl_g.FILE_NAME, StringType()),
-            StructField(tbl_g.LOAD_TIME, TimestampType()),
             StructField(tbl_g.UNIQUE_ID, StringType()),
             StructField(tbl_g.REPORTING_PERIOD_START, DateType()),
             StructField(tbl_g.REPORTING_PERIOD_END, DateType()),
@@ -230,8 +216,7 @@ class TestClearingmembersaccountsDerivation(EtlFrameworkSparkTestCase):
             datetime.strptime('1957-08-13', '%Y-%m-%d'), '5555555',
             '0', 'String', 'AAA', False, 'AAA', False, 'RECEIVE', Decimal('0.0'), None, None, None,
             Decimal('0.0'), None, None, None, 2, Decimal('0.0'), None,
-            'CMECE_CCPSTL_2020-08-21T195301_BTL3254981_V2',
-            datetime.strptime('2020-08-21 15:08:04', '%Y-%m-%d %H:%M:%S'), '596a86325353e9b47df9bbb51dbc46fd',
+            '596a86325353e9b47df9bbb51dbc46fd',
             datetime.strptime('1957-08-13', '%Y-%m-%d'), datetime.strptime('1957-08-13', '%Y-%m-%d'), 'CMECE Limited',
             '213800DNG4MAWN176L79', 'BTL3254981', 2
         )]

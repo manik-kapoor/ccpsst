@@ -23,13 +23,13 @@ class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
     def setUp(cls):
         TestEDMCurrencyCodes.initialize_spark_session()
         cls.data = [
-            ('2020-01-01 18:37:24', 'INR'),
-            ('2020-01-01 18:37:24', 'GBP'),
-            ('2020-01-01 18:37:24', 'USD')
+            (datetime.strptime('2020-01-01', '%Y-%m-%d'), 'INR'),
+            (datetime.strptime('2020-01-01', '%Y-%m-%d'), 'GBP'),
+            (datetime.strptime('2020-01-01', '%Y-%m-%d'), 'USD')
         ]
 
         cls.fields = [
-            StructField(curr_codes.LOADTIME_TIMESTAMP, StringType()),
+            StructField(curr_codes.FILE_DATE, DateType()),
             StructField(curr_codes.CURRENCY_CODE, StringType())
         ]
 
@@ -191,7 +191,7 @@ class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
         df = self.session.createDataFrame(data, schema)
 
         expected_data = [
-            ('INR',  datetime.strptime('2020-01-02', '%Y-%m-%d'), False),
+            ('INR',  datetime.strptime('2020-01-02', '%Y-%m-%d'), True),
             ('EUR',  datetime.strptime('2020-01-01', '%Y-%m-%d'), False)
         ]
 
@@ -230,9 +230,9 @@ class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
         df_instrument = self.session.createDataFrame(data, schema_instrument)
 
         expected_data = [
-            ('INR', datetime.strptime('2020-01-02', '%Y-%m-%d'), False),
-            ('USD', datetime.strptime('2020-01-04', '%Y-%m-%d'), False),
-            ('GBP', datetime.strptime('2020-01-03', '%Y-%m-%d'), False)
+            ('INR', datetime.strptime('2020-01-02', '%Y-%m-%d'), True),
+            ('USD', datetime.strptime('2020-01-04', '%Y-%m-%d'), True),
+            ('GBP', datetime.strptime('2020-01-03', '%Y-%m-%d'), True)
         ]
 
         expected_schema = StructType([StructField(tbl_g.CASHLEG_ISO_CURRENCY, StringType()),

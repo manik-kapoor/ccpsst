@@ -23,8 +23,6 @@ class OtherInvestmentsRefined(object):
     SCENARIO_ID = 'scenario_id'
     INVESTMENT_STRESSED_SCENARIO_VALUE = 'investment_stressed_scenario_value'
     INVESTMENT_STRESSED_SCENARIO_VALUE_GBP = 'investment_stressed_scenario_value_gbp'
-    FILE_NAME = 'file_name'
-    LOAD_TIME = 'load_time'
     UNIQUE_ID = 'unique_id'
     REPORTING_PERIOD_START = 'reporting_period_start'
     REPORTING_PERIOD_END = 'reporting_period_end'
