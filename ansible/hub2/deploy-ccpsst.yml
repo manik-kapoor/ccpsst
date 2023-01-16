@@ -57,7 +57,6 @@
     with_items:
             - "{{ deployment_path }}/{{ package_name }}/ccpsst.egg-info"
             - "{{ deployment_path }}/{{ package_name }}/MANIFEST.in"
-            - "{{ deployment_path }}/{{ package_name }}/PKG-INFO"
             - "{{ deployment_path }}/{{ package_name }}/setup.cfg"
             - "{{ deployment_path }}/{{ package_name }}/setup.py"
 

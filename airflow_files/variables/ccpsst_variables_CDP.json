@@ -29,7 +29,7 @@
         "party_table": "ti_party_1",
         "plugins_path": "/opt/zaloni/airflow_common/plugins",
         "pre_ingest_python_file": "/opt/zaloni/shared/code/ccpsst/[env_name]/ccpsst/app/raw_zone/pre_ingestion/process_zip.py",
-        "pythonpath": "/opt/zaloni/shared/code/ccpsst/[env_name]/ccpsst/:/opt/cloudera/parcels/CDH/lib/spark/python/lib/py4j-0.10.7-src.zip:/opt/cloudera/parcels/CDH/lib/spark/python/lib/pyspark.zip:/opt/cloudera/parcels/CDH/lib/hive_warehouse_connector/pyspark_hwc-1.0.0.7.1.7.1000-141.zip",
+        "pythonpath": "/opt/zaloni/shared/code/ccpsst/[env_name]/ccpsst/:/opt/cloudera/parcels/CDH/lib/spark/python/lib/py4j-0.10.7-src.zip:/opt/cloudera/parcels/CDH/lib/spark/python/lib/pyspark.zip:/opt/cloudera/pyspark_hwc.zip",
         "recipients": "[tech_email]",
         "ref_database": "boe_[env_name]_refdata",
         "rz_database": "boe_[env_name]_ccpsst_refined",
@@ -39,10 +39,10 @@
         "source_dir": "/mnt/landing/[lz_env_name]/ccpsst/",
         "spark_archives": "/opt/zaloni/shared/libraries/py/pyspark_venv.tar.gz#environment",
         "spark_files": "",
-        "spark_jars": "/opt/cloudera/parcels/CDH/jars/datanucleus-api-jdo-4.2.4.jar,/opt/cloudera/parcels/CDH/jars/datanucleus-rdbms-4.1.19.jar,/opt/cloudera/parcels/CDH/jars/datanucleus-core-4.1.17.jar,/opt/cloudera/parcels/CDH/jars/hive-warehouse-connector-assembly-1.0.0.7.1.7.1000-141.jar,/opt/zaloni/shared/jars/spark-xml_2.10-0.4.1.jar",
-        "spark_jdbc_conf": "--conf spark.sql.hive.hiveserver2.jdbc.url='jdbc:hive2://[cluster_server_prefix]-hmr-01.dh.boe.bankofengland.co.uk:2181,[cluster_server_prefix]-hmr-02.dh.boe.bankofengland.co.uk:2181,[cluster_server_prefix]-hmr-03.dh.boe.bankofengland.co.uk:2181/default;ssl=true;serviceDiscoveryMode=zookeeper;zookeeperNamespace=hiverserver2'",
+        "spark_jars": "/opt/cloudera/parcels/CDH/jars/datanucleus-api-jdo-4.2.4.jar,/opt/cloudera/parcels/CDH/jars/datanucleus-rdbms-4.1.19.jar,/opt/cloudera/parcels/CDH/jars/datanucleus-core-4.1.17.jar,/opt/cloudera/hive-warehouse-connector-assembly.jar,/opt/zaloni/shared/jars/spark-xml_2.10-0.4.1.jar",
+        "spark_jdbc_conf": "--conf spark.sql.hive.hiveserver2.jdbc.url='jdbc:hive2://[cluster_server_prefix]-hmr-01.dh.boe.bankofengland.co.uk:2181,[cluster_server_prefix]-hmr-02.dh.boe.bankofengland.co.uk:2181,[cluster_server_prefix]-hmr-03.dh.boe.bankofengland.co.uk:2181/default;ssl=true;serviceDiscoveryMode=zookeeper;zookeeperNamespace=hiveserver2'",
         "spark_options": "--queue default --conf spark.executor.cores=2 --conf spark.driver.memory=20g --conf spark.executor.memory=20g --conf spark.serializer=org.apache.spark.serializer.KryoSerializer --conf spark.kryoserializer.buffer.max=512m --conf spark.executor.instances=6 --conf spark.yarn.executor.memoryOverhead=3000 --conf spark.hadoop.yarn.resourcemanager.am.max-attempts=1 --conf spark.network.timeout=10000s --conf spark.sql.hive.convertMetastoreOrc=false --conf spark.sql.orc.filterPushdown=true --conf spark.serializer=org.apache.spark.serializer.KryoSerializer --conf spark.kryoserializer.buffer.max=512m --conf spark.sql.hive.hiveserver2.jdbc.url.principal='hive/_HOST@DH.BOE.BANKOFENGLAND.CO.UK' --conf spark.sql.extensions=com.hortonworks.spark.sql.rule.Extensions --conf spark.kryo.registrator=com.qubole.spark.hiveacid.util.HiveAcidKyroRegistrator --conf spark.datasource.hive.warehouse.read.mode=DIRECT_READER_V2",
-        "spark_py_files": "/opt/zaloni/shared/code/ccpsst/[env_name]/ccpsst/ccpsst.egg,/opt/cloudera/parcels/CDH/lib/hive_warehouse_connector/pyspark_hwc-1.0.0.7.1.7.1000-141.zip",
+        "spark_py_files": "/opt/zaloni/shared/code/ccpsst/[env_name]/ccpsst/ccpsst.egg,/opt/cloudera/pyspark_hwc.zip",
         "sz_database": "boe_[env_name]_ccpsst_structured",
         "yarn_queue": "default"
     }
