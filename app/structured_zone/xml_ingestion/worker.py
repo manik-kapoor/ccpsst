@@ -56,13 +56,13 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
             tag = namespace + re.sub(r'^.*?:', ':', tag)
             header_df = read_xml_as_dataframe(hc, xml_path, tag)
 
-        party_df = read_dataframe_from_hive_table(hc, ref_database, party)
         check_duplicate_submission(hc, database, input_file_name, sender_email, recipient_email, send,
                                    ccp_from_filename_dict, zip_file_name, environment)
         header_df = transform_reporting_header(hc, header_df, config, input_file_name, manifest_values,
                                                columns_to_add, database, table, namespace)
         log.info("Transformation done for header table")
-        if is_lei_missing(header_df, party_df):
+        if is_lei_missing(header_df, hc, ref_database, party):
+            log.info("LEI missing so update MIL as a failure")
             mil_df = update_mil(mil_df, MilStageName.STRUCTURED, MilStageMessage.HIVE_FAILURE, MilStageStatus.FAILURE)
             write_dataframe_to_hive_table(mil_df, ref_mil_database, mil_table_name, HIVE_APPEND,
                                           partitions=get_table_partitions(hc, ref_mil_database, mil_table_name))
@@ -101,6 +101,8 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
                                       partitions=get_table_partitions(hc, ref_mil_database, mil_table_name))
 
     except Exception as e:
+        log.info("Unexpected exception")
+        log.info(e)
         mil_df = update_mil(mil_df, MilStageName.STRUCTURED, MilStageMessage.HIVE_FAILURE, MilStageStatus.FAILURE)
         write_dataframe_to_hive_table(mil_df, ref_mil_database, mil_table_name, HIVE_APPEND,
                                       partitions=get_table_partitions(hc, ref_mil_database, mil_table_name))
