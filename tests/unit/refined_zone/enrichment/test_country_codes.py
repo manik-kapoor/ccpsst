@@ -9,7 +9,7 @@ from app.refined_zone.tables.liquidity.reverse_repo_Investments import ReverseRe
 from app.refined_zone.tables.liquidity.other_investments import OtherInvestmentsRefined as tbl_e
 from app.refined_zone.tables.liquidity.liquidity_facilities import LiquidityFacilitiesRefined as tbl_h
 from app.refined_zone.tables.enrichment.country_codes import CountryCodesTable as count_codes
-from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
 
 class TestEDMCountryCodes(EtlFrameworkSparkTestCase):

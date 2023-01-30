@@ -9,7 +9,7 @@ from app.refined_zone.tables.liquidity.cash_payments_receipts import CashPayment
 from app.refined_zone.tables.liquidity.clearing_members_accounts import ClearingMemberAccountsRefined as tbl_b
 from app.refined_zone.tables.liquidity.collateral_received import CollateralReceivedRefined as tbl_c
 from app.refined_zone.tables.liquidity.physical_settlements import PhysicalSettlementsRefined as tbl_g
-from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
 
 class TestClearingmembersaccountsDerivation(EtlFrameworkSparkTestCase):

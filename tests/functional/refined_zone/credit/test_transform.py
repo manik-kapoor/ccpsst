@@ -8,7 +8,7 @@ from app.refined_zone.tables.credit.ccp_member_entities import CCPMemberEntities
 from app.refined_zone.tables.enrichment.ccp import CCPTable as ccp
 from app.refined_zone.tables.enrichment.party import PartyTable as p
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as rh
-from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
 
 class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):

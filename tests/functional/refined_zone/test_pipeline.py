@@ -12,7 +12,7 @@ from app.refined_zone.tables.enrichment.fxrates import FXRates as f
 from app.refined_zone.tables.enrichment.party import PartyTable as p
 from cicd.utilities.hive import create_database, drop_database
 
-from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 from tests.functional.refined_zone.refined_test_data import create_currency_table, create_country_table, \
     create_fx_table, create_party_table, get_currency_codes, get_country_codes, get_fx_rates, get_party_dataframe
 

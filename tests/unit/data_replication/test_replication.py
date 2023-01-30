@@ -13,7 +13,7 @@ from pyspark.sql.types import *
 from app.common.constants.constants import READY_TO_REPLICATE, PROJECT_NAME
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from cicd.utilities.hive import drop_database
-from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
 ref_database = "test_reference_db"
 mil_table_name = "master_ingestion_log"
