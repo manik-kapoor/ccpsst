@@ -10,7 +10,7 @@ from pyspark.sql.types import *
 
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
 from cicd.utilities.hive import drop_database
-from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
 ref_database = "test_reference_db"
 mil_table_name = "master_ingestion_log"

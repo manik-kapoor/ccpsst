@@ -21,7 +21,8 @@ from app.structured_zone import complete_manifest_config_path
 from app.structured_zone.manifest.manifest_parser import extract_values_from_xml_as_dict
 from app.structured_zone.xml_ingestion.worker import run_structured
 from cicd.utilities.hive import create_database, drop_database
-from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+from tests.utils import test_setup
 
 database = "test_structured_zone"
 ref_database = "test_ref_database_lq"
@@ -128,7 +129,7 @@ class TestStructuredZoneLiquidityPipeline(EtlFrameworkSparkTestCase):
         self.assertDataFrameEqual(expected_lq_df_data, df, exclude_cols=[H_TBL.UNIQUE_ID, H_TBL.LOAD_TIME])
 
     def setUp(self):
-        TestStructuredZoneLiquidityPipeline.initialize_spark_session()
+        TestStructuredZoneLiquidityPipeline.initialize_spark_session(jars=test_setup.get_xml_jars_for_tests())
 
         create_database(self.hive_warehouse_session, database)
 
@@ -188,19 +189,21 @@ class TestStructuredZoneLiquidityPipeline(EtlFrameworkSparkTestCase):
 
         statement = """
                     CREATE TABLE IF NOT EXISTS %s.%s (
-                    %s STRING, %s DATE
+                    %s STRING, %s STRING, %s DATE
                     ) stored as orc
                     """ % (
             ref_database, party_table,
+            P_TBL.FILE_NAME,
             P_TBL.LEI,
             P_TBL.FILE_DATE)
 
         self.hive_warehouse_session.executeUpdate(statement)
-        schema = StructType([StructField(P_TBL.LEI, StringType()),
+        schema = StructType([StructField(P_TBL.FILE_NAME, StringType()),
+                             StructField(P_TBL.LEI, StringType()),
                              StructField(P_TBL.FILE_DATE, DateType())])
         party_df = self.sparkSession.createDataFrame(
-            [('F0000000000000000000', datetime.strptime('1957-08-13', '%Y-%m-%d')),
-             ('213800DNG4MAWN176L79', datetime.strptime('1957-08-13', '%Y-%m-%d'))], schema)
+            [('party.csv', 'F0000000000000000000', datetime.strptime('1957-08-13', '%Y-%m-%d')),
+             ('party.csv', '213800DNG4MAWN176L79', datetime.strptime('1957-08-13', '%Y-%m-%d'))], schema)
         write_dataframe_to_hive_table(party_df, ref_database, party_table, HIVE_OVERWRITE)
 
         statement = """CREATE TABLE IF NOT EXISTS %s.%s (

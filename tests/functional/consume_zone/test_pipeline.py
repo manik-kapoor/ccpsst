@@ -18,7 +18,7 @@ from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from app.constants.tables.lq_defaultfund_contribution import LqDefaultFundContributionTable as D_TBL
 from app.consume_zone.pipeline import read_refined_tables
 from cicd.utilities.hive import create_database, drop_database
-from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
 rz_database = "test_refined_zone"
 cz_database = "test_consume_zone"

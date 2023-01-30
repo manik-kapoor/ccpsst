@@ -7,7 +7,7 @@ from app.refined_zone.enrichment.fx_rates import join_submission_table_with_fxra
 from app.refined_zone.tables.liquidity.clearing_members_accounts import ClearingMemberAccountsRefined as TBL_B
 from app.refined_zone.tables.liquidity.collateral_received import CollateralReceivedRefined as TBL_C
 from app.refined_zone.tables.enrichment.fxrates import FXRates as FX_TBL
-from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
 
 class TestFXRates(EtlFrameworkSparkTestCase):
