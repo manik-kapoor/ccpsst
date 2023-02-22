@@ -7,44 +7,55 @@ from app.common.utils.util_functions import extract_ccp_identity_from_filename, 
 from app.refined_zone.tables.enrichment.party import PartyTable as P_TBL
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as TBL
 from app.structured_zone.xml_ingestion.validation import is_lei_missing
-from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+from tests.functional.refined_zone.refined_test_data import create_party_table
+from cicd.utilities.hive import create_database, drop_database
+
+test_db = 'test_unit_ccpsst_validation'
+party_table = "party_unit_val_test"
 
 
 class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
 
     @classmethod
-    def setUp(cls):
+    def setUpClass(self):
         TestStructuredZonePipeline.initialize_spark_session()
+        create_database(self.hive_warehouse_session, test_db)
+        create_party_table(hws=self.hive_warehouse_session, sparkSession=self.sparkSession, database=test_db,
+                           table=party_table)
 
-    def test_check_if_lei_exists_should_return_false(self):
-        rh_df = self.session.createDataFrame([(datetime.strptime('2020-01-01', '%Y-%m-%d'), 'ABC123456')], [TBL.REPORTING_PERIOD_START, TBL.CCP_LEI])
+    @classmethod
+    def tearDownClass(self):
+        self.sc.stop()
+        drop_database(self.hive_warehouse_session, test_db)
 
-        schema = StructType([
-            StructField(P_TBL.FILE_NAME, StringType(), False),
-            StructField(P_TBL.LEI, StringType(), False),
-            StructField(P_TBL.FILE_DATE, DateType(), False)
-        ])
+    def test_check_is_lei_missing_should_return_false(self):
+        """
+        1. test is_lei_missing returns False when LEI does exist for exact reporting date
+        2. test is_lei_missing returns False when LEI does exist for party data before reporting date
+        """
+        rh_df1 = self.sparkSession.createDataFrame(
+            [(datetime.strptime('2020-01-01', '%Y-%m-%d'), '213800UC9Y217JGUQ791')],
+            [TBL.REPORTING_PERIOD_START, TBL.CCP_LEI])
+        rh_df2 = self.sparkSession.createDataFrame(
+            [(datetime.strptime('2020-01-02', '%Y-%m-%d'), '213800UC9Y217JGUQ791')],
+            [TBL.REPORTING_PERIOD_START, TBL.CCP_LEI])
 
-        party = self.session.createDataFrame([('Party_File.csv', 'ABC123456',datetime.strptime('2020-01-01', '%Y-%m-%d'))], schema)
+        self.assertFalse(is_lei_missing(rh_df1, self.hive_warehouse_session, test_db, party_table))
+        self.assertFalse(is_lei_missing(rh_df2, self.hive_warehouse_session, test_db, party_table))
 
-        self.assertFalse(is_lei_missing(rh_df, party))
+    def test_check_is_lei_missing_should_return_true_for_earlier_date(self):
+        """
+        is_lei_missing should return True if look for an earlier report date than in the party table
+        """
+        rh_df = self.sparkSession.createDataFrame(
+            [(datetime.strptime('2019-04-01', '%Y-%m-%d'), '213800UC9Y217JGUQ791')],
+            [TBL.REPORTING_PERIOD_START, TBL.CCP_LEI])
 
-    def test_check_if_lei_exists_should_return_true_for_different_date(self):
-        rh_df = self.session.createDataFrame([(datetime.strptime('2020-04-01', '%Y-%m-%d'), 'ABC123456')], [TBL.REPORTING_PERIOD_START, TBL.CCP_LEI])
-
-        schema = StructType([
-            StructField(P_TBL.FILE_NAME, StringType(), False),
-            StructField(P_TBL.LEI, StringType(), False),
-            StructField(P_TBL.FILE_DATE, DateType(), False)
-        ])
-
-        party = self.session.createDataFrame([('Party_File.csv', 'ABC123457', datetime.strptime('2020-03-21', '%Y-%m-%d')),
-                                              ('Party_File.csv', 'ABC123456', datetime.strptime('2020-03-25', '%Y-%m-%d'))], schema)
-
-        self.assertFalse(is_lei_missing(rh_df, party))
+        self.assertTrue(is_lei_missing(rh_df, self.hive_warehouse_session, test_db, party_table))
 
     def test_last_available_date(self):
-        df = self.session.createDataFrame([('2020-04-01', 'ABC123456'), ('2020-03-29', 'ABC123457'),
+        df = self.sparkSession.createDataFrame([('2020-04-01', 'ABC123456'), ('2020-03-29', 'ABC123457'),
                                            ('2020-03-30', 'ABC123458')], [TBL.REPORTING_PERIOD_START, TBL.CCP_LEI])
         avail_date = get_last_available_date(df, TBL.REPORTING_PERIOD_START)
         self.assertEqual(avail_date, '2020-04-01')

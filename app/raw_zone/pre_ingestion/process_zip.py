@@ -4,12 +4,12 @@ import sys
 from etl_framework.common.constants.logging_constants import ZoneHeaders
 from etl_framework.common.data_access import utils_hdfs as hdfs
 from etl_framework.common.utils import util_functions
+from etl_framework.common.utils.shell_interface import remove_file_from_hdfs
 from etl_framework.common.utils import utils_zip as zu
 from etl_framework.common.utils.app_logger import initialize_logging
 
 from app.common.constants.constants import PRE_INGESTION, DATASET_NOT_AVAILABLE
 from app.common.utils.ccpsst_email_builder import exit_with_ccpsst_notification
-from app.common.utils.util_functions import file_exists, remove_file_from_hdfs_with_skiptrash
 from app.raw_zone.constants.error_message import ErrorMessage
 from app.raw_zone.pre_ingestion import arguments
 from app.raw_zone.pre_ingestion.extract_files import extract_manifest_and_xml
@@ -80,8 +80,8 @@ def run(arguments, json_config, zip_file_name):
     manifest_path = os.path.join(arguments.manifest_output_path, manifest_file_name)
     log.info('Sending file ' + manifest_path + ' to HDFS Path ' + arguments.manifest_hdfs_path)
 
-    if file_exists(arguments.manifest_hdfs_path + '/' + manifest_file_name):
-        remove_file_from_hdfs_with_skiptrash(arguments.manifest_hdfs_path + '/' + manifest_file_name)
+    if hdfs.is_hdfs_file_exists(arguments.manifest_hdfs_path + '/' + manifest_file_name):
+        remove_file_from_hdfs(arguments.manifest_hdfs_path + '/' + manifest_file_name)
 
     hdfs.put_file(manifest_path, arguments.manifest_hdfs_path, True)
 
@@ -119,8 +119,8 @@ def _validate_hdfs_file_upload(manifest_hdfs_path, manifest_file_name, xml_hdfs_
     :return: False if any of the validations fails
     """
     validation_failure = any([
-        not file_exists(os.path.join(manifest_hdfs_path, manifest_file_name)),
-        not file_exists(os.path.join(xml_hdfs_path, xml_file_name)),
+        not hdfs.is_hdfs_file_exists(os.path.join(manifest_hdfs_path, manifest_file_name)),
+        not hdfs.is_hdfs_file_exists(os.path.join(xml_hdfs_path, xml_file_name)),
         os.path.isfile(manifest_etl_path),
         os.path.isfile(xml_etl_path)
     ])

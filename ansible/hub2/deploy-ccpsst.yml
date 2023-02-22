@@ -35,6 +35,9 @@
       dest: "{{ deployment_path }}"
       remote_src: yes
       mode: "0770"
+    environment:
+      https_proxy: http://browse.vip.dmz.bankofengland.co.uk:8080
+      http_proxy: http://browse.vip.dmz.bankofengland.co.uk:8080
 
   - name: Rename unarchived folder to remove version number
     command: "mv {{ deployment_path }}/{{ package_name }}-{{ artefact_version }} {{ deployment_path }}/{{ package_name }}"
@@ -43,6 +46,9 @@
     uri:
       url: "{{ artefact_egg_url }}"
       dest: "{{ deployment_path }}/{{ package_name }}/{{ egg_package_name }}"
+    environment:
+      https_proxy: http://browse.vip.dmz.bankofengland.co.uk:8080
+      http_proxy: http://browse.vip.dmz.bankofengland.co.uk:8080
 
   - name: Remove unecessary files
     file:
@@ -51,7 +57,6 @@
     with_items:
             - "{{ deployment_path }}/{{ package_name }}/ccpsst.egg-info"
             - "{{ deployment_path }}/{{ package_name }}/MANIFEST.in"
-            - "{{ deployment_path }}/{{ package_name }}/PKG-INFO"
             - "{{ deployment_path }}/{{ package_name }}/setup.cfg"
             - "{{ deployment_path }}/{{ package_name }}/setup.py"
 
@@ -59,3 +64,6 @@
     uri:
       url: "{{ etl_artefact_egg_url }}"
       dest: "{{ deployment_path }}/{{ package_name }}/"
+    environment:
+      https_proxy: http://browse.vip.dmz.bankofengland.co.uk:8080
+      http_proxy: http://browse.vip.dmz.bankofengland.co.uk:8080

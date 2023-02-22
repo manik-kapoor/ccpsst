@@ -13,7 +13,7 @@ from pyspark.sql.types import *
 from app.common.constants.constants import READY_TO_REPLICATE, PROJECT_NAME
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from cicd.utilities.hive import drop_database
-from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
 ref_database = "test_reference_db"
 mil_table_name = "master_ingestion_log"
@@ -34,7 +34,7 @@ class TestDataReplicationUtils(EtlFrameworkSparkTestCase):
         dataset_name = ccp_from_filename_dict['DATASET_NAME']
         reference = ccp_from_filename_dict['REFERENCE']
         version = ccp_from_filename_dict['VERSION']
-        df_stages = read_dataframe_from_hive_table(self.hws, ref_database, mil_table_name).filter(
+        df_stages = read_dataframe_from_hive_table(self.hive_warehouse_session, ref_database, mil_table_name).filter(
             (F.col(MasterIngestionLogTable.DATASET_NAME) == dataset_name) &
             (F.col(MasterIngestionLogTable.REFERENCE) == reference) &
             (F.col(MasterIngestionLogTable.PROJECT_NAME) == PROJECT_NAME) &
@@ -78,10 +78,10 @@ class TestDataReplicationUtils(EtlFrameworkSparkTestCase):
         ]
 
         cls.schema = StructType(cls.fields)
-        cls.mil_df = cls.session.createDataFrame(cls.data, cls.schema)
-        cls.hws.createDatabase(ref_database, True)
-        cls.hws.setDatabase(ref_database)
-        cls.hws.executeUpdate("drop table if exists " + mil_table_name)
+        cls.mil_df = cls.sparkSession.createDataFrame(cls.data, cls.schema)
+        cls.hive_warehouse_session.createDatabase(ref_database, True)
+        cls.hive_warehouse_session.setDatabase(ref_database)
+        cls.hive_warehouse_session.executeUpdate("drop table if exists " + mil_table_name)
         sql = """
                 CREATE TABLE IF NOT EXISTS %s.%s
                 (
@@ -99,14 +99,14 @@ class TestDataReplicationUtils(EtlFrameworkSparkTestCase):
             mil.PROJECT_NAME, mil.DATASET_NAME,
             mil.LOAD_DATE)
 
-        cls.hws.executeUpdate(sql)
+        cls.hive_warehouse_session.executeUpdate(sql)
 
         write_dataframe_to_hive_table(cls.mil_df, ref_database, mil_table_name, HIVE_APPEND,
                                       partitions=[mil.PROJECT_NAME, mil.DATASET_NAME,mil.LOAD_DATE])
 
     def tearDown(self):
         self.sc.stop()
-        drop_database(self.hws, ref_database)
+        drop_database(self.hive_warehouse_session, ref_database)
 
 
 if __name__ == '__main__':

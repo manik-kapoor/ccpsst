@@ -3,7 +3,7 @@ import unittest
 from pyspark.sql.types import StructType, StructField, StringType
 
 from app.refined_zone.enrichment import ccp
-from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 from app.refined_zone.tables.credit.ccp_member_entities import CCPMemberEntities as TBL
 from app.refined_zone.tables.enrichment.ccp import CCPTable
 
@@ -46,7 +46,7 @@ class TestEDMCountryCodes(EtlFrameworkSparkTestCase):
 
         cls.schema = StructType(cls.fields)
 
-        cls.ccp_dataframe = cls.session.createDataFrame(cls.data, cls.schema)
+        cls.ccp_dataframe = cls.sparkSession.createDataFrame(cls.data, cls.schema)
 
     def test_extract_credit_quality(self):
         df = self.ccp_dataframe
@@ -67,7 +67,7 @@ class TestEDMCountryCodes(EtlFrameworkSparkTestCase):
         ]
 
         expected_schema = StructType(fields)
-        expected_df = self.session.createDataFrame(expected_data, expected_schema)
+        expected_df = self.sparkSession.createDataFrame(expected_data, expected_schema)
 
         self.assertDataFrameEqual(expected_df, df)
 
@@ -84,7 +84,7 @@ class TestEDMCountryCodes(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        df = self.session.createDataFrame(data, schema)
+        df = self.sparkSession.createDataFrame(data, schema)
 
         expected_data = [
             ('200', 'test1', 'LMEC', None),
@@ -99,7 +99,7 @@ class TestEDMCountryCodes(EtlFrameworkSparkTestCase):
 
         ])
 
-        expected_df = self.session.createDataFrame(expected_data, expected_schema)
+        expected_df = self.sparkSession.createDataFrame(expected_data, expected_schema)
         actual_df = ccp.join_ccp_dataframe(df, self.ccp_dataframe)
 
         self.assertDataFrameEqual(expected_df, actual_df)

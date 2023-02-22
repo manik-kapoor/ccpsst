@@ -9,7 +9,7 @@ from app.refined_zone.tables.liquidity.cash_payments_receipts import CashPayment
 from app.refined_zone.tables.liquidity.clearing_members_accounts import ClearingMemberAccountsRefined as tbl_b
 from app.refined_zone.tables.liquidity.collateral_received import CollateralReceivedRefined as tbl_c
 from app.refined_zone.tables.liquidity.physical_settlements import PhysicalSettlementsRefined as tbl_g
-from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
 
 class TestClearingmembersaccountsDerivation(EtlFrameworkSparkTestCase):
@@ -41,7 +41,7 @@ class TestClearingmembersaccountsDerivation(EtlFrameworkSparkTestCase):
         ]
 
         self.schema = StructType(self.fields)
-        self.table_b_df = self.session.createDataFrame(self.table_b_data, self.schema)
+        self.table_b_df = self.sparkSession.createDataFrame(self.table_b_data, self.schema)
 
     def test_collateralreceived(self):
         data = [(
@@ -88,7 +88,7 @@ class TestClearingmembersaccountsDerivation(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        table_c_df = self.session.createDataFrame(data, schema)
+        table_c_df = self.sparkSession.createDataFrame(data, schema)
 
         expected_data = [(
             'defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_full_name',
@@ -103,7 +103,7 @@ class TestClearingmembersaccountsDerivation(EtlFrameworkSparkTestCase):
         )]
 
         expected_schema = StructType(self.new_fields + fields)
-        expected_df = self.session.createDataFrame(expected_data, expected_schema)
+        expected_df = self.sparkSession.createDataFrame(expected_data, expected_schema)
 
         actual_df = a_clmem.add_columns_from_clearing_members_accounts(self.table_b_df, table_c_df)
         self.assertDataFrameEqual(expected_df, actual_df)
@@ -147,7 +147,7 @@ class TestClearingmembersaccountsDerivation(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        table_f_df = self.session.createDataFrame(data, schema)
+        table_f_df = self.sparkSession.createDataFrame(data, schema)
 
         expected_data = [(
             'defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_full_name',
@@ -160,7 +160,7 @@ class TestClearingmembersaccountsDerivation(EtlFrameworkSparkTestCase):
         )]
 
         expected_schema = StructType(self.new_fields + fields)
-        expected_df = self.session.createDataFrame(expected_data, expected_schema)
+        expected_df = self.sparkSession.createDataFrame(expected_data, expected_schema)
 
         actual_df = a_clmem.add_columns_from_clearing_members_accounts(self.table_b_df, table_f_df)
         self.assertDataFrameEqual(expected_df, actual_df)
@@ -208,7 +208,7 @@ class TestClearingmembersaccountsDerivation(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        table_f_df = self.session.createDataFrame(data, schema)
+        table_f_df = self.sparkSession.createDataFrame(data, schema)
 
         expected_data = [(
             'defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_full_name',
@@ -222,7 +222,7 @@ class TestClearingmembersaccountsDerivation(EtlFrameworkSparkTestCase):
         )]
 
         expected_schema = StructType(self.new_fields + fields)
-        expected_df = self.session.createDataFrame(expected_data, expected_schema)
+        expected_df = self.sparkSession.createDataFrame(expected_data, expected_schema)
 
         actual_df = a_clmem.add_columns_from_clearing_members_accounts(self.table_b_df, table_f_df)
         self.assertDataFrameEqual(expected_df, actual_df)

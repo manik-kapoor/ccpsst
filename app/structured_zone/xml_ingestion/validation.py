@@ -1,12 +1,12 @@
 import logging
 
-from etl_framework.common.data_access.utils_hive import read_dataframe_from_hive_table
-from etl_framework.common.utils.utils_spark import is_dataframe_empty, is_dataframe_non_empty
+from etl_framework.common.data_access.utils_hive import read_dataframe_from_hive_table, \
+    read_dataframe_from_hive_table_via_sql_get_nearest_partition
+from etl_framework.common.utils.utils_spark import is_dataframe_non_empty
 from pyspark.sql import functions as F
 
 from app.common.constants.constants import LQ_DATASET_NAME, CR_DATASET_NAME, STRUCTURED_ZONE
 from app.common.utils.ccpsst_email_builder import *
-from app.common.utils.util_functions import get_last_available_date
 from app.constants.tables.lq_reporting_header import LqReportingHeaderTable
 from app.refined_zone.tables.enrichment.party import PartyTable as P_TBL
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as TBL
@@ -16,15 +16,20 @@ from app.structured_zone.xml_ingestion.tables import lq_reporting_header_table, 
 log = logging.getLogger('Execution')
 
 
-def is_lei_missing(rh_df, party_df):
+def is_lei_missing(rh_df, hc, ref_database, party):
     """
     Function to check if the party reference data contains the reporting header LEI for the same date.
+
+    Look for the partition closest to the report date - either date itself or earlier by use of
+    read_dataframe_from_hive_table_via_sql_get_nearest_partition on the party table
 
     To avoid an unnecessary join and since the reporting header dataframe will always be a dataframe with 1 row,
     instead of joining it with the party data we filter the party dataframe with the values from the reporting header.
     :param rh_df: Reporting header dataframe
-    :param party_df: Party dataframe
-    :return: True if there is no matching data for the Reporting Header LEI, False otherwise
+    :param hc: hive session for connecting to hive databases
+    :param ref_database: ref database containing party table
+    :param party: Party table name
+    :return: True if there is no matching data for the Reporting Header LEI, False if data does exist.
     """
     log.info("Checking missing LEI")
     header_data = rh_df.first()
@@ -35,15 +40,28 @@ def is_lei_missing(rh_df, party_df):
     reporting_start = str(header_data[TBL.REPORTING_PERIOD_START])
     log.info("Reporting Start date " + reporting_start)
 
-    df = party_df.filter((F.to_date(P_TBL.FILE_DATE) == reporting_start) & (F.col(P_TBL.LEI) == lei))
-    party_df = party_df.filter(F.col(P_TBL.FILE_DATE) < reporting_start)
+    party_filter = "%s='%s'" % (P_TBL.FILE_DATE, reporting_start)
+    party_columns = [P_TBL.FILE_NAME, P_TBL.LEI, P_TBL.FILE_DATE]
 
-    if is_dataframe_empty(df) and is_dataframe_non_empty(party_df):
-        last_available_date = get_last_available_date(party_df, P_TBL.FILE_DATE)
-        log.info("Last Available date in party table is " + last_available_date)
-        df = party_df.filter((F.col(P_TBL.FILE_DATE) == last_available_date) & (F.col(P_TBL.LEI) == lei))
+    log.info('Get party data as close as possible to %s' % reporting_start)
+    party_df = read_dataframe_from_hive_table_via_sql_get_nearest_partition(
+        hws=hc, database=ref_database, table=party, predicate=party_filter, columns=party_columns)
+    log.info('Finished party data read')
 
-    return df.rdd.isEmpty()
+    if party_df is None:
+        log.info('No party data found near reporting date')
+        return True
+
+    log.info('Now check party data for LEI %s' % lei)
+    party_df = party_df.filter((F.col(P_TBL.LEI) == lei))
+
+    if party_df is not None:
+        if is_dataframe_non_empty(party_df):
+            log.info("Found LEI data in party table on or before reporting date")
+            return False
+
+    log.info('LEI not found in party data')
+    return True
 
 
 def check_duplicate_submission(hc, database_name, submission_file_name, sender_email, recipient_email,

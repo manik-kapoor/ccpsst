@@ -18,7 +18,7 @@ from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from app.constants.tables.lq_defaultfund_contribution import LqDefaultFundContributionTable as D_TBL
 from app.consume_zone.pipeline import read_refined_tables
 from cicd.utilities.hive import create_database, drop_database
-from tests.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
 rz_database = "test_refined_zone"
 cz_database = "test_consume_zone"
@@ -49,28 +49,28 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
         ]
 
         schema = StructType(fields)
-        expected = self.session.createDataFrame(expected_data, schema)
+        expected = self.sparkSession.createDataFrame(expected_data, schema)
 
         send = False  # Disabling send mail process from Workbench as it might raise security concerns.
 
-        mil_df = get_master_ingestion_log(self.hws, ref_database, mil_table_name,
+        mil_df = get_master_ingestion_log(self.hive_warehouse_session, ref_database, mil_table_name,
                                           'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1',
                                           MilStageName.CONSUME, MilStageName.REFINED, '', '', send, 'file.zip', 'dev')
 
         ccp_from_filename_dict = extract_ccp_identity_from_filename(
             'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1')
 
-        dfs = read_refined_tables(self.hws, rz_database, cz_database,
+        dfs = read_refined_tables(self.hive_warehouse_session, rz_database, cz_database,
                                   [defaultfund_table], ccp_from_filename_dict)
 
         for df, table in dfs:
-            partitions = get_table_partitions(self.hws, cz_database, table)
+            partitions = get_table_partitions(self.hive_warehouse_session, cz_database, table)
             self.assertEqual(len(partitions), 3)
             write_dataframe_to_hive_table(df, cz_database, table, HIVE_APPEND, partitions=partitions)
 
         self.assertDataFrameEqual(expected, df)
 
-        dfs = read_refined_tables(self.hws, cz_database, rz_database,
+        dfs = read_refined_tables(self.hive_warehouse_session, cz_database, rz_database,
                                   [defaultfund_table], ccp_from_filename_dict)
 
         for df_cz, table in dfs:
@@ -80,9 +80,9 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
 
         mil_df = update_mil(mil_df, MilStageName.CONSUME, MilStageMessage.HDFS_SUCCESS, MilStageStatus.SUCCESS)
         write_dataframe_to_hive_table(mil_df, ref_database, mil_table_name, HIVE_APPEND,
-                                      partitions=get_table_partitions(self.hws, ref_database, mil_table_name))
+                                      partitions=get_table_partitions(self.hive_warehouse_session, ref_database, mil_table_name))
 
-        df_ref = read_dataframe_from_hive_table(self.hws, ref_database, mil_table_name)
+        df_ref = read_dataframe_from_hive_table(self.hive_warehouse_session, ref_database, mil_table_name)
         df_col = df_ref.collect()
         df_ref = df_ref.filter(
             (F.col(mil.DATA_FILE_NAME) == 'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1') & (
@@ -96,9 +96,9 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
     def setUpClass(self):
         TestConsumeZonePipeline.initialize_spark_session()
 
-        create_database(self.hws, rz_database)
-        create_database(self.hws, cz_database)
-        create_database(self.hws, ref_database)
+        create_database(self.hive_warehouse_session, rz_database)
+        create_database(self.hive_warehouse_session, cz_database)
+        create_database(self.hive_warehouse_session, ref_database)
 
         columns, partitions = [], []
         columns.append((D_TBL.CLEARING_MEMBER_LEI, "STRING"))
@@ -108,13 +108,13 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
         partitions.append((D_TBL.REFERENCE, "STRING"))
         partitions.append((D_TBL.VERSION, "INT"))
 
-        create_empty_hive_table_with_partition(self.hws,
+        create_empty_hive_table_with_partition(self.hive_warehouse_session,
                                                database=rz_database,
                                                table=defaultfund_table,
                                                columns=columns,
                                                partitions=partitions)
 
-        create_empty_hive_table_with_partition(self.hws,
+        create_empty_hive_table_with_partition(self.hive_warehouse_session,
                                                database=cz_database,
                                                table=defaultfund_table,
                                                columns=columns,
@@ -122,9 +122,9 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
 
         columns_mil = [(mil.INGESTION_ID, "STRING"), (mil.STAGE_NAME, "STRING"), (mil.STAGE_MESSAGE, "STRING"),
                        (mil.STAGE_TIMESTAMP, "TIMESTAMP"), (mil.STAGE_STATUS, "STRING"), (mil.DATA_FILE_NAME, "STRING"),
-                       (mil.DATASET_NAME, "STRING")]
+                       (mil.PROJECT_NAME, "STRING"), (mil.DATASET_NAME, "STRING")]
 
-        create_empty_hive_table(self.hws,
+        create_empty_hive_table(self.hive_warehouse_session,
                                 database=ref_database,
                                 table=mil_table_name,
                                 columns=columns_mil)
@@ -140,7 +140,8 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
 
         data_mil = [
             ('F0000000000000000001', MilStageName.REFINED, MilStageMessage.HDFS_SUCCESS, datetime.now(),
-             MilStageStatus.SUCCESS, 'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1', 'CCPSTL')
+             MilStageStatus.SUCCESS, 'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1', 'CCP-SST',
+             'CCPSTL')
         ]
 
         mil_fields = [
@@ -150,6 +151,7 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
             StructField(mil.STAGE_TIMESTAMP, TimestampType()),
             StructField(mil.STAGE_STATUS, StringType()),
             StructField(mil.DATA_FILE_NAME, StringType()),
+            StructField(mil.PROJECT_NAME, StringType()),
             StructField(mil.DATASET_NAME, StringType())
         ]
 
@@ -165,9 +167,9 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
         schema = StructType(fields)
         schema_mil = StructType(mil_fields)
 
-        df1 = self.session.createDataFrame(data_1, schema)
-        df2 = self.session.createDataFrame(data_2, schema)
-        df_mil = self.session.createDataFrame(data_mil, schema_mil)
+        df1 = self.sparkSession.createDataFrame(data_1, schema)
+        df2 = self.sparkSession.createDataFrame(data_2, schema)
+        df_mil = self.sparkSession.createDataFrame(data_mil, schema_mil)
 
         partitions_by = ['ccp_lei', "reference", "version"]
 
@@ -177,9 +179,9 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
 
     def tearDown(self):
         self.sc.stop()
-        drop_database(self.hws, rz_database)
-        drop_database(self.hws, cz_database)
-        drop_database(self.hws, ref_database)
+        drop_database(self.hive_warehouse_session, rz_database)
+        drop_database(self.hive_warehouse_session, cz_database)
+        drop_database(self.hive_warehouse_session, ref_database)
 
 
 if __name__ == '__main__':

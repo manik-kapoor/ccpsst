@@ -12,6 +12,7 @@ from etl_framework.common.utils.app_logger import initialize_logging
 from etl_framework.common.utils.context import initialize_hive_warehouse_session
 from etl_framework.common.utils.master_ingestion_log import MilStageName, MasterIngestionLogTable, MilStageStatus, \
     MilStageMessage
+from etl_framework.common.utils.shell_interface import remove_file_from_hdfs
 from etl_framework.common.utils.util_functions import is_email_valid
 from etl_framework.common.utils.utils_spark import is_dataframe_non_empty, is_dataframe_empty
 from pyspark import Row
@@ -20,10 +21,9 @@ from pyspark.sql import functions as F
 from app.common.constants.constants import PROJECT_NAME, CCPSST_DATASET, DATA_REPLICATION, \
     LQ_DATASET_NAME, READY_TO_REPLICATE, DATASET_NOT_AVAILABLE, RUNNING
 from app.common.utils.ccpsst_email_builder import exit_with_ccpsst_notification
-from app.common.utils.data_replication import DataReplicator
+from etl_framework.common.utils.data_replication import DataReplicator
 from app.common.utils.master_ingestion_log_utils import update_mil
-from app.common.utils.util_functions import extract_ccp_identity_from_filename, list_hdfs_files_absolute_path, \
-    rename_hdfs_file, file_exists, remove_file_from_hdfs_with_skiptrash
+from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from app.consume_zone import liquidity_tables_list, credit_tables_list
 
 
@@ -70,8 +70,7 @@ def run_dr(hws, environment, xml_file, dataset_name, partition_list, cz_database
         replicator.create_table_replication(cz_database + "." + table, partition_list)
 
     log.info("calling process_outstanding_replications method")
-    partition_values = str(partition_list).replace("[Row(", "").replace(")]", "").replace(" ", "")
-    success = replicator.process_outstanding_replications(dataset=CCPSST_DATASET, partition_values=partition_values)
+    success = replicator.process_outstanding_replications(dataset=CCPSST_DATASET)
 
     if success:
         log.info("Data replication has been completed.")
@@ -81,7 +80,7 @@ def run_dr(hws, environment, xml_file, dataset_name, partition_list, cz_database
         write_dataframe_to_hive_table(mil_df, ref_mil_database, mil_table, HIVE_APPEND,
                                       partitions=get_table_partitions(hws, ref_mil_database, mil_table))
         log.info("Data Replication success entry has inserted in Master Ingestion Log")
-        remove_file_from_hdfs_with_skiptrash(xml_file + RUNNING)
+        remove_file_from_hdfs(xml_file + RUNNING)
         log.info('Finished Data Replication process, Sending Success mail.')
         exit_with_ccpsst_notification(
             message='Data Replication process has Successfully completed.',
@@ -95,7 +94,7 @@ def run_dr(hws, environment, xml_file, dataset_name, partition_list, cz_database
         mil_df = update_mil(df, MilStageName.CONSUME, MilStageMessage.HIVE_FAILURE, MilStageStatus.FAILURE)
         write_dataframe_to_hive_table(mil_df, ref_mil_database, mil_table, HIVE_APPEND,
                                       partitions=get_table_partitions(hws, ref_mil_database, mil_table))
-        rename_hdfs_file(xml_file + RUNNING, xml_file + READY_TO_REPLICATE)
+        hdfs.rename_hdfs_file(xml_file + RUNNING, xml_file + READY_TO_REPLICATE)
         log.info("Data Replication failure entry has inserted in Master Ingestion Log, exiting the process")
         exit_with_ccpsst_notification(
             message='Data Replication has failed. Please check individual emails sent for each table progress.',
@@ -114,8 +113,8 @@ def run(hws, arguments):
     log.info("Starting Data Replication")
     send = is_email_valid([arguments.sender_email, arguments.recipient_email])
 
-    list_files = list_hdfs_files_absolute_path(arguments.xml_hdfs_path + '/*/*/*' + READY_TO_REPLICATE)
-    list_files_running = list_hdfs_files_absolute_path(arguments.xml_hdfs_path + '/*/*/*' + RUNNING)
+    list_files = hdfs.list_hdfs_files_absolute_path(arguments.xml_hdfs_path + '/*/*/*' + READY_TO_REPLICATE)
+    list_files_running = hdfs.list_hdfs_files_absolute_path(arguments.xml_hdfs_path + '/*/*/*' + RUNNING)
 
     if list_files[0] and not list_files_running[0]:
         for files in list_files:
@@ -149,7 +148,7 @@ def run(hws, arguments):
             if is_dataframe_non_empty(df_current_stage):
                 log.warn("Master Ingestion table already has Data Replication success entry for given partition. "
                          "Removing the file from xml folder")
-                remove_file_from_hdfs_with_skiptrash(files)
+                remove_file_from_hdfs(files)
                 exit_with_ccpsst_notification(
                     message='Master Ingestion table already has Data Replication success entry for given partition.',
                     sender=arguments.sender_email, recipient=arguments.recipient_email, env=arguments.environment,
@@ -173,12 +172,13 @@ def run(hws, arguments):
                 continue
 
             log.info("Changing ready to replicate file to running state")
-            ready_to_replicate_file_absolute_path = list_hdfs_files_absolute_path(arguments.xml_hdfs_path + '/*/*/' +
-                                                                                  file_ready_to_replicate)[0]
-            if file_exists(files):
-                if not file_exists(ready_to_replicate_file_absolute_path.replace(READY_TO_REPLICATE, RUNNING)):
-                    rename_hdfs_file(ready_to_replicate_file_absolute_path,
-                                     ready_to_replicate_file_absolute_path.replace(READY_TO_REPLICATE, RUNNING))
+            ready_to_replicate_file_absolute_path = \
+                hdfs.list_hdfs_files_absolute_path(arguments.xml_hdfs_path + '/*/*/' + file_ready_to_replicate)[0]
+            if hdfs.is_hdfs_file_exists(files):
+                if not hdfs.is_hdfs_file_exists(ready_to_replicate_file_absolute_path.replace(
+                        READY_TO_REPLICATE, RUNNING)):
+                    hdfs.rename_hdfs_file(ready_to_replicate_file_absolute_path,
+                                          ready_to_replicate_file_absolute_path.replace(READY_TO_REPLICATE, RUNNING))
                     run_dr(
                         hws=hws,
                         environment=arguments.environment,
@@ -207,10 +207,6 @@ def run(hws, arguments):
             dataset_name=DATASET_NOT_AVAILABLE, stage=DATA_REPLICATION, zip_file_name=None,
             xml_file_name=None, send_email=send
         )
-
-    log_filename = '_'.join([sc.applicationId, start_time])
-    os.rename(os.path.join(arguments.local_log_path, start_time), log_filename)
-    hdfs.put_file(os.path.join(arguments.local_log_path, log_filename), arguments.logs_hdfs_path, remove_local=True)
 
 
 if __name__ == '__main__':
