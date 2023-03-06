@@ -1,6 +1,4 @@
-set hivevar:consume_db_anl=todo;
 USE ${hivevar:consume_db_anl};
-
 DROP TABLE ti_cr_account_position_agricultural_1_temp;
 DROP TABLE ti_cr_account_position_bonds_1_temp;
 DROP TABLE ti_cr_account_position_credit_1_temp;

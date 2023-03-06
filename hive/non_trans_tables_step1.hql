@@ -1,4 +1,3 @@
-set hivevar:consume_db_anl=todo;
 USE ${hivevar:consume_db_anl};
 
  CREATE TABLE ti_cr_account_position_agricultural_1_temp( 
