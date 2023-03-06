@@ -6,15 +6,17 @@ echo "This is the script for steps to change CCPSST $ccpst_db tables to non tran
        2. Insert into temporary tables from base tables
 	      If step 2 is successful run below checks
 		    2.a compare the row counts
-			2.b compare entire rows
-			2.c compare the sum of decimal columns
+			  2.b compare entire rows
+			  2.c compare the sum of decimal columns
+			! Script will wait for a response from user to proceed
        3. Drop and Create base table with non transactional
        4. Insert into base tables from temp tables
 	      If step 2 is successful run below checks
 		    4.a compare the row counts
-			4.b compare entire rows
-			4.c compare the sum of decimal columns
-       6. Drop the temp tables" > check_out.txt
+			  4.b compare entire rows
+			  4.c compare the sum of decimal columns
+			! Script will wait for a response from user to proceed
+       5. Drop the temp tables" > check_out.txt
 echo "***CCPSST Databaase=$ccpst_db ***" >> check_out.txt
 echo "Starting Step1: Creating temp tables in $ccpst_db">> check_out.txt
 beeline  --hivevar consume_db_anl=$ccpst_db -f non_trans_tables_step1.hql >>check_out.txt
