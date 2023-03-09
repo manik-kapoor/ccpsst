@@ -586,711 +586,711 @@ TBLPROPERTIES (
    edm_fx_mid_rate decimal(38,12) COMMENT 'If currcny exists in EDM fxrate get the mid_rate else NULL',  
    collateral_market_value_gbp decimal(38,2) COMMENT 'if currecny exists in EDM fxrate then collateral_market_value * edm_fx_mid_rate else NULL',  
    collateral_cover_value_gbp decimal(38,2) COMMENT 'if currecny exists in EDM fxrate then collateral_cover_value * edm_fx_mid_rate else NULL',  
-   collateral_permitted_usage string COMMENT 'The source of liquidity requirements for which the CCPs rulebook permits it to use the collateral in order to generate liquidity in the event of default',
-   collateral_first_usable_date date COMMENT 'The date at which the CCP could first operationally utilise the collateral to generate liquidity in the event of default on the morning of T+1',
-   scenario_id int COMMENT 'Stress test scenario id, this is to allow for multiple scenario\'s values to be submitted',
-   collateral_stressed_scenario_value decimal(38,2) COMMENT 'The value of the collateral under the market scenario',
-   collateral_stressed_scenario_value_gbp decimal(38,2) COMMENT 'if currecny exists in EDM fxrate then collateral_stressed_scenario_value * edm_fx_mid_rate else NULL',
-   uniqueid string COMMENT 'Unique ID generated for each row in HUB',
-   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',
-   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',
+   collateral_permitted_usage string COMMENT 'The source of liquidity requirements for which the CCP’s rulebook permits it to use the collateral in order to generate liquidity in the event of default',  
+   collateral_first_usable_date date COMMENT 'The date at which the CCP could first operationally utilise the collateral to generate liquidity in the event of default on the morning of T+1',  
+   scenario_id int COMMENT 'Stress test scenario id, this is to allow for multiple scenario\'s values to be submitted',  
+   collateral_stressed_scenario_value decimal(38,2) COMMENT 'The value of the collateral under the market scenario',  
+   collateral_stressed_scenario_value_gbp decimal(38,2) COMMENT 'if currecny exists in EDM fxrate then collateral_stressed_scenario_value * edm_fx_mid_rate else NULL',  
+   uniqueid string COMMENT 'Unique ID generated for each row in HUB',  
+   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',  
+   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',  
    edm_ccp_name string)
  PARTITIONED BY (
-   ccp_lei string COMMENT 'From reportingheader ',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+   ccp_lei string COMMENT 'From reportingheader ',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,collateral_type',
 "orc.compress"="SNAPPY",
-'auto.purge'='true',
-'transactional'='false');
+'auto.purge'='true', 
+'transactional'='false');  
 
- CREATE TABLE ti_cr_defaultfundcontribution_1_temp(
-   clearingmember_lei string,
-   edm_clearingmember_full_name string,
-   edm_clearingmember_ultimateparent_full_name string,
+ CREATE TABLE ti_cr_defaultfundcontribution_1_temp(    
+   clearingmember_lei string,  
+   edm_clearingmember_full_name string,   
+   edm_clearingmember_ultimateparent_full_name string,  
    iso_currency string,
    iso_currency_exists_edm boolean,
-   defaultfund string,
-   defaultfund_contribution_value decimal(38,2),
-   edm_fx_mid_rate_exists boolean COMMENT 'TRUE if edm_fx_mid_rate got a value, FALSE otherwise',
+   defaultfund string, 
+   defaultfund_contribution_value decimal(38,2),  
+   edm_fx_mid_rate_exists boolean COMMENT 'TRUE if edm_fx_mid_rate got a value, FALSE otherwise',  
    edm_fx_mid_rate decimal(38,12),
-   defaultfund_contribution_value_gbp decimal(38,2),
-   unique_id string COMMENT 'Unique ID generated for each row in HUB',
-   reporting_period_start date COMMENT 'This is from reportingheader table - format YYYY-MM-DD',
-   reporting_period_end date COMMENT 'This is from reportingheader table - format YYYY-MM-DD',
+   defaultfund_contribution_value_gbp decimal(38,2),  
+   unique_id string COMMENT 'Unique ID generated for each row in HUB',  
+   reporting_period_start date COMMENT 'This is from reportingheader table - format YYYY-MM-DD',  
+   reporting_period_end date COMMENT 'This is from reportingheader table - format YYYY-MM-DD',  
    edm_ccp_name string)
  PARTITIONED BY (
-   ccp_lei string COMMENT 'This is from reportingheader table',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+   ccp_lei string COMMENT 'This is from reportingheader table',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
-'orc.bloom.filter.columns'='edm_ccp_name, defaultfund',
+'orc.bloom.filter.columns'='edm_ccp_name, defaultfund', 
 "orc.compress"="SNAPPY",
-'auto.purge'='true',
-'transactional'='false');
-
- CREATE TABLE ti_cr_liquidation_costs_agricultural_1_temp(
-   iso_currency string COMMENT 'Currency in which the value and daily average are expressed',
-   product_class string COMMENT 'Product class of the instrument/contract',
-   transaction_type string COMMENT 'Transaction Type',
-   sub_product string COMMENT 'sub-product/product name',
-   delivery_type string COMMENT 'Cash or physical delivery',
-   maturity_bucket string COMMENT 'The maturity bucket of the instrument as per instructions',
-   value_type string COMMENT 'absolute position value or sensitivity',
-   liquidation_cost_0_25_da decimal(38,2) COMMENT 'Liquidation costs in bp for 25% of daily average',
-   liquidation_cost_0_50_da decimal(38,2) COMMENT 'Liquidation costs in bp for 50% of daily average',
-   liquidation_cost_1_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 100% of daily average',
-   liquidation_cost_2_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 200% of daily average',
-   liquidation_cost_5_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 500% of daily average',
-   unique_id string COMMENT 'Unique ID generated for each row in ',
-   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',
-   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',
+'auto.purge'='true', 
+'transactional'='false');     
+   
+ CREATE TABLE ti_cr_liquidation_costs_agricultural_1_temp( 
+   iso_currency string COMMENT 'Currency in which the value and daily average are expressed',  
+   product_class string COMMENT 'Product class of the instrument/contract',  
+   transaction_type string COMMENT 'Transaction Type',  
+   sub_product string COMMENT 'sub-product/product name',  
+   delivery_type string COMMENT 'Cash or physical delivery',  
+   maturity_bucket string COMMENT 'The maturity bucket of the instrument as per instructions',  
+   value_type string COMMENT 'absolute position value or sensitivity',  
+   liquidation_cost_0_25_da decimal(38,2) COMMENT 'Liquidation costs in bp for 25% of daily average',  
+   liquidation_cost_0_50_da decimal(38,2) COMMENT 'Liquidation costs in bp for 50% of daily average',  
+   liquidation_cost_1_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 100% of daily average',  
+   liquidation_cost_2_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 200% of daily average',  
+   liquidation_cost_5_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 500% of daily average',  
+   unique_id string COMMENT 'Unique ID generated for each row in ',  
+   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',  
+   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',  
    edm_ccp_name string)
  PARTITIONED BY (
-   ccp_lei string COMMENT 'From reportingheader ',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+   ccp_lei string COMMENT 'From reportingheader ',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product',
 "orc.compress"="SNAPPY",
-'auto.purge'='true',
-'transactional'='false');
+'auto.purge'='true', 
+'transactional'='false');    
 
 
- CREATE TABLE ti_cr_liquidation_costs_bonds_1_temp(
-   iso_currency string COMMENT 'Currency in which the value and daily average are expressed',
-   product_class string COMMENT 'Product class of the instrument/contract',
-   sub_product string COMMENT 'sub-product/product name',
-   isin string COMMENT 'ISIN',
-   bond_maturity date COMMENT 'date of bond maturity',
-   value_type string COMMENT 'absolute position value or sensitivity',
-   liquidation_cost_0_25_da decimal(38,2) COMMENT 'Liquidation costs in bp for 25% of daily average',
-   liquidation_cost_0_50_da decimal(38,2) COMMENT 'Liquidation costs in bp for 50% of daily average',
-   liquidation_cost_1_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 100% of daily average',
-   liquidation_cost_2_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 200% of daily average',
-   liquidation_cost_5_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 500% of daily average',
-   unique_id string COMMENT 'Unique ID generated for each row in ',
-   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',
-   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',
+ CREATE TABLE ti_cr_liquidation_costs_bonds_1_temp(    
+   iso_currency string COMMENT 'Currency in which the value and daily average are expressed',  
+   product_class string COMMENT 'Product class of the instrument/contract',  
+   sub_product string COMMENT 'sub-product/product name',  
+   isin string COMMENT 'ISIN', 
+   bond_maturity date COMMENT 'date of bond maturity',  
+   value_type string COMMENT 'absolute position value or sensitivity',  
+   liquidation_cost_0_25_da decimal(38,2) COMMENT 'Liquidation costs in bp for 25% of daily average',  
+   liquidation_cost_0_50_da decimal(38,2) COMMENT 'Liquidation costs in bp for 50% of daily average',  
+   liquidation_cost_1_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 100% of daily average',  
+   liquidation_cost_2_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 200% of daily average',  
+   liquidation_cost_5_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 500% of daily average',  
+   unique_id string COMMENT 'Unique ID generated for each row in ',  
+   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',  
+   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',  
    edm_ccp_name string)
  PARTITIONED BY (
-   ccp_lei string COMMENT 'From reportingheader ',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+   ccp_lei string COMMENT 'From reportingheader ',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,sub_product',
 "orc.compress"="SNAPPY",
-'auto.purge'='true',
-'transactional'='false');
+'auto.purge'='true', 
+'transactional'='false');    
 
- CREATE TABLE ti_cr_liquidation_costs_credit_1_temp(
-   iso_currency string COMMENT 'Currency in which the value and daily average are expressed',
-   product_class string COMMENT 'Product class of the instrument/contract',
-   sub_asset_class string COMMENT 'CDS Type - Index or Single Name',
-   category string COMMENT 'Index series or Single name category',
-   underlying_name string COMMENT 'Base underlying name - index series or single name',
-   maturity_bucket string COMMENT 'The maturity bucket of the instrument as per instructions',
-   value_type string COMMENT 'absolute position value or sensitivity',
-   liquidation_cost_0_25_da decimal(38,2) COMMENT 'Liquidation costs in bp for 25% of daily average',
-   liquidation_cost_0_50_da decimal(38,2) COMMENT 'Liquidation costs in bp for 50% of daily average',
-   liquidation_cost_1_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 100% of daily average',
-   liquidation_cost_2_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 200% of daily average',
-   liquidation_cost_5_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 500% of daily average',
-   unique_id string COMMENT 'Unique ID generated for each row in ',
-   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',
-   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',
+ CREATE TABLE ti_cr_liquidation_costs_credit_1_temp(   
+   iso_currency string COMMENT 'Currency in which the value and daily average are expressed',  
+   product_class string COMMENT 'Product class of the instrument/contract',  
+   sub_asset_class string COMMENT 'CDS Type - Index or Single Name',  
+   category string COMMENT 'Index series or Single name category',  
+   underlying_name string COMMENT 'Base underlying name - index series or single name',  
+   maturity_bucket string COMMENT 'The maturity bucket of the instrument as per instructions',  
+   value_type string COMMENT 'absolute position value or sensitivity',  
+   liquidation_cost_0_25_da decimal(38,2) COMMENT 'Liquidation costs in bp for 25% of daily average',  
+   liquidation_cost_0_50_da decimal(38,2) COMMENT 'Liquidation costs in bp for 50% of daily average',  
+   liquidation_cost_1_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 100% of daily average',  
+   liquidation_cost_2_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 200% of daily average',  
+   liquidation_cost_5_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 500% of daily average',  
+   unique_id string COMMENT 'Unique ID generated for each row in ',  
+   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',  
+   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',  
    edm_ccp_name string)
  PARTITIONED BY (
-   ccp_lei string COMMENT 'From reportingheader ',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+   ccp_lei string COMMENT 'From reportingheader ',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,sub_product,category',
 "orc.compress"="SNAPPY",
-'auto.purge'='true',
+'auto.purge'='true', 
 'transactional'='false');
-
- CREATE TABLE ti_cr_liquidation_costs_emissions_1_temp(
-   iso_currency string COMMENT 'Currency in which the value and daily average are expressed',
-   product_class string COMMENT 'Product class of the instrument/contract',
-   transaction_type string COMMENT 'Transaction Type',
-   sub_product string COMMENT 'sub-product/product name',
-   delivery_type string COMMENT 'Cash or physical delivery',
-   maturity_bucket string COMMENT 'The maturity bucket of the instrument as per instructions',
-   value_type string COMMENT 'absolute position value or sensitivity',
-   liquidation_cost_0_25_da decimal(38,2) COMMENT 'Liquidation costs in bp for 25% of daily average',
-   liquidation_cost_0_50_da decimal(38,2) COMMENT 'Liquidation costs in bp for 50% of daily average',
-   liquidation_cost_1_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 100% of daily average',
-   liquidation_cost_2_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 200% of daily average',
-   liquidation_cost_5_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 500% of daily average',
-   unique_id string COMMENT 'Unique ID generated for each row in ',
-   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',
-   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',
+   
+ CREATE TABLE ti_cr_liquidation_costs_emissions_1_temp( 
+   iso_currency string COMMENT 'Currency in which the value and daily average are expressed',  
+   product_class string COMMENT 'Product class of the instrument/contract',  
+   transaction_type string COMMENT 'Transaction Type',  
+   sub_product string COMMENT 'sub-product/product name',  
+   delivery_type string COMMENT 'Cash or physical delivery',  
+   maturity_bucket string COMMENT 'The maturity bucket of the instrument as per instructions',  
+   value_type string COMMENT 'absolute position value or sensitivity',  
+   liquidation_cost_0_25_da decimal(38,2) COMMENT 'Liquidation costs in bp for 25% of daily average',  
+   liquidation_cost_0_50_da decimal(38,2) COMMENT 'Liquidation costs in bp for 50% of daily average',  
+   liquidation_cost_1_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 100% of daily average',  
+   liquidation_cost_2_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 200% of daily average',  
+   liquidation_cost_5_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 500% of daily average',  
+   unique_id string COMMENT 'Unique ID generated for each row in ',  
+   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',  
+   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',  
    edm_ccp_name string)
  PARTITIONED BY (
-   ccp_lei string COMMENT 'From reportingheader ',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+   ccp_lei string COMMENT 'From reportingheader ',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product',
 "orc.compress"="SNAPPY",
-'auto.purge'='true',
-'transactional'='false');
+'auto.purge'='true', 
+'transactional'='false');     
 
- CREATE TABLE ti_cr_liquidation_costs_energy_coal_1_temp(
-   iso_currency string COMMENT 'Currency in which the value and daily average are expressed',
-   product_class string COMMENT 'Product class of the instrument/contract',
-   transaction_type string COMMENT 'Transaction Type',
-   sub_product string COMMENT 'sub-product/product name',
-   delivery_type string COMMENT 'Cash or physical delivery',
-   maturity_bucket string COMMENT 'The maturity bucket of the instrument as per instructions',
-   value_type string COMMENT 'absolute position value or sensitivity',
-   liquidation_cost_0_25_da decimal(38,2) COMMENT 'Liquidation costs in bp for 25% of daily average',
-   liquidation_cost_0_50_da decimal(38,2) COMMENT 'Liquidation costs in bp for 50% of daily average',
-   liquidation_cost_1_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 100% of daily average',
-   liquidation_cost_2_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 200% of daily average',
-   liquidation_cost_5_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 500% of daily average',
-   unique_id string COMMENT 'Unique ID generated for each row in ',
-   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',
-   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',
+ CREATE TABLE ti_cr_liquidation_costs_energy_coal_1_temp( 
+   iso_currency string COMMENT 'Currency in which the value and daily average are expressed',  
+   product_class string COMMENT 'Product class of the instrument/contract',  
+   transaction_type string COMMENT 'Transaction Type',  
+   sub_product string COMMENT 'sub-product/product name',  
+   delivery_type string COMMENT 'Cash or physical delivery',  
+   maturity_bucket string COMMENT 'The maturity bucket of the instrument as per instructions',  
+   value_type string COMMENT 'absolute position value or sensitivity',  
+   liquidation_cost_0_25_da decimal(38,2) COMMENT 'Liquidation costs in bp for 25% of daily average',  
+   liquidation_cost_0_50_da decimal(38,2) COMMENT 'Liquidation costs in bp for 50% of daily average',  
+   liquidation_cost_1_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 100% of daily average',  
+   liquidation_cost_2_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 200% of daily average',  
+   liquidation_cost_5_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 500% of daily average',  
+   unique_id string COMMENT 'Unique ID generated for each row in ',  
+   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',  
+   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',  
    edm_ccp_name string)
  PARTITIONED BY (
-   ccp_lei string COMMENT 'From reportingheader ',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+   ccp_lei string COMMENT 'From reportingheader ',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product',
 "orc.compress"="SNAPPY",
-'auto.purge'='true',
+'auto.purge'='true', 
 'transactional'='false');
 
- CREATE TABLE ti_cr_liquidation_costs_energy_oil_1_temp(
-   iso_currency string COMMENT 'Currency in which the value and daily average are expressed',
-   product_class string COMMENT 'Product class of the instrument/contract',
-   transaction_type string COMMENT 'Transaction Type',
-   sub_product string COMMENT 'sub-product/product name',
-   delivery_type string COMMENT 'Cash or physical delivery',
-   maturity_bucket string COMMENT 'The maturity bucket of the instrument as per instructions',
-   value_type string COMMENT 'absolute position value or sensitivity',
-   liquidation_cost_0_25_da decimal(38,2) COMMENT 'Liquidation costs in bp for 25% of daily average',
-   liquidation_cost_0_50_da decimal(38,2) COMMENT 'Liquidation costs in bp for 50% of daily average',
-   liquidation_cost_1_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 100% of daily average',
-   liquidation_cost_2_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 200% of daily average',
-   liquidation_cost_5_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 500% of daily average',
-   unique_id string COMMENT 'Unique ID generated for each row in ',
-   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',
-   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',
-   edm_ccp_name string)
- PARTITIONED BY (
-   ccp_lei string COMMENT 'From reportingheader ',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+ CREATE TABLE ti_cr_liquidation_costs_energy_oil_1_temp( 
+   iso_currency string COMMENT 'Currency in which the value and daily average are expressed',  
+   product_class string COMMENT 'Product class of the instrument/contract',  
+   transaction_type string COMMENT 'Transaction Type',  
+   sub_product string COMMENT 'sub-product/product name',  
+   delivery_type string COMMENT 'Cash or physical delivery',  
+   maturity_bucket string COMMENT 'The maturity bucket of the instrument as per instructions',  
+   value_type string COMMENT 'absolute position value or sensitivity',  
+   liquidation_cost_0_25_da decimal(38,2) COMMENT 'Liquidation costs in bp for 25% of daily average',  
+   liquidation_cost_0_50_da decimal(38,2) COMMENT 'Liquidation costs in bp for 50% of daily average',  
+   liquidation_cost_1_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 100% of daily average',  
+   liquidation_cost_2_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 200% of daily average',  
+   liquidation_cost_5_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 500% of daily average',  
+   unique_id string COMMENT 'Unique ID generated for each row in ',  
+   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',  
+   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',  
+   edm_ccp_name string)   
+ PARTITIONED BY (   
+   ccp_lei string COMMENT 'From reportingheader ',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product',
 "orc.compress"="SNAPPY",
-'auto.purge'='true',
+'auto.purge'='true', 
 'transactional'='false');
 
- CREATE TABLE ti_cr_liquidation_costs_energy_other_1_temp(
-   iso_currency string COMMENT 'Currency in which the value and daily average are expressed',
-   product_class string COMMENT 'Product class of the instrument/contract',
-   transaction_type string COMMENT 'Transaction Type',
-   sub_product string COMMENT 'sub-product/product name',
-   delivery_type string COMMENT 'Cash or physical delivery',
-   maturity_bucket string COMMENT 'The maturity bucket of the instrument as per instructions',
-   value_type string COMMENT 'absolute position value or sensitivity',
-   liquidation_cost_0_25_da decimal(38,2) COMMENT 'Liquidation costs in bp for 25% of daily average',
-   liquidation_cost_0_50_da decimal(38,2) COMMENT 'Liquidation costs in bp for 50% of daily average',
-   liquidation_cost_1_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 100% of daily average',
-   liquidation_cost_2_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 200% of daily average',
-   liquidation_cost_5_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 500% of daily average',
-   unique_id string COMMENT 'Unique ID generated for each row in ',
-   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',
-   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',
-   edm_ccp_name string)
- PARTITIONED BY (
-   ccp_lei string COMMENT 'From reportingheader ',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+ CREATE TABLE ti_cr_liquidation_costs_energy_other_1_temp( 
+   iso_currency string COMMENT 'Currency in which the value and daily average are expressed',  
+   product_class string COMMENT 'Product class of the instrument/contract',  
+   transaction_type string COMMENT 'Transaction Type',  
+   sub_product string COMMENT 'sub-product/product name',  
+   delivery_type string COMMENT 'Cash or physical delivery',  
+   maturity_bucket string COMMENT 'The maturity bucket of the instrument as per instructions',  
+   value_type string COMMENT 'absolute position value or sensitivity',  
+   liquidation_cost_0_25_da decimal(38,2) COMMENT 'Liquidation costs in bp for 25% of daily average',  
+   liquidation_cost_0_50_da decimal(38,2) COMMENT 'Liquidation costs in bp for 50% of daily average',  
+   liquidation_cost_1_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 100% of daily average',  
+   liquidation_cost_2_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 200% of daily average',  
+   liquidation_cost_5_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 500% of daily average',  
+   unique_id string COMMENT 'Unique ID generated for each row in ',  
+   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',  
+   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',  
+   edm_ccp_name string)   
+ PARTITIONED BY (   
+   ccp_lei string COMMENT 'From reportingheader ',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product',
 "orc.compress"="SNAPPY",
-'auto.purge'='true',
+'auto.purge'='true', 
 'transactional'='false');
 
- CREATE TABLE ti_cr_liquidation_costs_equities_1_temp(
-   iso_currency string COMMENT 'Currency in which the value and daily average are expressed',
-   product_class string COMMENT 'Product class of the instrument/contract',
-   sub_product string COMMENT 'sub-product/product name',
-   isin string COMMENT 'ISIN',
-   value_type string COMMENT 'absolute position value or sensitivity',
-   liquidation_cost_0_25_da decimal(38,2) COMMENT 'Liquidation costs in bp for 25% of daily average',
-   liquidation_cost_0_50_da decimal(38,2) COMMENT 'Liquidation costs in bp for 50% of daily average',
-   liquidation_cost_1_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 100% of daily average',
-   liquidation_cost_2_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 200% of daily average',
-   liquidation_cost_5_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 500% of daily average',
-   unique_id string COMMENT 'Unique ID generated for each row in ',
-   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',
-   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',
-   edm_ccp_name string)
- PARTITIONED BY (
-   ccp_lei string COMMENT 'From reportingheader ',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+ CREATE TABLE ti_cr_liquidation_costs_equities_1_temp( 
+   iso_currency string COMMENT 'Currency in which the value and daily average are expressed',  
+   product_class string COMMENT 'Product class of the instrument/contract',  
+   sub_product string COMMENT 'sub-product/product name',  
+   isin string COMMENT 'ISIN',    
+   value_type string COMMENT 'absolute position value or sensitivity',  
+   liquidation_cost_0_25_da decimal(38,2) COMMENT 'Liquidation costs in bp for 25% of daily average',  
+   liquidation_cost_0_50_da decimal(38,2) COMMENT 'Liquidation costs in bp for 50% of daily average',  
+   liquidation_cost_1_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 100% of daily average',  
+   liquidation_cost_2_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 200% of daily average',  
+   liquidation_cost_5_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 500% of daily average',  
+   unique_id string COMMENT 'Unique ID generated for each row in ',  
+   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',  
+   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',  
+   edm_ccp_name string)   
+ PARTITIONED BY (   
+   ccp_lei string COMMENT 'From reportingheader ',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,sub_product',
 "orc.compress"="SNAPPY",
-'auto.purge'='true',
-'transactional'='false');
+'auto.purge'='true', 
+'transactional'='false'); 
 
 
- CREATE TABLE ti_cr_liquidation_costs_equity_derivative_1_temp(
-   iso_currency string COMMENT 'Currency in which the value and daily average are expressed',
-   product_class string COMMENT 'Product class of the instrument/contract',
-   sub_product string COMMENT 'sub-product/product name',
-   market_capitalisation string COMMENT 'Size of capitalisation',
-   isin_or_index string COMMENT 'ISIN or index',
-   value_type string COMMENT 'absolute position value or sensitivity',
-   liquidation_cost_0_25_da decimal(38,2) COMMENT 'Liquidation costs in bp for 25% of daily average',
-   liquidation_cost_0_50_da decimal(38,2) COMMENT 'Liquidation costs in bp for 50% of daily average',
-   liquidation_cost_1_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 100% of daily average',
-   liquidation_cost_2_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 200% of daily average',
-   liquidation_cost_5_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 500% of daily average',
-   unique_id string COMMENT 'Unique ID generated for each row in ',
-   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',
-   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',
-   edm_ccp_name string)
- PARTITIONED BY (
-   ccp_lei string COMMENT 'From reportingheader ',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+ CREATE TABLE ti_cr_liquidation_costs_equity_derivative_1_temp( 
+   iso_currency string COMMENT 'Currency in which the value and daily average are expressed',  
+   product_class string COMMENT 'Product class of the instrument/contract',  
+   sub_product string COMMENT 'sub-product/product name',  
+   market_capitalisation string COMMENT 'Size of capitalisation',  
+   isin_or_index string COMMENT 'ISIN or index',  
+   value_type string COMMENT 'absolute position value or sensitivity',  
+   liquidation_cost_0_25_da decimal(38,2) COMMENT 'Liquidation costs in bp for 25% of daily average',  
+   liquidation_cost_0_50_da decimal(38,2) COMMENT 'Liquidation costs in bp for 50% of daily average',  
+   liquidation_cost_1_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 100% of daily average',  
+   liquidation_cost_2_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 200% of daily average',  
+   liquidation_cost_5_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 500% of daily average',  
+   unique_id string COMMENT 'Unique ID generated for each row in ',  
+   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',  
+   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',  
+   edm_ccp_name string)   
+ PARTITIONED BY (   
+   ccp_lei string COMMENT 'From reportingheader ',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,sub_product',
 "orc.compress"="SNAPPY",
-'auto.purge'='true',
+'auto.purge'='true', 
 'transactional'='false');
 
- CREATE TABLE ti_cr_liquidation_costs_fixed_income_1_temp(
-   iso_currency string COMMENT 'Currency in which the value and daily average are expressed',
-   product_class string COMMENT 'Product class of the instrument/contract',
-   sub_asset_class string COMMENT 'CDS Type - Index or Single Name',
-   curve_type string COMMENT 'Interest rate curve type',
-   maturity_bucket string COMMENT 'The maturity bucket of the instrument as per instructions',
-   value_type string COMMENT 'absolute position value or sensitivity',
-   liquidation_cost_0_25_da decimal(38,2) COMMENT 'Liquidation costs in bp for 25% of daily average',
-   liquidation_cost_0_50_da decimal(38,2) COMMENT 'Liquidation costs in bp for 50% of daily average',
-   liquidation_cost_1_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 100% of daily average',
-   liquidation_cost_2_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 200% of daily average',
-   liquidation_cost_5_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 500% of daily average',
-   unique_id string COMMENT 'Unique ID generated for each row in ',
-   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',
-   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',
-   edm_ccp_name string)
- PARTITIONED BY (
-   ccp_lei string COMMENT 'From reportingheader ',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+ CREATE TABLE ti_cr_liquidation_costs_fixed_income_1_temp( 
+   iso_currency string COMMENT 'Currency in which the value and daily average are expressed',  
+   product_class string COMMENT 'Product class of the instrument/contract',  
+   sub_asset_class string COMMENT 'CDS Type - Index or Single Name',  
+   curve_type string COMMENT 'Interest rate curve type',  
+   maturity_bucket string COMMENT 'The maturity bucket of the instrument as per instructions',  
+   value_type string COMMENT 'absolute position value or sensitivity',  
+   liquidation_cost_0_25_da decimal(38,2) COMMENT 'Liquidation costs in bp for 25% of daily average',  
+   liquidation_cost_0_50_da decimal(38,2) COMMENT 'Liquidation costs in bp for 50% of daily average',  
+   liquidation_cost_1_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 100% of daily average',  
+   liquidation_cost_2_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 200% of daily average',  
+   liquidation_cost_5_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 500% of daily average',  
+   unique_id string COMMENT 'Unique ID generated for each row in ',  
+   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',  
+   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',  
+   edm_ccp_name string)   
+ PARTITIONED BY (   
+   ccp_lei string COMMENT 'From reportingheader ',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,sub_asset_class',
 "orc.compress"="SNAPPY",
-'auto.purge'='true',
+'auto.purge'='true', 
 'transactional'='false');
 
- CREATE TABLE ti_cr_liquidation_costs_freight_1_temp(
-   iso_currency string COMMENT 'Currency in which the value and daily average are expressed',
-   product_class string COMMENT 'Product class of the instrument/contract',
-   transaction_type string COMMENT 'Transaction Type',
-   sub_product string COMMENT 'sub-product/product name',
-   delivery_type string COMMENT 'Cash or physical delivery',
-   maturity_bucket string COMMENT 'The maturity bucket of the instrument as per instructions',
-   value_type string COMMENT 'absolute position value or sensitivity',
-   liquidation_cost_0_25_da decimal(38,2) COMMENT 'Liquidation costs in bp for 25% of daily average',
-   liquidation_cost_0_50_da decimal(38,2) COMMENT 'Liquidation costs in bp for 50% of daily average',
-   liquidation_cost_1_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 100% of daily average',
-   liquidation_cost_2_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 200% of daily average',
-   liquidation_cost_5_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 500% of daily average',
-   unique_id string COMMENT 'Unique ID generated for each row in ',
-   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',
-   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',
-   edm_ccp_name string)
- PARTITIONED BY (
-   ccp_lei string COMMENT 'From reportingheader ',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+ CREATE TABLE ti_cr_liquidation_costs_freight_1_temp(  
+   iso_currency string COMMENT 'Currency in which the value and daily average are expressed',  
+   product_class string COMMENT 'Product class of the instrument/contract',  
+   transaction_type string COMMENT 'Transaction Type',  
+   sub_product string COMMENT 'sub-product/product name',  
+   delivery_type string COMMENT 'Cash or physical delivery',  
+   maturity_bucket string COMMENT 'The maturity bucket of the instrument as per instructions',  
+   value_type string COMMENT 'absolute position value or sensitivity',  
+   liquidation_cost_0_25_da decimal(38,2) COMMENT 'Liquidation costs in bp for 25% of daily average',  
+   liquidation_cost_0_50_da decimal(38,2) COMMENT 'Liquidation costs in bp for 50% of daily average',  
+   liquidation_cost_1_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 100% of daily average',  
+   liquidation_cost_2_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 200% of daily average',  
+   liquidation_cost_5_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 500% of daily average',  
+   unique_id string COMMENT 'Unique ID generated for each row in ',  
+   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',  
+   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',  
+   edm_ccp_name string)   
+ PARTITIONED BY (   
+   ccp_lei string COMMENT 'From reportingheader ',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product',
 "orc.compress"="SNAPPY",
-'auto.purge'='true',
-'transactional'='false');
+'auto.purge'='true', 
+'transactional'='false');    
 
  CREATE TABLE ti_cr_liquidation_costs_fx_1_temp(
-   iso_currency string COMMENT 'Currency in which the value and daily average are expressed',
-   product_class string COMMENT 'Product class of the instrument/contract',
-   delivery string COMMENT 'FX delivery',
-   sub_product string COMMENT 'sub-product/product name',
-   maturity_bucket string COMMENT 'The maturity bucket of the instrument as per instructions',
-   value_type string COMMENT 'absolute position value or sensitivity',
-   liquidation_cost_0_25_da decimal(38,2) COMMENT 'Liquidation costs in bp for 25% of daily average',
-   liquidation_cost_0_50_da decimal(38,2) COMMENT 'Liquidation costs in bp for 50% of daily average',
-   liquidation_cost_1_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 100% of daily average',
-   liquidation_cost_2_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 200% of daily average',
-   liquidation_cost_5_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 500% of daily average',
-   unique_id string COMMENT 'Unique ID generated for each row in ',
-   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',
-   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',
-   edm_ccp_name string)
- PARTITIONED BY (
-   ccp_lei string COMMENT 'From reportingheader ',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+   iso_currency string COMMENT 'Currency in which the value and daily average are expressed',  
+   product_class string COMMENT 'Product class of the instrument/contract',  
+   delivery string COMMENT 'FX delivery', 
+   sub_product string COMMENT 'sub-product/product name',  
+   maturity_bucket string COMMENT 'The maturity bucket of the instrument as per instructions',  
+   value_type string COMMENT 'absolute position value or sensitivity',  
+   liquidation_cost_0_25_da decimal(38,2) COMMENT 'Liquidation costs in bp for 25% of daily average',  
+   liquidation_cost_0_50_da decimal(38,2) COMMENT 'Liquidation costs in bp for 50% of daily average',  
+   liquidation_cost_1_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 100% of daily average',  
+   liquidation_cost_2_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 200% of daily average',  
+   liquidation_cost_5_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 500% of daily average',  
+   unique_id string COMMENT 'Unique ID generated for each row in ',  
+   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',  
+   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',  
+   edm_ccp_name string)   
+ PARTITIONED BY (   
+   ccp_lei string COMMENT 'From reportingheader ',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,sub_product',
 "orc.compress"="SNAPPY",
-'auto.purge'='true',
-'transactional'='false');
-
-CREATE TABLE ti_cr_liquidation_costs_metals_1_temp(
-   iso_currency string COMMENT 'Currency in which the value and daily average are expressed',
-   product_class string COMMENT 'Product class of the instrument/contract',
-   transaction_type string COMMENT 'Transaction Type',
-   sub_product string COMMENT 'sub-product/product name',
-   delivery_type string COMMENT 'Cash or physical delivery',
-   maturity_bucket string COMMENT 'The maturity bucket of the instrument as per instructions',
-   value_type string COMMENT 'absolute position value or sensitivity',
-   liquidation_cost_0_25_da decimal(38,2) COMMENT 'Liquidation costs in bp for 25% of daily average',
-   liquidation_cost_0_50_da decimal(38,2) COMMENT 'Liquidation costs in bp for 50% of daily average',
-   liquidation_cost_1_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 100% of daily average',
-   liquidation_cost_2_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 200% of daily average',
-   liquidation_cost_5_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 500% of daily average',
-   unique_id string COMMENT 'Unique ID generated for each row in ',
-   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',
-   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',
-   edm_ccp_name string)
- PARTITIONED BY (
-   ccp_lei string COMMENT 'From reportingheader ',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+'auto.purge'='true', 
+'transactional'='false');  
+   
+CREATE TABLE ti_cr_liquidation_costs_metals_1_temp(   
+   iso_currency string COMMENT 'Currency in which the value and daily average are expressed',  
+   product_class string COMMENT 'Product class of the instrument/contract',  
+   transaction_type string COMMENT 'Transaction Type',  
+   sub_product string COMMENT 'sub-product/product name',  
+   delivery_type string COMMENT 'Cash or physical delivery',  
+   maturity_bucket string COMMENT 'The maturity bucket of the instrument as per instructions',  
+   value_type string COMMENT 'absolute position value or sensitivity',  
+   liquidation_cost_0_25_da decimal(38,2) COMMENT 'Liquidation costs in bp for 25% of daily average',  
+   liquidation_cost_0_50_da decimal(38,2) COMMENT 'Liquidation costs in bp for 50% of daily average',  
+   liquidation_cost_1_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 100% of daily average',  
+   liquidation_cost_2_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 200% of daily average',  
+   liquidation_cost_5_00_da decimal(38,2) COMMENT 'Liquidation costs in bp for 500% of daily average',  
+   unique_id string COMMENT 'Unique ID generated for each row in ',  
+   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',  
+   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',  
+   edm_ccp_name string)   
+ PARTITIONED BY (   
+   ccp_lei string COMMENT 'From reportingheader ',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product',
 "orc.compress"="SNAPPY",
-'auto.purge'='true',
+'auto.purge'='true', 
 'transactional'='false');
 
  CREATE TABLE ti_cr_margin_requirements_1_temp(
-   defaultfund string COMMENT 'From table Clearing member Accounts - The CCP\'s unique internal identifier for the default fund',
-   clearingservice string COMMENT 'From table Clearing member Accounts - The CCPs unique internal identifier for the clearing service. Where the default fund covers a single clearing service, report the same internal identifier for the default funds',
-   clearingmember_lei string COMMENT 'From table Clearing member Accounts - The LEI of the clearing member',
-   edm_clearingmember_full_name string COMMENT 'From table Clearing member Accounts - Clearing Member Full name from EDM party table',
-   edm_clearingmember_ultimateparent_full_name string COMMENT 'From table Clearing member Accounts - Clearing Member Ultimate parent Full name from EDM party table',
-   account_type string COMMENT 'From table Clearing member Accounts - The type of clearing account',
-   otheraccount_type string COMMENT 'From table Clearing member Accounts - Additional information on account type',
-   account_id string COMMENT 'The CCP should provide a unique identifier for each account,of each clearing member,in each clearing service',
-   margin_type string COMMENT 'Type of non-VM margin',
-   additional_margin_or_other_type string COMMENT 'Additional information on margin type',
-   requirement_iso_currency string COMMENT 'Currency in which the margin is payable',
-   requirement_iso_currency_exists_edm boolean COMMENT 'Boolean value for Currency exists i n EDM',
-   requirement_amount decimal(38,2) COMMENT 'Required margin',
-   edm_fx_mid_rate_exists boolean COMMENT 'True if fxmidrate exists in EDM fxrates else False',
-   edm_fx_mid_rate decimal(38,12) COMMENT 'Midrate from EDM Fxrate if exixts  else NULL',
-   requirement_amount_gbp decimal(38,2) COMMENT 'Midrate * requirement_amount  NULL if midrate is NULL',
-   cross_default_fund_offset boolean COMMENT 'Boolean indicating whether cross-DF offset is applicable',
-   unique_id string COMMENT 'Unique ID generated for each row in HUB',
-   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',
-   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',
-   edm_ccp_name string)
- PARTITIONED BY (
-   ccp_lei string COMMENT 'From reportingheader',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+   defaultfund string COMMENT 'From table Clearing member Accounts - The CCP\'s unique internal identifier for the default fund',  
+   clearingservice string COMMENT 'From table Clearing member Accounts - The CCPs unique internal identifier for the clearing service. Where the default fund covers a single clearing service, report the same internal identifier for the default funds',  
+   clearingmember_lei string COMMENT 'From table Clearing member Accounts - The LEI of the clearing member',  
+   edm_clearingmember_full_name string COMMENT 'From table Clearing member Accounts - Clearing Member Full name from EDM party table',  
+   edm_clearingmember_ultimateparent_full_name string COMMENT 'From table Clearing member Accounts - Clearing Member Ultimate parent Full name from EDM party table',  
+   account_type string COMMENT 'From table Clearing member Accounts - The type of clearing account',  
+   otheraccount_type string COMMENT 'From table Clearing member Accounts - Additional information on account type',  
+   account_id string COMMENT 'The CCP should provide a unique identifier for each account,of each clearing member,in each clearing service',  
+   margin_type string COMMENT 'Type of non-VM margin',  
+   additional_margin_or_other_type string COMMENT 'Additional information on margin type',  
+   requirement_iso_currency string COMMENT 'Currency in which the margin is payable',  
+   requirement_iso_currency_exists_edm boolean COMMENT 'Boolean value for Currency exists i n EDM',  
+   requirement_amount decimal(38,2) COMMENT 'Required margin',  
+   edm_fx_mid_rate_exists boolean COMMENT 'True if fxmidrate exists in EDM fxrates else False',  
+   edm_fx_mid_rate decimal(38,12) COMMENT 'Midrate from EDM Fxrate if exixts  else NULL',  
+   requirement_amount_gbp decimal(38,2) COMMENT 'Midrate * requirement_amount  NULL if midrate is NULL',  
+   cross_default_fund_offset boolean COMMENT 'Boolean indicating whether cross-DF offset is applicable',  
+   unique_id string COMMENT 'Unique ID generated for each row in HUB',  
+   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',  
+   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',  
+   edm_ccp_name string)   
+ PARTITIONED BY (   
+   ccp_lei string COMMENT 'From reportingheader',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
-'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,,edm_clearingmember_ultimateparent_full_name,margin_type',
+'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,,edm_clearingmember_ultimateparent_full_name,margin_type',  
 "orc.compress"="SNAPPY",
-'auto.purge'='true',
-'transactional'='false');
+'auto.purge'='true', 
+'transactional'='false'); 
 
  CREATE TABLE ti_cr_power_of_assessment_1_temp(
-   clearing_member_lei string,
-   edm_clearing_member_full_name string,
-   edm_clearing_member_ultimateparent_full_name string,
-   default_fund string,
+   clearing_member_lei string,    
+   edm_clearing_member_full_name string,  
+   edm_clearing_member_ultimateparent_full_name string,  
+   default_fund string,   
    clearing_service string,
-   percentage_of_df_callable_per_one_member_default int COMMENT 'Percentage of DF callable per default',
-   poa_per_member_capped_at_member_loss_over_resources boolean COMMENT 'PoA per member capped at member loss over resources ',
-   maximum_number_of_poa_calls_in_st_period int COMMENT 'Maximum number of calls in the observation period',
-   unique_id string COMMENT 'Unique ID generated for each row in HUB',
-   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',
-   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',
-   edm_ccp_name string)
- PARTITIONED BY (
-   ccp_lei string COMMENT 'From reportingheader ',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+   percentage_of_df_callable_per_one_member_default int COMMENT 'Percentage of DF callable per default',  
+   poa_per_member_capped_at_member_loss_over_resources boolean COMMENT 'PoA per member capped at member loss over resources ',  
+   maximum_number_of_poa_calls_in_st_period int COMMENT 'Maximum number of calls in the observation period',  
+   unique_id string COMMENT 'Unique ID generated for each row in HUB',  
+   reporting_period_start date COMMENT 'From reportingheader format YYYY-MM-DD',  
+   reporting_period_end date COMMENT 'From reportingheader format YYYY-MM-DD',  
+   edm_ccp_name string)   
+ PARTITIONED BY (   
+   ccp_lei string COMMENT 'From reportingheader ',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
 "orc.compress"="SNAPPY",
-'auto.purge'='true',
-'transactional'='false');
+'auto.purge'='true', 
+'transactional'='false'); 
 
- CREATE TABLE ti_cr_reportingheader_1_temp(
+ CREATE TABLE ti_cr_reportingheader_1_temp(    
    ccp_name string COMMENT 'LEI ID of CCP',
-   edm_ccp_name string COMMENT 'LEI FUll Name from EDM - MOSR DB Party table in HUB',
-   reporting_period_start date COMMENT 'Stress test period Start date',
-   reporting_period_end date COMMENT 'Stress test period End date',
-   data_file_name string COMMENT 'XML file name created in HUB',
-   load_timestamp timestamp COMMENT 'Execution time in HUB',
-   unique_id string COMMENT 'Unique ID generated for each row in HUB')
- PARTITIONED BY (
-   ccp_lei string COMMENT 'this is from reportingheader table',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+   edm_ccp_name string COMMENT 'LEI FUll Name from EDM - MOSR DB Party table in HUB',  
+   reporting_period_start date COMMENT 'Stress test period Start date',  
+   reporting_period_end date COMMENT 'Stress test period End date',  
+   data_file_name string COMMENT 'XML file name created in HUB',  
+   load_timestamp timestamp COMMENT 'Execution time in HUB',  
+   unique_id string COMMENT 'Unique ID generated for each row in HUB') 
+ PARTITIONED BY (   
+   ccp_lei string COMMENT 'this is from reportingheader table',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
 "orc.compress"="SNAPPY",
-'auto.purge'='true',
-'transactional'='false');
+'auto.purge'='true', 
+'transactional'='false'); 
 
 
- CREATE TABLE ti_cr_skininthegame_1_temp(
-   defaultfund string COMMENT 'The CCP\'s unique internal identifier for the default fund',
-   clearingservice string COMMENT 'The CCP\'s unique internal identifier for the clearing service Where the default fund covers a single clearing service report the same internal identifier for the default funds',
-   iso_currency string COMMENT 'The 3-digit ISO currency code',
-   iso_currency_exists_edm boolean COMMENT 'Check in EDM ID currency existins in table Currency',
-   sitg_amount decimal(38,2) COMMENT 'Skin-in-the-game provided by CCP for a given service',
-   edm_fx_mid_rate_exists boolean COMMENT 'True if fxmidrate exixts in EDM fxrates else False',
-   edm_fx_mid_rate decimal(38,12) COMMENT 'Midrate from EDM Fxrate if exixts  else NULL',
-   sitg_amount_gbp decimal(38,2) COMMENT 'Midrate * cash_amountleg_1  NULL if midrate is NULL',
-   unique_id string COMMENT 'Unique ID generated for each row in HUB',
-   reporting_period_start date COMMENT 'From reportingheader',
-   reporting_period_end date COMMENT 'From reportingheader',
-   edm_ccp_name string)
- PARTITIONED BY (
-   ccp_lei string COMMENT 'From reportingheader',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+ CREATE TABLE ti_cr_skininthegame_1_temp(      
+   defaultfund string COMMENT 'The CCP\'s unique internal identifier for the default fund',  
+   clearingservice string COMMENT 'The CCP\'s unique internal identifier for the clearing service Where the default fund covers a single clearing service report the same internal identifier for the default funds',  
+   iso_currency string COMMENT 'The 3-digit ISO currency code',  
+   iso_currency_exists_edm boolean COMMENT 'Check in EDM ID currency existins in table Currency',  
+   sitg_amount decimal(38,2) COMMENT 'Skin-in-the-game provided by CCP for a given service',  
+   edm_fx_mid_rate_exists boolean COMMENT 'True if fxmidrate exixts in EDM fxrates else False',  
+   edm_fx_mid_rate decimal(38,12) COMMENT 'Midrate from EDM Fxrate if exixts  else NULL',  
+   sitg_amount_gbp decimal(38,2) COMMENT 'Midrate * cash_amountleg_1  NULL if midrate is NULL',  
+   unique_id string COMMENT 'Unique ID generated for each row in HUB',  
+   reporting_period_start date COMMENT 'From reportingheader',  
+   reporting_period_end date COMMENT 'From reportingheader',  
+   edm_ccp_name string)   
+ PARTITIONED BY (   
+   ccp_lei string COMMENT 'From reportingheader',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
 "orc.compress"="SNAPPY",
-'auto.purge'='true',
-'transactional'='false');
+'auto.purge'='true', 
+'transactional'='false'); 
 
  CREATE TABLE ti_lq_cashpaymentsreceipts_1_temp(
-   defaultfund string COMMENT 'From Table B',
-   clearingservice string COMMENT 'From Table B',
-   clearingmember_lei string COMMENT 'From Table B',
-   edm_clearingmember_full_name string COMMENT 'From Table B',
-   edm_clearingmember_ultimateparent_full_name string COMMENT 'From Table B',
-   account_type string COMMENT 'From Table B',
-   otheraccount_type string COMMENT 'From Table B',
-   payment_receipt_date date,
-   account_id string,
-   flow_type string,
-   direction string,
-   iso_currency string,
-   iso_currency_exists_edm boolean COMMENT 'Check on EDM Currency True if Currecnt exists False if not',
-   associated_paymentbank_na_flag string,
-   associated_paymentbank_lei string,
-   edm_associated_paymentbank_full_name string,
-   edm_associated_paymentbank_ultimate_parent_full_name string,
-   backup_paymentbank_na_flag string,
-   backup_paymentbank_lei string,
+   defaultfund string COMMENT 'From Table B',     
+   clearingservice string COMMENT 'From Table B',  
+   clearingmember_lei string COMMENT 'From Table B',  
+   edm_clearingmember_full_name string COMMENT 'From Table B',  
+   edm_clearingmember_ultimateparent_full_name string COMMENT 'From Table B',  
+   account_type string COMMENT 'From Table B',    
+   otheraccount_type string COMMENT 'From Table B',  
+   payment_receipt_date date,     
+   account_id string,     
+   flow_type string,      
+   direction string,      
+   iso_currency string,   
+   iso_currency_exists_edm boolean COMMENT 'Check on EDM Currency True if Currecnt exists False if not',  
+   associated_paymentbank_na_flag string, 
+   associated_paymentbank_lei string,     
+   edm_associated_paymentbank_full_name string,   
+   edm_associated_paymentbank_ultimate_parent_full_name string,  
+   backup_paymentbank_na_flag string,     
+   backup_paymentbank_lei string, 
    edm_backup_paymentbank_full_name string,
-   edm_backup_paymentbank_ultimate_parent_full_name string,
+   edm_backup_paymentbank_ultimate_parent_full_name string,  
    scenario_id int,
-   payment_receipt_amount decimal(38,2),
-   edm_fx_mid_rate_exists boolean COMMENT 'TRUE if edm_fx_mid_rate got a value, FALSE otherwise',
+   payment_receipt_amount decimal(38,2),  
+   edm_fx_mid_rate_exists boolean COMMENT 'TRUE if edm_fx_mid_rate got a value, FALSE otherwise',  
    edm_fx_mid_rate decimal(38,12),
-   payment_receipt_amount_gbp decimal(38,2),
-   unique_id string COMMENT 'Unique ID generated for each row in HUB',
-   reporting_period_start date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',
-   reporting_period_end date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',
-   edm_ccp_name string)
- PARTITIONED BY (
-   ccp_lei string COMMENT 'this is from reportingheader table',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+   payment_receipt_amount_gbp decimal(38,2),      
+   unique_id string COMMENT 'Unique ID generated for each row in HUB',  
+   reporting_period_start date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',  
+   reporting_period_end date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',  
+   edm_ccp_name string)   
+ PARTITIONED BY (   
+   ccp_lei string COMMENT 'this is from reportingheader table',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
 "orc.compress"="SNAPPY",
-'auto.purge'='true',
+'auto.purge'='true', 
 'transactional'='false');
 
- CREATE TABLE ti_lq_ccpmemberentities_1_temp(
+ CREATE TABLE ti_lq_ccpmemberentities_1_temp(  
    entity_full_name string,
-   entity_lei string,
-   edm_entity_full_name string COMMENT 'LEI Full_name from EDM - MOSR DB Party table in HUB',
+   entity_lei string,     
+   edm_entity_full_name string COMMENT 'LEI Full_name from EDM - MOSR DB Party table in HUB',  
    ultimateparent_full_name string,
-   ultimateparent_lei string,
-   edm_ultimateparent_full_name string COMMENT 'LEI Full_name from EDM - MOSR DB Party table in HUB',
-   clearingmember_flag boolean,
-   investment_agent_flag boolean,
-   investment_counterparty_flag boolean,
-   paymentbank_flag boolean,
+   ultimateparent_lei string,     
+   edm_ultimateparent_full_name string COMMENT 'LEI Full_name from EDM - MOSR DB Party table in HUB',  
+   clearingmember_flag boolean,   
+   investment_agent_flag boolean, 
+   investment_counterparty_flag boolean,  
+   paymentbank_flag boolean,      
    custodian_flag boolean,
-   committed_secured_liquidityprovider_flag boolean,
-   uncommitted_secured_liquidityprovider_flag boolean,
-   committed_unsecured_liquidityprovider_flag boolean,
-   uncommitted_unsecured_liquidityprovider_flag boolean,
-   committed_fxprovider_flag boolean,
-   uncommitted_fxprovider_flag boolean,
-   unique_id string COMMENT 'Unique ID generated for each row in HUB',
-   reporting_period_start date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',
-   reporting_period_end date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',
-   edm_ccp_name string COMMENT 'LEI FULL Name from EDM')
- PARTITIONED BY (
-   ccp_lei string COMMENT 'this is from reportingheader table',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+   committed_secured_liquidityprovider_flag boolean,  
+   uncommitted_secured_liquidityprovider_flag boolean,  
+   committed_unsecured_liquidityprovider_flag boolean,  
+   uncommitted_unsecured_liquidityprovider_flag boolean,  
+   committed_fxprovider_flag boolean,     
+   uncommitted_fxprovider_flag boolean,   
+   unique_id string COMMENT 'Unique ID generated for each row in HUB',  
+   reporting_period_start date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',  
+   reporting_period_end date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',  
+   edm_ccp_name string COMMENT 'LEI FULL Name from EDM') 
+ PARTITIONED BY (   
+   ccp_lei string COMMENT 'this is from reportingheader table',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
 "orc.compress"="SNAPPY",
-'auto.purge'='true',
-'transactional'='false');
+'auto.purge'='true', 
+'transactional'='false');  
 
-CREATE TABLE ti_lq_clearingmembersaccounts_1_temp(
-   defaultfund string,
+CREATE TABLE ti_lq_clearingmembersaccounts_1_temp(    
+   defaultfund string,    
    clearingservice string,
-   clearingmember_lei string,
-   edm_clearingmember_full_name string COMMENT 'EDM Party table Full Name',
-   edm_clearingmember_ultimateparent_full_name string COMMENT 'EDM Party table Full Name',
-   account_type string,
-   otheraccount_type string,
-   account_id string,
-   initialmargin_iso_currency string,
-   initialmargin_iso_currency_exists_edm boolean COMMENT 'Check in EDM Currency table True if currecny exists False if not',
+   clearingmember_lei string,     
+   edm_clearingmember_full_name string COMMENT 'EDM Party table Full Name',  
+   edm_clearingmember_ultimateparent_full_name string COMMENT 'EDM Party table Full Name',  
+   account_type string,   
+   otheraccount_type string,      
+   account_id string,     
+   initialmargin_iso_currency string,     
+   initialmargin_iso_currency_exists_edm boolean COMMENT 'Check in EDM Currency table True if currecny exists False if not',  
    scenario_id int,
-   profit_and_loss_scenario_amount decimal(38,12),
-   edm_fx_mid_rate_exists boolean COMMENT 'check in EDM fx_rates if currecy exists - True if exixts else False',
-   edm_fx_mid_rate decimal(38,12) COMMENT 'If currcny exists in EDM fxrate get the mid_rate else NULL',
-   profit_and_loss_scenario_amount_gbp decimal(38,2) COMMENT 'if currecny exists in EDM fxrate then profit_and_loss_scenario_amount * edm_fx_mid_rate',
-   profit_and_loss_date date,
-   unique_id string COMMENT 'Unique ID generated for each row in HUB',
-   reporting_period_start date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',
-   reporting_period_end date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',
-   edm_ccp_name string COMMENT 'from header table')
- PARTITIONED BY (
-   ccp_lei string COMMENT 'this is from reportingheader table',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+   profit_and_loss_scenario_amount decimal(38,12),  
+   edm_fx_mid_rate_exists boolean COMMENT 'check in EDM fx_rates if currecy exists - True if exixts else False',  
+   edm_fx_mid_rate decimal(38,12) COMMENT 'If currcny exists in EDM fxrate get the mid_rate else NULL',  
+   profit_and_loss_scenario_amount_gbp decimal(38,2) COMMENT 'if currecny exists in EDM fxrate then profit_and_loss_scenario_amount * edm_fx_mid_rate',  
+   profit_and_loss_date date,     
+   unique_id string COMMENT 'Unique ID generated for each row in HUB',  
+   reporting_period_start date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',  
+   reporting_period_end date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',  
+   edm_ccp_name string COMMENT 'from header table') 
+ PARTITIONED BY (   
+   ccp_lei string COMMENT 'this is from reportingheader table',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
 "orc.compress"="SNAPPY",
-'auto.purge'='true',
-'transactional'='false');
+'auto.purge'='true', 
+'transactional'='false');  
 
- CREATE TABLE ti_lq_collateralreceived_1_temp(
-   defaultfund string COMMENT 'From Table B',
-   clearingservice string COMMENT 'From Table B',
-   clearingmember_lei string COMMENT 'From Table B',
-   edm_clearingmember_full_name string COMMENT 'From Table B',
-   edm_clearingmember_ultimateparent_full_name string COMMENT 'From Table B',
-   account_type string COMMENT 'From Table B',
-   otheraccount_type string COMMENT 'From Table B',
-   account_id string,
+ CREATE TABLE ti_lq_collateralreceived_1_temp( 
+   defaultfund string COMMENT 'From Table B',     
+   clearingservice string COMMENT 'From Table B',  
+   clearingmember_lei string COMMENT 'From Table B',  
+   edm_clearingmember_full_name string COMMENT 'From Table B',  
+   edm_clearingmember_ultimateparent_full_name string COMMENT 'From Table B',  
+   account_type string COMMENT 'From Table B',    
+   otheraccount_type string COMMENT 'From Table B',  
+   account_id string,     
    collateral_type string,
-   collateral_type_other string,
+   collateral_type_other string,  
    collateral_isin string,
-   collateral_country_iso_code string,
-   collateral_country_iso_code_exists_edm boolean COMMENT 'Check in EDM Country table True if countrycode exists False if not',
-   collateral_maturity_date date,
+   collateral_country_iso_code string,    
+   collateral_country_iso_code_exists_edm boolean COMMENT 'Check in EDM Country table True if countrycode exists False if not',  
+   collateral_maturity_date date, 
    collateral_custodian_lei string,
-   edm_collateral_custodian_full_name string COMMENT 'from EDM Party Fullname get the data from Table A',
-   edm_collateral_custodian_ultimateparent_full_name string COMMENT 'from EDM Party Fullname get the data from Table A',
+   edm_collateral_custodian_full_name string COMMENT 'from EDM Party Fullname get the data from Table A',  
+   edm_collateral_custodian_ultimateparent_full_name string COMMENT 'from EDM Party Fullname get the data from Table A',  
    collateral_iso_currency string,
-   collateral_iso_currency_exists_edm boolean COMMENT 'Check on EDM Currency True if Currecnt exists False if not',
-   collateral_market_value decimal(38,2),
-   collateral_cover_value decimal(38,2),
-   edm_fx_mid_rate_exists boolean COMMENT 'check in EDM fx_rates if currecy exists - True if exixts else False',
-   edm_fx_mid_rate decimal(38,12) COMMENT 'If currcny exists in EDM fxrate get the mid_rate else NULL',
-   collateral_market_value_gbp decimal(38,2) COMMENT 'if currecny exists in EDM fxrate then collateral_market_value * edm_fx_mid_rate else NULL',
-   collateral_cover_value_gbp decimal(38,2) COMMENT 'if currecny exists in EDM fxrate then collateral_cover_value * edm_fx_mid_rate else NULL',
-   collateral_permitted_usage string,
-   collateral_first_usable_date date,
+   collateral_iso_currency_exists_edm boolean COMMENT 'Check on EDM Currency True if Currecnt exists False if not',  
+   collateral_market_value decimal(38,2), 
+   collateral_cover_value decimal(38,2),  
+   edm_fx_mid_rate_exists boolean COMMENT 'check in EDM fx_rates if currecy exists - True if exixts else False',  
+   edm_fx_mid_rate decimal(38,12) COMMENT 'If currcny exists in EDM fxrate get the mid_rate else NULL',  
+   collateral_market_value_gbp decimal(38,2) COMMENT 'if currecny exists in EDM fxrate then collateral_market_value * edm_fx_mid_rate else NULL',  
+   collateral_cover_value_gbp decimal(38,2) COMMENT 'if currecny exists in EDM fxrate then collateral_cover_value * edm_fx_mid_rate else NULL',  
+   collateral_permitted_usage string,     
+   collateral_first_usable_date date,     
    scenario_id int,
-   collateral_stressed_scenario_value decimal(38,2),
-   collateral_stressed_scenario_value_gbp decimal(38,2) COMMENT 'if currecny exists in EDM fxrate then collateral_stressed_scenario_value * edm_fx_mid_rate else NULL',
-   unique_id string COMMENT 'Unique ID generated for each row in HUB',
-   reporting_period_start date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',
-   reporting_period_end date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',
-   edm_ccp_name string COMMENT 'from header table')
- PARTITIONED BY (
-   ccp_lei string COMMENT 'this is from reportingheader table',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+   collateral_stressed_scenario_value decimal(38,2),  
+   collateral_stressed_scenario_value_gbp decimal(38,2) COMMENT 'if currecny exists in EDM fxrate then collateral_stressed_scenario_value * edm_fx_mid_rate else NULL',  
+   unique_id string COMMENT 'Unique ID generated for each row in HUB',  
+   reporting_period_start date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',  
+   reporting_period_end date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',  
+   edm_ccp_name string COMMENT 'from header table') 
+ PARTITIONED BY (   
+   ccp_lei string COMMENT 'this is from reportingheader table',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
-'orc.bloom.filter.columns'='edm_ccp_name,collateral_type',
+'orc.bloom.filter.columns'='edm_ccp_name,collateral_type',  
 "orc.compress"="SNAPPY",
-'auto.purge'='true',
-'transactional'='false');
+'auto.purge'='true', 
+'transactional'='false');  
 
- CREATE TABLE ti_lq_defaultfundcontribution_1_temp(
-   clearingmember_lei string,
-   edm_clearingmember_full_name string,
-   edm_clearingmember_ultimateparent_full_name string,
-   iso_currency string,
+ CREATE TABLE ti_lq_defaultfundcontribution_1_temp(    
+   clearingmember_lei string,     
+   edm_clearingmember_full_name string,   
+   edm_clearingmember_ultimateparent_full_name string,  
+   iso_currency string,   
    iso_currency_exists_edm boolean,
-   defaultfund string,
-   defaultfund_contribution_value decimal(38,2),
-   edm_fx_mid_rate_exists boolean COMMENT 'TRUE if edm_fx_mid_rate got a value, FALSE otherwise',
+   defaultfund string,    
+   defaultfund_contribution_value decimal(38,2),  
+   edm_fx_mid_rate_exists boolean COMMENT 'TRUE if edm_fx_mid_rate got a value, FALSE otherwise',  
    edm_fx_mid_rate decimal(38,12),
-   defaultfund_contribution_value_gbp decimal(38,2),
-   unique_id string COMMENT 'Unique ID generated for each row in HUB',
-   reporting_period_start date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',
-   reporting_period_end date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',
-   edm_ccp_name string)
- PARTITIONED BY (
-   ccp_lei string COMMENT 'this is from reportingheader table',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+   defaultfund_contribution_value_gbp decimal(38,2),  
+   unique_id string COMMENT 'Unique ID generated for each row in HUB',  
+   reporting_period_start date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',  
+   reporting_period_end date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',  
+   edm_ccp_name string)   
+ PARTITIONED BY (   
+   ccp_lei string COMMENT 'this is from reportingheader table',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
 "orc.compress"="SNAPPY",
-'auto.purge'='true',
-'transactional'='false');
+'auto.purge'='true', 
+'transactional'='false');   
 
 CREATE TABLE ti_lq_liquidityfacilities_1_temp(
    liquidity_facilities_id string,
-   liquidity_provider_na_flag string,
-   liquidity_provider_lei string,
-   liquidity_provider_full_name string,
-   liquidity_provider_ultimate_parent_full_name string,
+   liquidity_provider_na_flag string,     
+   liquidity_provider_lei string, 
+   liquidity_provider_full_name string,   
+   liquidity_provider_ultimate_parent_full_name string,  
    commitment_type string,
-   security_type string,
-   liquidity_term string,
+   security_type string,  
+   liquidity_term string, 
    first_usable_date date,
-   iso_currency_obtained string,
-   iso_currency_obtained_exists_edm boolean,
-   cash_iso_currency_provided string,
-   cash_iso_currency_provided_exists_edm boolean,
-   collateral_provided_iso_countrycodes string,
-   collateral_provided_iso_countrycode_exists_edm string,
-   exclusive boolean,
-   liquidity_amount_gbp decimal(38,2),
-   unique_id string COMMENT 'Unique ID generated for each row in HUB',
-   reporting_period_start date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',
-   reporting_period_end date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',
-   edm_ccp_name string)
- PARTITIONED BY (
-   ccp_lei string COMMENT 'this is from reportingheader table',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+   iso_currency_obtained string,  
+   iso_currency_obtained_exists_edm boolean,      
+   cash_iso_currency_provided string,     
+   cash_iso_currency_provided_exists_edm boolean,  
+   collateral_provided_iso_countrycodes string,   
+   collateral_provided_iso_countrycode_exists_edm string,  
+   exclusive boolean,     
+   liquidity_amount_gbp decimal(38,2),    
+   unique_id string COMMENT 'Unique ID generated for each row in HUB',  
+   reporting_period_start date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',  
+   reporting_period_end date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',  
+   edm_ccp_name string)   
+ PARTITIONED BY (   
+   ccp_lei string COMMENT 'this is from reportingheader table',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,liquidity_term',
@@ -1298,24 +1298,24 @@ TBLPROPERTIES (
 'auto.purge'='true',
 'transactional'='false');
 
- CREATE TABLE ti_lq_operationalrequirements_1_temp(
-   payment_name string,
-   requirement_category string,
-   payment_date date,
-   iso_currency string,
+ CREATE TABLE ti_lq_operationalrequirements_1_temp(    
+   payment_name string,   
+   requirement_category string,   
+   payment_date date,     
+   iso_currency string,   
    iso_currency_exists_edm boolean,
-   currency_amount decimal(38,2),
+   currency_amount decimal(38,2), 
    edm_fx_mid_rate decimal(38,12),
-   edm_fx_mid_rate_exists boolean COMMENT 'TRUE if edm_fx_mid_rate got a value, FALSE otherwise',
-   currency_amount_gbp decimal(38,2),
-   unique_id string COMMENT 'Unique ID generated for each row in HUB',
-   reporting_period_start date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',
-   reporting_period_end date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',
-   edm_ccp_name string)
- PARTITIONED BY (
-   ccp_lei string COMMENT 'this is from reportingheader table',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+   edm_fx_mid_rate_exists boolean COMMENT 'TRUE if edm_fx_mid_rate got a value, FALSE otherwise',  
+   currency_amount_gbp decimal(38,2),     
+   unique_id string COMMENT 'Unique ID generated for each row in HUB',  
+   reporting_period_start date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',  
+   reporting_period_end date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',  
+   edm_ccp_name string)   
+ PARTITIONED BY (   
+   ccp_lei string COMMENT 'this is from reportingheader table',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,payment_name',
@@ -1323,39 +1323,39 @@ TBLPROPERTIES (
 'auto.purge'='true',
 'transactional'='false');
 
-CREATE TABLE ti_lq_otherinvestments_1_temp(
+CREATE TABLE ti_lq_otherinvestments_1_temp(   
    position_id int,
    investment_type string,
-   investment_agent_lei string,
-   edm_investment_agent_full_name string,
-   edm_investment_agent_ultimate_parent_full_name string,
-   investment_counterparty_lei string,
+   investment_agent_lei string,   
+   edm_investment_agent_full_name string, 
+   edm_investment_agent_ultimate_parent_full_name string,  
+   investment_counterparty_lei string,    
    investment_custodian_lei string,
-   edm_investment_counterparty_full_name string,
-   edm_investment_counterparty_ultimate_parent_full_name string,
-   edm_investment_custodian_full_name string,
-   edm_investment_custodian_ultimate_parent_full_name string,
+   edm_investment_counterparty_full_name string,  
+   edm_investment_counterparty_ultimate_parent_full_name string,  
+   edm_investment_custodian_full_name string,     
+   edm_investment_custodian_ultimate_parent_full_name string,  
    investment_isin string,
-   investment_maturity_date date,
-   investment_iso_countrycode string,
-   edm_investment_iso_countrycode_exists_edm boolean COMMENT 'True if CountryCode exixts in EDM Country Else False',
-   investment_cashvalue_iso_currency string,
-   investment_cashvalue_iso_currency_exists_edm boolean COMMENT 'True if iso exixts in EDM Currency Else False',
+   investment_maturity_date date, 
+   investment_iso_countrycode string,     
+   edm_investment_iso_countrycode_exists_edm boolean COMMENT 'True if CountryCode exixts in EDM Country Else False',  
+   investment_cashvalue_iso_currency string,      
+   investment_cashvalue_iso_currency_exists_edm boolean COMMENT 'True if iso exixts in EDM Currency Else False',  
    unstressed_value decimal(38,2),
-   edm_fx_mid_rate_exists boolean COMMENT 'TRUE if edm_fx_mid_rate got a value, FALSE otherwise',
-   edm_fx_mid_rate decimal(38,12) COMMENT 'If currcny exists in EDM fxrate get the mid_rate else NULL',
-   unstressed_value_gbp decimal(38,2) COMMENT 'if currecny exists in EDM fxrate then unstressed_value * edm_fx_mid_rate',
+   edm_fx_mid_rate_exists boolean COMMENT 'TRUE if edm_fx_mid_rate got a value, FALSE otherwise',  
+   edm_fx_mid_rate decimal(38,12) COMMENT 'If currcny exists in EDM fxrate get the mid_rate else NULL',  
+   unstressed_value_gbp decimal(38,2) COMMENT 'if currecny exists in EDM fxrate then unstressed_value * edm_fx_mid_rate',  
    scenario_id int,
-   investment_stressed_scenario_value decimal(38,2),
-   investment_stressed_scenario_value_gbp decimal(38,2) COMMENT 'if currecny exists in EDM fxrate then investment_stressed_scenario_value * edm_fx_mid_rate',
-   unique_id string COMMENT 'Unique ID generated for each row in HUB',
-   reporting_period_start date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',
-   reporting_period_end date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',
-   edm_ccp_name string)
- PARTITIONED BY (
-   ccp_lei string COMMENT 'this is from reportingheader table',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+   investment_stressed_scenario_value decimal(38,2),  
+   investment_stressed_scenario_value_gbp decimal(38,2) COMMENT 'if currecny exists in EDM fxrate then investment_stressed_scenario_value * edm_fx_mid_rate',  
+   unique_id string COMMENT 'Unique ID generated for each row in HUB',  
+   reporting_period_start date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',  
+   reporting_period_end date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',  
+   edm_ccp_name string)   
+ PARTITIONED BY (   
+   ccp_lei string COMMENT 'this is from reportingheader table',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,investment_type',
@@ -1364,112 +1364,112 @@ TBLPROPERTIES (
 'transactional'='false');
 
 CREATE TABLE ti_lq_physicalsettlements_1_temp(
-   defaultfund string COMMENT 'From Table B',
-   clearingservice string COMMENT 'From Table B',
-   clearingmember_lei string COMMENT 'From Table B',
-   edm_clearingmember_full_name string COMMENT 'From Table B',
-   edm_clearingmember_ultimateparent_full_name string COMMENT 'From Table B',
-   account_type string COMMENT 'From Table B',
-   otheraccount_type string COMMENT 'From Table B',
-   settlement_date date,
-   account_id string,
-   isin string,
-   non_isin_identifier string,
-   instrument_main_iso_currency string,
-   instrument_main_iso_currency_exists_edm boolean COMMENT 'Check on EDM Currency True if Currecnt exists False if not',
-   cashleg_iso_currency string,
+   defaultfund string COMMENT 'From Table B',     
+   clearingservice string COMMENT 'From Table B',  
+   clearingmember_lei string COMMENT 'From Table B',  
+   edm_clearingmember_full_name string COMMENT 'From Table B',  
+   edm_clearingmember_ultimateparent_full_name string COMMENT 'From Table B',  
+   account_type string COMMENT 'From Table B',    
+   otheraccount_type string COMMENT 'From Table B',  
+   settlement_date date,  
+   account_id string,     
+   isin string,   
+   non_isin_identifier string,    
+   instrument_main_iso_currency string,   
+   instrument_main_iso_currency_exists_edm boolean COMMENT 'Check on EDM Currency True if Currecnt exists False if not',  
+   cashleg_iso_currency string,   
    cashleg_iso_currency_exists_edm boolean,
-   direction_of_settlement_requirement string,
-   cash_amount decimal(38,2),
-   edm_fx_mid_rate_cashleg_exists boolean COMMENT 'TRUE if edm_fx_mid_rate got a value, FALSE otherwise',
-   edm_fx_mid_rate_cashleg decimal(38,12) COMMENT 'If currcny exists in EDM fxrate get the mid_rate else NULL',
-   cash_amount_gbp decimal(38,2) COMMENT 'if currecny exists in EDM fxrate then cash_amount * edm_fx_mid_rate_cashleg else NULL',
-   market_value_of_noncashleg decimal(38,2),
-   edm_fx_mid_rate_instrument_main_exists boolean COMMENT 'TRUE if edm_fx_mid_rate got a value, FALSE otherwise',
-   edm_fx_mid_rate_instrument_main decimal(38,12) COMMENT 'If currcny exists in EDM fxrate get the mid_rate else NULL',
-   market_value_of_noncashleg_gbp decimal(38,2) COMMENT 'if currecny exists in EDM fxrate then market_value_of_noncashleg * edm_fx_mid_rate_isin_main else NULL',
+   direction_of_settlement_requirement string,    
+   cash_amount decimal(38,2),     
+   edm_fx_mid_rate_cashleg_exists boolean COMMENT 'TRUE if edm_fx_mid_rate got a value, FALSE otherwise',  
+   edm_fx_mid_rate_cashleg decimal(38,12) COMMENT 'If currcny exists in EDM fxrate get the mid_rate else NULL',  
+   cash_amount_gbp decimal(38,2) COMMENT 'if currecny exists in EDM fxrate then cash_amount * edm_fx_mid_rate_cashleg else NULL',  
+   market_value_of_noncashleg decimal(38,2),      
+   edm_fx_mid_rate_instrument_main_exists boolean COMMENT 'TRUE if edm_fx_mid_rate got a value, FALSE otherwise',  
+   edm_fx_mid_rate_instrument_main decimal(38,12) COMMENT 'If currcny exists in EDM fxrate get the mid_rate else NULL',  
+   market_value_of_noncashleg_gbp decimal(38,2) COMMENT 'if currecny exists in EDM fxrate then market_value_of_noncashleg * edm_fx_mid_rate_isin_main else NULL',  
    scenario_id int,
-   value_of_noncashleg_under_scenario decimal(38,2),
-   value_of_noncashleg_under_scenario_gbp decimal(38,2) COMMENT 'if currecny exists in EDM fxrate then value_of_noncashleg_under_scenario * edm_fx_mid_rate_isin_main else NULL',
-   unique_id string COMMENT 'Unique ID generated for each row in HUB',
-   reporting_period_start date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',
-   reporting_period_end date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',
-   edm_ccp_name string)
- PARTITIONED BY (
-   ccp_lei string COMMENT 'this is from reportingheader table',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+   value_of_noncashleg_under_scenario decimal(38,2),  
+   value_of_noncashleg_under_scenario_gbp decimal(38,2) COMMENT 'if currecny exists in EDM fxrate then value_of_noncashleg_under_scenario * edm_fx_mid_rate_isin_main else NULL',  
+   unique_id string COMMENT 'Unique ID generated for each row in HUB',  
+   reporting_period_start date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',  
+   reporting_period_end date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',  
+   edm_ccp_name string)   
+ PARTITIONED BY (   
+   ccp_lei string COMMENT 'this is from reportingheader table',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
 "orc.compress"="SNAPPY",
 'auto.purge'='true',
 'transactional'='false');
 
- CREATE TABLE ti_lq_reportingheader_1_temp(
+ CREATE TABLE ti_lq_reportingheader_1_temp(    
    ccp_name string COMMENT 'LEI ID of CCP',
-   edm_ccp_name string COMMENT 'LEI FUll Name from EDM - MOSR DB Party table in HUB',
-   reporting_period_start date COMMENT 'Stress test period Start date',
-   reporting_period_end date COMMENT 'Stress test period End date',
-   data_file_name string COMMENT 'XML file name created in HUB',
-   load_timestamp timestamp COMMENT 'Execution time in HUB',
-   unique_id string COMMENT 'Unique ID generated for each row in HUB')
- PARTITIONED BY (
-   ccp_lei string COMMENT 'this is from reportingheader table',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+   edm_ccp_name string COMMENT 'LEI FUll Name from EDM - MOSR DB Party table in HUB',  
+   reporting_period_start date COMMENT 'Stress test period Start date',  
+   reporting_period_end date COMMENT 'Stress test period End date',  
+   data_file_name string COMMENT 'XML file name created in HUB',  
+   load_timestamp timestamp COMMENT 'Execution time in HUB',  
+   unique_id string COMMENT 'Unique ID generated for each row in HUB') 
+ PARTITIONED BY (   
+   ccp_lei string COMMENT 'this is from reportingheader table',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
 "orc.compress"="SNAPPY",
 'auto.purge'='true',
-'transactional'='false');
+'transactional'='false');     
 
-CREATE TABLE ti_lq_reverserepoinvestments_1_temp(
-   unique_instrument_id int,
-   reverserepo_trade_id string,
+CREATE TABLE ti_lq_reverserepoinvestments_1_temp(     
+   unique_instrument_id int,      
+   reverserepo_trade_id string,   
    reverserepo_type string,
-   reverserepo_collateral_type string,
-   reverserepo_counterparty_lei string,
-   edm_reverserepo_counterparty_full_name string COMMENT 'LEI Full Name from EDM Party',
-   edm_reverserepo_counterparty_ultimate_parent_full_name string COMMENT 'LEI Parent Full Name from EDM Party',
-   reverserepo_investmentagent_na_flag string,
+   reverserepo_collateral_type string,    
+   reverserepo_counterparty_lei string,   
+   edm_reverserepo_counterparty_full_name string COMMENT 'LEI Full Name from EDM Party',  
+   edm_reverserepo_counterparty_ultimate_parent_full_name string COMMENT 'LEI Parent Full Name from EDM Party',  
+   reverserepo_investmentagent_na_flag string,    
    reverserepo_investmentagent_lei string,
-   edm_reverserepo_investmentagent_full_name string COMMENT 'LEI Full Name from EDM Party',
-   edm_reverserepo_investmentagent_ultimate_parent_full_name string COMMENT 'LEI Parent Full Name from EDM Party',
+   edm_reverserepo_investmentagent_full_name string COMMENT 'LEI Full Name from EDM Party',  
+   edm_reverserepo_investmentagent_ultimate_parent_full_name string COMMENT 'LEI Parent Full Name from EDM Party',  
    settlement_status_flag boolean,
-   settlement_dateleg_1 date,
-   settlement_dateleg_2 date,
-   cash_iso_currency string,
-   cash_iso_currency_exists_edm boolean COMMENT 'True if curreny exixts in EDM Currency else False',
+   settlement_dateleg_1 date,     
+   settlement_dateleg_2 date,     
+   cash_iso_currency string,      
+   cash_iso_currency_exists_edm boolean COMMENT 'True if curreny exixts in EDM Currency else False',  
    cash_amountleg_1 decimal(38,2),
    cash_amountleg_2 decimal(38,2),
-   edm_fx_mid_rate_leg_exists boolean COMMENT 'True if fxmidrate exixts in EDM fxrates else False',
-   edm_fx_mid_rate_leg decimal(38,12) COMMENT 'Midrate from EDM Fxrate if exixts  else NULL',
-   cash_amountleg_1_gbp decimal(38,2) COMMENT 'Midrate * cash_amountleg_1  NULL if midrate is NULL',
-   cash_amountleg_2_gbp decimal(38,2) COMMENT 'Midrate * cash_amountleg_1  NULL if midrate is NULL',
+   edm_fx_mid_rate_leg_exists boolean COMMENT 'True if fxmidrate exixts in EDM fxrates else False',  
+   edm_fx_mid_rate_leg decimal(38,12) COMMENT 'Midrate from EDM Fxrate if exixts  else NULL',  
+   cash_amountleg_1_gbp decimal(38,2) COMMENT 'Midrate * cash_amountleg_1  NULL if midrate is NULL',  
+   cash_amountleg_2_gbp decimal(38,2) COMMENT 'Midrate * cash_amountleg_1  NULL if midrate is NULL',  
    collateral_isin string,
-   collateral_maturity_date date,
-   collateral_iso_country_code string,
-   collateral_iso_country_code_exists_edm boolean COMMENT 'True if Three digit Country code exixts in EDM Country else False',
+   collateral_maturity_date date, 
+   collateral_iso_country_code string,    
+   collateral_iso_country_code_exists_edm boolean COMMENT 'True if Three digit Country code exixts in EDM Country else False',  
    collateral_iso_currency string,
-   collateral_iso_currency_exists_edm boolean COMMENT 'True if curreny exixts in EDM Currency else False',
-   collateral_market_value decimal(38,2),
-   edm_fx_mid_rate_market_value_exists boolean COMMENT 'True if fxmidrate exixts in EDM fxrates else False',
-   edm_fx_mid_rate_market_value decimal(38,12) COMMENT 'Midrate from EDM Fxrate if exixts  else NULL',
-   collateral_market_value_gbp decimal(38,2) COMMENT 'Midrate * edm_fx_mid_rate_market_value  NULL if midrate is NULL',
+   collateral_iso_currency_exists_edm boolean COMMENT 'True if curreny exixts in EDM Currency else False',  
+   collateral_market_value decimal(38,2), 
+   edm_fx_mid_rate_market_value_exists boolean COMMENT 'True if fxmidrate exixts in EDM fxrates else False',  
+   edm_fx_mid_rate_market_value decimal(38,12) COMMENT 'Midrate from EDM Fxrate if exixts  else NULL',  
+   collateral_market_value_gbp decimal(38,2) COMMENT 'Midrate * edm_fx_mid_rate_market_value  NULL if midrate is NULL',  
    collateral_custodian_lei string,
-   edm_collateral_custodian_full_name string COMMENT 'LEI Full Name from EDM Party',
-   edm_collateral_custodian_ultimate_parent_full_name string COMMENT 'LEI Parent Full Name from EDM Party',
+   edm_collateral_custodian_full_name string COMMENT 'LEI Full Name from EDM Party',  
+   edm_collateral_custodian_ultimate_parent_full_name string COMMENT 'LEI Parent Full Name from EDM Party',  
    scenario_id int,
-   collateral_stressed_scenario_value decimal(38,2),
-   collateral_stressed_scenario_value_gbp decimal(38,2) COMMENT 'Midrate * collateral_stressed_scenario_value  NULL if midrate is NULL',
-   unique_id string COMMENT 'Unique ID generated for each row in HUB',
-   reporting_period_start date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',
-   reporting_period_end date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',
-   edm_ccp_name string COMMENT 'EDM Party CCP Full Name')
- PARTITIONED BY (
-   ccp_lei string COMMENT 'this is from reportingheader table',
-   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',
-   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
+   collateral_stressed_scenario_value decimal(38,2),  
+   collateral_stressed_scenario_value_gbp decimal(38,2) COMMENT 'Midrate * collateral_stressed_scenario_value  NULL if midrate is NULL',  
+   unique_id string COMMENT 'Unique ID generated for each row in HUB',  
+   reporting_period_start date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',  
+   reporting_period_end date COMMENT 'this is from reportingheader table - format YYYY-MM-DD',  
+   edm_ccp_name string COMMENT 'EDM Party CCP Full Name') 
+ PARTITIONED BY (   
+   ccp_lei string COMMENT 'this is from reportingheader table',  
+   reference string COMMENT 'From BEEDS manifest file - for unique idenfication of submission',  
+   version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1') 
 STORED AS ORC
 TBLPROPERTIES (
 "orc.compress"="SNAPPY",
