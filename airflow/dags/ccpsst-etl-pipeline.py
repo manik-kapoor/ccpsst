@@ -21,10 +21,11 @@ default_args = {
 env = Variable.get("BOE_DAG_ENV")
 lz_env = Variable.get("BOE_DAG_ENV_LZ")
 cluster_server_prefix = Variable.get("BOE_CLUSTER_SERVER_PREFIX")
+
 # Get the relevant tech support distribution list for the appropriate environment. To override this set the env in the DAG, e.g. tech_email = 'xxxx@bankofengland.co.uk'
 tech_email = Variable.get("BOE_TECH_EMAIL")
 
-# Method below uses a single config file for all environments, replacing the placeholders with appropriate environment
+# Method below uses a single config file for all environments, replacing the [env_name] with appropriate environment
 boe_ccpsst_etl_pipeline_config = Variable.get("BOE_CCPSST_ETL_PIPELINE_CONFIG", deserialize_json=False)
 boe_ccpsst_etl_pipeline_config = boe_ccpsst_etl_pipeline_config.replace('[env_name]', env)
 boe_ccpsst_etl_pipeline_config = boe_ccpsst_etl_pipeline_config.replace('[lz_env_name]', lz_env)
@@ -125,8 +126,8 @@ with DAG(dag_id='ccpsst_etl_pipeline',
         trigger_rule=TriggerRule.ALL_SUCCESS,
         # Runs using python 2.7 system env
         bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ params.pythonpath }}:' +
-                     '{{ params.etl_framework_egg }}"; export HDP_VERSION="3.1.4.0-315";PYSPARK_DRIVER_PYTHON=python2 ' +
-                     'PYSPARK_PYTHON=python2 spark-submit --master yarn --deploy-mode cluster ' +
+                     '{{ params.etl_framework_egg }}"; export HDP_VERSION="3.1.4.0-315";' +
+                     'PYSPARK_PYTHON=./environment/bin/python spark-submit --master yarn --deploy-mode cluster ' +
                      '--name {{ params.app_name }} {{ params.spark_files }} --archives {{params.spark_archives}} ' +
                      '--py-files {{ params.spark_py_files }},{{ params.etl_framework_egg }} ' +
                      '--jars {{ params.spark_jars }} ' +
@@ -237,6 +238,6 @@ with DAG(dag_id='ccpsst_etl_pipeline',
         trigger_rule=TriggerRule.NONE_SKIPPED,
         trigger_dag_id='ccpsst_etl_pipeline')
 
-ccpsst_file_sensor_task >> ccpsst_pre_ingestion_task >> ccpsst_file_ingestion_task >> \
-    ccpsst_check_ingestion_task >> ccpsst_post_ingestion_task >> ccpsst_etl_rr_data_replication_task >> \
-    ccpsst_trigger_file_sensor_ingestion_task
+ccpsst_file_sensor_task >> ccpsst_pre_ingestion_task >> ccpsst_file_ingestion_task >> ccpsst_check_ingestion_task >> \
+ccpsst_post_ingestion_task >> ccpsst_etl_rr_data_replication_task >> \
+ccpsst_trigger_file_sensor_ingestion_task
