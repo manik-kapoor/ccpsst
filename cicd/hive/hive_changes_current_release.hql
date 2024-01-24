@@ -1,0 +1,11 @@
+SHOW DATABASES;
+
+ALTER TABLE boe_{env}_ccpsst_structured.ti_cr_account_position_fx_1 ADD COLUMNS
+(
+ quote_iso_currency STRING
+);
+
+ALTER TABLE boe_{env}_ccpsst_refined.ti_cr_account_position_fx_1 ADD COLUMNS
+(
+ quote_iso_currency STRING
+);
