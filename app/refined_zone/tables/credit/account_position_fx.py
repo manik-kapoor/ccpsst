@@ -16,3 +16,5 @@ class AccountPositionFx(object):
     VALUE = 'value'
     REPORTING_PERIOD_START = 'reporting_period_start'
     REPORTING_PERIOD_END = 'reporting_period_end'
+    QUOTE_ISO_CURRENCY = 'quote_iso_currency'
+
