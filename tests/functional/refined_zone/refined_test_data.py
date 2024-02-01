@@ -7,6 +7,9 @@ from app.refined_zone.tables.enrichment.currency_codes import CurrencyCodesTable
 from app.refined_zone.tables.enrichment.fxrates import FXRates as FX_TBL
 from app.refined_zone.tables.enrichment.party import PartyTable as p
 from app.refined_zone.tables.liquidity.clearing_members_accounts import ClearingMemberAccountsRefined as tbl_b
+from app.refined_zone.tables.liquidity.ccp_member_entities import CCPMemberEntitiesRefined as ccpme
+from app.refined_zone.tables.enrichment.ccp import CCPTable as ccp
+from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as rh
 
 from etl_framework.common.constants.constants import HIVE_APPEND
 from etl_framework.common.data_access.utils_hive import get_table_partitions, create_empty_hive_table_with_partition, \
@@ -183,3 +186,149 @@ def get_clearing_members_dataframe(sparkSession):
     df = sparkSession.createDataFrame(table_b_data, schema)
     dfs = {"ti_lq_clearingmembersaccounts_1": [df]}
     return dfs
+
+
+def get_reporting_header_dataframe(sparkSession):
+    data = [
+        ('213800UC9Y217JGUQ791', 'CMECE', 'CMECE_213800UC9Y217JGUQ791_CCPSTL_2020-09-09T112115_CCPSTL00013_V1',
+         datetime.strptime('2020-01-01', '%Y-%m-%d'), datetime.strptime('2020-01-30', '%Y-%m-%d'))
+    ]
+
+    fields = [
+        StructField(rh.CCP_LEI, StringType()),
+        StructField(rh.CCP_NAME, StringType()),
+        StructField(rh.FILE_NAME, StringType()),
+        StructField(rh.REPORTING_PERIOD_START, DateType()),
+        StructField(rh.REPORTING_PERIOD_END, DateType())
+    ]
+
+    schema = StructType(fields)
+
+    header_df = sparkSession.createDataFrame(data, schema)
+
+    return header_df.cache()
+
+
+def create_reporting_header_table(hws, sparkSession, database, table):
+    columns = []
+    columns.append((rh.CCP_LEI, "STRING"))
+    columns.append((rh.CCP_NAME, "STRING"))
+    columns.append((rh.FILE_NAME, "STRING"))
+    columns.append((rh.REPORTING_PERIOD_START, "DATE"))
+    columns.append((rh.REPORTING_PERIOD_END, "DATE"))
+
+    create_empty_hive_table(hws=hws, database=database, table=table, columns=columns)
+
+    write_dataframe_to_hive_table(get_reporting_header_dataframe(sparkSession), database, table, HIVE_APPEND, cache_df=True)
+
+
+def create_rz_reporting_header_table(hws, database, table):
+    columns = []
+    columns.append((rh.CCP_LEI, "STRING"))
+    columns.append((rh.CCP_NAME, "STRING"))
+    columns.append((rh.FILE_NAME, "STRING"))
+    columns.append((rh.REPORTING_PERIOD_START, "DATE"))
+    columns.append((rh.REPORTING_PERIOD_END, "DATE"))
+    columns.append((rh.EDM_CCP_NAME, "STRING"))
+
+    create_empty_hive_table(hws=hws, database=database, table=table, columns=columns)
+
+
+def get_lq_data(sparkSession):
+    data = [
+        ('Entity1209081', 'LEI1209081XXXXXXXXXX', 'Entity60 Group', 'GATJJGYQL9EN71KI3KXX', True, False, False, False,
+         False, False, False, False, False, False, False, '123', datetime.strptime('2020-01-01', '%Y-%m-%d'),
+         datetime.strptime('2020-01-30', '%Y-%m-%d'), '213800UC9Y217JGUQ791', 'CCPSTL00013', 1),
+        ('Entity1209081', 'LEI1209081XXXXXXXXXX', 'Entity60 Group', 'GATJJGYQL9EN71KI3KXX', True, False, False, False,
+         False, False, False, False, False, False, False, '123', datetime.strptime('2020-01-01', '%Y-%m-%d'),
+         datetime.strptime('2020-01-30', '%Y-%m-%d'), '213800UC9Y217JGUQ791', 'CCPSTL00013', 1),
+        ('Entity1209081', 'LEI1209081XXXXXXXXXX', 'Entity60 Group', 'GATJJGYQL9EN71KI3KXX', True, False, False, False,
+         False, False, False, False, False, False, False, '123', datetime.strptime('2020-01-01', '%Y-%m-%d'),
+         datetime.strptime('2020-01-30', '%Y-%m-%d'), '213800UC9Y217JGUQ791', 'CCPSTL00013', 1)
+    ]
+
+    fields = [
+        StructField(ccpme.ENTITY_FULL_NAME, StringType()),
+        StructField(ccpme.ENTITY_LEI, StringType()),
+        StructField(ccpme.ULTIMATEPARENT_FULL_NAME, StringType()),
+        StructField(ccpme.ULTIMATEPARENT_LEI, StringType()),
+        StructField(ccpme.CLEARINGMEMBER_FLAG, BooleanType()),
+        StructField(ccpme.INVESTMENT_AGENT_FLAG, BooleanType()),
+        StructField(ccpme.INVESTMENT_COUNTERPARTY_FLAG, BooleanType()),
+        StructField(ccpme.PAYMENTBANK_FLAG, BooleanType()),
+        StructField(ccpme.CUSTODIAN_FLAG, BooleanType()),
+        StructField(ccpme.COMMITTED_SECURED_LIQUIDITYPROVIDER_FLAG, BooleanType()),
+        StructField(ccpme.UNCOMMITTED_SECURED_LIQUIDITYPROVIDER_FLAG, BooleanType()),
+        StructField(ccpme.COMMITTED_UNSECURED_LIQUIDITYPROVIDER_FLAG, BooleanType()),
+        StructField(ccpme.UNCOMMITTED_UNSECURED_LIQUIDITYPROVIDER_FLAG, BooleanType()),
+        StructField(ccpme.COMMITTED_FXPROVIDER_FLAG, BooleanType()),
+        StructField(ccpme.UNCOMMITTED_FXPROVIDER_FLAG, BooleanType()),
+        StructField(ccpme.UNIQUE_ID, StringType()),
+        StructField(ccpme.REPORTING_PERIOD_START, DateType()),
+        StructField(ccpme.REPORTING_PERIOD_END, DateType()),
+        StructField(ccpme.CCP_LEI, StringType()),
+        StructField(ccpme.REFERENCE, StringType()),
+        StructField(ccpme.VERSION, IntegerType())
+    ]
+
+    schema = StructType(fields)
+
+    lq_df = sparkSession.createDataFrame(data, schema)
+
+    return lq_df.cache()
+
+
+def create_lq_table(hws, sparkSession, database, table):
+    columns, partitions = [], []
+    columns.append((ccpme.ENTITY_FULL_NAME, "STRING"))
+    columns.append((ccpme.ENTITY_LEI, "STRING"))
+    columns.append((ccpme.ULTIMATEPARENT_FULL_NAME, "STRING"))
+    columns.append((ccpme.ULTIMATEPARENT_LEI, "STRING"))
+    columns.append((ccpme.CLEARINGMEMBER_FLAG, "BOOLEAN"))
+    columns.append((ccpme.INVESTMENT_AGENT_FLAG, "BOOLEAN"))
+    columns.append((ccpme.INVESTMENT_COUNTERPARTY_FLAG, "BOOLEAN"))
+    columns.append((ccpme.PAYMENTBANK_FLAG, "BOOLEAN"))
+    columns.append((ccpme.CUSTODIAN_FLAG, "BOOLEAN"))
+    columns.append((ccpme.COMMITTED_SECURED_LIQUIDITYPROVIDER_FLAG, "BOOLEAN"))
+    columns.append((ccpme.UNCOMMITTED_SECURED_LIQUIDITYPROVIDER_FLAG, "BOOLEAN"))
+    columns.append((ccpme.COMMITTED_UNSECURED_LIQUIDITYPROVIDER_FLAG, "BOOLEAN"))
+    columns.append((ccpme.UNCOMMITTED_UNSECURED_LIQUIDITYPROVIDER_FLAG, "BOOLEAN"))
+    columns.append((ccpme.COMMITTED_FXPROVIDER_FLAG, "BOOLEAN"))
+    columns.append((ccpme.UNCOMMITTED_FXPROVIDER_FLAG, "BOOLEAN"))
+    columns.append((ccpme.UNIQUE_ID, "STRING"))
+    columns.append((ccpme.REPORTING_PERIOD_START, "DATE"))
+    columns.append((ccpme.REPORTING_PERIOD_END, "DATE"))
+    partitions.append((ccpme.CCP_LEI, "STRING"))
+    partitions.append((ccpme.REFERENCE, "STRING"))
+    partitions.append((ccpme.VERSION, "INTEGER"))
+
+    create_empty_hive_table_with_partition(hws=hws, database=database, table=table, columns=columns, partitions=partitions)
+
+    write_dataframe_to_hive_table(get_lq_data(sparkSession), database, table, HIVE_APPEND, cache_df=True)
+
+
+def create_rz_lq_table(hws, database, table):
+    columns, partitions = [], []
+    columns.append((ccpme.ENTITY_FULL_NAME, "STRING"))
+    columns.append((ccpme.ENTITY_LEI, "STRING"))
+    columns.append((ccpme.ULTIMATEPARENT_FULL_NAME, "STRING"))
+    columns.append((ccpme.ULTIMATEPARENT_LEI, "STRING"))
+    columns.append((ccpme.CLEARINGMEMBER_FLAG, "BOOLEAN"))
+    columns.append((ccpme.INVESTMENT_AGENT_FLAG, "BOOLEAN"))
+    columns.append((ccpme.INVESTMENT_COUNTERPARTY_FLAG, "BOOLEAN"))
+    columns.append((ccpme.PAYMENTBANK_FLAG, "BOOLEAN"))
+    columns.append((ccpme.CUSTODIAN_FLAG, "BOOLEAN"))
+    columns.append((ccpme.COMMITTED_SECURED_LIQUIDITYPROVIDER_FLAG, "BOOLEAN"))
+    columns.append((ccpme.UNCOMMITTED_SECURED_LIQUIDITYPROVIDER_FLAG, "BOOLEAN"))
+    columns.append((ccpme.COMMITTED_UNSECURED_LIQUIDITYPROVIDER_FLAG, "BOOLEAN"))
+    columns.append((ccpme.UNCOMMITTED_UNSECURED_LIQUIDITYPROVIDER_FLAG, "BOOLEAN"))
+    columns.append((ccpme.COMMITTED_FXPROVIDER_FLAG, "BOOLEAN"))
+    columns.append((ccpme.UNCOMMITTED_FXPROVIDER_FLAG, "BOOLEAN"))
+    columns.append((ccpme.UNIQUE_ID, "STRING"))
+    columns.append((ccpme.REPORTING_PERIOD_START, "DATE"))
+    columns.append((ccpme.REPORTING_PERIOD_END, "DATE"))
+    partitions.append((ccpme.CCP_LEI, "STRING"))
+    partitions.append((ccpme.REFERENCE, "STRING"))
+    partitions.append((ccpme.VERSION, "INTEGER"))
+
+    create_empty_hive_table_with_partition(hws=hws, database=database, table=table, columns=columns, partitions=partitions)

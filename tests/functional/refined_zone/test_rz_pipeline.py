@@ -4,7 +4,6 @@ from datetime import datetime
 from pyspark.sql import tests as T
 
 from app.refined_zone.pipeline import run_refined
-from app.constants.tables.lq_defaultfund_contribution import LqDefaultFundContributionTable as TBL
 from etl_framework.common.utils.master_ingestion_log import MasterIngestionLogTable as mil, MilStageMessage, \
     MilStageStatus, MilStageName
 from etl_framework.common.data_access.utils_hive import create_empty_hive_table_with_partition, \
@@ -19,11 +18,12 @@ sz_database = "test_cppsst_structured_zone"
 rz_database = "test_ccpsst_refined_zone"
 ref_database = "test_rz_refdata"
 mil_table_name = "master_ingestion_log"
-lq_table = "ti_lq_defaultfundcontribution_1"
+lq_table = "ti_lq_ccpmemberentities_1"
 curr_table = "curr_rz_test"
 country_table = "country_rz_test"
 fx_table = "fx_rz_test"
 party_table = "party_rz_test"
+reporting_header_table = "ti_lq_reportingheader_1"
 
 
 class TestRefinedZonePipeline(EtlFrameworkSparkTestCase):
@@ -45,27 +45,13 @@ class TestRefinedZonePipeline(EtlFrameworkSparkTestCase):
                             table=fx_table)
         RTD.create_party_table(hws=cls.hive_warehouse_session, sparkSession=cls.sparkSession, database=ref_database,
                                table=party_table)
-
-        sz_columns, partitions = [], []
-        sz_columns.append((TBL.CLEARING_MEMBER_LEI, "STRING"))
-        sz_columns.append((TBL.ISO_CURRENCY, "STRING"))
-        sz_columns.append((TBL.DEFAULTFUND, "STRING"))
-        sz_columns.append((TBL.DEFAULTFUND_CONTRIBUTION_VALUE, "DECIMAL(38,2)"))
-        sz_columns.append((TBL.UNIQUE_ID, "STRING"))
-        sz_columns.append((TBL.REPORTING_PERIOD_START, "STRING"))
-        sz_columns.append((TBL.REPORTING_PERIOD_END, "STRING"))        
-        partitions.append((TBL.CCP_LEI, "STRING"))
-        partitions.append((TBL.REFERENCE, "STRING"))
-        partitions.append((TBL.VERSION, "INT"))
-
-        create_empty_hive_table_with_partition(cls.hive_warehouse_session, database=sz_database, table=lq_table,
-                                               columns=sz_columns, partitions=partitions)
-
-        # create_empty_hive_table_with_partition(self.hive_warehouse_session,
-        #                                        database=rz_database,
-        #                                        table=cr_table,
-        #                                        columns=columns,
-        #                                        partitions=partitions)
+        RTD.create_reporting_header_table(hws=cls.hive_warehouse_session, sparkSession=cls.sparkSession,
+                                          database=sz_database, table=reporting_header_table)
+        RTD.create_rz_reporting_header_table(hws=cls.hive_warehouse_session, database=rz_database,
+                                             table=reporting_header_table)
+        RTD.create_lq_table(hws=cls.hive_warehouse_session, sparkSession=cls.sparkSession, database=sz_database,
+                            table=lq_table)
+        RTD.create_rz_lq_table(hws=cls.hive_warehouse_session, database=rz_database, table=lq_table)
 
         columns_mil = [(mil.INGESTION_ID, "STRING"), (mil.STAGE_NAME, "STRING"), (mil.STAGE_MESSAGE, "STRING"),
                        (mil.STAGE_TIMESTAMP, "TIMESTAMP"), (mil.STAGE_STATUS, "STRING"), (mil.DATA_FILE_NAME, "STRING"),
@@ -90,33 +76,20 @@ class TestRefinedZonePipeline(EtlFrameworkSparkTestCase):
         Test
         """
         zip_file_name = 'SPV_263674_2020-09-09_17-23-22.zip'
-        input_file_name = 'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-09-09T112115_CCPSTL00013_V1'
+        input_file_name = 'CMECE_213800UC9Y217JGUQ791_CCPSTL_2020-09-09T112115_CCPSTL00013_V1'
 
-        # setup dataframes
-        sz_data = [
-            ('F0000000000000000000', 'USD', 'LME', 42606121.14, '12345', '2020-09-09', '2020-09-09',
-             '213800DNG4MAWN176L80', 'CCPSTL00013', 1)
-        ]
-
+        # # setup dataframes
+        # sz_data = [
+        #     ('F0000000000000000000', 'USD', 'LME', 42606121.14, '12345', '2020-09-09', '2020-09-09',
+        #      '213800UC9Y217JGUQ791', 'CCPSTL00013', 1)
+        # ]
+        #
         mil_data = [
             ('ING1', MilStageName.STRUCTURED, MilStageMessage.HIVE_SUCCESS, datetime.now(),
-             MilStageStatus.SUCCESS, 'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-09-09T112115_CCPSTL00013_V1', 'CCP-SST',
+             MilStageStatus.SUCCESS, 'CMECE_213800UC9Y217JGUQ791_CCPSTL_2020-09-09T112115_CCPSTL00013_V1', 'CCP-SST',
              'CCPSTL'),
             ('ING1', MilStageName.REFINED, '', datetime.now(), '',
-             'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-09-09T112115_CCPSTL00013_V1', 'CCP-SST', 'CCPSTL')
-        ]
-
-        sz_fields = [
-            T.StructField(TBL.CLEARING_MEMBER_LEI, T.StringType()),
-            T.StructField(TBL.ISO_CURRENCY, T.StringType()),
-            T.StructField(TBL.DEFAULTFUND, T.StringType()),
-            T.StructField(TBL.DEFAULTFUND_CONTRIBUTION_VALUE, T.FloatType()),
-            T.StructField(TBL.UNIQUE_ID, T.StringType()),
-            T.StructField(TBL.REPORTING_PERIOD_START, T.StringType()),
-            T.StructField(TBL.REPORTING_PERIOD_END, T.StringType()),
-            T.StructField(TBL.CCP_LEI, T.StringType()),
-            T.StructField(TBL.REFERENCE, T.StringType()),
-            T.StructField(TBL.VERSION, T.IntegerType())
+             'CMECE_213800UC9Y217JGUQ791_CCPSTL_2020-09-09T112115_CCPSTL00013_V1', 'CCP-SST', 'CCPSTL')
         ]
 
         mil_fields = [
@@ -130,16 +103,10 @@ class TestRefinedZonePipeline(EtlFrameworkSparkTestCase):
             T.StructField(mil.DATASET_NAME, T.StringType())
         ]
 
-        sz_schema = T.StructType(sz_fields)
         mil_schema = T.StructType(mil_fields)
 
-        sz_df = self.sparkSession.createDataFrame(data=sz_data, schema=sz_schema)
         mil_df = self.sparkSession.createDataFrame(data=mil_data, schema=mil_schema)
 
-        partitions_by = ['ccp_lei', "reference", "version"]
-
-        write_dataframe_to_hive_table(df=sz_df, database_name=sz_database, table_name=lq_table, write_mode=HIVE_APPEND,
-                                      partitions=partitions_by)
         write_dataframe_to_hive_table(df=mil_df, database_name=ref_database, table_name=mil_table_name,
                                       write_mode=HIVE_APPEND)
 
