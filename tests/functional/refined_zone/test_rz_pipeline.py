@@ -1,20 +1,21 @@
 import unittest
 
 from datetime import datetime
-from pyspark.sql import tests as T
+from pyspark.sql import types as T
 
 from app.refined_zone.pipeline import run_refined
 from etl_framework.common.utils.master_ingestion_log import MasterIngestionLogTable as mil, MilStageMessage, \
     MilStageStatus, MilStageName
-from etl_framework.common.data_access.utils_hive import create_empty_hive_table_with_partition, \
-    create_empty_hive_table, write_dataframe_to_hive_table, get_table_name
+from etl_framework.common.data_access.utils_hive import create_empty_hive_table, write_dataframe_to_hive_table, get_table_name
 from etl_framework.common.constants.constants import HIVE_APPEND
 from cicd.utilities.hive import create_database, drop_database
+from tests.functional.refined_zone import refined_test_data as RTD
+from tests.functional.refined_zone.rz_table_constants import TestRZTableConstantsLQ as RTC
+from app.refined_zone.tables.liquidity.ccp_member_entities import CCPMemberEntitiesRefined as ccpme
 
 from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
-from tests.functional.refined_zone import refined_test_data as RTD
 
-sz_database = "test_cppsst_structured_zone"
+sz_database = "test_ccpsst_structured_zone"
 rz_database = "test_ccpsst_refined_zone"
 ref_database = "test_rz_refdata"
 mil_table_name = "master_ingestion_log"
@@ -23,7 +24,7 @@ curr_table = "curr_rz_test"
 country_table = "country_rz_test"
 fx_table = "fx_rz_test"
 party_table = "party_rz_test"
-reporting_header_table = "ti_lq_reportingheader_1"
+rep_header_table = "ti_lq_reportingheader_1"
 
 
 class TestRefinedZonePipeline(EtlFrameworkSparkTestCase):
@@ -36,7 +37,6 @@ class TestRefinedZonePipeline(EtlFrameworkSparkTestCase):
         create_database(cls.hive_warehouse_session, rz_database)
         create_database(cls.hive_warehouse_session, ref_database)
 
-        # create tables
         RTD.create_currency_table(hws=cls.hive_warehouse_session, sparkSession=cls.sparkSession, database=ref_database,
                                   table=curr_table)
         RTD.create_country_table(hws=cls.hive_warehouse_session, sparkSession=cls.sparkSession, database=ref_database,
@@ -46,12 +46,21 @@ class TestRefinedZonePipeline(EtlFrameworkSparkTestCase):
         RTD.create_party_table(hws=cls.hive_warehouse_session, sparkSession=cls.sparkSession, database=ref_database,
                                table=party_table)
         RTD.create_reporting_header_table(hws=cls.hive_warehouse_session, sparkSession=cls.sparkSession,
-                                          database=sz_database, table=reporting_header_table)
-        RTD.create_rz_reporting_header_table(hws=cls.hive_warehouse_session, database=rz_database,
-                                             table=reporting_header_table)
-        RTD.create_lq_table(hws=cls.hive_warehouse_session, sparkSession=cls.sparkSession, database=sz_database,
-                            table=lq_table)
+                                          database=sz_database, table=rep_header_table)
+        RTD.create_rz_reporting_header_table(hws=cls.hive_warehouse_session, database=rz_database, table=rep_header_table)
+        RTD.create_lq_table(hws=cls.hive_warehouse_session, sparkSession=cls.sparkSession, database=sz_database, table=lq_table)
         RTD.create_rz_lq_table(hws=cls.hive_warehouse_session, database=rz_database, table=lq_table)
+
+        # other liquidity tables with empty cached dataframes
+        RTD.create_cached_table(hws=cls.hive_warehouse_session, sparkSession=cls.sparkSession, database=sz_database, table=RTC.lq_clearingmemberacct)
+        RTD.create_cached_table(hws=cls.hive_warehouse_session, sparkSession=cls.sparkSession, database=sz_database, table=RTC.lq_collateralreceived)
+        RTD.create_cached_table(hws=cls.hive_warehouse_session, sparkSession=cls.sparkSession, database=sz_database, table=RTC.lq_reverserepo)
+        RTD.create_cached_table(hws=cls.hive_warehouse_session, sparkSession=cls.sparkSession, database=sz_database, table=RTC.lq_otherinvestments)
+        RTD.create_cached_table(hws=cls.hive_warehouse_session, sparkSession=cls.sparkSession, database=sz_database, table=RTC.lq_cashpaymentsrec)
+        RTD.create_cached_table(hws=cls.hive_warehouse_session, sparkSession=cls.sparkSession, database=sz_database, table=RTC.lq_physicalsettlements)
+        RTD.create_cached_table(hws=cls.hive_warehouse_session, sparkSession=cls.sparkSession, database=sz_database, table=RTC.lq_liq_facilities)
+        RTD.create_cached_table(hws=cls.hive_warehouse_session, sparkSession=cls.sparkSession, database=sz_database, table=RTC.lq_defaultfund)
+        RTD.create_cached_table(hws=cls.hive_warehouse_session, sparkSession=cls.sparkSession, database=sz_database, table=RTC.lq_operationalreq)
 
         columns_mil = [(mil.INGESTION_ID, "STRING"), (mil.STAGE_NAME, "STRING"), (mil.STAGE_MESSAGE, "STRING"),
                        (mil.STAGE_TIMESTAMP, "TIMESTAMP"), (mil.STAGE_STATUS, "STRING"), (mil.DATA_FILE_NAME, "STRING"),
@@ -73,17 +82,11 @@ class TestRefinedZonePipeline(EtlFrameworkSparkTestCase):
 
     def test_refined_zone_pipeline(self):
         """
-        Test
+        Test refined zone process end to end
         """
         zip_file_name = 'SPV_263674_2020-09-09_17-23-22.zip'
         input_file_name = 'CMECE_213800UC9Y217JGUQ791_CCPSTL_2020-09-09T112115_CCPSTL00013_V1'
 
-        # # setup dataframes
-        # sz_data = [
-        #     ('F0000000000000000000', 'USD', 'LME', 42606121.14, '12345', '2020-09-09', '2020-09-09',
-        #      '213800UC9Y217JGUQ791', 'CCPSTL00013', 1)
-        # ]
-        #
         mil_data = [
             ('ING1', MilStageName.STRUCTURED, MilStageMessage.HIVE_SUCCESS, datetime.now(),
              MilStageStatus.SUCCESS, 'CMECE_213800UC9Y217JGUQ791_CCPSTL_2020-09-09T112115_CCPSTL00013_V1', 'CCP-SST',
@@ -110,16 +113,62 @@ class TestRefinedZonePipeline(EtlFrameworkSparkTestCase):
         write_dataframe_to_hive_table(df=mil_df, database_name=ref_database, table_name=mil_table_name,
                                       write_mode=HIVE_APPEND)
 
+        # creating the expected df
+        expected_fields = [
+            T.StructField(ccpme.ENTITY_FULL_NAME, T.StringType()),
+            T.StructField(ccpme.ENTITY_LEI, T.StringType()),
+            T.StructField(ccpme.EDM_ENTITY_FULL_NAME, T.StringType()),
+            T.StructField(ccpme.ULTIMATEPARENT_FULL_NAME, T.StringType()),
+            T.StructField(ccpme.ULTIMATEPARENT_LEI, T.StringType()),
+            T.StructField(ccpme.EDM_ULTIMATEPARENT_FULL_NAME, T.StringType()),
+            T.StructField(ccpme.CLEARINGMEMBER_FLAG, T.BooleanType()),
+            T.StructField(ccpme.INVESTMENT_AGENT_FLAG, T.BooleanType()),
+            T.StructField(ccpme.INVESTMENT_COUNTERPARTY_FLAG, T.BooleanType()),
+            T.StructField(ccpme.PAYMENTBANK_FLAG, T.BooleanType()),
+            T.StructField(ccpme.CUSTODIAN_FLAG, T.BooleanType()),
+            T.StructField(ccpme.COMMITTED_SECURED_LIQUIDITYPROVIDER_FLAG, T.BooleanType()),
+            T.StructField(ccpme.UNCOMMITTED_SECURED_LIQUIDITYPROVIDER_FLAG, T.BooleanType()),
+            T.StructField(ccpme.COMMITTED_UNSECURED_LIQUIDITYPROVIDER_FLAG, T.BooleanType()),
+            T.StructField(ccpme.UNCOMMITTED_UNSECURED_LIQUIDITYPROVIDER_FLAG, T.BooleanType()),
+            T.StructField(ccpme.COMMITTED_FXPROVIDER_FLAG, T.BooleanType()),
+            T.StructField(ccpme.UNCOMMITTED_FXPROVIDER_FLAG, T.BooleanType()),
+            T.StructField(ccpme.UNIQUE_ID, T.StringType()),
+            T.StructField(ccpme.REPORTING_PERIOD_START, T.DateType()),
+            T.StructField(ccpme.REPORTING_PERIOD_END, T.DateType()),
+            T.StructField(ccpme.EDM_CCP_NAME, T.StringType()),
+            T.StructField(ccpme.CCP_LEI, T.StringType()),
+            T.StructField(ccpme.REFERENCE, T.StringType()),
+            T.StructField(ccpme.VERSION, T.IntegerType())
+        ]
+
+        expected_schema = T.StructType(expected_fields)
+
+        expected_data = [
+            ('Entity1209081', 'LEI1209081XXXXXXXXXX', None, 'Entity60 Group', 'GATJJGYQL9EN71KI3KXX', None, True, False, 
+             False,
+             False, False, False, False, False, False, False, False, '123', datetime.strptime('2020-01-01', '%Y-%m-%d'),
+             datetime.strptime('2020-01-30', '%Y-%m-%d'), 'CME', '213800UC9Y217JGUQ791', 'CCPSTL00013', 1),
+            ('Entity1209082', 'LEI1209081XXXXXXXXXX', None, 'Entity60 Group', 'GATJJGYQL9EN71KI3KXX', None, True, False,
+             False,
+             False, False, False, False, False, False, False, False, '123', datetime.strptime('2020-01-01', '%Y-%m-%d'),
+             datetime.strptime('2020-01-30', '%Y-%m-%d'), 'CME', '213800UC9Y217JGUQ791', 'CCPSTL00013', 1),
+            ('Entity1209083', 'LEI1209081XXXXXXXXXX', None, 'Entity60 Group', 'GATJJGYQL9EN71KI3KXX', None, True, False,
+             False,
+             False, False, False, False, False, False, False, False, '123', datetime.strptime('2020-01-01', '%Y-%m-%d'),
+             datetime.strptime('2020-01-30', '%Y-%m-%d'), 'CME', '213800UC9Y217JGUQ791', 'CCPSTL00013', 1)
+        ]
+        
+        expected_df = self.sparkSession.createDataFrame(expected_data, expected_schema)
+
         run_refined(hc=self.hive_warehouse_session, sz_database=sz_database, rz_database=rz_database,
                     mosr_database=ref_database, ref_database=ref_database, mil_table_name=mil_table_name,
                     party=party_table, country=country_table, currency=curr_table, fx_rates=fx_table,
                     input_file_name=input_file_name, sender_email='', recipient_email='', ccp_database=rz_database,
                     ccp_table=lq_table, send=False, environment='dev', zip_file_name=zip_file_name)
-        
 
-        # actual_df = self.hive_warehouse_session.table(get_table_name(sz_database, lq_table))
-        # actual_df1 = self.hive_warehouse_session.table(get_table_name(ref_database, mil_table_name))
-        # actual_df.show()
-        # actual_df1.show()
-        # act3 = self.hive_warehouse_session.table(get_table_name(ref_database, curr_table))
-        # act3.show()
+        actual_df = self.hive_warehouse_session.table(get_table_name(rz_database, lq_table))
+        
+        # now confirming dataframes are the same
+        self.assertDataFrameEqual(actual_df, expected_df)
+        actual_df.show()
+        expected_df.show()

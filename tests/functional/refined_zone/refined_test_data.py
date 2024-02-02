@@ -239,10 +239,10 @@ def get_lq_data(sparkSession):
         ('Entity1209081', 'LEI1209081XXXXXXXXXX', 'Entity60 Group', 'GATJJGYQL9EN71KI3KXX', True, False, False, False,
          False, False, False, False, False, False, False, '123', datetime.strptime('2020-01-01', '%Y-%m-%d'),
          datetime.strptime('2020-01-30', '%Y-%m-%d'), '213800UC9Y217JGUQ791', 'CCPSTL00013', 1),
-        ('Entity1209081', 'LEI1209081XXXXXXXXXX', 'Entity60 Group', 'GATJJGYQL9EN71KI3KXX', True, False, False, False,
+        ('Entity1209082', 'LEI1209081XXXXXXXXXX', 'Entity60 Group', 'GATJJGYQL9EN71KI3KXX', True, False, False, False,
          False, False, False, False, False, False, False, '123', datetime.strptime('2020-01-01', '%Y-%m-%d'),
          datetime.strptime('2020-01-30', '%Y-%m-%d'), '213800UC9Y217JGUQ791', 'CCPSTL00013', 1),
-        ('Entity1209081', 'LEI1209081XXXXXXXXXX', 'Entity60 Group', 'GATJJGYQL9EN71KI3KXX', True, False, False, False,
+        ('Entity1209083', 'LEI1209081XXXXXXXXXX', 'Entity60 Group', 'GATJJGYQL9EN71KI3KXX', True, False, False, False,
          False, False, False, False, False, False, False, '123', datetime.strptime('2020-01-01', '%Y-%m-%d'),
          datetime.strptime('2020-01-30', '%Y-%m-%d'), '213800UC9Y217JGUQ791', 'CCPSTL00013', 1)
     ]
@@ -311,8 +311,10 @@ def create_rz_lq_table(hws, database, table):
     columns, partitions = [], []
     columns.append((ccpme.ENTITY_FULL_NAME, "STRING"))
     columns.append((ccpme.ENTITY_LEI, "STRING"))
+    columns.append((ccpme.EDM_ENTITY_FULL_NAME, "STRING"))
     columns.append((ccpme.ULTIMATEPARENT_FULL_NAME, "STRING"))
     columns.append((ccpme.ULTIMATEPARENT_LEI, "STRING"))
+    columns.append((ccpme.EDM_ULTIMATEPARENT_FULL_NAME, "STRING"))
     columns.append((ccpme.CLEARINGMEMBER_FLAG, "BOOLEAN"))
     columns.append((ccpme.INVESTMENT_AGENT_FLAG, "BOOLEAN"))
     columns.append((ccpme.INVESTMENT_COUNTERPARTY_FLAG, "BOOLEAN"))
@@ -327,8 +329,36 @@ def create_rz_lq_table(hws, database, table):
     columns.append((ccpme.UNIQUE_ID, "STRING"))
     columns.append((ccpme.REPORTING_PERIOD_START, "DATE"))
     columns.append((ccpme.REPORTING_PERIOD_END, "DATE"))
+    columns.append((ccpme.EDM_CCP_NAME, "STRING"))
     partitions.append((ccpme.CCP_LEI, "STRING"))
     partitions.append((ccpme.REFERENCE, "STRING"))
     partitions.append((ccpme.VERSION, "INTEGER"))
 
     create_empty_hive_table_with_partition(hws=hws, database=database, table=table, columns=columns, partitions=partitions)
+
+
+def get_cached_data(sparkSession):
+    data = []
+
+    fields = [
+        StructField(ccpme.CCP_LEI, StringType()),
+        StructField(ccpme.REFERENCE, StringType()),
+        StructField(ccpme.VERSION, IntegerType())
+    ]
+
+    schema = StructType(fields)
+
+    random_df = sparkSession.createDataFrame(data, schema)
+
+    return random_df.cache()
+
+
+def create_cached_table(hws, sparkSession, database, table):
+    columns = []
+    columns.append((ccpme.CCP_LEI, "STRING"))
+    columns.append((ccpme.REFERENCE, "STRING"))
+    columns.append((ccpme.VERSION, "INTEGER"))
+
+    create_empty_hive_table(hws=hws, database=database, table=table, columns=columns)
+
+    write_dataframe_to_hive_table(get_cached_data(sparkSession), database, table, HIVE_APPEND, cache_df=True)

@@ -142,8 +142,6 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
 
         ccp, submission_tables = _get_tables_for_dataset(hc, ccp_database, ccp_table, dataset, reporting_header_data)
 
-        submission_tables = ['ti_lq_ccpmemberentities_1']
-
         for table in submission_tables:
             instance = manager.get_table_instance(RefinedTable(hc, sz_database, rz_database, table))
             log.info('Starting ETL process for table ' + instance.table)
