@@ -37,6 +37,7 @@ class TestRefinedZonePipeline(EtlFrameworkSparkTestCase):
         create_database(cls.hive_warehouse_session, rz_database)
         create_database(cls.hive_warehouse_session, ref_database)
 
+        # create test tables
         RTD.create_currency_table(hws=cls.hive_warehouse_session, sparkSession=cls.sparkSession, database=ref_database,
                                   table=curr_table)
         RTD.create_country_table(hws=cls.hive_warehouse_session, sparkSession=cls.sparkSession, database=ref_database,
@@ -51,7 +52,7 @@ class TestRefinedZonePipeline(EtlFrameworkSparkTestCase):
         RTD.create_lq_table(hws=cls.hive_warehouse_session, sparkSession=cls.sparkSession, database=sz_database, table=lq_table)
         RTD.create_rz_lq_table(hws=cls.hive_warehouse_session, database=rz_database, table=lq_table)
 
-        # other liquidity tables with empty cached dataframes
+        # create other liquidity tables with empty cached dataframes
         RTD.create_cached_table(hws=cls.hive_warehouse_session, sparkSession=cls.sparkSession, database=sz_database, table=RTC.lq_clearingmemberacct)
         RTD.create_cached_table(hws=cls.hive_warehouse_session, sparkSession=cls.sparkSession, database=sz_database, table=RTC.lq_collateralreceived)
         RTD.create_cached_table(hws=cls.hive_warehouse_session, sparkSession=cls.sparkSession, database=sz_database, table=RTC.lq_reverserepo)
@@ -62,6 +63,7 @@ class TestRefinedZonePipeline(EtlFrameworkSparkTestCase):
         RTD.create_cached_table(hws=cls.hive_warehouse_session, sparkSession=cls.sparkSession, database=sz_database, table=RTC.lq_defaultfund)
         RTD.create_cached_table(hws=cls.hive_warehouse_session, sparkSession=cls.sparkSession, database=sz_database, table=RTC.lq_operationalreq)
 
+        # MIL table
         columns_mil = [(mil.INGESTION_ID, "STRING"), (mil.STAGE_NAME, "STRING"), (mil.STAGE_MESSAGE, "STRING"),
                        (mil.STAGE_TIMESTAMP, "TIMESTAMP"), (mil.STAGE_STATUS, "STRING"), (mil.DATA_FILE_NAME, "STRING"),
                        (mil.PROJECT_NAME, "STRING"), (mil.DATASET_NAME, "STRING")]
@@ -170,5 +172,3 @@ class TestRefinedZonePipeline(EtlFrameworkSparkTestCase):
         
         # now confirming dataframes are the same
         self.assertDataFrameEqual(actual_df, expected_df)
-        actual_df.show()
-        expected_df.show()
