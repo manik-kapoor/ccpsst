@@ -1,9 +1,6 @@
 import unittest
 
-from datetime import datetime
-from decimal import Decimal
 from pyspark.sql import functions as F
-from pyspark.sql.types import StructType, StructField, StringType, IntegerType, DateType, DecimalType, BooleanType
 
 from app.refined_zone.pipeline import _load_reference_tables
 from app.refined_zone.tables.enrichment.country_codes import CountryCodesTable as count_codes
