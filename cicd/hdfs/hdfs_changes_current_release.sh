@@ -4,6 +4,7 @@ hdfs dfs -mkdir -p /boe-data/{hdfs_env}/data/raw/ccpsst/logs
 hdfs dfs -mkdir -p /boe-data/{hdfs_env}/data/raw/ccpsst/manifest
 hdfs dfs -mkdir -p /boe-data/{hdfs_env}/data/raw/ccpsst/submissions
 hdfs dfs -mkdir -p /boe-data/{hdfs_env}/data/raw/ccpsst/xml
+hdfs dfs -mkdir -p /boe-data/{hdfs_env}/data/raw/ccpsst/xml_1
 
 hdfs dfs -mkdir -p /boe-data/{hdfs_env}/data/raw/ccpsst/xml/ICEU
 hdfs dfs -mkdir -p /boe-data/{hdfs_env}/data/raw/ccpsst/xml/ICEU/CCPSTC
