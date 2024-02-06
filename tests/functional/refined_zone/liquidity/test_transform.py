@@ -8,7 +8,7 @@ from app.refined_zone.etl.liquidity.collateral_received import CollateralReceive
 from app.refined_zone.tables.liquidity.collateral_received import CollateralReceivedRefined as cr
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as rh
 from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
-from tests.functional.refined_zone.refined_test_data import get_currency_codes, get_country_codes, get_fx_rates, \
+from tests.functional.refined_zone.rz_test_data_table_creation import get_currency_codes, get_country_codes, get_fx_rates, \
     get_party_dataframe, get_clearing_members_dataframe
 
 

@@ -9,7 +9,7 @@ from etl_framework.common.utils.master_ingestion_log import MasterIngestionLogTa
 from etl_framework.common.data_access.utils_hive import create_empty_hive_table, write_dataframe_to_hive_table, get_table_name
 from etl_framework.common.constants.constants import HIVE_APPEND
 from cicd.utilities.hive import create_database, drop_database
-from tests.functional.refined_zone import refined_test_data as RTD
+from tests.functional.refined_zone import rz_test_data_table_creation as RTD
 from tests.functional.refined_zone.rz_table_constants import TestRZTableConstantsLQ as RTC
 from app.refined_zone.tables.liquidity.ccp_member_entities import CCPMemberEntitiesRefined as ccpme
 
