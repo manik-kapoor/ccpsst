@@ -8,7 +8,7 @@ from app.refined_zone.tables.enrichment.party import PartyTable as P_TBL
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as TBL
 from app.structured_zone.xml_ingestion.validation import is_lei_missing
 from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
-from tests.functional.refined_zone.refined_test_data import create_party_table
+from tests.functional.refined_zone.rz_test_data_table_creation import create_party_table
 from cicd.utilities.hive import create_database, drop_database
 
 test_db = 'test_unit_ccpsst_validation'
