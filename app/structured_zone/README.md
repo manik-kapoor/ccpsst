@@ -101,7 +101,7 @@ If not, the pipeline should be interrupted.
 
 ### Tests
  
-There are two functioanl tests whicll will simulate the behaviour of an ingestion of both the files.
+There are two functional tests which will simulate the behaviour of an ingestion of both the files.
 To run the tests, do the following:
 
 ```

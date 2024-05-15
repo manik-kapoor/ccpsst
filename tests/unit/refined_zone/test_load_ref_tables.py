@@ -1,9 +1,6 @@
 import unittest
 
-from datetime import datetime
-from decimal import Decimal
 from pyspark.sql import functions as F
-from pyspark.sql.types import StructType, StructField, StringType, IntegerType, DateType, DecimalType, BooleanType
 
 from app.refined_zone.pipeline import _load_reference_tables
 from app.refined_zone.tables.enrichment.country_codes import CountryCodesTable as count_codes
@@ -13,7 +10,7 @@ from app.refined_zone.tables.enrichment.party import PartyTable as p
 from cicd.utilities.hive import create_database, drop_database
 
 from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
-from tests.functional.refined_zone.refined_test_data import create_currency_table, create_country_table, \
+from tests.functional.refined_zone.rz_test_data_table_creation import create_currency_table, create_country_table, \
     create_fx_table, create_party_table, get_currency_codes, get_country_codes, get_fx_rates, get_party_dataframe
 
 

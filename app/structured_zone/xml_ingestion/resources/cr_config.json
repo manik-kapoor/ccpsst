@@ -321,7 +321,8 @@
 		"boeccp:ValueType,value_type",
 		"boeccp:Value,value",
 		"boeccp:DailyAverage,daily_average",
-		"boeccp:MPORDays,mpor_days"
+		"boeccp:MPORDays,mpor_days",
+        "boeccp:QuoteISOCurrency,quote_iso_currency"
       ],
       "table": "ti_cr_account_position_fx_1",
       "columns_to_cast": [
