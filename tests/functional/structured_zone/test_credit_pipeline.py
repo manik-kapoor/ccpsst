@@ -1,6 +1,7 @@
 import json
 import os
 import unittest
+import uuid
 from decimal import Decimal
 
 from etl_framework.common.constants.constants import HIVE_OVERWRITE
@@ -25,8 +26,9 @@ from cicd.utilities.hive import create_database, drop_database
 from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 from tests.utils import test_setup
 
-database = "test_structured_zone_cr"
-ref_database = "test_ref_database_cr"
+temp_db_guid = uuid.uuid4().hex
+database = "test_structured_zone_cr_%s" % temp_db_guid
+ref_database = "test_ref_database_cr_%s" % temp_db_guid
 reporting_header_table_cr = 'ti_cr_reportingheader_1'
 skininthegame_table = 'ti_cr_skininthegame_1'
 my_path = os.path.abspath(os.path.dirname(__file__))
@@ -69,7 +71,8 @@ class TestStructuredZoneCreditPipeline(EtlFrameworkSparkTestCase):
             commands=["hdfs", "dfs", "-put", submissions])
 
         submissions = os.path.join('new_submission_data_cr.xml')
-        run_structured('dev', self.hive_warehouse_session, submissions, load_json_file_as_dict(config), file_name, manifest_files_dict,
+        run_structured('dev', self.hive_warehouse_session, submissions, load_json_file_as_dict(config), file_name,
+                       manifest_files_dict,
                        database, ref_database, party_table, ref_database, mil_table, '', '', False, 'zip_file_name')
 
         expected_header_data = [

@@ -1,5 +1,6 @@
 import json
 import os
+import uuid
 import unittest
 
 from decimal import Decimal
@@ -24,8 +25,9 @@ from cicd.utilities.hive import create_database, drop_database
 from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 from tests.utils import test_setup
 
-database = "test_structured_zone"
-ref_database = "test_ref_database_lq"
+temp_db_guid = uuid.uuid4().hex
+database = "test_structured_zone_%s" % temp_db_guid
+ref_database = "test_ref_database_lq_%s" % temp_db_guid
 reporting_header_table = 'ti_lq_reportingheader_1'
 defaultfund_table = 'ti_lq_defaultfundcontribution_1'
 
@@ -68,7 +70,8 @@ class TestStructuredZoneLiquidityPipeline(EtlFrameworkSparkTestCase):
         submissions = os.path.join('new_submission_data.xml')
         manifest_files_dict = self.get_manifest_values_as_dict(os.path.join(my_path, 'resources/' + manifest_file_name))
 
-        run_structured('dev', self.hive_warehouse_session, submissions, load_json_file_as_dict(config), file_name, manifest_files_dict,
+        run_structured('dev', self.hive_warehouse_session, submissions, load_json_file_as_dict(config), file_name,
+                       manifest_files_dict,
                        database, ref_database, party_table, ref_database, mil_table, '', '', False, 'zip_file_name')
 
         expected_header_data = [
