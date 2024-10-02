@@ -54,7 +54,7 @@ def get_master_ingestion_log(hc, ref_database, table, input_file_name, current_s
     dataset_name = ccp_from_filename_dict['DATASET_NAME']
     df = read_dataframe_from_hive_table(hc, ref_database, table).filter(
         (F.col(MasterIngestionLogTable.PROJECT_NAME) == PROJECT_NAME) &
-        (F.col(MasterIngestionLogTable.DATASET_NAME) == dataset_name) )
+        (F.col(MasterIngestionLogTable.DATASET_NAME) == dataset_name))
 
     df_current_stage = df.filter(
         (F.col(MasterIngestionLogTable.DATA_FILE_NAME) == input_file_name) & (

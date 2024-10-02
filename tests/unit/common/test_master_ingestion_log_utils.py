@@ -1,16 +1,16 @@
 import os
 import unittest
 from datetime import datetime
-
-from etl_framework.common.constants.constants import HIVE_APPEND
-from etl_framework.common.data_access.utils_hive import write_dataframe_to_hive_table
-from etl_framework.common.utils.master_ingestion_log import MasterIngestionLogTable as mil, MilStageMessage, \
-    MilStageStatus, MilStageName
 from pyspark.sql.types import *
 
-from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
-from cicd.utilities.hive import drop_database
 from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+from etl_framework.common.constants.constants import HIVE_APPEND
+from etl_framework.common.data_access.utils_hive import write_dataframe_to_hive_table, drop_database
+from etl_framework.common.utils.master_ingestion_log import MasterIngestionLogTable as mil, MilStageMessage, \
+    MilStageStatus, MilStageName
+
+from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
+
 
 ref_database = "test_reference_db"
 mil_table_name = "master_ingestion_log"

@@ -1,23 +1,26 @@
-import unittest
-
+import uuid
 from datetime import datetime
 from pyspark.sql import types as T
 
-from app.refined_zone.pipeline import run_refined
+from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 from etl_framework.common.utils.master_ingestion_log import MasterIngestionLogTable as mil, MilStageMessage, \
     MilStageStatus, MilStageName
-from etl_framework.common.data_access.utils_hive import create_empty_hive_table, write_dataframe_to_hive_table, get_table_name
+from etl_framework.common.data_access.utils_hive import create_empty_hive_table, write_dataframe_to_hive_table, \
+    get_table_name, drop_database
 from etl_framework.common.constants.constants import HIVE_APPEND
-from cicd.utilities.hive import create_database, drop_database
+from tests.utils.test_setup import create_database
 from tests.functional.refined_zone import rz_test_data_table_creation as RTD
 from tests.functional.refined_zone.rz_table_constants import TestRZTableConstantsLQ as RTC
 from app.refined_zone.tables.liquidity.ccp_member_entities import CCPMemberEntitiesRefined as ccpme
+from app.refined_zone.pipeline import run_refined
+from tests.utils import test_setup
 
-from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
+temp_db_guid = uuid.uuid4().hex
+database = "test_structured_zone_%s" % temp_db_guid
 sz_database = "test_ccpsst_structured_zone"
 rz_database = "test_ccpsst_refined_zone"
-ref_database = "test_rz_refdata"
+ref_database = "test_rz_refdata_%s" % temp_db_guid
 mil_table_name = "master_ingestion_log"
 lq_table = "ti_lq_ccpmemberentities_1"
 curr_table = "curr_rz_test"
@@ -31,7 +34,7 @@ class TestRefinedZonePipeline(EtlFrameworkSparkTestCase):
 
     @classmethod
     def setUpClass(cls):
-        TestRefinedZonePipeline.initialize_spark_session()
+        TestRefinedZonePipeline.initialize_spark_session(jars=test_setup.get_xml_jars_for_tests())
         # create databases
         create_database(cls.hive_warehouse_session, sz_database)
         create_database(cls.hive_warehouse_session, rz_database)

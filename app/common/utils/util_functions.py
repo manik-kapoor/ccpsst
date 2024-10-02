@@ -1,11 +1,11 @@
 import re
+from functools import reduce
+from pyspark.sql import functions as F
 
 from etl_framework.common.constants.constants import HIVE_CSV_FORMAT
 from etl_framework.common.constants.operators import COMMA
 from etl_framework.common.utils.util_functions import log
 from etl_framework.common.utils.utils_spark import get_spark_sql_data_type
-from pyspark.sql import functions as F
-
 from app.common.constants import regex_constants as regex
 
 
@@ -31,20 +31,20 @@ def cast_columns(dataframe, col_and_type_list, character_delimiter=COMMA, decima
     character_delimiter argument. If the list contains elements that aren't part of the dataframe columns those are
     ignored.
 
-    >>> df = sql_context.createDataFrame([('1','2020-01-01')],['col_1','col_2'])
-    >>> df = cast_columns(df, ['col_1,integer','col_2,date'])
+    df = sql_context.createDataFrame([('1','2020-01-01')],['col_1','col_2'])
+    df = cast_columns(df, ['col_1,integer','col_2,date'])
 
     :param dataframe: The dataframe with the columns to cast.
     :param col_and_type_list: A list of strings, each string contains the column name and the new type
-        separated by a certain character, normally a comma.
+                              separated by a certain character, normally a comma.
     :param character_delimiter Delimiter to use on split. Comma by default.
     :param decimal_precision: Precision Value if needed to cast to decimal
     :param decimal_scale: Decimal Scale if needed to cast to decimal
     :return: The dataframe with the columns cast.
     """
     log.info('Started casting columns')
-    col_and_type_tuple_list = map(lambda elem: elem.split(character_delimiter), col_and_type_list)
-    col_and_type_tuple_list = filter(lambda x: x[0] in dataframe.columns, col_and_type_tuple_list)
+    col_and_type_tuple_list = list(map(lambda elem: elem.split(character_delimiter), col_and_type_list))
+    col_and_type_tuple_list = list(filter(lambda x: x[0] in dataframe.columns, col_and_type_tuple_list))
 
     def get_datatype(column):
         return get_spark_sql_data_type(column, decimal_precision=decimal_precision, decimal_scale=decimal_scale)
@@ -88,4 +88,3 @@ def add_hashed_column_with_null_values_to_dataframe(df, column_name, *columns):
     :return: Dataframe
     """
     return df.withColumn(column_name, F.md5(F.concat_ws("", *columns)))
-

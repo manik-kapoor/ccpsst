@@ -5,6 +5,7 @@ import sys
 
 from app.raw_zone.pre_ingestion import extract_files
 from app.raw_zone.pre_ingestion.arguments import get_options
+from tests.utils import test_setup
 
 from etl_framework.common.utils.xml_utilities.general_functions import get_xml_object_from_raw_input
 from etl_framework.common.utils.utils_zip import get_contents_from_file_inside_zip, get_source_zip_file
@@ -18,6 +19,17 @@ hdfs_path = './to_be_processed'
 
 
 class TestPreIngetion(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        if not os.path.exists(tmp_path):
+            os.mkdir(tmp_path)
+
+    @classmethod
+    def tearDownClass(cls):
+        test_setup.clean_hdfs_test_resources()
+        if os.path.exists(tmp_path):
+            shutil.rmtree(tmp_path)
 
     @staticmethod
     def get_zip_file(zip_path):
@@ -81,7 +93,7 @@ class TestPreIngetion(unittest.TestCase):
     def test_pre_ingestion_process_manifest(self):
         zip_file = self.get_zip_file(nested_zip_path)
         manifest = self.get_manifest_file(zip_file)
-        print manifest
+        print(manifest)
         config = self.get_config()
         extract_files._extract_manifest_file(output_path=tmp_path, zip_file=zip_file, manifest_xml_object=manifest,
                                              json_config=config, xml_file_name='sample_xml')
@@ -121,14 +133,6 @@ class TestPreIngetion(unittest.TestCase):
         manifest_file_path = os.path.join(path, 'resources/tmp/manifest.manifest')
         self.assertTrue(os.path.exists(xml_file_path))
         self.assertTrue(os.path.exists(manifest_file_path))
-
-    def setUp(self):
-        if not os.path.exists(tmp_path):
-            os.mkdir(tmp_path)
-
-    def tearDown(self):
-        if os.path.exists(tmp_path):
-            shutil.rmtree(tmp_path)
 
 
 if __name__ == '__main__':

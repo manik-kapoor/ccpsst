@@ -12,7 +12,8 @@ from app.constants.tables.lq_reporting_header import LqReportingHeaderTable as T
 log = logging.getLogger('Execution')
 
 
-def transform_reporting_header(hc, df, config, input_file_name, manifest_values, columns_to_add, database, table, namespace=None):
+def transform_reporting_header(hc, df, config, input_file_name, manifest_values, columns_to_add, database, table,
+                               namespace=None):
     """
     Transforms the reporting header dataframe:
         - Renames all the columns
@@ -21,18 +22,18 @@ def transform_reporting_header(hc, df, config, input_file_name, manifest_values,
         - Reorder the dataframe according to the corresponding Hive table
 
         Input Parameters:
-            :param hc                      : Hive context
-            :param df                      : intermediary Reporting Header dataframe
-            :param config                  : Submission file configurations from the Json config file
-            :param input_file_name         : Name of the submission file (xml)
-            :param manifest_values         : Contents of the manifest file as dictionary
-            :param columns_to_add          : Columns to be added to the intermediary reporting header dataframe
-            :param database                : Database name (dev/uat/live)
-            :param table                   : Name of the reporting header table, i.e ti_cr_reportingheader_1/ti_lq_reportingheader_1
-            :param namespace               : Namespace used in input xml file other than boeccp
+            :param hc: Hive context
+            :param df: intermediary Reporting Header dataframe
+            :param config: Submission file configurations from the Json config file
+            :param input_file_name: Name of the submission file (xml)
+            :param manifest_values: Contents of the manifest file as dictionary
+            :param columns_to_add: Columns to be added to the intermediary reporting header dataframe
+            :param database: Database name (dev/uat/live)
+            :param table: Name of the reporting header table, i.e ti_cr_reportingheader_1/ti_lq_reportingheader_1
+            :param namespace: Namespace used in input xml file other than boeccp
 
         Return Parameters:
-            :param df                      : Final Reporting Header dataframe, which is fit to be written to the reporting header table
+            :param df: Final Reporting Header dataframe, which is fit to be written to the reporting header table
     """
     log.info('Transforming header dataframe')
     header = config['reporting_header']
@@ -51,7 +52,7 @@ def transform_reporting_header(hc, df, config, input_file_name, manifest_values,
 
     # Adds extra columns
     if columns_to_add:
-        for key, value in columns_to_add[0].iteritems():
+        for key, value in columns_to_add[0].items():
             if key == TBL.FILE_NAME:
                 df = add_column_to_dataframe(df, TBL.FILE_NAME, input_file_name)
             elif key == TBL.LOAD_TIME:
@@ -71,7 +72,8 @@ def transform_reporting_header(hc, df, config, input_file_name, manifest_values,
     return df
 
 
-def transform_submission(hc, df, header, submission, columns_to_add, submission_exclude_columns, database, namespace=None):
+def transform_submission(hc, df, header, submission, columns_to_add, submission_exclude_columns, database,
+                         namespace=None):
     """
     Transforms the submission table dataframe:
        - Renames all the columns
@@ -85,14 +87,13 @@ def transform_submission(hc, df, header, submission, columns_to_add, submission_
             :param submission              : submission value from the Json config file
             :param columns_to_add          : Columns to be added to the intermediary submission table dataframe
             :param database                : Database name (dev/uat/live)
-            :param submission_exclude_columns : Columns which needs to be removed after joining with the Reporting Header dataframe
+            :param submission_exclude_columns : Columns which needs to be removed after joining with the
+                                                Reporting Header dataframe
             :param namespace                : Namespace used in input xml file other than boeccp
 
         Return Parameters:
-            :param df                      : Final submission table dataframe, which is fit to be written to the submission table
-
-
-
+            :param df                      : Final submission table dataframe, which is fit to be written to the
+                                             submission table
     """
     submission_table = submission['table']
     log.info('Beginning transformation for table ' + submission_table)

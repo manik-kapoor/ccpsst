@@ -24,7 +24,8 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
         - Reads the XML and transforms it into a dataframe
         - Validates if the LEI that the reporting header exists in the party table. If not, the pipeline is interrupted.
         - Applies every transformation needed based on the JSON config file for either Liquidity or Credit submission
-        - Writes the contents into all the different tables (reporting header and 10 submission tables) according to the dataset
+        - Writes the contents into all the different tables (reporting header and 10 submission tables) according to
+          the dataset
         - Joins the reporting header with the submission columns by using a temporary column
     """
     log.info('Starting Structured Zone Pipeline')
@@ -48,9 +49,9 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
         if is_dataframe_empty(header_df):
             log.info("As namespace is not boeccp, looking for namespace in xml file")
             file_head_df = hc.session().read.text(xml_path).limit(50)
-            file_header_list =  [ele.__getattr__('value') for ele in file_head_df.collect()]
+            file_header_list = [ele.__getattr__('value') for ele in file_head_df.collect()]
             r = re.compile(".*:ReportingHeader>")
-            df_rh_rh = filter(r.match, file_header_list)[0]
+            df_rh_rh = list(filter(r.match, file_header_list))[0]
             namespace = re.findall("<(.+):ReportingHeader>", str(df_rh_rh))[0]
             log.info("Namespace is - " + namespace)
             tag = namespace + re.sub(r'^.*?:', ':', tag)
@@ -103,11 +104,16 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
     except Exception as e:
         log.info("Unexpected exception")
         log.info(e)
+
         mil_df = update_mil(mil_df, MilStageName.STRUCTURED, MilStageMessage.HIVE_FAILURE, MilStageStatus.FAILURE)
         write_dataframe_to_hive_table(mil_df, ref_mil_database, mil_table_name, HIVE_APPEND,
                                       partitions=get_table_partitions(hc, ref_mil_database, mil_table_name))
         log.info("Removing xml file from HDFS")
         remove_file_from_hdfs(xml_path)
+
+        ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
+        dataset_name = ccp_from_filename_dict['DATASET_NAME']
+
         exit_with_ccpsst_notification(
             message=MSG.INGESTION_FAILED % input_file_name,
             sender=sender_email, recipient=recipient_email, env=environment,

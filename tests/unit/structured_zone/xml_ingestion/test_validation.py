@@ -3,13 +3,13 @@ import unittest
 from pyspark.sql.types import *
 from datetime import datetime
 
+from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+from etl_framework.common.data_access.utils_hive import drop_database
 from app.common.utils.util_functions import extract_ccp_identity_from_filename, get_last_available_date
-from app.refined_zone.tables.enrichment.party import PartyTable as P_TBL
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as TBL
 from app.structured_zone.xml_ingestion.validation import is_lei_missing
-from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 from tests.functional.refined_zone.rz_test_data_table_creation import create_party_table
-from cicd.utilities.hive import create_database, drop_database
+from tests.utils.test_setup import create_database
 
 test_db = 'test_unit_ccpsst_validation'
 party_table = "party_unit_val_test"
