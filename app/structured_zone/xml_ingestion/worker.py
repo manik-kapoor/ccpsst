@@ -6,7 +6,7 @@ from etl_framework.common.utils.shell_interface import remove_file_from_hdfs
 from etl_framework.common.utils.utils_spark import add_column_to_dataframe, is_dataframe_non_empty
 from etl_framework.common.utils.xml_utilities.transformation_functions import read_xml_as_dataframe
 
-from app.common.constants.constants import STRUCTURED_ZONE
+from app.common.constants.constants import STRUCTURED_ZONE, CCPSST_DATASET
 from app.common.utils.ccpsst_email_builder import *
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
@@ -30,6 +30,7 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
     """
     log.info('Starting Structured Zone Pipeline')
     log.info("Checking if MIL table has success entry for Validation.")
+    dataset_name = CCPSST_DATASET
     mil_df = get_master_ingestion_log(hc, ref_mil_database, mil_table_name, input_file_name, MilStageName.STRUCTURED,
                                       MilStageName.VALIDATION, sender_email, recipient_email, send, zip_file_name,
                                       environment)
@@ -110,9 +111,6 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
                                       partitions=get_table_partitions(hc, ref_mil_database, mil_table_name))
         log.info("Removing xml file from HDFS")
         remove_file_from_hdfs(xml_path)
-
-        ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
-        dataset_name = ccp_from_filename_dict['DATASET_NAME']
 
         exit_with_ccpsst_notification(
             message=MSG.INGESTION_FAILED % input_file_name,
