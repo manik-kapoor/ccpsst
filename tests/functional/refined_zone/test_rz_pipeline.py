@@ -18,8 +18,8 @@ from tests.utils import test_setup
 
 temp_db_guid = uuid.uuid4().hex
 database = "test_structured_zone_%s" % temp_db_guid
-sz_database = "test_ccpsst_structured_zone"
-rz_database = "test_ccpsst_refined_zone"
+sz_database = "test_ccpsst_structured_zone_%s" % temp_db_guid
+rz_database = "test_ccpsst_refined_zone_%s" % temp_db_guid
 ref_database = "test_rz_refdata_%s" % temp_db_guid
 mil_table_name = "master_ingestion_log"
 lq_table = "ti_lq_ccpmemberentities_1"

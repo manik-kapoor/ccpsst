@@ -1,6 +1,6 @@
 import unittest
+import uuid
 
-from pyspark.sql.types import *
 from datetime import datetime
 
 from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
@@ -11,7 +11,8 @@ from app.structured_zone.xml_ingestion.validation import is_lei_missing
 from tests.functional.refined_zone.rz_test_data_table_creation import create_party_table
 from tests.utils.test_setup import create_database
 
-test_db = 'test_unit_ccpsst_validation'
+temp_db_guid = uuid.uuid4().hex
+test_db = 'test_unit_ccpsst_validation_%s' % temp_db_guid
 party_table = "party_unit_val_test"
 
 

@@ -1,5 +1,6 @@
 import os
 import unittest
+import uuid
 from datetime import datetime
 from pyspark.sql.types import *
 
@@ -11,8 +12,8 @@ from etl_framework.common.utils.master_ingestion_log import MasterIngestionLogTa
 
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
 
-
-ref_database = "test_reference_db"
+temp_db_guid = uuid.uuid4().hex
+ref_database = "test_reference_db_%s" % temp_db_guid
 mil_table_name = "master_ingestion_log"
 my_path = os.path.abspath(os.path.dirname(__file__))
 

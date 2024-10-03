@@ -1,3 +1,4 @@
+import uuid
 from pyspark.sql import functions as F
 
 from app.refined_zone.pipeline import _load_reference_tables
@@ -12,8 +13,8 @@ from etl_framework.common.data_access.utils_hive import drop_database
 from tests.functional.refined_zone.rz_test_data_table_creation import create_currency_table, create_country_table, \
     create_fx_table, create_party_table, get_currency_codes, get_country_codes, get_fx_rates, get_party_dataframe
 
-
-ref_database = "test_rz_refdata"
+temp_db_guid = uuid.uuid4().hex
+ref_database = "test_rz_refdata_%s" % temp_db_guid
 curr_table = "curr_rz_test"
 country_table = "country_rz_test"
 fx_table = "fx_rz_test"
