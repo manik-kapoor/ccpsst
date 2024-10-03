@@ -2,13 +2,11 @@ import os
 import sys
 import logging
 
-from cicd.zip_package.arguments import get_options
-from cicd.zip_package.fs import createdir
-from cicd.zip_package import build
+from app.common.zip_package.arguments import get_options
+from app.common.zip_package.fs import createdir
+from app.common.zip_package import build
 
 import app
-
-
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logging.basicConfig(level=logging.DEBUG, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')

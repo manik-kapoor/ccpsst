@@ -13,6 +13,7 @@ from etl_framework.common.data_access.utils_hdfs import is_hdfs_file_exists
 from etl_framework.common.utils.xml_utilities.general_functions import get_xml_object_from_raw_input, \
     get_xsd_object_from_xsd_contents, get_element_tree_from_xml_contents
 from etl_framework.common.utils.xml_utilities.validation_functions import is_xml_valid_against_xsd, get_xsd_error_log
+from etl_framework.common.utils.xml_utilities.xml_parser import extract_values_from_xml_as_dict
 
 from app.common import root
 from app.common.constants.constants import LQ_DATASET_NAME, CR_DATASET_NAME, EMAIL_LQ_DATASET_NAME, \
@@ -22,10 +23,10 @@ from app.common.utils.ccpsst_email_builder import *
 from app.common.utils.master_ingestion_log_utils import generate_mil_fxd_fields_manifest
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from app.raw_zone import xsd_liquidity_path, xsd_credit_path
-from app.raw_zone.constants.error_message import ErrorMessage as MSG
+from app.constants.messages import ErrorMessage as MSG
 from app.structured_zone import lq_xml_config_path, cr_xml_config_path
 from app.structured_zone.manifest import manifest_config_path
-from app.structured_zone.manifest.manifest_parser import extract_values_from_xml_as_dict
+
 
 log = logging.getLogger('Execution')
 

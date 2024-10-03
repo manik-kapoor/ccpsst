@@ -10,7 +10,7 @@ from app.common.constants.constants import STRUCTURED_ZONE
 from app.common.utils.ccpsst_email_builder import *
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
-from app.structured_zone.xml_ingestion.constants.error_message import ExceptionMessage as MSG
+from app.constants.messages import ExceptionMessage as MSG
 from app.structured_zone.xml_ingestion.transform import transform_reporting_header, transform_submission, logging
 from app.structured_zone.xml_ingestion.validation import is_lei_missing, check_duplicate_submission
 

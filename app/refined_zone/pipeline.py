@@ -16,7 +16,7 @@ from app.common.utils.ccpsst_email_builder import *
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
 from app.common.utils.util_functions import extract_ccp_identity_from_filename, get_last_available_date
 from app.refined_zone import *
-from app.refined_zone.constants.error_message import ExceptionMessage as MSSG
+from app.constants.messages import ExceptionMessage as MSSG
 from app.refined_zone.etl.refined_table import RefinedTable
 from app.refined_zone.manager import TableManager
 from app.refined_zone.tables.enrichment.ccp import CCPTable as CCP

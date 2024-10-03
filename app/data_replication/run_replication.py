@@ -1,7 +1,9 @@
 import logging
-import os
 import sys
 from datetime import datetime
+
+from pyspark import Row
+from pyspark.sql import functions as F
 
 from etl_framework.common.constants.constants import HIVE_APPEND
 from etl_framework.common.constants.date_formats import DATE_FILENAME_FORMAT
@@ -15,13 +17,11 @@ from etl_framework.common.utils.master_ingestion_log import MilStageName, Master
 from etl_framework.common.utils.shell_interface import remove_file_from_hdfs
 from etl_framework.common.utils.util_functions import is_email_valid
 from etl_framework.common.utils.utils_spark import is_dataframe_non_empty, is_dataframe_empty
-from pyspark import Row
-from pyspark.sql import functions as F
+from etl_framework.common.utils.data_replication import DataReplicator
 
 from app.common.constants.constants import PROJECT_NAME, CCPSST_DATASET, DATA_REPLICATION, \
     LQ_DATASET_NAME, READY_TO_REPLICATE, DATASET_NOT_AVAILABLE, RUNNING
 from app.common.utils.ccpsst_email_builder import exit_with_ccpsst_notification
-from etl_framework.common.utils.data_replication import DataReplicator
 from app.common.utils.master_ingestion_log_utils import update_mil
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from app.consume_zone import liquidity_tables_list, credit_tables_list

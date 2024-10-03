@@ -10,7 +10,7 @@ from app.common.utils.ccpsst_email_builder import *
 from app.constants.tables.lq_reporting_header import LqReportingHeaderTable
 from app.refined_zone.tables.enrichment.party import PartyTable as P_TBL
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as TBL
-from app.structured_zone.xml_ingestion.constants.error_message import ExceptionMessage as MSG
+from app.constants.messages import ExceptionMessage as MSG
 from app.structured_zone.xml_ingestion.tables import lq_reporting_header_table, cr_reporting_header_table
 
 log = logging.getLogger('Execution')

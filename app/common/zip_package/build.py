@@ -1,9 +1,7 @@
 import os
 import logging
 
-from cicd.zip_package.fs import copyfile
-from cicd.zip_package.fs import zipdir
-from cicd.zip_package.fs import copydir
+from app.common.zip_package.fs import copyfile, zipdir, copydir
 
 logger = logging.getLogger(__name__)
 
@@ -32,4 +30,3 @@ def run(target_directory, include, arguments):
     zipdir(target_directory, environment_directory, zip_file)
 
     logger.info("Ending Stage: 'Build'")
-

@@ -12,7 +12,7 @@ def createdir(base, dir=''):
     if dir:
         logger.info("Creating '%s' directory in '%s'" % (dir, os.path.join(base, dir)))
     else:
-        logger.info("Creating '%s' directory" % (base))
+        logger.info("Creating '%s' directory" % base)
 
     dirpath = os.path.join(base, dir)
 

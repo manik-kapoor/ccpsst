@@ -75,3 +75,6 @@ For a more detailed overview on how the Jenkins pipelines work, please refer to 
 The following changes have been added for the CCP SST credit schema for 2024:
 1. Change enumeration “ValueType” by adding option “Gamma”. The full list of allowed values would be: “Position Value”, “DV01”, “PV01”, “Gamma”
 2. Change in reporting of FX positions: addition of column “QuoteISOCurrency” after “ISOCurrency” with the same specification for table - AccountPositionFX
+
+#### version 1.4.0
+- Pipeline upgrade to Python 3.7

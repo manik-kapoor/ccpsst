@@ -25,4 +25,3 @@ READY_TO_REPLICATE = '_ready_to_replicate'
 RUNNING = '_running'
 
 SKIPTRASH = '-skipTrash'
-

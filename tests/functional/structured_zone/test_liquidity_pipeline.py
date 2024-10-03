@@ -14,13 +14,13 @@ from etl_framework.common.utils.shell_interface import execute_terminal_command
 from etl_framework.common.utils.util_functions import get_file_contents
 from etl_framework.common.utils.util_functions import load_json_file_as_dict
 from etl_framework.common.utils.xml_utilities.general_functions import get_element_tree_from_xml_contents
+from etl_framework.common.utils.xml_utilities.xml_parser import extract_values_from_xml_as_dict
 
 from app.common import root
 from app.constants.tables.lq_defaultfund_contribution import LqDefaultFundContributionTable as D_TBL
 from app.constants.tables.lq_reporting_header import LqReportingHeaderTable as H_TBL
 from app.refined_zone.tables.enrichment.party import PartyTable as P_TBL
 from app.structured_zone import complete_manifest_config_path
-from app.structured_zone.manifest.manifest_parser import extract_values_from_xml_as_dict
 from app.structured_zone.xml_ingestion.worker import run_structured
 from tests.utils.test_setup import create_database
 from tests.utils import test_setup

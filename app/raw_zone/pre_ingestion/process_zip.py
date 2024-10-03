@@ -10,7 +10,7 @@ from etl_framework.common.utils.app_logger import initialize_logging
 
 from app.common.constants.constants import PRE_INGESTION, DATASET_NOT_AVAILABLE
 from app.common.utils.ccpsst_email_builder import exit_with_ccpsst_notification
-from app.raw_zone.constants.error_message import ErrorMessage
+from app.constants.messages import ErrorMessage
 from app.raw_zone.pre_ingestion import arguments
 from app.raw_zone.pre_ingestion.extract_files import extract_manifest_and_xml
 
@@ -65,11 +65,12 @@ def run(arguments, json_config, zip_file_name):
     log.info('Checking if zip file contains the manifest and xml files')
 
     zip_file_name = util_functions.get_file_name_without_extension(path=zip_file_name)
-    xml_file_name, manifest_file_name, ccp_name, dataset_name = extract_manifest_and_xml(arguments=arguments, json_config=json_config,
-                                                                 send_email=send_email,
-                                                                 zip_file=zip_file,
-                                                                 zip_file_name=zip_file_name,
-                                                                 env=arguments.environment)
+    xml_file_name, manifest_file_name, ccp_name, dataset_name = extract_manifest_and_xml(arguments=arguments,
+                                                                                         json_config=json_config,
+                                                                                         send_email=send_email,
+                                                                                         zip_file=zip_file,
+                                                                                         zip_file_name=zip_file_name,
+                                                                                         env=arguments.environment)
 
     log.info('Finished extracting files')
     xml_path = os.path.join(arguments.xml_output_path, xml_file_name)
