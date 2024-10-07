@@ -134,6 +134,10 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
             dataset_name=INVALID_DATASET, stage=RAW_ZONE, zip_file_name=input_file_name, xml_file_name=xml_name,
             send_email=send)
 
+    # Convert string to bytes for PY3
+    if isinstance(xsd_contents, str):
+        xsd_contents = xsd_contents.encode('utf-8')
+
     xsd = get_xsd_object_from_xsd_contents(xsd_contents)
 
     if is_xml_valid_against_xsd(xsd, xml_object):
