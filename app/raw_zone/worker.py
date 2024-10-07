@@ -117,6 +117,7 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
     mil.load_ingestion_log_record(MilStageName.INITIATION, MilStageMessage.INITIATION_SUCCESS, datetime.now(),
                                   MilStageStatus.SUCCESS)
 
+    xsd_contents = ''
     if ccp_from_filename_dict['DATASET_NAME'] == LQ_DATASET_NAME:
         dataset_name = EMAIL_LQ_DATASET_NAME
         xsd_contents = open_file(package_path=root, file_path=xsd_liquidity_path).read()
@@ -134,11 +135,17 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
             dataset_name=INVALID_DATASET, stage=RAW_ZONE, zip_file_name=input_file_name, xml_file_name=xml_name,
             send_email=send)
 
-    # Convert string to bytes for PY3
-    if isinstance(xsd_contents, str):
-        xsd_contents = xsd_contents.encode('utf-8')
+    # Handle byte contents for PY3
+    try:
+        xsd = get_xsd_object_from_xsd_contents(xsd_contents)
+    except TypeError as e:
+        log.debug(str(e))
+        if isinstance(xsd_contents, bytes):
+            xsd_contents = xsd_contents.decode('utf-8')
+        elif isinstance(xsd_contents, str):
+            xsd_contents = xsd_contents.encode('utf-8')
 
-    xsd = get_xsd_object_from_xsd_contents(xsd_contents)
+        xsd = get_xsd_object_from_xsd_contents(xsd_contents)
 
     if is_xml_valid_against_xsd(xsd, xml_object):
         log.info('The XML file is valid, adding validation entry in MIL table')
