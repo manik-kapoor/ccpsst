@@ -9,6 +9,12 @@ from etl_framework.common.data_access import utils_hdfs as hdfs
 from etl_framework.common.utils.app_logger import initialize_logging
 from etl_framework.common.utils.context import initialize_hive_warehouse_session
 from etl_framework.common.utils.util_functions import is_email_valid
+from app.arguments import get_options
+from app.raw_zone import worker as raw_zone
+from app.structured_zone.xml_ingestion import worker as structured_zone
+from app.refined_zone import pipeline as refined_zone
+from app.consume_zone import pipeline as consume_zone
+from app import CCP_SST
 
 
 def describe_environments(args):
@@ -125,13 +131,6 @@ def run(hive_context, arguments):
 
 
 if __name__ == '__main__':
-    from app.arguments import get_options
-    from app.raw_zone import worker as raw_zone
-    from app.structured_zone.xml_ingestion import worker as structured_zone
-    from app.refined_zone import pipeline as refined_zone
-    from app.consume_zone import pipeline as consume_zone
-    from app import CCP_SST
-
     args = get_options(args=sys.argv)
     start_time = datetime.now().strftime(DATE_FILENAME_FORMAT) + '.log'
     state_logger, log = initialize_logging(args.app_name, args.local_log_path, log_filename=start_time,

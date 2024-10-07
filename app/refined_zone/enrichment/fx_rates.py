@@ -1,11 +1,10 @@
-from etl_framework.common.utils.utils_spark import is_dataframe_empty
+from functools import reduce
 from pyspark.sql import functions as F
 
+from etl_framework.common.utils.utils_spark import is_dataframe_empty
 from etl_framework.common.constants.constants import BOE, GBP
-
 from app.refined_zone.constants.currency_code_constants import CNH, CNY
 from app.refined_zone.tables.enrichment.fxrates import FXRates as FX_TBL
-from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as TBL
 
 
 def _join_dataframes(df, fxrates, iso_currency):

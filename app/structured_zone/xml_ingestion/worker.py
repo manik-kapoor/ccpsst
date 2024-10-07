@@ -6,11 +6,11 @@ from etl_framework.common.utils.shell_interface import remove_file_from_hdfs
 from etl_framework.common.utils.utils_spark import add_column_to_dataframe, is_dataframe_non_empty
 from etl_framework.common.utils.xml_utilities.transformation_functions import read_xml_as_dataframe
 
-from app.common.constants.constants import STRUCTURED_ZONE
+from app.common.constants.constants import STRUCTURED_ZONE, CCPSST_DATASET
 from app.common.utils.ccpsst_email_builder import *
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
-from app.structured_zone.xml_ingestion.constants.error_message import ExceptionMessage as MSG
+from app.constants.messages import ExceptionMessage as MSG
 from app.structured_zone.xml_ingestion.transform import transform_reporting_header, transform_submission, logging
 from app.structured_zone.xml_ingestion.validation import is_lei_missing, check_duplicate_submission
 
@@ -24,11 +24,13 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
         - Reads the XML and transforms it into a dataframe
         - Validates if the LEI that the reporting header exists in the party table. If not, the pipeline is interrupted.
         - Applies every transformation needed based on the JSON config file for either Liquidity or Credit submission
-        - Writes the contents into all the different tables (reporting header and 10 submission tables) according to the dataset
+        - Writes the contents into all the different tables (reporting header and 10 submission tables) according to
+          the dataset
         - Joins the reporting header with the submission columns by using a temporary column
     """
     log.info('Starting Structured Zone Pipeline')
     log.info("Checking if MIL table has success entry for Validation.")
+    dataset_name = CCPSST_DATASET
     mil_df = get_master_ingestion_log(hc, ref_mil_database, mil_table_name, input_file_name, MilStageName.STRUCTURED,
                                       MilStageName.VALIDATION, sender_email, recipient_email, send, zip_file_name,
                                       environment)
@@ -48,9 +50,9 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
         if is_dataframe_empty(header_df):
             log.info("As namespace is not boeccp, looking for namespace in xml file")
             file_head_df = hc.session().read.text(xml_path).limit(50)
-            file_header_list =  [ele.__getattr__('value') for ele in file_head_df.collect()]
+            file_header_list = [ele.__getattr__('value') for ele in file_head_df.collect()]
             r = re.compile(".*:ReportingHeader>")
-            df_rh_rh = filter(r.match, file_header_list)[0]
+            df_rh_rh = list(filter(r.match, file_header_list))[0]
             namespace = re.findall("<(.+):ReportingHeader>", str(df_rh_rh))[0]
             log.info("Namespace is - " + namespace)
             tag = namespace + re.sub(r'^.*?:', ':', tag)
@@ -103,11 +105,13 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
     except Exception as e:
         log.info("Unexpected exception")
         log.info(e)
+
         mil_df = update_mil(mil_df, MilStageName.STRUCTURED, MilStageMessage.HIVE_FAILURE, MilStageStatus.FAILURE)
         write_dataframe_to_hive_table(mil_df, ref_mil_database, mil_table_name, HIVE_APPEND,
                                       partitions=get_table_partitions(hc, ref_mil_database, mil_table_name))
         log.info("Removing xml file from HDFS")
         remove_file_from_hdfs(xml_path)
+
         exit_with_ccpsst_notification(
             message=MSG.INGESTION_FAILED % input_file_name,
             sender=sender_email, recipient=recipient_email, env=environment,

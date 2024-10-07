@@ -1,18 +1,19 @@
 import os
 import unittest
+import uuid
 from datetime import datetime
-
-from etl_framework.common.constants.constants import HIVE_APPEND
-from etl_framework.common.data_access.utils_hive import write_dataframe_to_hive_table
-from etl_framework.common.utils.master_ingestion_log import MasterIngestionLogTable as mil, MilStageMessage, \
-    MilStageStatus, MilStageName
 from pyspark.sql.types import *
 
-from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
-from cicd.utilities.hive import drop_database
 from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+from etl_framework.common.constants.constants import HIVE_APPEND
+from etl_framework.common.data_access.utils_hive import write_dataframe_to_hive_table, drop_database
+from etl_framework.common.utils.master_ingestion_log import MasterIngestionLogTable as mil, MilStageMessage, \
+    MilStageStatus, MilStageName
 
-ref_database = "test_reference_db"
+from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
+
+temp_db_guid = uuid.uuid4().hex
+ref_database = "test_reference_db_%s" % temp_db_guid
 mil_table_name = "master_ingestion_log"
 my_path = os.path.abspath(os.path.dirname(__file__))
 
