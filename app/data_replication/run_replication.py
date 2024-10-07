@@ -25,6 +25,8 @@ from app.common.utils.ccpsst_email_builder import exit_with_ccpsst_notification
 from app.common.utils.master_ingestion_log_utils import update_mil
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from app.consume_zone import liquidity_tables_list, credit_tables_list
+from app.data_replication.arguments import get_options
+from app import CCP_SST
 
 
 def describe_environments(args):
@@ -210,12 +212,10 @@ def run(hws, arguments):
 
 
 if __name__ == '__main__':
-    from app.data_replication.arguments import get_options
-    from app import CCP_SST
-
     args = get_options(args=sys.argv)
     start_time = datetime.now().strftime(DATE_FILENAME_FORMAT) + '.log'
-    state_logger, log = initialize_logging(args.app_name, args.local_log_path, log_filename=start_time,
+    local_log_path = "."
+    state_logger, log = initialize_logging(args.app_name, local_log_path, log_filename=start_time,
                                            log_level=logging.INFO)
     describe_environments(args=args)
     hws = initialize_hive_warehouse_session(args)

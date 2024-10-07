@@ -131,6 +131,7 @@ with DAG(dag_id='ccpsst_etl_load_and_replicate',
         bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ ti.xcom_pull(key="pythonpath") }}:' +
                      '{{ ti.xcom_pull(key="etl_framework_egg") }}"; ' +
                      'PYSPARK_PYTHON=./environment/bin/python spark-submit --master yarn --deploy-mode cluster ' +
+                     '--archives {{ ti.xcom_pull(key="spark_archives") }} ' +
                      '--name {{ ti.xcom_pull(key="repl_app_name") }} {{ ti.xcom_pull(key="spark_files") }} ' +
                      '--py-files {{ ti.xcom_pull(key="spark_py_files") }},{{ ti.xcom_pull(key="etl_framework_egg") }} ' +
                      '--jars {{ ti.xcom_pull(key="spark_jars") }} ' +
