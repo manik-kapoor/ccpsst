@@ -1,0 +1,22 @@
+import os
+
+# Output file
+output_file = 'combined_file.txt'
+input_directory = '/home/justin.myerson/data_engineering_ccp_stresstesting/hive/consume_zone/Liquidity/'
+
+# Open the output file in write mode
+with open(output_file, 'w') as outfile:
+    # Iterate through all files in the directory
+    for filename in os.listdir(input_directory):
+        # Construct the full file path
+        file_path = os.path.join(input_directory, filename)
+        # Check if it's a file (not a directory)
+        if os.path.isfile(file_path):
+            # Open each input file in read mode
+            with open(file_path, 'r') as infile:
+                # Read the contents of the input file and write to the output file
+                outfile.write(infile.read())
+                # Optionally, add a newline to separate contents of different files
+                outfile.write('\n')
+
+print(f"All files in {input_directory} have been concatenated into {output_file}")
