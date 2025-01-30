@@ -2,9 +2,9 @@ from setuptools import setup, find_packages
 
 setup(
     name='ccpsst',
-    version='1.4.0',
+    version='1.5.0',
     packages=find_packages(include=['app', 'app.*']),
-    url='https://@almplatform.boe.bankofengland.co.uk/tfs/TechnologyCollection/_git/CCP-StressTesting',
+    url='https://github.com/bank-of-england-technology/data_engineering_ccp_stresstesting',
     license='bank',
     author='bank',
     author_email='TECHDigitalPlatformDAMDataOps@bankofengland.co.uk',
