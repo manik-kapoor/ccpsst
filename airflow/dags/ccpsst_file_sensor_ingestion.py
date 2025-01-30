@@ -27,6 +27,7 @@ def ccpsst_variable_setup(ti):
     # Get the relevant tech support distribution list for the appropriate environment.
     # To override this set the env in the DAG, e.g. tech_email = 'xxxx@bankofengland.co.uk'
     tech_email = Variable.get("BOE_TECH_EMAIL")
+    python_venv_path = Variable.get("BOE_PYTHON_VENV_PATH")
 
     # Method below uses a single config file for all environments, replacing the [env_name] with appropriate environment
     boe_ccpsst_etl_pipeline_config = Variable.get("BOE_CCPSST_ETL_PIPELINE_CONFIG", deserialize_json=False)
@@ -51,6 +52,7 @@ def ccpsst_variable_setup(ti):
     ti.xcom_push(key='recipients', value=BOE_CCPSST_ETL_PIPELINE["recipients"])
     ti.xcom_push(key='sender', value=BOE_CCPSST_ETL_PIPELINE["sender"])
     ti.xcom_push(key='source_dir', value=BOE_CCPSST_ETL_PIPELINE["source_dir"])
+    ti.xcom_push(key='python_venv_path', value=python_venv_path)
 
 
 with DAG(dag_id='ccpsst_file_sensor_ingestion',
@@ -80,8 +82,8 @@ with DAG(dag_id='ccpsst_file_sensor_ingestion',
 
     ccpsst_pre_ingestion_task = BashOperator(
         task_id='ccpsst_pre_ingestion_task',
-        bash_command='export PATH=/opt/zaloni/python_37/bin:$PATH && ' +
-                     'export PYTHONPATH="/opt/zaloni/python_37/bin/python3.7:{{ ti.xcom_pull(key="pythonpath") }}:' +
+        bash_command='export PATH={{ ti.xcom_pull(key="python_venv_path") }}/python_37/bin:$PATH && ' +
+                     'export PYTHONPATH="{{ ti.xcom_pull(key="python_venv_path") }}/python_37/bin/python3.7:{{ ti.xcom_pull(key="pythonpath") }}:' +
                      '{{ ti.xcom_pull(key="etl_framework_egg") }}";' +
                      'python3.7 {{ ti.xcom_pull(key="pre_ingest_python_file") }} ' +
                      '--input-file {{ ti.xcom_pull(key="source_dir") }}/{{ ti.xcom_pull(key="file_name") }} ' +
@@ -99,8 +101,8 @@ with DAG(dag_id='ccpsst_file_sensor_ingestion',
     ccpsst_file_ingestion_task = BashOperator(
         task_id='ccpsst_file_ingestion_task',
         bash_command='export PLUGINS="{{ ti.xcom_pull(key="plugins_path") }}"; ' +
-                     'export PATH=/opt/zaloni/python_37/bin:$PATH:' +
-                     'export PYTHONPATH="/opt/zaloni/python_37/bin/python3.7:$PLUGINS"; ' +
+                     'export PATH={{ ti.xcom_pull(key="python_venv_path") }}/python_37/bin:$PATH:' +
+                     'export PYTHONPATH="{{ ti.xcom_pull(key="python_venv_path") }}/python_37/bin/python3.7:$PLUGINS"; ' +
                      'python3.7 $PLUGINS/filesystem/ingestion.py ' +
                      '{{ ti.xcom_pull(key="source_dir") }} {{ ti.xcom_pull(key="destination_dir") }} ' +
                      '{{ ti.xcom_pull(key="file_name") }} '
@@ -111,11 +113,11 @@ with DAG(dag_id='ccpsst_file_sensor_ingestion',
         # This task should be called when ingestion has completed, if it has succeeded or failed but not skipped.
         # This is because it ensures the file is moved out of the landing zone folder and into archive or failed.
         trigger_rule=TriggerRule.NONE_SKIPPED,
-        # Task is just checking file has been ingested, and failure means it hasn't been so it should not retry.
+        # Task is just checking file has been ingested, and failure means it hasn't been, so it should not retry.
         retries=0,
         bash_command='export PLUGINS="{{ ti.xcom_pull(key="plugins_path") }}"; ' +
-                     'export PATH=/opt/zaloni/python_37/bin:$PATH:' +
-                     'export PYTHONPATH="/opt/zaloni/python_37/bin/python3.7:$PLUGINS"; ' +
+                     'export PATH={{ ti.xcom_pull(key="python_venv_path") }}/python_37/bin:$PATH:' +
+                     'export PYTHONPATH="{{ ti.xcom_pull(key="python_venv_path") }}/python_37/bin/python3.7:$PLUGINS"; ' +
                      'python3.7 $PLUGINS/filesystem/check_ingestion.py ' +
                      '{{ ti.xcom_pull(key="source_dir") }} {{ ti.xcom_pull(key="destination_dir") }} ' +
                      '{{ ti.xcom_pull(key="file_name") }} '

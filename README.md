@@ -69,6 +69,10 @@ Artifactory. On the other hand, the deployment pipeline will download the select
 
 For a more detailed overview on how the Jenkins pipelines work, please refer to [this](cicd/hub2/README.md)  README.md file
 
+#### Tests
+Tests can be run by executing the script - /tests/run_all_tests.sh - `bash run_all_tests.sh`
+
+May need to run the tests within /tests/unit/structured_zone/xml_ingestion/test_validation separately
 
 #### version 1.3.0
 
@@ -79,5 +83,5 @@ The following changes have been added for the CCP SST credit schema for 2024:
 #### version 1.4.0
 - Pipeline upgrade to Python 3.7
 
-### version 1.5.0
+#### version 1.5.0
 - Migration to Cloudera cloud
