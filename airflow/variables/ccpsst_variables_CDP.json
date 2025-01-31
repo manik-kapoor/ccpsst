@@ -6,6 +6,7 @@
     },
     "BOE_CCPSST_ETL_PIPELINE_CONFIG": {
         "app_name": "[env_name]_ccpsst_etl_pipeline",
+        "archives": "/landing/dev/zdpdev/libraries/py/py3_7_conda_venv.tar.gz#environment",
         "ccp_database": "boe_[env_name]_ccp",
         "ccp_table": "tstg_clearing_member",
         "ccpsst_manifest_etl_path": "/mnt/landing/[lz_env_name]/etl/ccpsst/manifest",
@@ -37,7 +38,6 @@
         "smtp_port": 25,
         "smtp_server": "dhp-ll-mai0001.dh.boe.bankofengland.co.uk",
         "source_dir": "/mnt/landing/[lz_env_name]/ccpsst/",
-        "spark_archives": "/opt/zaloni/shared/libraries/py/pyspark_venv.tar.gz#environment",
         "spark_files": "",
         "spark_jars": "/opt/cloudera/parcels/CDH/jars/datanucleus-api-jdo-5.2.8.jar,/opt/cloudera/parcels/CDH/jars/datanucleus-rdbms-5.2.10.jar,/opt/cloudera/parcels/CDH/jars/datanucleus-core-5.2.10.jar,/opt/cloudera/parcels/CDH/lib/hive_warehouse_connector/hive-warehouse-connector-assembly.jar,/landing/dev/zdpdev/jars/spark-xml_2.12-0.14.0.jar",
         "spark_jdbc_conf": "--conf spark.sql.hive.hiveserver2.jdbc.url='jdbc:hive2://[cluster_server_prefix]-hmr-01.dh.boe.bankofengland.co.uk:2181,[cluster_server_prefix]-hmr-02.dh.boe.bankofengland.co.uk:2181,[cluster_server_prefix]-hmr-03.dh.boe.bankofengland.co.uk:2181/default;ssl=true;serviceDiscoveryMode=zookeeper;zookeeperNamespace=hiveserver2'",

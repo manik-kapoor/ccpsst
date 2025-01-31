@@ -42,6 +42,7 @@ def ccpsst_variable_setup(ti, **context):
     boe_ccpsst_data_replication_config = boe_ccpsst_data_replication_config.replace('[env_name]', env)
     BOE_CCPSST_DATA_REPLICATION = loads(boe_ccpsst_data_replication_config)
 
+    ti.xcom_push(key='archives', value=BOE_CCPSST_ETL_PIPELINE["archives"])
     ti.xcom_push(key='ccp_database', value=BOE_CCPSST_ETL_PIPELINE["ccp_database"])
     ti.xcom_push(key='ccp_table', value=BOE_CCPSST_ETL_PIPELINE["ccp_table"])
     ti.xcom_push(key='country_table', value=BOE_CCPSST_ETL_PIPELINE["country_table"])
@@ -64,7 +65,6 @@ def ccpsst_variable_setup(ti, **context):
     ti.xcom_push(key='ref_database', value=BOE_CCPSST_ETL_PIPELINE["ref_database"])
     ti.xcom_push(key='rz_database', value=BOE_CCPSST_ETL_PIPELINE["rz_database"])
     ti.xcom_push(key='sender', value=BOE_CCPSST_ETL_PIPELINE["sender"])
-    ti.xcom_push(key='spark_archives', value=BOE_CCPSST_ETL_PIPELINE["spark_archives"])
     ti.xcom_push(key='spark_files', value=BOE_CCPSST_ETL_PIPELINE["spark_files"])
     ti.xcom_push(key='spark_jars', value=BOE_CCPSST_ETL_PIPELINE["spark_jars"])
     ti.xcom_push(key='spark_jdbc_conf', value=BOE_CCPSST_ETL_PIPELINE["spark_jdbc_conf"])
@@ -98,7 +98,7 @@ with DAG(dag_id='ccpsst_etl_load_and_replicate',
         bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ ti.xcom_pull(key="pythonpath") }}:' +
                      '{{ ti.xcom_pull(key="etl_framework_egg") }}"; ' +
                      'PYSPARK_PYTHON=./environment/bin/python spark-submit --master yarn --deploy-mode cluster ' +
-                     '--archives {{ ti.xcom_pull(key="spark_archives") }} ' +
+                     '--archives {{ ti.xcom_pull(key="archives") }} ' +
                      '--name {{ ti.xcom_pull(key="etl_app_name") }} {{ ti.xcom_pull(key="spark_files") }} ' +
                      '--py-files {{ ti.xcom_pull(key="spark_py_files") }},{{ ti.xcom_pull(key="etl_framework_egg") }} ' +
                      '--jars {{ ti.xcom_pull(key="spark_jars") }} ' +
@@ -131,7 +131,7 @@ with DAG(dag_id='ccpsst_etl_load_and_replicate',
         bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ ti.xcom_pull(key="pythonpath") }}:' +
                      '{{ ti.xcom_pull(key="etl_framework_egg") }}"; ' +
                      'PYSPARK_PYTHON=./environment/bin/python spark-submit --master yarn --deploy-mode cluster ' +
-                     '--archives {{ ti.xcom_pull(key="spark_archives") }} ' +
+                     '--archives {{ ti.xcom_pull(key="archives") }} ' +
                      '--name {{ ti.xcom_pull(key="repl_app_name") }} {{ ti.xcom_pull(key="spark_files") }} ' +
                      '--py-files {{ ti.xcom_pull(key="spark_py_files") }},{{ ti.xcom_pull(key="etl_framework_egg") }} ' +
                      '--jars {{ ti.xcom_pull(key="spark_jars") }} ' +
