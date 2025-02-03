@@ -48,7 +48,7 @@ def ccpsst_variable_setup(ti):
     ti.xcom_push(key='local_log_path', value=BOE_CCPSST_ETL_PIPELINE["local_log_path"])
     ti.xcom_push(key='plugins_path', value=BOE_CCPSST_ETL_PIPELINE["plugins_path"])
     ti.xcom_push(key='pre_ingest_python_file', value=BOE_CCPSST_ETL_PIPELINE["pre_ingest_python_file"])
-    ti.xcom_push(key='pythonpath', value=BOE_CCPSST_ETL_PIPELINE["pythonpath"])
+    ti.xcom_push(key='python_path', value=BOE_CCPSST_ETL_PIPELINE["python_path"])
     ti.xcom_push(key='recipients', value=BOE_CCPSST_ETL_PIPELINE["recipients"])
     ti.xcom_push(key='sender', value=BOE_CCPSST_ETL_PIPELINE["sender"])
     ti.xcom_push(key='source_dir', value=BOE_CCPSST_ETL_PIPELINE["source_dir"])
@@ -83,7 +83,7 @@ with DAG(dag_id='ccpsst_file_sensor_ingestion',
     ccpsst_pre_ingestion_task = BashOperator(
         task_id='ccpsst_pre_ingestion_task',
         bash_command='export PATH={{ ti.xcom_pull(key="python_venv_path") }}/python_37/bin:$PATH && ' +
-                     'export PYTHONPATH="{{ ti.xcom_pull(key="python_venv_path") }}/python_37/bin/python3.7:{{ ti.xcom_pull(key="pythonpath") }}:' +
+                     'export PYTHONPATH="{{ ti.xcom_pull(key="python_venv_path") }}/python_37/bin/python3.7:{{ ti.xcom_pull(key="python_path") }}:' +
                      '{{ ti.xcom_pull(key="etl_framework_egg") }}";' +
                      'python3.7 {{ ti.xcom_pull(key="pre_ingest_python_file") }} ' +
                      '--input-file {{ ti.xcom_pull(key="source_dir") }}/{{ ti.xcom_pull(key="file_name") }} ' +

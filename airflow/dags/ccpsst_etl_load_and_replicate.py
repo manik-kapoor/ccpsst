@@ -60,7 +60,7 @@ def ccpsst_variable_setup(ti, **context):
     ti.xcom_push(key='local_log_path', value=BOE_CCPSST_ETL_PIPELINE["local_log_path"])
     ti.xcom_push(key='mil_table_name', value=BOE_CCPSST_ETL_PIPELINE["mil_table_name"])
     ti.xcom_push(key='party_table', value=BOE_CCPSST_ETL_PIPELINE["party_table"])
-    ti.xcom_push(key='pythonpath', value=BOE_CCPSST_ETL_PIPELINE["pythonpath"])
+    ti.xcom_push(key='python_path', value=BOE_CCPSST_ETL_PIPELINE["python_path"])
     ti.xcom_push(key='recipients', value=BOE_CCPSST_ETL_PIPELINE["recipients"])
     ti.xcom_push(key='ref_database', value=BOE_CCPSST_ETL_PIPELINE["ref_database"])
     ti.xcom_push(key='rz_database', value=BOE_CCPSST_ETL_PIPELINE["rz_database"])
@@ -95,7 +95,7 @@ with DAG(dag_id='ccpsst_etl_load_and_replicate',
     ccpsst_post_ingestion_task = BashOperator(
         task_id='ccpsst_post_ingestion_task',
         trigger_rule=TriggerRule.ALL_SUCCESS,
-        bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ ti.xcom_pull(key="pythonpath") }}:' +
+        bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ ti.xcom_pull(key="python_path") }}:' +
                      '{{ ti.xcom_pull(key="etl_framework_egg") }}"; ' +
                      'PYSPARK_PYTHON=./environment/bin/python spark-submit --master yarn --deploy-mode cluster ' +
                      '--archives {{ ti.xcom_pull(key="archives") }} ' +
@@ -128,7 +128,7 @@ with DAG(dag_id='ccpsst_etl_load_and_replicate',
     )
     ccpsst_data_replication_task = BashOperator(
         task_id='ccpsst_data_replication_task',
-        bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ ti.xcom_pull(key="pythonpath") }}:' +
+        bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ ti.xcom_pull(key="python_path") }}:' +
                      '{{ ti.xcom_pull(key="etl_framework_egg") }}"; ' +
                      'PYSPARK_PYTHON=./environment/bin/python spark-submit --master yarn --deploy-mode cluster ' +
                      '--archives {{ ti.xcom_pull(key="archives") }} ' +
