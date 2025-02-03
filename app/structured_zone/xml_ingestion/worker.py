@@ -35,6 +35,7 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
                                       MilStageName.VALIDATION, sender_email, recipient_email, send, zip_file_name,
                                       environment)
     try:
+        log.info("extract ccp identity function")
         ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
         dataset_name = ccp_from_filename_dict['DATASET_NAME']
         table = config['reporting_header']['table']
@@ -44,7 +45,7 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
         submission_tables_partitions = config['reporting_header']['submission_tables_partitions']
         submission_tables_partitions = submission_tables_partitions.split(COMMA)
         namespace = None
-
+        log.info("header df function")
         header_df = read_xml_as_dataframe(hc, xml_path, tag)
 
         if is_dataframe_empty(header_df):
