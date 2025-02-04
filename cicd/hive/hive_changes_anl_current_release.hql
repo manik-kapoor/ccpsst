@@ -1,7 +1,9 @@
+
+
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_account_position_agricultural_1' as table_name,
+'${hivevar:consume_db}.ti_cr_account_position_agricultural_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_agricultural_1'))
@@ -18,7 +20,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_account_position_bonds_1' as table_name,
+'${hivevar:consume_db}.ti_cr_account_position_bonds_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_bonds_1'))
@@ -34,7 +36,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_account_position_credit_1' as table_name,
+'${hivevar:consume_db}.ti_cr_account_position_credit_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_credit_1'))
@@ -50,7 +52,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_account_position_emissions_1' as table_name,
+'${hivevar:consume_db}.ti_cr_account_position_emissions_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_emissions_1'))
@@ -66,7 +68,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_account_position_energy_coal_1' as table_name,
+'${hivevar:consume_db}.ti_cr_account_position_energy_coal_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_energy_coal_1'))
@@ -82,7 +84,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_account_position_energy_oil_1' as table_name,
+'${hivevar:consume_db}.ti_cr_account_position_energy_oil_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_energy_oil_1'))
@@ -98,7 +100,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_account_position_energy_other_1' as table_name,
+'${hivevar:consume_db}.ti_cr_account_position_energy_other_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_energy_other_1'))
@@ -114,7 +116,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_account_position_equities_1' as table_name,
+'${hivevar:consume_db}.ti_cr_account_position_equities_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_equities_1'))
@@ -130,7 +132,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_account_position_equity_derivative_1' as table_name,
+'${hivevar:consume_db}.ti_cr_account_position_equity_derivative_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_equity_derivative_1'))
@@ -146,7 +148,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_account_position_fixed_income_1' as table_name,
+'${hivevar:consume_db}.ti_cr_account_position_fixed_income_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_fixed_income_1'))
@@ -162,7 +164,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_account_position_freight_1' as table_name,
+'${hivevar:consume_db}.ti_cr_account_position_freight_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_freight_1'))
@@ -178,7 +180,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_account_position_fx_1' as table_name,
+'${hivevar:consume_db}.ti_cr_account_position_fx_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_fx_1'))
@@ -194,7 +196,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_account_position_metals_1' as table_name,
+'${hivevar:consume_db}.ti_cr_account_position_metals_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_metals_1'))
@@ -210,7 +212,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_ccpmemberentities_1' as table_name,
+'${hivevar:consume_db}.ti_cr_ccpmemberentities_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_ccpmemberentities_1'))
@@ -226,7 +228,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_clearingmembersaccounts_1' as table_name,
+'${hivevar:consume_db}.ti_cr_clearingmembersaccounts_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_clearingmembersaccounts_1'))
@@ -242,7 +244,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_collateralreceived_1' as table_name,
+'${hivevar:consume_db}.ti_cr_collateralreceived_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_collateralreceived_1'))
@@ -258,7 +260,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_defaultfundcontribution_1' as table_name,
+'${hivevar:consume_db}.ti_cr_defaultfundcontribution_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_defaultfundcontribution_1'))
@@ -274,7 +276,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_agricultural_1' as table_name,
+'${hivevar:consume_db}.ti_cr_liquidation_costs_agricultural_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_agricultural_1'))
@@ -290,7 +292,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_bonds_1' as table_name,
+'${hivevar:consume_db}.ti_cr_liquidation_costs_bonds_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_bonds_1'))
@@ -306,7 +308,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_credit_1' as table_name,
+'${hivevar:consume_db}.ti_cr_liquidation_costs_credit_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_credit_1'))
@@ -322,7 +324,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_emissions_1' as table_name,
+'${hivevar:consume_db}.ti_cr_liquidation_costs_emissions_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_emissions_1'))
@@ -338,7 +340,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_energy_coal_1' as table_name,
+'${hivevar:consume_db}.ti_cr_liquidation_costs_energy_coal_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_energy_coal_1'))
@@ -354,7 +356,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_energy_oil_1' as table_name,
+'${hivevar:consume_db}.ti_cr_liquidation_costs_energy_oil_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_energy_oil_1'))
@@ -370,7 +372,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_energy_other_1' as table_name,
+'${hivevar:consume_db}.ti_cr_liquidation_costs_energy_other_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_energy_other_1'))
@@ -386,7 +388,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_equities_1' as table_name,
+'${hivevar:consume_db}.ti_cr_liquidation_costs_equities_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_equities_1'))
@@ -402,7 +404,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_equity_derivative_1' as table_name,
+'${hivevar:consume_db}.ti_cr_liquidation_costs_equity_derivative_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_equity_derivative_1'))
@@ -418,7 +420,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_fixed_income_1' as table_name,
+'${hivevar:consume_db}.ti_cr_liquidation_costs_fixed_income_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_fixed_income_1'))
@@ -434,7 +436,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_freight_1' as table_name,
+'${hivevar:consume_db}.ti_cr_liquidation_costs_freight_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_freight_1'))
@@ -450,7 +452,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_fx_1' as table_name,
+'${hivevar:consume_db}.ti_cr_liquidation_costs_fx_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_fx_1'))
@@ -466,7 +468,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_metals_1' as table_name,
+'${hivevar:consume_db}.ti_cr_liquidation_costs_metals_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_metals_1'))
@@ -482,7 +484,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_margin_requirements_1' as table_name,
+'${hivevar:consume_db}.ti_cr_margin_requirements_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_margin_requirements_1'))
@@ -498,7 +500,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_power_of_assessment_1' as table_name,
+'${hivevar:consume_db}.ti_cr_power_of_assessment_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_power_of_assessment_1'))
@@ -514,7 +516,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_reportingheader_1' as table_name,
+'${hivevar:consume_db}.ti_cr_reportingheader_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_reportingheader_1'))
@@ -530,7 +532,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_cr_skininthegame_1' as table_name,
+'${hivevar:consume_db}.ti_cr_skininthegame_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_skininthegame_1'))
@@ -546,7 +548,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_lq_cashpaymentsreceipts_1' as table_name,
+'${hivevar:consume_db}.ti_lq_cashpaymentsreceipts_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_lq_cashpaymentsreceipts_1'))
@@ -562,7 +564,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_lq_ccpmemberentities_1' as table_name,
+'${hivevar:consume_db}.ti_lq_ccpmemberentities_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_lq_ccpmemberentities_1'))
@@ -578,7 +580,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_lq_clearingmembersaccounts_1' as table_name,
+'${hivevar:consume_db}.ti_lq_clearingmembersaccounts_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_lq_clearingmembersaccounts_1'))
@@ -594,7 +596,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_lq_collateralreceived_1' as table_name,
+'${hivevar:consume_db}.ti_lq_collateralreceived_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_lq_collateralreceived_1'))
@@ -610,7 +612,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_lq_defaultfundcontribution_1' as table_name,
+'${hivevar:consume_db}.ti_lq_defaultfundcontribution_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_lq_defaultfundcontribution_1'))
@@ -626,7 +628,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_lq_liquidityfacilities_1' as table_name,
+'${hivevar:consume_db}.ti_lq_liquidityfacilities_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_lq_liquidityfacilities_1'))
@@ -642,7 +644,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_lq_operationalrequirements_1' as table_name,
+'${hivevar:consume_db}.ti_lq_operationalrequirements_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_lq_operationalrequirements_1'))
@@ -658,7 +660,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_lq_otherinvestments_1' as table_name,
+'${hivevar:consume_db}.ti_lq_otherinvestments_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_lq_otherinvestments_1'))
@@ -674,7 +676,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_lq_physicalsettlements_1' as table_name,
+'${hivevar:consume_db}.ti_lq_physicalsettlements_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_lq_physicalsettlements_1'))
@@ -690,7 +692,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_lq_reportingheader_1' as table_name,
+'${hivevar:consume_db}.ti_lq_reportingheader_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_lq_reportingheader_1'))
@@ -706,7 +708,7 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'boe_{env}_ccpsst_consume.ti_lq_reverserepoinvestments_1' as table_name,
+'${hivevar:consume_db}.ti_lq_reverserepoinvestments_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_lq_reverserepoinvestments_1'))
