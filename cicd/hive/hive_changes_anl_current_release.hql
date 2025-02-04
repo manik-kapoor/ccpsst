@@ -1,4 +1,4 @@
-INSERT INTO ${hivevar:repl_db}.source_table
+INSERT INTO '${hivevar:repl_db}.source_table'
 SELECT a.* FROM
 (SELECT
 '${hivevar:consume_db}.ti_cr_account_position_agricultural_1' as table_name,
