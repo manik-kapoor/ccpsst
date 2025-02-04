@@ -35,6 +35,7 @@ class TestRefinedZonePipeline(EtlFrameworkSparkTestCase):
     @classmethod
     def setUpClass(cls):
         TestRefinedZonePipeline.initialize_spark_session(jars=test_setup.get_xml_jars_for_tests())
+
         # create databases
         create_database(cls.hive_warehouse_session, sz_database)
         create_database(cls.hive_warehouse_session, rz_database)
