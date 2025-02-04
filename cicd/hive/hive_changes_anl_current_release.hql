@@ -1,7 +1,7 @@
-INSERT INTO '${hivevar:repl_db}.source_table'
+INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_account_position_agricultural_1' as table_name,
+'boe_{env_name}_ccpsst_consume.ti_cr_account_position_agricultural_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
    THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_agricultural_1'))
