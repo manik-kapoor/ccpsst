@@ -1,4 +1,4 @@
-INSERT INTO ${hivevar:repl_db}.source_table
+INSERT INTO boe_dev_replication_management.source_table
 SELECT a.* FROM
 (SELECT
 'boe_{env_name}_ccpsst_consume.ti_cr_account_position_agricultural_1' as table_name,
