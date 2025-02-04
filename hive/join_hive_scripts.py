@@ -1,8 +1,15 @@
+"""
+This is a script that can be run to combine multiple HQL files into one, which allows for easy creation of new tables.
+The output file contains the joined CREATE TABLE statements
+To execute, navigate to terminal and run `python join_hive_scripts.py`
+"""
+
 import os
 
 # Output file
-output_file = 'combined_file.txt'
-input_directory = '/home/justin.myerson/data_engineering_ccp_stresstesting/hive/consume_zone/Liquidity/'
+output_file = 'combined_hive_scripts.txt'
+# User needs to be your username e.g. justin.myerson
+input_directory = '/home/{user}/data_engineering_ccp_stresstesting/hive/consume_zone/Liquidity/'
 
 # Open the output file in write mode
 with open(output_file, 'w') as outfile:
