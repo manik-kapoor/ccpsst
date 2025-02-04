@@ -95,7 +95,7 @@ with DAG(dag_id='ccpsst_etl_load_and_replicate_v2',
     ccpsst_post_ingestion_task = BashOperator(
         task_id='ccpsst_post_ingestion_task',
         trigger_rule=TriggerRule.ALL_SUCCESS,
-        bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ ti.xcom_pull(key="pythonpath") }}:' +
+        bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ ti.xcom_pull(key="python_path") }}:' +
                      '{{ ti.xcom_pull(key="etl_framework_egg") }}"; ' +
                      'PYSPARK_PYTHON=./environment/bin/python spark-submit --master yarn --deploy-mode cluster ' +
                      '--archives {{ ti.xcom_pull(key="spark_archives") }} ' +
@@ -128,7 +128,7 @@ with DAG(dag_id='ccpsst_etl_load_and_replicate_v2',
     )
     ccpsst_data_replication_task = BashOperator(
         task_id='ccpsst_data_replication_task',
-        bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ ti.xcom_pull(key="pythonpath") }}:' +
+        bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ ti.xcom_pull(key="python_path") }}:' +
                      '{{ ti.xcom_pull(key="etl_framework_egg") }}"; ' +
                      'PYSPARK_PYTHON=./environment/bin/python spark-submit --master yarn --deploy-mode cluster ' +
                      '--archives {{ ti.xcom_pull(key="spark_archives") }} ' +
