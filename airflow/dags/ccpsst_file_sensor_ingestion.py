@@ -83,7 +83,7 @@ with DAG(dag_id='ccpsst_file_sensor_ingestion',
     ccpsst_pre_ingestion_task = BashOperator(
         task_id='ccpsst_pre_ingestion_task',
         bash_command='export PATH={{ ti.xcom_pull(key="python_venv_path") }}/python_37/bin:$PATH && ' +
-                     'export PYTHONPATH="{{ ti.xcom_pull(key="python_venv_path") }}/python_37/bin/python3.7:{{ ti.xcom_pull(key="python_path") }}:' +
+                     'export PYTHONPATH="{{ ti.xcom_pull(key="python_venv_path") }}/python_37/bin/python3.7:{{ ti.xcom_pull(key="pythonpath") }}:' +
                      '{{ ti.xcom_pull(key="etl_framework_egg") }}";' +
                      'python3.7 {{ ti.xcom_pull(key="pre_ingest_python_file") }} ' +
                      '--input-file {{ ti.xcom_pull(key="source_dir") }}/{{ ti.xcom_pull(key="file_name") }} ' +

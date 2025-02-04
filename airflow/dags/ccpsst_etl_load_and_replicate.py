@@ -95,10 +95,10 @@ with DAG(dag_id='ccpsst_etl_load_and_replicate_v2',
     ccpsst_post_ingestion_task = BashOperator(
         task_id='ccpsst_post_ingestion_task',
         trigger_rule=TriggerRule.ALL_SUCCESS,
-        bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ ti.xcom_pull(key="python_path") }}:' +
+        bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ ti.xcom_pull(key="pythonpath") }}:' +
                      '{{ ti.xcom_pull(key="etl_framework_egg") }}"; ' +
                      'PYSPARK_PYTHON=./environment/bin/python spark-submit --master yarn --deploy-mode cluster ' +
-                     '--archives {{ ti.xcom_pull(key="archives") }} ' +
+                     '--archives {{ ti.xcom_pull(key="spark_archives") }} ' +
                      '--name {{ ti.xcom_pull(key="etl_app_name") }} {{ ti.xcom_pull(key="spark_files") }} ' +
                      '--py-files {{ ti.xcom_pull(key="spark_py_files") }},{{ ti.xcom_pull(key="etl_framework_egg") }} ' +
                      '--jars {{ ti.xcom_pull(key="spark_jars") }} ' +
@@ -128,10 +128,10 @@ with DAG(dag_id='ccpsst_etl_load_and_replicate_v2',
     )
     ccpsst_data_replication_task = BashOperator(
         task_id='ccpsst_data_replication_task',
-        bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ ti.xcom_pull(key="python_path") }}:' +
+        bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ ti.xcom_pull(key="pythonpath") }}:' +
                      '{{ ti.xcom_pull(key="etl_framework_egg") }}"; ' +
                      'PYSPARK_PYTHON=./environment/bin/python spark-submit --master yarn --deploy-mode cluster ' +
-                     '--archives {{ ti.xcom_pull(key="archives") }} ' +
+                     '--archives {{ ti.xcom_pull(key="spark_archives") }} ' +
                      '--name {{ ti.xcom_pull(key="repl_app_name") }} {{ ti.xcom_pull(key="spark_files") }} ' +
                      '--py-files {{ ti.xcom_pull(key="spark_py_files") }},{{ ti.xcom_pull(key="etl_framework_egg") }} ' +
                      '--jars {{ ti.xcom_pull(key="spark_jars") }} ' +
