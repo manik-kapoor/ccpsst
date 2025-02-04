@@ -32,9 +32,16 @@ rep_header_table = "ti_lq_reportingheader_1"
 
 class TestRefinedZonePipeline(EtlFrameworkSparkTestCase):
 
+    @staticmethod
+    def add_extra_spark_configs():
+        return [('spark.dynamicAllocation.enabled', 'true'),
+                ('spark.dynamicAllocation.maxExecutors', '5'),
+                ('spark.executors.core', '2')]
+
     @classmethod
     def setUpClass(cls):
-        TestRefinedZonePipeline.initialize_spark_session(jars=test_setup.get_xml_jars_for_tests())
+        TestRefinedZonePipeline.initialize_spark_session(jars=test_setup.get_xml_jars_for_tests(),
+                                                         config=cls.add_extra_spark_configs())
 
         # create databases
         create_database(cls.hive_warehouse_session, sz_database)

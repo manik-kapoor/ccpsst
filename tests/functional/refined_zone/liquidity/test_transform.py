@@ -15,9 +15,16 @@ from tests.utils import test_setup
 
 class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
 
+    @staticmethod
+    def add_extra_spark_configs():
+        return [('spark.dynamicAllocation.enabled', 'true'),
+                ('spark.dynamicAllocation.maxExecutors', '5'),
+                ('spark.executors.core', '2')]
+
     @classmethod
     def setUpClass(cls):
-        TestRefinedZoneTransform.initialize_spark_session(jars=test_setup.get_xml_jars_for_tests())
+        TestRefinedZoneTransform.initialize_spark_session(jars=test_setup.get_xml_jars_for_tests(),
+                                                          config=cls.add_extra_spark_configs())
         data = [
             ('213800UC9Y217JGUQ791', 'CMECE_Liquidity_2020-08-21T195301_BTL3254981_V2',
              datetime.strptime('2020-01-01', '%Y-%m-%d'),
