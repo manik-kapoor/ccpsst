@@ -127,7 +127,7 @@ with DAG(dag_id='ccpsst_file_sensor_ingestion',
     ccpsst_trigger_post_ingest_task = TriggerDagRunOperator(
         task_id="ccpsst_trigger_post_ingest_task",
         trigger_rule=TriggerRule.ALL_SUCCESS,
-        trigger_dag_id="ccpsst_etl_load_and_replicate",
+        trigger_dag_id="ccpsst_etl_load_and_replicate_v2",
         conf={'file_name': '{{ ti.xcom_pull(key="file_name") }}'},
         # Don't wait for the file processing to complete, move straight onto re-trigger this DAG and sense files
         wait_for_completion=False

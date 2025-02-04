@@ -79,7 +79,7 @@ def ccpsst_variable_setup(ti, **context):
     ti.xcom_push(key='spark_options', value=BOE_CCPSST_DATA_REPLICATION["spark_options"])
 
 
-with DAG(dag_id='ccpsst_etl_load_and_replicate',
+with DAG(dag_id='ccpsst_etl_load_and_replicate_v2',
          default_args=default_args,
          schedule_interval=None,
          catchup=False,
