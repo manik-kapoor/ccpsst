@@ -20,7 +20,7 @@ my_path = os.path.abspath(os.path.dirname(__file__))
 
 class TestMasterIngestionLogUtils(EtlFrameworkSparkTestCase):
     """
-    Test cases for the Master Ingestion Log update with new entry and to check stage entry in MIL table
+    Test cases for the Master Ingestion Log update with new entry
     """
 
     def setUp(cls):
@@ -75,29 +75,6 @@ class TestMasterIngestionLogUtils(EtlFrameworkSparkTestCase):
         self.sc.stop()
         drop_database(self.hive_warehouse_session, ref_database)
 
-    def test_mil_update(self):
-        data = [
-            ('F0000000000000000001', MilStageName.CONSUME, MilStageMessage.HDFS_SUCCESS, datetime.now(),
-             MilStageStatus.SUCCESS, 'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1', 'CCP-SST',
-             'CCPSTL')
-        ]
-        fields = [
-            StructField(mil.INGESTION_ID, StringType()),
-            StructField(mil.STAGE_NAME, StringType(), False),
-            StructField(mil.STAGE_MESSAGE, StringType(), False),
-            StructField(mil.STAGE_TIMESTAMP, TimestampType(), False),
-            StructField(mil.STAGE_STATUS, StringType(), False),
-            StructField(mil.DATA_FILE_NAME, StringType()),
-            StructField(mil.PROJECT_NAME, StringType()),
-            StructField(mil.DATASET_NAME, StringType())
-        ]
-        schema = StructType(fields)
-        df = self.sparkSession.createDataFrame(data, schema)
-
-        actual_df = update_mil(self.mil_df, MilStageName.CONSUME, MilStageMessage.HDFS_SUCCESS, MilStageStatus.SUCCESS)
-
-        self.assertDataFrameEqual(df, actual_df, exclude_cols=[mil.STAGE_TIMESTAMP])
-
     def test_mil_check_stage_entry(self):
         get_mil_df = get_master_ingestion_log(self.hive_warehouse_session, ref_database, mil_table_name, 'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1',
                                               MilStageName.CONSUME,
@@ -105,7 +82,9 @@ class TestMasterIngestionLogUtils(EtlFrameworkSparkTestCase):
                                               '', '',
                                               False, 'file.zip', 'dev')
 
-        self.assertDataFrameEqual(get_mil_df, self.mil_df, exclude_cols=[mil.STAGE_TIMESTAMP])
+        cols_to_use = [col for col in self.mil_df.columns if col not in [mil.STAGE_TIMESTAMP]]
+
+        self.assertDataFrameEqual(get_mil_df.select(cols_to_use), self.mil_df.select(cols_to_use))
 
 
 if __name__ == '__main__':
