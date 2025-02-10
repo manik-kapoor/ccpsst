@@ -6,7 +6,7 @@
     },
     "BOE_CCPSST_ETL_PIPELINE_CONFIG": {
         "app_name": "[env_name]_ccpsst_etl_pipeline",
-        "archives": "/landing/dev/zdpdev/libraries/py/py3_7_conda_venv.tar.gz#environment",
+        "archives": "/opt/zaloni/shared/libraries/py/py3_7_conda_venv.tar.gz#environment",
         "ccp_database": "boe_[env_name]_ccp",
         "ccp_table": "tstg_clearing_member",
         "ccpsst_manifest_etl_path": "/mnt/landing/[lz_env_name]/etl/ccpsst/manifest",
