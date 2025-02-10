@@ -10,7 +10,7 @@ from etl_framework.common.data_access.utils_hive import write_dataframe_to_hive_
 from etl_framework.common.utils.master_ingestion_log import MasterIngestionLogTable as mil, MilStageMessage, \
     MilStageStatus, MilStageName
 
-from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
+from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log
 
 temp_db_guid = uuid.uuid4().hex
 ref_database = "test_reference_db_%s" % temp_db_guid
@@ -18,7 +18,7 @@ mil_table_name = "master_ingestion_log"
 my_path = os.path.abspath(os.path.dirname(__file__))
 
 
-class TestMasterIngestionLogUtils(EtlFrameworkSparkTestCase):
+class TestMasterIngestionLogStageEntry(EtlFrameworkSparkTestCase):
     """
     Test cases for the Master Ingestion Log update with new entry
     """
