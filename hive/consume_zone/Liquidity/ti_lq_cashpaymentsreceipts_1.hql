@@ -1,3 +1,5 @@
+CREATE DATABASE IF NOT EXISTS ${hivevar:consume_db_anl};
+
 USE ${hiveconf:ccpsst_cz_db};
 
 CREATE TABLE IF NOT EXISTS ti_lq_cashpaymentsreceipts_1
