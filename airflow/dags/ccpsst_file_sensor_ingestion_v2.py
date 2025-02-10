@@ -139,7 +139,7 @@ with DAG(dag_id='ccpsst_file_sensor_ingestion_v2',
         # This task should be called when ingestion has completed, if it has succeeded or failed but not skipped.
         # This is so that the file sensor will start sensing files again
         trigger_rule=TriggerRule.NONE_SKIPPED,
-        trigger_dag_id='ccpsst_file_sensor_ingestion')
+        trigger_dag_id='ccpsst_file_sensor_ingestion_v2')
 
 ccpsst_variable_setup_task >> ccpsst_file_sensor_task >> ccpsst_pre_ingestion_task >> ccpsst_file_ingestion_task >> \
 ccpsst_check_ingestion_task >> ccpsst_trigger_post_ingest_task >> ccpsst_trigger_file_sensor_ingestion_task
