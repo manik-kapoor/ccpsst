@@ -16,7 +16,7 @@ This logic is located at `app/main.py`.
 
 #### Data Ingestion - Raw Zone
 
-The Spark application available in the refined_zone package is responsible for the the refined zone ETL process (joins with reference data).
+The Spark application available in the refined_zone package is responsible for the refined zone ETL process (joins with reference data).
 
 This application is located at `app/raw_zone`.
 
@@ -58,7 +58,7 @@ For more detail regarding the Data Replication process please refer to the (app/
 
 #### Drop Partitions
 
-While running the pipeline, if any failure occurs and we need to re-submit a zip file for the ingestion, it might be needed to
+While running the pipeline, if any failure occurs, and we need to re-submit a zip file for the ingestion, it might be needed to
 drop the corresponding partition. For that we can use the ZDP workflow "<env>_ccpsst_lq_drop_partition" and edit the Hive Variables
 ccp_lei, reference and version to match the partition that we want to drop.
 
@@ -69,6 +69,10 @@ Artifactory. On the other hand, the deployment pipeline will download the select
 
 For a more detailed overview on how the Jenkins pipelines work, please refer to [this](cicd/hub2/README.md)  README.md file
 
+#### Tests
+Tests can be run by executing the script - /tests/run_all_tests.sh - `bash run_all_tests.sh`
+
+May need to run the tests within /tests/unit/structured_zone/xml_ingestion/test_validation separately
 
 #### version 1.3.0
 
@@ -78,3 +82,6 @@ The following changes have been added for the CCP SST credit schema for 2024:
 
 #### version 1.4.0
 - Pipeline upgrade to Python 3.7
+
+#### version 1.5.0
+- Migration to Cloudera cloud

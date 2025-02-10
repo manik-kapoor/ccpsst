@@ -42,6 +42,7 @@ def ccpsst_variable_setup(ti, **context):
     boe_ccpsst_data_replication_config = boe_ccpsst_data_replication_config.replace('[env_name]', env)
     BOE_CCPSST_DATA_REPLICATION = loads(boe_ccpsst_data_replication_config)
 
+    ti.xcom_push(key='archives', value=BOE_CCPSST_ETL_PIPELINE["archives"])
     ti.xcom_push(key='ccp_database', value=BOE_CCPSST_ETL_PIPELINE["ccp_database"])
     ti.xcom_push(key='ccp_table', value=BOE_CCPSST_ETL_PIPELINE["ccp_table"])
     ti.xcom_push(key='country_table', value=BOE_CCPSST_ETL_PIPELINE["country_table"])
@@ -59,12 +60,11 @@ def ccpsst_variable_setup(ti, **context):
     ti.xcom_push(key='local_log_path', value=BOE_CCPSST_ETL_PIPELINE["local_log_path"])
     ti.xcom_push(key='mil_table_name', value=BOE_CCPSST_ETL_PIPELINE["mil_table_name"])
     ti.xcom_push(key='party_table', value=BOE_CCPSST_ETL_PIPELINE["party_table"])
-    ti.xcom_push(key='pythonpath', value=BOE_CCPSST_ETL_PIPELINE["pythonpath"])
+    ti.xcom_push(key='python_path', value=BOE_CCPSST_ETL_PIPELINE["python_path"])
     ti.xcom_push(key='recipients', value=BOE_CCPSST_ETL_PIPELINE["recipients"])
     ti.xcom_push(key='ref_database', value=BOE_CCPSST_ETL_PIPELINE["ref_database"])
     ti.xcom_push(key='rz_database', value=BOE_CCPSST_ETL_PIPELINE["rz_database"])
     ti.xcom_push(key='sender', value=BOE_CCPSST_ETL_PIPELINE["sender"])
-    ti.xcom_push(key='spark_archives', value=BOE_CCPSST_ETL_PIPELINE["spark_archives"])
     ti.xcom_push(key='spark_files', value=BOE_CCPSST_ETL_PIPELINE["spark_files"])
     ti.xcom_push(key='spark_jars', value=BOE_CCPSST_ETL_PIPELINE["spark_jars"])
     ti.xcom_push(key='spark_jdbc_conf', value=BOE_CCPSST_ETL_PIPELINE["spark_jdbc_conf"])
@@ -79,7 +79,7 @@ def ccpsst_variable_setup(ti, **context):
     ti.xcom_push(key='spark_options', value=BOE_CCPSST_DATA_REPLICATION["spark_options"])
 
 
-with DAG(dag_id='ccpsst_etl_load_and_replicate',
+with DAG(dag_id='ccpsst_etl_load_and_replicate_v2',
          default_args=default_args,
          schedule_interval=None,
          catchup=False,
@@ -95,7 +95,7 @@ with DAG(dag_id='ccpsst_etl_load_and_replicate',
     ccpsst_post_ingestion_task = BashOperator(
         task_id='ccpsst_post_ingestion_task',
         trigger_rule=TriggerRule.ALL_SUCCESS,
-        bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ ti.xcom_pull(key="pythonpath") }}:' +
+        bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ ti.xcom_pull(key="python_path") }}:' +
                      '{{ ti.xcom_pull(key="etl_framework_egg") }}"; ' +
                      'PYSPARK_PYTHON=./environment/bin/python spark-submit --master yarn --deploy-mode cluster ' +
                      '--archives {{ ti.xcom_pull(key="spark_archives") }} ' +
@@ -128,7 +128,7 @@ with DAG(dag_id='ccpsst_etl_load_and_replicate',
     )
     ccpsst_data_replication_task = BashOperator(
         task_id='ccpsst_data_replication_task',
-        bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ ti.xcom_pull(key="pythonpath") }}:' +
+        bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ ti.xcom_pull(key="python_path") }}:' +
                      '{{ ti.xcom_pull(key="etl_framework_egg") }}"; ' +
                      'PYSPARK_PYTHON=./environment/bin/python spark-submit --master yarn --deploy-mode cluster ' +
                      '--archives {{ ti.xcom_pull(key="spark_archives") }} ' +

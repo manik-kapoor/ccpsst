@@ -16,7 +16,7 @@ class TestGeneralFunctions(unittest.TestCase):
     @staticmethod
     def get_xml_contents_as_element_tree(path):
         manifest_contents_file = os.path.join(my_path, path)
-        with file(manifest_contents_file) as f:
+        with open(manifest_contents_file) as f:
             return ElementTree.fromstring(f.read())
 
     @staticmethod

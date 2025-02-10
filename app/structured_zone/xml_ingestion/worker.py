@@ -28,7 +28,7 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
           the dataset
         - Joins the reporting header with the submission columns by using a temporary column
     """
-    log.info('Starting Structured Zone Pipeline')
+    log.info('Starting CCPSST Structured Zone Pipeline')
     log.info("Checking if MIL table has success entry for Validation.")
     dataset_name = CCPSST_DATASET
     mil_df = get_master_ingestion_log(hc, ref_mil_database, mil_table_name, input_file_name, MilStageName.STRUCTURED,
@@ -44,7 +44,6 @@ def run_structured(environment, hc, xml_path, config, input_file_name, manifest_
         submission_tables_partitions = config['reporting_header']['submission_tables_partitions']
         submission_tables_partitions = submission_tables_partitions.split(COMMA)
         namespace = None
-
         header_df = read_xml_as_dataframe(hc, xml_path, tag)
 
         if is_dataframe_empty(header_df):
