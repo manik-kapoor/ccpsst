@@ -1,4 +1,8 @@
-USE ${hiveconf:ccpsst_cz_db};
+CREATE DATABASE IF NOT EXISTS boe_{env}_ccpsst;
+CREATE DATABASE IF NOT EXISTS boe_{env}_ccpsst_refined;
+CREATE DATABASE IF NOT EXISTS boe_{env}_ccpsst_consume;
+
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_clearingmembersaccounts_1(
 defaultfund                                   string          COMMENT "The CCP's unique internal identifier for the default fund"
@@ -30,7 +34,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_collateralreceived_1(
 defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -75,7 +79,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,collateral_type');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS ti_cr_defaultfundcontribution_1
 (
@@ -104,7 +108,7 @@ stored as orc
 TBLPROPERTIES (
     "orc.compress"="SNAPPY",
     'orc.bloom.filter.columns'='edm_ccp_name, defaultfund');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_credit_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
@@ -131,7 +135,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,sub_product,category');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_fixed_income_1 (
 iso_currency             string          COMMENT "Currency in which the value and daily average are expressed"
@@ -157,7 +161,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,sub_asset_class');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_energy_other_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -184,7 +188,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_bonds_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -210,7 +214,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_bonds_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -246,7 +250,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_metals_1 (
 defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -283,7 +287,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_equities_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -318,7 +322,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_credit_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -357,7 +361,7 @@ TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,sub_asset_class,category');
 CREATE DATABASE IF NOT EXISTS ${hivevar:consume_db_anl};
 
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_agricultural_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -394,7 +398,7 @@ stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY",
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,transaction_type,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_energy_other_1 (
 defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -431,7 +435,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,transaction_type,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_freight_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
@@ -458,7 +462,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_margin_requirements_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -490,7 +494,7 @@ stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY",
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,,edm_clearingmember_ultimateparent_full_name,margin_type');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_emissions_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
@@ -517,7 +521,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_fx_1 (
 defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -553,7 +557,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_skininthegame_1 (
  defaultfund                string          COMMENT "The CCP's unique internal identifier for the default fund"
@@ -575,7 +579,7 @@ ccp_lei                     string          COMMENT "From reportingheader"
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_ccpmemberentities_1(
 entity_fullname                               string    COMMENT "The full name of the legal entity"
@@ -610,7 +614,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,edm_ultimateparent_fullname');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_energy_oil_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -647,7 +651,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,transaction_type,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_freight_1 (
 defaultfund                                        string           COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -684,7 +688,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,transaction_type,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_energy_coal_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -711,7 +715,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_fixed_income_1 (
 defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -747,7 +751,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,sub_asset_class');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_fx_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
@@ -773,7 +777,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,sub_product');
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_equity_derivative_1 (
 defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -809,7 +813,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_agricultural_1 (
  iso_currency             string          COMMENT "Currency in which the value and daily average are expressed"
@@ -836,7 +840,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 CREATE TABLE IF NOT EXISTS ti_cr_account_position_energy_coal_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
 ,clearingservice                                    string          COMMENT "From table Clearing member Accounts - The CCPs unique internal identifier for the clearing service. Where the default fund covers a single clearing service, report the same internal identifier for the default funds"
@@ -872,7 +876,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,transaction_type,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_equities_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -897,7 +901,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_energy_oil_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -924,7 +928,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_equity_derivative_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
@@ -950,7 +954,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_power_of_assessment_1(
  clearing_member_lei                                       string
@@ -972,7 +976,7 @@ ccp_lei                                                  string         COMMENT 
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS ti_cr_reportingheader_1(
   ccp_name string COMMENT 'Name of CCP',
@@ -989,7 +993,7 @@ CREATE TABLE IF NOT EXISTS ti_cr_reportingheader_1(
 STORED AS ORC
 TBLPROPERTIES (
 'orc.compress'='SNAPPY');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_emissions_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -1026,7 +1030,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,transaction_type,sub_product');
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_metals_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -1053,7 +1057,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
  CREATE TABLE ti_lq_liquidityfacilities_1(
    liquidity_facilities_id string,
@@ -1091,7 +1095,7 @@ TBLPROPERTIES (
    'orc.compress'='SNAPPY',
    'orc.bloom.filter.columns'='edm_ccp_name,liquidity_term');
 
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS ti_lq_reportingheader_1(
   ccp_name string COMMENT 'Name of CCP',
@@ -1110,7 +1114,7 @@ TBLPROPERTIES (
 'orc.compress'='SNAPPY');
 CREATE DATABASE IF NOT EXISTS ${hivevar:consume_db_anl};
 
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS ti_lq_cashpaymentsreceipts_1
 (
@@ -1156,7 +1160,7 @@ TBLPROPERTIES (
     'orc.compress'='SNAPPY',
     'orc.bloom.filter.columns'='edm_ccp_name,defaultfund');
 
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS ti_lq_ccpmemberentities_1
 (
@@ -1193,7 +1197,7 @@ TBLPROPERTIES (
     'orc.compress'='SNAPPY',
     'orc.bloom.filter.columns'='edm_ccp_name,file_name');
 
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS ti_lq_reverserepoinvestments_1
 (
@@ -1251,7 +1255,7 @@ TBLPROPERTIES (
     'orc.compress'='SNAPPY',
     'orc.bloom.filter.columns'='edm_ccp_name,reverserepo_type');
 
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS ti_lq_physicalsettlements_1
 (
@@ -1298,7 +1302,7 @@ TBLPROPERTIES (
     'orc.compress'='SNAPPY',
     'orc.bloom.filter.columns'='edm_ccp_name,edm_clearingmember_ultimateparent_full_name');
 
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE ti_lq_operationalrequirements_1(
    payment_name string,
@@ -1328,7 +1332,7 @@ CREATE TABLE ti_lq_operationalrequirements_1(
 TBLPROPERTIES (
    'orc.bloom.filter.columns'='edm_ccp_name,file_name,payment_name',
    'orc.compress'='SNAPPY');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS ti_lq_clearingmembersaccounts_1
 (
@@ -1363,7 +1367,7 @@ stored as orc
 TBLPROPERTIES (
     'orc.compress'='SNAPPY',
     'orc.bloom.filter.columns'='edm_ccp_name,defaultfund');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS ti_lq_collateralreceived_1
 (
@@ -1412,7 +1416,7 @@ stored as orc
 TBLPROPERTIES (
     'orc.compress'='SNAPPY',
     'orc.bloom.filter.columns'='edm_ccp_name,collateral_type');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS ti_lq_otherinvestments_1
 (
@@ -1455,7 +1459,7 @@ stored as orc
 TBLPROPERTIES (
     'orc.compress'='SNAPPY',
     'orc.bloom.filter.columns'='edm_ccp_name,investment_type');
-USE ${hiveconf:ccpsst_cz_db};
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS ti_lq_defaultfundcontribution_1
 (
@@ -1484,7 +1488,7 @@ stored as orc
 TBLPROPERTIES (
     'orc.compress'='SNAPPY',
     'orc.bloom.filter.columns'='edm_ccp_name,defaultfund');
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_clearingmembersaccounts_1(
  defaultfund                                  string          COMMENT "The CCP's unique internal identifier for the default fund"
@@ -1514,7 +1518,7 @@ ccp_lei                                       string          COMMENT "From repo
 stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY');
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_collateralreceived_1(
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -1558,7 +1562,7 @@ ccp_lei                                             string          COMMENT "Fro
 stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY');
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS ti_cr_defaultfundcontribution_1
 (
@@ -1586,7 +1590,7 @@ ccp_lei                                       string comment "this is from repor
 stored as orc
 TBLPROPERTIES (
     'orc.compress'='SNAPPY');
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_credit_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
@@ -1612,7 +1616,7 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_fixed_income_1 (
 iso_currency             string          COMMENT "Currency in which the value and daily average are expressed"
@@ -1637,7 +1641,7 @@ ccp_lei                 string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_energy_other_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -1663,7 +1667,7 @@ ccp_lei                 string            COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_bonds_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -1688,7 +1692,7 @@ ccp_lei                 string            COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_bonds_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -1723,7 +1727,7 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_metals_1 (
 defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -1759,7 +1763,7 @@ ccp_lei                                             string          COMMENT "Fro
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_equities_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -1793,7 +1797,7 @@ ccp_lei                                             string          COMMENT "Fro
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_credit_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -1829,7 +1833,7 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_agricultural_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -1865,7 +1869,7 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_energy_other_1 (
 defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -1901,7 +1905,7 @@ ccp_lei                                             string          COMMENT "Fro
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_freight_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
@@ -1927,7 +1931,7 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_margin_requirements_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -1958,7 +1962,7 @@ ccp_lei string COMMENT "From reportingheader"
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_emissions_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
@@ -1984,7 +1988,7 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_fx_1 (
 defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -2019,7 +2023,7 @@ ccp_lei                                             string          COMMENT "Fro
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_skininthegame_1 (
  defaultfund                string          COMMENT "The CCP's unique internal identifier for the default fund"
@@ -2041,7 +2045,7 @@ ccp_lei                     string          COMMENT "From reportingheader"
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_ccpmemberentities_1(
  entity_fullname                              string    COMMENT "The full name of the legal entity"
@@ -2074,7 +2078,7 @@ ccp_lei                                     string    COMMENT "From reportinghea
 stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY');
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_energy_oil_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -2110,7 +2114,7 @@ ccp_lei                                             string          COMMENT "Fro
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_freight_1 (
 defaultfund                                        string           COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -2146,7 +2150,7 @@ ccp_lei                                             string          COMMENT "Fro
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_energy_coal_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -2172,7 +2176,7 @@ ccp_lei                 string            COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_fixed_income_1 (
 defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -2207,7 +2211,7 @@ ccp_lei                                             string          COMMENT  "Fr
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_fx_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
@@ -2232,7 +2236,7 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_equity_derivative_1 (
 defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -2267,7 +2271,7 @@ ccp_lei                                             string          COMMENT "Fro
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_agricultural_1 (
  iso_currency             string          COMMENT "Currency in which the value and daily average are expressed"
@@ -2293,7 +2297,7 @@ ccp_lei                   string              COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 CREATE TABLE IF NOT EXISTS ti_cr_account_position_energy_coal_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
 ,clearingservice                                    string          COMMENT "From table Clearing member Accounts - The CCPs unique internal identifier for the clearing service. Where the default fund covers a single clearing service, report the same internal identifier for the default funds"
@@ -2328,7 +2332,7 @@ ccp_lei                                             string          COMMENT "thi
 stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY');
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_equities_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -2352,7 +2356,7 @@ ccp_lei                 string            COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_energy_oil_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -2378,7 +2382,7 @@ ccp_lei                 string            COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_equity_derivative_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
@@ -2403,7 +2407,7 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_power_of_assessment_1(
  clearing_member_lei                                       string
@@ -2425,7 +2429,7 @@ ccp_lei                                                  string         COMMENT 
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS ti_cr_reportingheader_1(
  ccp_lei	              string         comment 'LEI ID of CCP'
@@ -2442,7 +2446,7 @@ CREATE TABLE IF NOT EXISTS ti_cr_reportingheader_1(
 stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY');
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_emissions_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -2478,7 +2482,7 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_metals_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -2504,7 +2508,7 @@ ccp_lei                 string            COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE ti_lq_liquidityfacilities_1(
    liquidity_facilities_id string,
@@ -2541,7 +2545,7 @@ CREATE TABLE ti_lq_liquidityfacilities_1(
  TBLPROPERTIES (
    'orc.compress'='SNAPPY');
 
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS ti_lq_reportingheader_1(
 ccp_lei	                string         comment 'LEI ID of CCP',
@@ -2559,7 +2563,7 @@ stored as orc
 TBLPROPERTIES (
     'orc.compress'='SNAPPY');
 
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS ti_lq_cashpaymentsreceipts_1
 (
@@ -2604,7 +2608,7 @@ stored as orc
 TBLPROPERTIES (
     'orc.compress'='SNAPPY');
 
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS ti_lq_ccpmemberentities_1
 (
@@ -2640,7 +2644,7 @@ stored as orc
 TBLPROPERTIES (
     'orc.compress'='SNAPPY');
 
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS ti_lq_reverserepoinvestments_1
 (
@@ -2697,7 +2701,7 @@ stored as orc
 TBLPROPERTIES (
     'orc.compress'='SNAPPY');
 
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS ti_lq_physicalsettlements_1
 (
@@ -2743,7 +2747,7 @@ stored as orc
 TBLPROPERTIES (
     'orc.compress'='SNAPPY');
 
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE ti_lq_operationalrequirements_1(
    payment_name string,
@@ -2771,7 +2775,7 @@ CREATE TABLE ti_lq_operationalrequirements_1(
    'org.apache.hadoop.hive.ql.io.orc.OrcOutputFormat'
  TBLPROPERTIES (
    'orc.compress'='SNAPPY');
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS ti_lq_clearingmembersaccounts_1
 (
@@ -2805,7 +2809,7 @@ ccp_lei                         string comment "this is from reportingheader tab
 stored as orc
 TBLPROPERTIES (
     'orc.compress'='SNAPPY');
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS ti_lq_collateralreceived_1
 (
@@ -2853,7 +2857,7 @@ ccp_lei                         string comment "this is from reportingheader tab
 stored as orc
 TBLPROPERTIES (
     'orc.compress'='SNAPPY');
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS ti_lq_otherinvestments_1
 (
@@ -2895,7 +2899,7 @@ ccp_lei                 string comment "this is from reportingheader table"
 stored as orc
 TBLPROPERTIES (
     'orc.compress'='SNAPPY');
-USE ${hiveconf:ccpsst_rz_db};
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS ti_lq_defaultfundcontribution_1
 (
@@ -2923,7 +2927,7 @@ ccp_lei                         string comment "this is from reportingheader tab
 stored as orc
 TBLPROPERTIES (
     'orc.compress'='SNAPPY');
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_clearingmembersaccounts_1(
 defaultfund                                                    string          COMMENT "The CCP's unique internal identifier for the default fund"
@@ -2946,7 +2950,7 @@ ccp_lei                                                       string          CO
 stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY');
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_collateralreceived_1(
 account_id                             string          COMMENT "Unique identifier for each account, of each clearing member, in each clearing service"
@@ -2973,7 +2977,7 @@ ccp_lei                               string          COMMENT "From reportinghea
 stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY');
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS ti_cr_defaultfundcontribution_1
 (
@@ -2994,7 +2998,7 @@ ccp_lei                         string comment "this is from reportingheader tab
 stored as orc
 TBLPROPERTIES (
     'orc.compress'='SNAPPY');
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_credit_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
@@ -3019,7 +3023,7 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_fixed_income_1 (
 iso_currency             string          COMMENT "Currency in which the value and daily average are expressed"
@@ -3043,7 +3047,7 @@ ccp_lei                 string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_energy_other_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -3068,7 +3072,7 @@ ccp_lei                 string            COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_bonds_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -3092,7 +3096,7 @@ ccp_lei                 string            COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_bonds_1 (
 account_id             string          COMMENT "Unique identifier for each account, of each clearing member, in each clearing service"
@@ -3115,7 +3119,7 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_metals_1 (
  account_id             string          COMMENT "Unique identifier for each account, of each clearing member, in each clearing service"
@@ -3139,7 +3143,7 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_equities_1 (
 account_id             string          COMMENT "Unique identifier for each account, of each clearing member, in each clearing service"
@@ -3161,7 +3165,7 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_credit_1 (
  account_id             string           COMMENT "Unique identifier for each account, of each clearing member, in each clearing service"
@@ -3185,7 +3189,7 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_agricultural_1 (
 account_id             string         COMMENT "Unique identifier for each account, of each clearing member, in each clearing service"
@@ -3209,7 +3213,7 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_energy_other_1 (
 account_id             string          COMMENT "Unique identifier for each account, of each clearing member, in each clearing service"
@@ -3233,7 +3237,7 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_freight_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
@@ -3258,7 +3262,7 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_margin_requirements_1 (
 account_id                                string           COMMENT "The CCP should provide a unique identifier for each account,of each clearing member,in each clearing service"
@@ -3277,7 +3281,7 @@ ccp_lei string COMMENT "From reportingheader"
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_emissions_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
@@ -3302,7 +3306,7 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_fx_1 (
  account_id             string          COMMENT "Unique identifier for each account, of each clearing member, in each clearing service"
@@ -3325,7 +3329,7 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_skininthegame_1 (
 defaultfund                string           COMMENT "The CCP's unique internal identifier for the default fund"
@@ -3342,7 +3346,7 @@ ccp_lei                     string           COMMENT "From reportingheader"
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_ccpmemberentities_1(
 entity_fullname                              string    COMMENT "The full name of the legal entity"
@@ -3370,7 +3374,7 @@ ccp_lei                                     string    COMMENT "From reportinghea
 stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY');
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_energy_oil_1 (
 account_id             string          COMMENT "Unique identifier for each account, of each clearing member, in each clearing service"
@@ -3394,7 +3398,7 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_freight_1 (
 account_id             string          COMMENT "Unique identifier for each account, of each clearing member, in each clearing service"
@@ -3418,7 +3422,7 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_energy_coal_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -3443,7 +3447,7 @@ ccp_lei                 string            COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_fixed_income_1 (
 account_id             string          COMMENT "Unique identifier for each account, of each clearing member, in each clearing service"
@@ -3466,7 +3470,7 @@ ccp_lei               string          COMMENT  "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_fx_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
@@ -3490,7 +3494,7 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_equity_derivative_1 (
 account_id             string          COMMENT "Unique identifier for each account, of each clearing member, in each clearing service"
@@ -3513,7 +3517,7 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_agricultural_1 (
  iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
@@ -3538,7 +3542,7 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 CREATE TABLE IF NOT EXISTS ti_cr_account_position_energy_coal_1 (
 account_id              string          COMMENT "Unique identifier for each account, of each clearing member, in each clearing service"
 ,iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
@@ -3561,7 +3565,7 @@ ccp_lei                 string          COMMENT "this is from reportingheader IF
 stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY');
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_equities_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -3584,7 +3588,7 @@ ccp_lei                 string            COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_energy_oil_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -3609,7 +3613,7 @@ ccp_lei                 string            COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_equity_derivative_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
@@ -3633,7 +3637,7 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_power_of_assessment_1(
 clearing_member_lei                                       string
@@ -3652,7 +3656,7 @@ ccp_lei                                                  string         COMMENT 
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE  ti_cr_reportingheader_1(
 ccp_lei                    string         COMMENT "LEI ID of CCP"
@@ -3669,7 +3673,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY');
 
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_emissions_1 (
 account_id             string         COMMENT "Unique identifier for each account, of each clearing member, in each clearing service"
@@ -3693,7 +3697,7 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_metals_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -3718,7 +3722,7 @@ ccp_lei                 string            COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS ti_lq_liquidityfacilities_1
 (
@@ -3748,7 +3752,7 @@ stored as orc
 TBLPROPERTIES (
     'orc.compress'='SNAPPY');
 
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS ti_lq_reportingheader_1(
 ccp_lei                 string comment 'LEI ID of CCP',
@@ -3765,7 +3769,7 @@ stored as orc
 TBLPROPERTIES (
     'orc.compress'='SNAPPY');
 
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE ti_lq_cashpaymentsreceipts_1(
    payment_receipt_date           date,
@@ -3795,7 +3799,7 @@ CREATE TABLE ti_lq_cashpaymentsreceipts_1(
  TBLPROPERTIES (
    'orc.compress'='SNAPPY');
 
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE ti_lq_ccpmemberentities_1(
    entity_full_name                             string,
@@ -3829,7 +3833,7 @@ CREATE TABLE ti_lq_ccpmemberentities_1(
  TBLPROPERTIES (
   'orc.compress'='SNAPPY');
 
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS ti_lq_reverserepoinvestments_1
 (
@@ -3868,7 +3872,7 @@ stored as orc
 TBLPROPERTIES (
     'orc.compress'='SNAPPY');
 
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS ti_lq_physicalsettlements_1
 (
@@ -3897,7 +3901,7 @@ stored as orc
 TBLPROPERTIES (
     'orc.compress'='SNAPPY');
 
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS ti_lq_operationalrequirements_1
 (
@@ -3945,7 +3949,7 @@ CREATE TABLE ti_lq_clearingmembersaccounts_1(
    'org.apache.hadoop.hive.ql.io.orc.OrcOutputFormat'
  TBLPROPERTIES (
    'orc.compress'='SNAPPY');
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS ti_lq_collateralreceived_1
 (
@@ -3976,7 +3980,7 @@ ccp_lei       string comment "this is from reportingheader table"
 stored as orc
 TBLPROPERTIES (
     'orc.compress'='SNAPPY');
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS ti_lq_otherinvestments_1
 (
@@ -4005,7 +4009,7 @@ ccp_lei     string comment "this is from reportingheader table"
 stored as orc
 TBLPROPERTIES (
     'orc.compress'='SNAPPY');
-USE ${hiveconf:ccpsst_sz_db};
+USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS ti_lq_defaultfundcontribution_1
 (
@@ -4030,11 +4034,11 @@ TBLPROPERTIES (
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_account_position_agricultural_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_account_position_agricultural_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_agricultural_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_agricultural_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_account_position_agricultural_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_account_position_agricultural_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4047,11 +4051,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_account_position_bonds_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_account_position_bonds_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_bonds_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_bonds_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_account_position_bonds_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_account_position_bonds_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4063,11 +4067,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_account_position_credit_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_account_position_credit_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_credit_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_credit_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_account_position_credit_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_account_position_credit_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4079,11 +4083,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_account_position_emissions_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_account_position_emissions_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_emissions_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_emissions_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_account_position_emissions_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_account_position_emissions_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4095,11 +4099,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_account_position_energy_coal_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_account_position_energy_coal_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_energy_coal_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_energy_coal_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_account_position_energy_coal_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_account_position_energy_coal_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4111,11 +4115,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_account_position_energy_oil_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_account_position_energy_oil_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_energy_oil_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_energy_oil_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_account_position_energy_oil_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_account_position_energy_oil_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4127,11 +4131,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_account_position_energy_other_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_account_position_energy_other_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_energy_other_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_energy_other_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_account_position_energy_other_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_account_position_energy_other_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4143,11 +4147,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_account_position_equities_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_account_position_equities_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_equities_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_equities_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_account_position_equities_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_account_position_equities_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4159,11 +4163,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_account_position_equity_derivative_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_account_position_equity_derivative_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_equity_derivative_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_equity_derivative_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_account_position_equity_derivative_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_account_position_equity_derivative_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4175,11 +4179,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_account_position_fixed_income_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_account_position_fixed_income_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_fixed_income_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_fixed_income_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_account_position_fixed_income_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_account_position_fixed_income_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4191,11 +4195,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_account_position_freight_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_account_position_freight_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_freight_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_freight_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_account_position_freight_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_account_position_freight_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4207,11 +4211,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_account_position_fx_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_account_position_fx_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_fx_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_fx_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_account_position_fx_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_account_position_fx_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4223,11 +4227,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_account_position_metals_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_account_position_metals_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_metals_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_account_position_metals_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_account_position_metals_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_account_position_metals_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4239,11 +4243,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_ccpmemberentities_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_ccpmemberentities_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_ccpmemberentities_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_ccpmemberentities_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_ccpmemberentities_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_ccpmemberentities_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4255,11 +4259,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_clearingmembersaccounts_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_clearingmembersaccounts_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_clearingmembersaccounts_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_clearingmembersaccounts_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_clearingmembersaccounts_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_clearingmembersaccounts_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4271,11 +4275,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_collateralreceived_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_collateralreceived_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_collateralreceived_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_collateralreceived_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_collateralreceived_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_collateralreceived_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4287,11 +4291,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_defaultfundcontribution_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_defaultfundcontribution_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_defaultfundcontribution_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_defaultfundcontribution_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_defaultfundcontribution_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_defaultfundcontribution_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4303,11 +4307,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_liquidation_costs_agricultural_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_agricultural_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_agricultural_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_agricultural_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_agricultural_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_liquidation_costs_agricultural_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4319,11 +4323,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_liquidation_costs_bonds_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_bonds_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_bonds_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_bonds_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_bonds_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_liquidation_costs_bonds_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4335,11 +4339,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_liquidation_costs_credit_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_credit_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_credit_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_credit_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_credit_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_liquidation_costs_credit_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4351,11 +4355,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_liquidation_costs_emissions_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_emissions_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_emissions_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_emissions_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_emissions_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_liquidation_costs_emissions_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4367,11 +4371,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_liquidation_costs_energy_coal_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_energy_coal_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_energy_coal_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_energy_coal_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_energy_coal_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_liquidation_costs_energy_coal_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4383,11 +4387,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_liquidation_costs_energy_oil_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_energy_oil_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_energy_oil_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_energy_oil_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_energy_oil_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_liquidation_costs_energy_oil_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4399,11 +4403,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_liquidation_costs_energy_other_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_energy_other_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_energy_other_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_energy_other_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_energy_other_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_liquidation_costs_energy_other_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4415,11 +4419,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_liquidation_costs_equities_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_equities_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_equities_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_equities_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_equities_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_liquidation_costs_equities_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4431,11 +4435,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_liquidation_costs_equity_derivative_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_equity_derivative_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_equity_derivative_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_equity_derivative_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_equity_derivative_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_liquidation_costs_equity_derivative_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4447,11 +4451,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_liquidation_costs_fixed_income_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_fixed_income_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_fixed_income_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_fixed_income_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_fixed_income_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_liquidation_costs_fixed_income_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4463,11 +4467,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_liquidation_costs_freight_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_freight_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_freight_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_freight_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_freight_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_liquidation_costs_freight_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4479,11 +4483,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_liquidation_costs_fx_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_fx_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_fx_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_fx_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_fx_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_liquidation_costs_fx_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4495,11 +4499,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_liquidation_costs_metals_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_metals_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_metals_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_liquidation_costs_metals_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_liquidation_costs_metals_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_liquidation_costs_metals_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4511,11 +4515,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_margin_requirements_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_margin_requirements_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_margin_requirements_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_margin_requirements_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_margin_requirements_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_margin_requirements_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4527,11 +4531,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_power_of_assessment_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_power_of_assessment_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_power_of_assessment_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_power_of_assessment_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_power_of_assessment_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_power_of_assessment_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4543,11 +4547,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_reportingheader_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_reportingheader_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_reportingheader_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_reportingheader_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_reportingheader_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_reportingheader_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4559,11 +4563,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_cr_skininthegame_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_cr_skininthegame_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_cr_skininthegame_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_cr_skininthegame_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_cr_skininthegame_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_cr_skininthegame_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4575,11 +4579,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_lq_cashpaymentsreceipts_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_lq_cashpaymentsreceipts_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_lq_cashpaymentsreceipts_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_lq_cashpaymentsreceipts_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_lq_cashpaymentsreceipts_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_lq_cashpaymentsreceipts_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4591,11 +4595,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_lq_ccpmemberentities_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_lq_ccpmemberentities_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_lq_ccpmemberentities_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_lq_ccpmemberentities_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_lq_ccpmemberentities_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_lq_ccpmemberentities_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4607,11 +4611,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_lq_clearingmembersaccounts_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_lq_clearingmembersaccounts_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_lq_clearingmembersaccounts_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_lq_clearingmembersaccounts_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_lq_clearingmembersaccounts_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_lq_clearingmembersaccounts_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4623,11 +4627,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_lq_collateralreceived_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_lq_collateralreceived_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_lq_collateralreceived_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_lq_collateralreceived_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_lq_collateralreceived_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_lq_collateralreceived_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4639,11 +4643,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_lq_defaultfundcontribution_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_lq_defaultfundcontribution_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_lq_defaultfundcontribution_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_lq_defaultfundcontribution_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_lq_defaultfundcontribution_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_lq_defaultfundcontribution_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4655,11 +4659,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_lq_liquidityfacilities_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_lq_liquidityfacilities_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_lq_liquidityfacilities_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_lq_liquidityfacilities_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_lq_liquidityfacilities_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_lq_liquidityfacilities_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4671,11 +4675,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_lq_operationalrequirements_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_lq_operationalrequirements_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_lq_operationalrequirements_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_lq_operationalrequirements_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_lq_operationalrequirements_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_lq_operationalrequirements_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4687,11 +4691,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_lq_otherinvestments_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_lq_otherinvestments_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_lq_otherinvestments_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_lq_otherinvestments_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_lq_otherinvestments_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_lq_otherinvestments_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4703,11 +4707,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_lq_physicalsettlements_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_lq_physicalsettlements_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_lq_physicalsettlements_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_lq_physicalsettlements_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_lq_physicalsettlements_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_lq_physicalsettlements_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4719,11 +4723,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_lq_reportingheader_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_lq_reportingheader_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_lq_reportingheader_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_lq_reportingheader_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_lq_reportingheader_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_lq_reportingheader_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
@@ -4735,11 +4739,11 @@ WHERE b.table_name IS NULL;
 INSERT INTO ${hivevar:repl_db}.source_table
 SELECT a.* FROM
 (SELECT
-'${hivevar:consume_db}.ti_lq_reverserepoinvestments_1' as table_name,
+'boe_{env}_ccpsst_consume.ti_lq_reverserepoinvestments_1' as table_name,
  'CCPSST' AS dataset,
    CASE WHEN '${hivevar:env_upper}'='LIV'
-   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name','${hivevar:consume_db_anl}.ti_lq_reverserepoinvestments_1'))
-   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name','${hivevar:consume_db_anl}.ti_lq_reverserepoinvestments_1'))
+   THEN  array(named_struct('cluster_code','${hivevar:env_ana_cluster}', 'table_name', 'boe_{env}_ccpsst_consume.ti_lq_reverserepoinvestments_1'))
+   ELSE  array(named_struct('cluster_code','${hivevar:env_upper}', 'table_name', boe_{env}_ccpsst_consume_repl.ti_lq_reverserepoinvestments_1'))
    END AS destinations,
  array(${hivevar:success_email}) AS notification_recipients,
  array(${hivevar:error_email}) AS error_notification_recipients
