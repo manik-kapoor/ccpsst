@@ -34,10 +34,11 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name');
+
 USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_collateralreceived_1(
-defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
+ defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
 ,clearingservice                                    string          COMMENT "From table Clearing member Accounts - The CCPs unique internal identifier for the clearing service. Where the default fund covers a single clearing service, report the same internal identifier for the default funds"
 ,clearingmember_lei                                 string          COMMENT "From table Clearing member Accounts - The LEI of the clearing member"
 ,edm_clearingmember_full_name                       string          COMMENT "From table Clearing member Accounts - Clearing Member Full name from EDM party table"
@@ -79,6 +80,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,collateral_type');
+
 USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS ti_cr_defaultfundcontribution_1
@@ -108,6 +110,7 @@ stored as orc
 TBLPROPERTIES (
     "orc.compress"="SNAPPY",
     'orc.bloom.filter.columns'='edm_ccp_name, defaultfund');
+
 USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_credit_1 (
@@ -359,7 +362,6 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,sub_asset_class,category');
-CREATE DATABASE IF NOT EXISTS ${hivevar:consume_db_anl};
 
 USE boe_{env}_ccpsst_consume;
 
@@ -1030,6 +1032,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,transaction_type,sub_product');
+
 USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_metals_1 (
@@ -1112,7 +1115,6 @@ CREATE TABLE IF NOT EXISTS ti_lq_reportingheader_1(
 STORED AS ORC
 TBLPROPERTIES (
 'orc.compress'='SNAPPY');
-CREATE DATABASE IF NOT EXISTS ${hivevar:consume_db_anl};
 
 USE boe_{env}_ccpsst_consume;
 
@@ -1590,6 +1592,7 @@ ccp_lei                                       string comment "this is from repor
 stored as orc
 TBLPROPERTIES (
     'orc.compress'='SNAPPY');
+
 USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_credit_1 (
@@ -1616,6 +1619,7 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
+
 USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_fixed_income_1 (
@@ -1641,6 +1645,7 @@ ccp_lei                 string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
+
 USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_energy_other_1 (
@@ -1667,6 +1672,7 @@ ccp_lei                 string            COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
+
 USE boe_{env}_ccpsst;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_bonds_1 (
