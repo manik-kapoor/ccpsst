@@ -10,8 +10,8 @@ import os
 dirs = ['consume_zone', 'refined_zone', 'structured_zone']
 types = ['Credit', 'Liquidity']
 
-# Change this based on your username
-user = "justin.myerson"
+# NOTE - Change this based on your username
+user = "john.doe"
 
 # Output file
 output_file = 'combined_hive_scripts.txt'
