@@ -28,9 +28,8 @@ ccp_lei                                       string          COMMENT "From repo
 ,version                                      int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-'orc.compress'='SNAPPY',
+'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name');
-USE ${hiveconf:ccpsst_cz_db};
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_collateralreceived_1(
 defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -73,9 +72,8 @@ ccp_lei                                             string          COMMENT "Fro
 ,version                                            int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-'orc.compress'='SNAPPY',
+'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,collateral_type');
-USE ${hiveconf:ccpsst_cz_db};
 
 CREATE TABLE IF NOT EXISTS boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_defaultfundcontribution_1
 (
@@ -102,9 +100,9 @@ ccp_lei                                                 string         COMMENT "
 )
 stored as orc
 TBLPROPERTIES (
-    "orc.compress"="SNAPPY",
+    "orc.compress"="SNAPPY", 'transactional'='false',
     'orc.bloom.filter.columns'='edm_ccp_name, defaultfund');
-USE ${hiveconf:ccpsst_cz_db};
+
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_credit_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
@@ -129,9 +127,8 @@ ccp_lei               string          COMMENT "From reportingheader "
 ,version               int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-'orc.compress'='SNAPPY',
+'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,sub_product,category');
-USE ${hiveconf:ccpsst_cz_db};
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_fixed_income_1 (
 iso_currency             string          COMMENT "Currency in which the value and daily average are expressed"
@@ -155,9 +152,8 @@ ccp_lei                 string          COMMENT "From reportingheader "
 ,version                 int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-'orc.compress'='SNAPPY',
+'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,sub_asset_class');
-USE ${hiveconf:ccpsst_cz_db};
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_energy_other_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -182,9 +178,8 @@ ccp_lei                 string            COMMENT "From reportingheader "
 ,version                 int               COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-'orc.compress'='SNAPPY',
+'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_bonds_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -208,9 +203,8 @@ ccp_lei                 string            COMMENT "From reportingheader "
 ,version                 int               COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-'orc.compress'='SNAPPY',
+'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_account_position_bonds_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -244,9 +238,8 @@ ccp_lei               string          COMMENT "From reportingheader "
 ,version               int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-'orc.compress'='SNAPPY',
+'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_account_position_metals_1 (
 defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -281,9 +274,8 @@ ccp_lei                                             string          COMMENT "Fro
 ,version                                            int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-'orc.compress'='SNAPPY',
+'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_account_position_equities_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -316,9 +308,8 @@ ccp_lei                                             string          COMMENT "Fro
 ,version                                            int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-'orc.compress'='SNAPPY',
+'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_account_position_credit_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -353,9 +344,8 @@ ccp_lei               string          COMMENT "From reportingheader "
 ,version               int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-'orc.compress'='SNAPPY',
+'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,sub_asset_class,category');
-USE ${hiveconf:ccpsst_cz_db};
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_account_position_agricultural_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -390,9 +380,8 @@ ccp_lei               string          COMMENT "From reportingheader "
 ,version               int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-"orc.compress"="SNAPPY",
+"orc.compress"="SNAPPY", 'transactional'='false',
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,transaction_type,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_account_position_energy_other_1 (
 defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -427,9 +416,9 @@ ccp_lei                                             string          COMMENT "Fro
 ,version                                            int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-'orc.compress'='SNAPPY',
+'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,transaction_type,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
+
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_freight_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
@@ -454,9 +443,9 @@ ccp_lei               string          COMMENT "From reportingheader "
 ,version               int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-'orc.compress'='SNAPPY',
+'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
+
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_margin_requirements_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -486,9 +475,9 @@ ccp_lei string COMMENT "From reportingheader"
 ,version int COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-"orc.compress"="SNAPPY",
+"orc.compress"="SNAPPY", 'transactional'='false',
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,,edm_clearingmember_ultimateparent_full_name,margin_type');
-USE ${hiveconf:ccpsst_cz_db};
+
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_emissions_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
@@ -513,9 +502,9 @@ ccp_lei               string          COMMENT "From reportingheader "
 ,version               int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-'orc.compress'='SNAPPY',
+'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
+
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_account_position_fx_1 (
 defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -549,9 +538,9 @@ ccp_lei                                             string          COMMENT "Fro
 ,version                                            int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-'orc.compress'='SNAPPY',
+'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
+
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_skininthegame_1 (
  defaultfund                string          COMMENT "The CCP's unique internal identifier for the default fund"
@@ -572,8 +561,8 @@ ccp_lei                     string          COMMENT "From reportingheader"
 ,version                    int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-"orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_cz_db};
+"orc.compress"="SNAPPY", 'transactional'='false');
+
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_ccpmemberentities_1(
 entity_fullname                               string    COMMENT "The full name of the legal entity"
@@ -606,9 +595,9 @@ ccp_lei                                     string    COMMENT "From reportinghea
 ,version                                    int       COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-'orc.compress'='SNAPPY',
+'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,edm_ultimateparent_fullname');
-USE ${hiveconf:ccpsst_cz_db};
+
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_account_position_energy_oil_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -643,9 +632,9 @@ ccp_lei                                             string          COMMENT "Fro
 ,version                                            int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-'orc.compress'='SNAPPY',
+'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,transaction_type,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
+
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_account_position_freight_1 (
 defaultfund                                        string           COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -680,9 +669,9 @@ ccp_lei                                             string          COMMENT "Fro
 ,version                                            int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-'orc.compress'='SNAPPY',
+'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,transaction_type,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
+
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_energy_coal_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -707,9 +696,9 @@ ccp_lei                 string            COMMENT "From reportingheader "
 ,version                 int               COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-'orc.compress'='SNAPPY',
+'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
+
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_account_position_fixed_income_1 (
 defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -743,9 +732,9 @@ ccp_lei                                             string          COMMENT  "Fr
 ,version                                            int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-'orc.compress'='SNAPPY',
+'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,sub_asset_class');
-USE ${hiveconf:ccpsst_cz_db};
+
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_fx_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
@@ -769,9 +758,8 @@ ccp_lei               string          COMMENT "From reportingheader "
 ,version               int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-'orc.compress'='SNAPPY',
+'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,sub_product');
-USE ${hiveconf:ccpsst_rz_db};
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_account_position_equity_derivative_1 (
 defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -805,9 +793,8 @@ ccp_lei                                             string          COMMENT "Fro
 ,version                                            int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-'orc.compress'='SNAPPY',
+'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_agricultural_1 (
  iso_currency             string          COMMENT "Currency in which the value and daily average are expressed"
@@ -832,9 +819,9 @@ ccp_lei                   string              COMMENT "From reportingheader "
 ,version                  int                COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-'orc.compress'='SNAPPY',
+'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
+
 CREATE TABLE IF NOT EXISTS boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_account_position_energy_coal_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
 ,clearingservice                                    string          COMMENT "From table Clearing member Accounts - The CCPs unique internal identifier for the clearing service. Where the default fund covers a single clearing service, report the same internal identifier for the default funds"
@@ -868,9 +855,8 @@ ccp_lei                                             string          COMMENT "thi
 ,version                                            int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-'orc.compress'='SNAPPY',
+'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,transaction_type,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_equities_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -893,9 +879,8 @@ ccp_lei                 string            COMMENT "From reportingheader "
 ,version                 int               COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-'orc.compress'='SNAPPY',
+'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_energy_oil_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -920,9 +905,8 @@ ccp_lei                 string            COMMENT "From reportingheader "
 ,version                 int               COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-'orc.compress'='SNAPPY',
+'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_equity_derivative_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
@@ -946,9 +930,8 @@ ccp_lei               string          COMMENT "From reportingheader "
 ,version               int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-'orc.compress'='SNAPPY',
+'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_power_of_assessment_1(
  clearing_member_lei                                       string
@@ -969,8 +952,7 @@ ccp_lei                                                  string         COMMENT 
 ,version                                                  int            COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-"orc.compress"="SNAPPY");
-USE ${hiveconf:ccpsst_cz_db};
+"orc.compress"="SNAPPY", 'transactional'='false');
 
 CREATE TABLE IF NOT EXISTS boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_reportingheader_1(
   ccp_name string COMMENT 'Name of CCP',
@@ -986,8 +968,7 @@ CREATE TABLE IF NOT EXISTS boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_re
    version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
 STORED AS ORC
 TBLPROPERTIES (
-'orc.compress'='SNAPPY');
-USE ${hiveconf:ccpsst_cz_db};
+'orc.compress'='SNAPPY', 'transactional'='false');
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_account_position_emissions_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -1022,9 +1003,8 @@ ccp_lei               string          COMMENT "From reportingheader "
 ,version               int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-'orc.compress'='SNAPPY',
+'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,transaction_type,sub_product');
-USE ${hiveconf:ccpsst_sz_db};
 
 CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_metals_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -1049,9 +1029,8 @@ ccp_lei                 string            COMMENT "From reportingheader "
 ,version                 int               COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
 TBLPROPERTIES (
-'orc.compress'='SNAPPY',
+'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product');
-USE ${hiveconf:ccpsst_cz_db};
 
  CREATE TABLE boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_lq_liquidityfacilities_1(
    liquidity_facilities_id string,
@@ -1086,10 +1065,8 @@ USE ${hiveconf:ccpsst_cz_db};
  OUTPUTFORMAT
    'org.apache.hadoop.hive.ql.io.orc.OrcOutputFormat'
 TBLPROPERTIES (
-   'orc.compress'='SNAPPY',
+   'orc.compress'='SNAPPY', 'transactional'='false', 
    'orc.bloom.filter.columns'='edm_ccp_name,liquidity_term');
-
-USE ${hiveconf:ccpsst_cz_db};
 
 CREATE TABLE IF NOT EXISTS boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_lq_reportingheader_1(
   ccp_name string COMMENT 'Name of CCP',
@@ -1105,8 +1082,7 @@ CREATE TABLE IF NOT EXISTS boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_lq_re
    version int COMMENT 'From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1')
 STORED AS ORC
 TBLPROPERTIES (
-'orc.compress'='SNAPPY');
-USE ${hiveconf:ccpsst_cz_db};
+'orc.compress'='SNAPPY', 'transactional'='false');
 
 CREATE TABLE IF NOT EXISTS boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_lq_cashpaymentsreceipts_1
 (
@@ -1149,10 +1125,8 @@ ccp_lei                                                    string comment "this 
 )
 stored as orc
 TBLPROPERTIES (
-    'orc.compress'='SNAPPY',
+    'orc.compress'='SNAPPY', 'transactional'='false', 
     'orc.bloom.filter.columns'='edm_ccp_name,defaultfund');
-
-USE ${hiveconf:ccpsst_cz_db};
 
 CREATE TABLE IF NOT EXISTS boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_lq_ccpmemberentities_1
 (
@@ -1186,10 +1160,8 @@ ccp_lei                            string comment "this is from reportingheader 
 )
 stored as orc
 TBLPROPERTIES (
-    'orc.compress'='SNAPPY',
+    'orc.compress'='SNAPPY', 'transactional'='false', 
     'orc.bloom.filter.columns'='edm_ccp_name,file_name');
-
-USE ${hiveconf:ccpsst_cz_db};
 
 CREATE TABLE IF NOT EXISTS boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_lq_reverserepoinvestments_1
 (
@@ -1244,10 +1216,8 @@ ccp_lei                                    string comment "this is from reportin
 )
 stored as orc
 TBLPROPERTIES (
-    'orc.compress'='SNAPPY',
+    'orc.compress'='SNAPPY', 'transactional'='false', 
     'orc.bloom.filter.columns'='edm_ccp_name,reverserepo_type');
-
-USE ${hiveconf:ccpsst_cz_db};
 
 CREATE TABLE IF NOT EXISTS boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_lq_physicalsettlements_1
 (
@@ -1291,10 +1261,8 @@ ccp_lei                    string comment "this is from reportingheader table"
 )
 stored as orc
 TBLPROPERTIES (
-    'orc.compress'='SNAPPY',
+    'orc.compress'='SNAPPY', 'transactional'='false', 
     'orc.bloom.filter.columns'='edm_ccp_name,edm_clearingmember_ultimateparent_full_name');
-
-USE ${hiveconf:ccpsst_cz_db};
 
 CREATE TABLE boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_lq_operationalrequirements_1(
    payment_name string,
@@ -1323,8 +1291,7 @@ CREATE TABLE boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_lq_operationalrequi
    'org.apache.hadoop.hive.ql.io.orc.OrcOutputFormat'
 TBLPROPERTIES (
    'orc.bloom.filter.columns'='edm_ccp_name,file_name,payment_name',
-   'orc.compress'='SNAPPY');
-USE ${hiveconf:ccpsst_cz_db};
+   'orc.compress'='SNAPPY', 'transactional'='false');
 
 CREATE TABLE IF NOT EXISTS boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_lq_clearingmembersaccounts_1
 (
@@ -1357,9 +1324,8 @@ ccp_lei                            string comment "this is from reportingheader 
 )
 stored as orc
 TBLPROPERTIES (
-    'orc.compress'='SNAPPY',
+    'orc.compress'='SNAPPY', 'transactional'='false', 
     'orc.bloom.filter.columns'='edm_ccp_name,defaultfund');
-USE ${hiveconf:ccpsst_cz_db};
 
 CREATE TABLE IF NOT EXISTS boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_lq_collateralreceived_1
 (
@@ -1406,9 +1372,8 @@ ccp_lei                            string comment "this is from reportingheader 
 )
 stored as orc
 TBLPROPERTIES (
-    'orc.compress'='SNAPPY',
+    'orc.compress'='SNAPPY', 'transactional'='false', 
     'orc.bloom.filter.columns'='edm_ccp_name,collateral_type');
-USE ${hiveconf:ccpsst_cz_db};
 
 CREATE TABLE IF NOT EXISTS boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_lq_otherinvestments_1
 (
@@ -1449,9 +1414,8 @@ ccp_lei                    string comment "this is from reportingheader table"
 )
 stored as orc
 TBLPROPERTIES (
-    'orc.compress'='SNAPPY',
+    'orc.compress'='SNAPPY', 'transactional'='false', 
     'orc.bloom.filter.columns'='edm_ccp_name,investment_type');
-USE ${hiveconf:ccpsst_cz_db};
 
 CREATE TABLE IF NOT EXISTS boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_lq_defaultfundcontribution_1
 (
@@ -1478,5 +1442,5 @@ ccp_lei                            string comment "this is from reportingheader 
 )
 stored as orc
 TBLPROPERTIES (
-    'orc.compress'='SNAPPY',
+    'orc.compress'='SNAPPY', 'transactional'='false', 
     'orc.bloom.filter.columns'='edm_ccp_name,defaultfund');
