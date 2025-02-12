@@ -1062,7 +1062,7 @@ TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product');
 USE boe_{env}_ccpsst_consume;
 
- CREATE TABLE ti_lq_liquidityfacilities_1(
+ CREATE TABLE IF NOT EXISTS ti_lq_liquidityfacilities_1(
    liquidity_facilities_id string,
    liquidity_provider_na_flag string,
    liquidity_provider_lei string,
@@ -2516,7 +2516,7 @@ TBLPROPERTIES (
 "orc.compress"="SNAPPY");
 USE boe_{env}_ccpsst_refined;
 
-CREATE TABLE ti_lq_liquidityfacilities_1(
+CREATE TABLE IF NOT EXISTS ti_lq_liquidityfacilities_1(
    liquidity_facilities_id string,
    liquidity_provider_na_flag string,
    liquidity_provider_lei string,
