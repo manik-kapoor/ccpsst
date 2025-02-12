@@ -1,6 +1,6 @@
 CREATE DATABASE IF NOT EXISTS boe_{env}_ccpsst_consume{non_prod_dummy_suffix};
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_clearingmembersaccounts_1(
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_clearingmembersaccounts_1(
 defaultfund                                   string          COMMENT "The CCP's unique internal identifier for the default fund"
 ,clearingservice                              string          COMMENT "The CCPs unique internal identifier for the clearing service. Where the default fund covers a single clearing service, report the same internal identifier for the default funds"
 ,clearingmember_lei                           string          COMMENT "The LEI of the clearing member"
@@ -31,7 +31,7 @@ TBLPROPERTIES (
 'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name');
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_collateralreceived_1(
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_collateralreceived_1(
 defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
 ,clearingservice                                    string          COMMENT "From table Clearing member Accounts - The CCPs unique internal identifier for the clearing service. Where the default fund covers a single clearing service, report the same internal identifier for the default funds"
 ,clearingmember_lei                                 string          COMMENT "From table Clearing member Accounts - The LEI of the clearing member"
@@ -75,7 +75,7 @@ TBLPROPERTIES (
 'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,collateral_type');
 
-CREATE TABLE IF NOT EXISTS boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_defaultfundcontribution_1
+CREATE TABLE IF NOT EXISTS boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_defaultfundcontribution_1
 (
 clearingmember_lei                                      string
 ,edm_clearingmember_full_name                           string
@@ -104,7 +104,7 @@ TBLPROPERTIES (
     'orc.bloom.filter.columns'='edm_ccp_name, defaultfund');
 
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_credit_1 (
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_credit_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
 ,product_class          string          COMMENT "Product class of the instrument/contract"
 ,sub_asset_class        string          COMMENT "CDS Type - Index or Single Name"
@@ -130,7 +130,7 @@ TBLPROPERTIES (
 'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,sub_product,category');
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_fixed_income_1 (
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_fixed_income_1 (
 iso_currency             string          COMMENT "Currency in which the value and daily average are expressed"
 ,product_class            string          COMMENT "Product class of the instrument/contract"
 ,sub_asset_class          string          COMMENT "CDS Type - Index or Single Name"
@@ -155,7 +155,7 @@ TBLPROPERTIES (
 'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,sub_asset_class');
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_energy_other_1 (
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_energy_other_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
 ,product_class            string            COMMENT "Product class of the instrument/contract"
 ,transaction_type         string            COMMENT "Transaction Type"
@@ -181,7 +181,7 @@ TBLPROPERTIES (
 'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product');
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_bonds_1 (
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_bonds_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
 ,product_class            string            COMMENT "Product class of the instrument/contract"
 ,sub_product              string            COMMENT "sub-product/product name"
@@ -206,7 +206,7 @@ TBLPROPERTIES (
 'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,sub_product');
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_account_position_bonds_1 (
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_account_position_bonds_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
 ,clearingservice                                    string          COMMENT "From table Clearing member Accounts - The CCPs unique internal identifier for the clearing service. Where the default fund covers a single clearing service, report the same internal identifier for the default funds"
 ,clearingmember_lei                                 string          COMMENT "From table Clearing member Accounts - The LEI of the clearing member"
@@ -241,7 +241,7 @@ TBLPROPERTIES (
 'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,sub_product');
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_account_position_metals_1 (
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_account_position_metals_1 (
 defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
 ,clearingservice                                    string          COMMENT "From table Clearing member Accounts - The CCPs unique internal identifier for the clearing service. Where the default fund covers a single clearing service, report the same internal identifier for the default funds"
 ,clearingmember_lei                                 string          COMMENT "From table Clearing member Accounts - The LEI of the clearing member"
@@ -277,7 +277,7 @@ TBLPROPERTIES (
 'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,sub_product');
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_account_position_equities_1 (
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_account_position_equities_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
 ,clearingservice                                    string          COMMENT "From table Clearing member Accounts - The CCPs unique internal identifier for the clearing service. Where the default fund covers a single clearing service, report the same internal identifier for the default funds"
 ,clearingmember_lei                                 string          COMMENT "From table Clearing member Accounts - The LEI of the clearing member"
@@ -311,7 +311,7 @@ TBLPROPERTIES (
 'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,sub_product');
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_account_position_credit_1 (
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_account_position_credit_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
 ,clearingservice                                    string          COMMENT "From table Clearing member Accounts - The CCPs unique internal identifier for the clearing service. Where the default fund covers a single clearing service, report the same internal identifier for the default funds"
 ,clearingmember_lei                                 string          COMMENT "From table Clearing member Accounts - The LEI of the clearing member"
@@ -347,7 +347,7 @@ TBLPROPERTIES (
 'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,sub_asset_class,category');
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_account_position_agricultural_1 (
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_account_position_agricultural_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
 ,clearingservice                                    string          COMMENT "From table Clearing member Accounts - The CCPs unique internal identifier for the clearing service. Where the default fund covers a single clearing service, report the same internal identifier for the default funds"
 ,clearingmember_lei                                 string          COMMENT "From table Clearing member Accounts - The LEI of the clearing member"
@@ -383,7 +383,7 @@ TBLPROPERTIES (
 "orc.compress"="SNAPPY", 'transactional'='false',
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,transaction_type,sub_product');
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_account_position_energy_other_1 (
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_account_position_energy_other_1 (
 defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
 ,clearingservice                                    string          COMMENT "From table Clearing member Accounts - The CCPs unique internal identifier for the clearing service. Where the default fund covers a single clearing service, report the same internal identifier for the default funds"
 ,clearingmember_lei                                 string          COMMENT "From table Clearing member Accounts - The LEI of the clearing member"
@@ -420,7 +420,7 @@ TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,transaction_type,sub_product');
 
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_freight_1 (
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_freight_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
 ,product_class          string          COMMENT "Product class of the instrument/contract"
 ,transaction_type       string          COMMENT "Transaction Type"
@@ -447,7 +447,7 @@ TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product');
 
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_margin_requirements_1 (
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_margin_requirements_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
 ,clearingservice                                    string          COMMENT "From table Clearing member Accounts - The CCPs unique internal identifier for the clearing service. Where the default fund covers a single clearing service, report the same internal identifier for the default funds"
 ,clearingmember_lei                                 string          COMMENT "From table Clearing member Accounts - The LEI of the clearing member"
@@ -479,7 +479,7 @@ TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,,edm_clearingmember_ultimateparent_full_name,margin_type');
 
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_emissions_1 (
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_emissions_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
 ,product_class          string          COMMENT "Product class of the instrument/contract"
 ,transaction_type       string          COMMENT "Transaction Type"
@@ -506,7 +506,7 @@ TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product');
 
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_account_position_fx_1 (
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_account_position_fx_1 (
 defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
 ,clearingservice                                    string          COMMENT "From table Clearing member Accounts - The CCPs unique internal identifier for the clearing service. Where the default fund covers a single clearing service, report the same internal identifier for the default funds"
 ,clearingmember_lei                                 string          COMMENT "From table Clearing member Accounts - The LEI of the clearing member"
@@ -542,7 +542,7 @@ TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,sub_product');
 
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_skininthegame_1 (
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_skininthegame_1 (
  defaultfund                string          COMMENT "The CCP's unique internal identifier for the default fund"
 ,clearingservice            string          COMMENT "The CCP's unique internal identifier for the clearing service Where the default fund covers a single clearing service report the same internal identifier for the default funds"
 ,iso_currency               string          COMMENT "The 3-digit ISO currency code"
@@ -564,7 +564,7 @@ TBLPROPERTIES (
 "orc.compress"="SNAPPY", 'transactional'='false');
 
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_ccpmemberentities_1(
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_ccpmemberentities_1(
 entity_fullname                               string    COMMENT "The full name of the legal entity"
 ,entity_lei                                   string    COMMENT "The LEI of the legal entity reported"
 ,edm_entity_fullname                          string    COMMENT "Entity full name from party table"
@@ -599,7 +599,7 @@ TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,edm_ultimateparent_fullname');
 
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_account_position_energy_oil_1 (
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_account_position_energy_oil_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
 ,clearingservice                                    string          COMMENT "From table Clearing member Accounts - The CCPs unique internal identifier for the clearing service. Where the default fund covers a single clearing service, report the same internal identifier for the default funds"
 ,clearingmember_lei                                 string          COMMENT "From table Clearing member Accounts - The LEI of the clearing member"
@@ -636,7 +636,7 @@ TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,transaction_type,sub_product');
 
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_account_position_freight_1 (
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_account_position_freight_1 (
 defaultfund                                        string           COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
 ,clearingservice                                    string          COMMENT "From table Clearing member Accounts - The CCPs unique internal identifier for the clearing service. Where the default fund covers a single clearing service, report the same internal identifier for the default funds"
 ,clearingmember_lei                                 string          COMMENT "From table Clearing member Accounts - The LEI of the clearing member"
@@ -673,7 +673,7 @@ TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,transaction_type,sub_product');
 
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_energy_coal_1 (
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_energy_coal_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
 ,product_class            string            COMMENT "Product class of the instrument/contract"
 ,transaction_type         string            COMMENT "Transaction Type"
@@ -700,7 +700,7 @@ TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product');
 
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_account_position_fixed_income_1 (
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_account_position_fixed_income_1 (
 defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
 ,clearingservice                                    string          COMMENT "From table Clearing member Accounts - The CCPs unique internal identifier for the clearing service. Where the default fund covers a single clearing service, report the same internal identifier for the default funds"
 ,clearingmember_lei                                 string          COMMENT "From table Clearing member Accounts - The LEI of the clearing member"
@@ -736,7 +736,7 @@ TBLPROPERTIES (
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,sub_asset_class');
 
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_fx_1 (
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_fx_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
 ,product_class          string          COMMENT "Product class of the instrument/contract"
 ,delivery               string          COMMENT "FX delivery"
@@ -761,7 +761,7 @@ TBLPROPERTIES (
 'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,sub_product');
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_account_position_equity_derivative_1 (
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_account_position_equity_derivative_1 (
 defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
 ,clearingservice                                    string          COMMENT "From table Clearing member Accounts - The CCPs unique internal identifier for the clearing service. Where the default fund covers a single clearing service, report the same internal identifier for the default funds"
 ,clearingmember_lei                                 string          COMMENT "From table Clearing member Accounts - The LEI of the clearing member"
@@ -796,7 +796,7 @@ TBLPROPERTIES (
 'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,sub_product');
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_agricultural_1 (
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_agricultural_1 (
  iso_currency             string          COMMENT "Currency in which the value and daily average are expressed"
 ,product_class            string          COMMENT "Product class of the instrument/contract"
 ,transaction_type         string          COMMENT "Transaction Type"
@@ -822,7 +822,7 @@ TBLPROPERTIES (
 'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product');
 
-CREATE TABLE IF NOT EXISTS boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_account_position_energy_coal_1 (
+CREATE TABLE IF NOT EXISTS boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_account_position_energy_coal_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
 ,clearingservice                                    string          COMMENT "From table Clearing member Accounts - The CCPs unique internal identifier for the clearing service. Where the default fund covers a single clearing service, report the same internal identifier for the default funds"
 ,clearingmember_lei                                 string          COMMENT "From table Clearing member Accounts - The LEI of the clearing member"
@@ -858,7 +858,7 @@ TBLPROPERTIES (
 'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,transaction_type,sub_product');
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_equities_1 (
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_equities_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
 ,product_class            string            COMMENT "Product class of the instrument/contract"
 ,sub_product              string            COMMENT "sub-product/product name"
@@ -882,7 +882,7 @@ TBLPROPERTIES (
 'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,sub_product');
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_energy_oil_1 (
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_energy_oil_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
 ,product_class            string            COMMENT "Product class of the instrument/contract"
 ,transaction_type         string            COMMENT "Transaction Type"
@@ -908,7 +908,7 @@ TBLPROPERTIES (
 'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product');
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_equity_derivative_1 (
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_equity_derivative_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
 ,product_class          string          COMMENT "Product class of the instrument/contract"
 ,sub_product            string          COMMENT "sub-product/product name"
@@ -933,7 +933,7 @@ TBLPROPERTIES (
 'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,sub_product');
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_power_of_assessment_1(
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_power_of_assessment_1(
  clearing_member_lei                                       string
 ,edm_clearing_member_full_name                             string
 ,edm_clearing_member_ultimateparent_full_name            string
@@ -954,7 +954,7 @@ stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY", 'transactional'='false');
 
-CREATE TABLE IF NOT EXISTS boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_reportingheader_1(
+CREATE TABLE IF NOT EXISTS boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_reportingheader_1(
   ccp_name string COMMENT 'Name of CCP',
    edm_ccp_name string COMMENT 'LEI FUll Name from EDM - MOSR DB Party table in HUB',
    reporting_period_start date COMMENT 'Stress test period Start date',
@@ -970,7 +970,7 @@ STORED AS ORC
 TBLPROPERTIES (
 'orc.compress'='SNAPPY', 'transactional'='false');
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_account_position_emissions_1 (
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_account_position_emissions_1 (
  defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
 ,clearingservice                                    string          COMMENT "From table Clearing member Accounts - The CCPs unique internal identifier for the clearing service. Where the default fund covers a single clearing service, report the same internal identifier for the default funds"
 ,clearingmember_lei                                 string          COMMENT "From table Clearing member Accounts - The LEI of the clearing member"
@@ -1006,7 +1006,7 @@ TBLPROPERTIES (
 'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,transaction_type,sub_product');
 
-CREATE TABLE IF NOT EXISTS  boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_metals_1 (
+CREATE TABLE IF NOT EXISTS  boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_cr_liquidation_costs_metals_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
 ,product_class            string            COMMENT "Product class of the instrument/contract"
 ,transaction_type         string            COMMENT "Transaction Type"
@@ -1032,7 +1032,7 @@ TBLPROPERTIES (
 'orc.compress'='SNAPPY', 'transactional'='false', 
 'orc.bloom.filter.columns'='edm_ccp_name,transaction_type,sub_product');
 
- CREATE TABLE boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_lq_liquidityfacilities_1(
+ CREATE TABLE boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_lq_liquidityfacilities_1(
    liquidity_facilities_id string,
    liquidity_provider_na_flag string,
    liquidity_provider_lei string,
@@ -1068,7 +1068,7 @@ TBLPROPERTIES (
    'orc.compress'='SNAPPY', 'transactional'='false', 
    'orc.bloom.filter.columns'='edm_ccp_name,liquidity_term');
 
-CREATE TABLE IF NOT EXISTS boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_lq_reportingheader_1(
+CREATE TABLE IF NOT EXISTS boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_lq_reportingheader_1(
   ccp_name string COMMENT 'Name of CCP',
    edm_ccp_name string COMMENT 'LEI FUll Name from EDM - MOSR DB Party table in HUB',
    reporting_period_start date COMMENT 'Stress test period Start date',
@@ -1084,7 +1084,7 @@ STORED AS ORC
 TBLPROPERTIES (
 'orc.compress'='SNAPPY', 'transactional'='false');
 
-CREATE TABLE IF NOT EXISTS boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_lq_cashpaymentsreceipts_1
+CREATE TABLE IF NOT EXISTS boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_lq_cashpaymentsreceipts_1
 (
 defaultfund                                              string         comment "From Table B"
 ,clearingservice                                         string         comment "From Table B"
@@ -1128,7 +1128,7 @@ TBLPROPERTIES (
     'orc.compress'='SNAPPY', 'transactional'='false', 
     'orc.bloom.filter.columns'='edm_ccp_name,defaultfund');
 
-CREATE TABLE IF NOT EXISTS boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_lq_ccpmemberentities_1
+CREATE TABLE IF NOT EXISTS boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_lq_ccpmemberentities_1
 (
 entity_full_name                                  string
 ,entity_lei                                      string 
@@ -1163,7 +1163,7 @@ TBLPROPERTIES (
     'orc.compress'='SNAPPY', 'transactional'='false', 
     'orc.bloom.filter.columns'='edm_ccp_name,file_name');
 
-CREATE TABLE IF NOT EXISTS boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_lq_reverserepoinvestments_1
+CREATE TABLE IF NOT EXISTS boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_lq_reverserepoinvestments_1
 (
 unique_instrument_id                                       int
 ,reverserepo_trade_id                                       string
@@ -1219,7 +1219,7 @@ TBLPROPERTIES (
     'orc.compress'='SNAPPY', 'transactional'='false', 
     'orc.bloom.filter.columns'='edm_ccp_name,reverserepo_type');
 
-CREATE TABLE IF NOT EXISTS boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_lq_physicalsettlements_1
+CREATE TABLE IF NOT EXISTS boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_lq_physicalsettlements_1
 (
 defaultfund                                        string         comment "From Table B"
 ,clearingservice                                   string         comment "From Table B"
@@ -1264,7 +1264,7 @@ TBLPROPERTIES (
     'orc.compress'='SNAPPY', 'transactional'='false', 
     'orc.bloom.filter.columns'='edm_ccp_name,edm_clearingmember_ultimateparent_full_name');
 
-CREATE TABLE boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_lq_operationalrequirements_1(
+CREATE TABLE boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_lq_operationalrequirements_1(
    payment_name string,
    requirement_category string,
    payment_date date,
@@ -1293,7 +1293,7 @@ TBLPROPERTIES (
    'orc.bloom.filter.columns'='edm_ccp_name,file_name,payment_name',
    'orc.compress'='SNAPPY', 'transactional'='false');
 
-CREATE TABLE IF NOT EXISTS boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_lq_clearingmembersaccounts_1
+CREATE TABLE IF NOT EXISTS boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_lq_clearingmembersaccounts_1
 (
  defaultfund                                      string
 ,clearingservice                              string
@@ -1327,7 +1327,7 @@ TBLPROPERTIES (
     'orc.compress'='SNAPPY', 'transactional'='false', 
     'orc.bloom.filter.columns'='edm_ccp_name,defaultfund');
 
-CREATE TABLE IF NOT EXISTS boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_lq_collateralreceived_1
+CREATE TABLE IF NOT EXISTS boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_lq_collateralreceived_1
 (
 defaultfund                                        string         comment "From Table B"
 ,clearingservice                                   string         comment "From Table B"
@@ -1375,7 +1375,7 @@ TBLPROPERTIES (
     'orc.compress'='SNAPPY', 'transactional'='false', 
     'orc.bloom.filter.columns'='edm_ccp_name,collateral_type');
 
-CREATE TABLE IF NOT EXISTS boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_lq_otherinvestments_1
+CREATE TABLE IF NOT EXISTS boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_lq_otherinvestments_1
 (
  position_id                                            int
 ,investment_type                                        string
@@ -1417,7 +1417,7 @@ TBLPROPERTIES (
     'orc.compress'='SNAPPY', 'transactional'='false', 
     'orc.bloom.filter.columns'='edm_ccp_name,investment_type');
 
-CREATE TABLE IF NOT EXISTS boe_{env}_bvd_consume{non_prod_dummy_suffix}.ti_lq_defaultfundcontribution_1
+CREATE TABLE IF NOT EXISTS boe_{env}_ccpsst_consume{non_prod_dummy_suffix}.ti_lq_defaultfundcontribution_1
 (
 clearingmember_lei                              string
 ,edm_clearingmember_full_name                  string
