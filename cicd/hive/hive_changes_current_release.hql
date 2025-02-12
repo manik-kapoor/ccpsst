@@ -3664,7 +3664,7 @@ TBLPROPERTIES (
 "orc.compress"="SNAPPY");
 USE boe_{env}_ccpsst;
 
-CREATE TABLE  ti_cr_reportingheader_1(
+CREATE TABLE IF NOT EXISTS ti_cr_reportingheader_1(
 ccp_lei                    string         COMMENT "LEI ID of CCP"
 ,ccp_name                   string         COMMENT "LEI Name  of CCP"
 ,reporting_period_start     date           COMMENT "Stress test period Start date"
