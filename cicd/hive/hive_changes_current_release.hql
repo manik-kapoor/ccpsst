@@ -779,7 +779,7 @@ stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,sub_product');
-USE boe_{env}_ccpsst_refined;
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_equity_derivative_1 (
 defaultfund                                        string          COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -1033,7 +1033,7 @@ TBLPROPERTIES (
 'orc.compress'='SNAPPY',
 'orc.bloom.filter.columns'='edm_ccp_name,defaultfund,edm_clearingmember_ultimateparent_full_name,transaction_type,sub_product');
 
-USE boe_{env}_ccpsst;
+USE boe_{env}_ccpsst_consume;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_metals_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -1593,7 +1593,7 @@ stored as orc
 TBLPROPERTIES (
     'orc.compress'='SNAPPY');
 
-USE boe_{env}_ccpsst;
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_credit_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
@@ -1620,7 +1620,7 @@ stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
 
-USE boe_{env}_ccpsst;
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_fixed_income_1 (
 iso_currency             string          COMMENT "Currency in which the value and daily average are expressed"
@@ -1646,7 +1646,7 @@ stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
 
-USE boe_{env}_ccpsst;
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_energy_other_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -1673,7 +1673,7 @@ stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
 
-USE boe_{env}_ccpsst;
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_bonds_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -1911,7 +1911,7 @@ ccp_lei                                             string          COMMENT "Fro
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE boe_{env}_ccpsst;
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_freight_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
@@ -2120,7 +2120,7 @@ ccp_lei                                             string          COMMENT "Fro
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE boe_{env}_ccpsst;
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_account_position_freight_1 (
 defaultfund                                        string           COMMENT "From table Clearing member Accounts - The CCP's unique internal identifier for the default fund"
@@ -2156,7 +2156,7 @@ ccp_lei                                             string          COMMENT "Fro
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE boe_{env}_ccpsst;
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_energy_coal_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -2217,7 +2217,7 @@ ccp_lei                                             string          COMMENT  "Fr
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE boe_{env}_ccpsst;
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_fx_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
@@ -2277,7 +2277,7 @@ ccp_lei                                             string          COMMENT "Fro
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE boe_{env}_ccpsst;
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_agricultural_1 (
  iso_currency             string          COMMENT "Currency in which the value and daily average are expressed"
@@ -2338,7 +2338,7 @@ ccp_lei                                             string          COMMENT "thi
 stored as orc
 TBLPROPERTIES (
 'orc.compress'='SNAPPY');
-USE boe_{env}_ccpsst;
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_equities_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -2362,7 +2362,7 @@ ccp_lei                 string            COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE boe_{env}_ccpsst;
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_energy_oil_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
@@ -2388,7 +2388,7 @@ ccp_lei                 string            COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE boe_{env}_ccpsst;
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_equity_derivative_1 (
 iso_currency           string          COMMENT "Currency in which the value and daily average are expressed"
@@ -2488,7 +2488,7 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
-USE boe_{env}_ccpsst;
+USE boe_{env}_ccpsst_refined;
 
 CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_metals_1 (
 iso_currency             string            COMMENT "Currency in which the value and daily average are expressed"
