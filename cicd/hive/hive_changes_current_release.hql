@@ -3807,7 +3807,7 @@ CREATE TABLE IF NOT EXISTS ti_lq_cashpaymentsreceipts_1(
 
 USE boe_{env}_ccpsst;
 
-CREATE TABLE ti_lq_ccpmemberentities_1(
+CREATE TABLE IF NOT EXISTS ti_lq_ccpmemberentities_1(
    entity_full_name                             string,
    entity_lei                                   string,
    ultimateparent_full_name                     string,
@@ -3929,7 +3929,9 @@ ccp_lei       string comment "this is from reportingheader table"
 stored as orc
 TBLPROPERTIES (
     'orc.compress'='SNAPPY');
-CREATE TABLE ti_lq_clearingmembersaccounts_1(
+
+USE boe_{env}_ccpsst;
+CREATE TABLE IF NOT EXISTS ti_lq_clearingmembersaccounts_1(
    defaultfund                            string,
    clearingservice                        string,
    clearingmember_lei                     string,
