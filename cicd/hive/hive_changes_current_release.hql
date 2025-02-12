@@ -3777,7 +3777,7 @@ TBLPROPERTIES (
 
 USE boe_{env}_ccpsst;
 
-CREATE TABLE ti_lq_cashpaymentsreceipts_1(
+CREATE TABLE IF NOT EXISTS ti_lq_cashpaymentsreceipts_1(
    payment_receipt_date           date,
    account_id                     string,
    flow_type                      string,
