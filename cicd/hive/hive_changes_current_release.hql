@@ -1306,7 +1306,7 @@ TBLPROPERTIES (
 
 USE boe_{env}_ccpsst_consume;
 
-CREATE TABLE ti_lq_operationalrequirements_1(
+CREATE TABLE IF NOT EXISTS ti_lq_operationalrequirements_1(
    payment_name string,
    requirement_category string,
    payment_date date,
