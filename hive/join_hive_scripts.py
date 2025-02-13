@@ -7,11 +7,11 @@ To execute, navigate to terminal and run `python join_hive_scripts.py`
 import os
 
 # List of zones and types of tables to be created
-dirs = ['consume_zone', 'refined_zone', 'structured_zone']
+dirs = ['consume_zone', 'structured_zone', 'refined_zone']
 types = ['Credit', 'Liquidity']
 
 # NOTE - Change this based on your username
-user = "john.doe"
+user = ""
 
 # Output file
 output_file = 'combined_hive_scripts.txt'
@@ -19,7 +19,7 @@ output_file = 'combined_hive_scripts.txt'
 with open(output_file, 'w') as outfile:
     for d in dirs:
         for t in types:
-            # User needs to be your username e.g. justin.myerson
+            # User needs to be your username e.g. john.doe
             input_directory = f'/home/{user}/data_engineering_ccp_stresstesting/hive/{d}/{t}/'
             # Iterate through all files in the directory
             for filename in os.listdir(input_directory):
