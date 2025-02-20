@@ -3,23 +3,21 @@ import unittest
 import uuid
 from datetime import datetime
 
-from pyspark.sql import functions as F
-from pyspark.sql.types import *
-
-from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 from etl_framework.common.constants.constants import HIVE_APPEND
-from etl_framework.common.data_access.utils_hive import get_table_partitions, create_empty_hive_table_with_partition, \
-    create_empty_hive_table
-from etl_framework.common.data_access.utils_hive import read_dataframe_from_hive_table, write_dataframe_to_hive_table, \
-    drop_database
+from etl_framework.common.data_access.utils_hive import (get_table_partitions, create_empty_hive_table_with_partition,
+                                                         create_empty_hive_table, read_dataframe_from_hive_table,
+                                                         write_dataframe_to_hive_table, drop_database)
+from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 from etl_framework.common.utils.master_ingestion_log import MasterIngestionLogTable as mil, MilStageMessage, \
     MilStageStatus, MilStageName
 from etl_framework.common.utils.utils_spark import is_dataframe_non_empty
+from pyspark.sql import functions as F
+from pyspark.sql.types import *
+
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from app.constants.tables.lq_defaultfund_contribution import LqDefaultFundContributionTable as D_TBL
 from app.consume_zone.pipeline import read_refined_tables
-from tests.utils.test_setup import create_database
 from tests.utils import test_setup
 
 temp_db_guid = uuid.uuid4().hex
@@ -37,9 +35,9 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
     def setUpClass(cls):
         TestConsumeZonePipeline.initialize_spark_session(jars=test_setup.get_xml_jars_for_tests())
 
-        create_database(cls.hive_warehouse_session, rz_database)
-        create_database(cls.hive_warehouse_session, cz_database)
-        create_database(cls.hive_warehouse_session, ref_database)
+        test_setup.create_database(cls.hive_warehouse_session, rz_database)
+        test_setup.create_database(cls.hive_warehouse_session, cz_database)
+        test_setup.create_database(cls.hive_warehouse_session, ref_database)
 
         columns, partitions = [], []
         columns.append((D_TBL.CLEARING_MEMBER_LEI, "STRING"))
@@ -175,7 +173,8 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
 
         mil_df = update_mil(mil_df, MilStageName.CONSUME, MilStageMessage.HDFS_SUCCESS, MilStageStatus.SUCCESS)
         write_dataframe_to_hive_table(mil_df, ref_database, mil_table_name, HIVE_APPEND,
-                                      partitions=get_table_partitions(self.hive_warehouse_session, ref_database, mil_table_name))
+                                      partitions=get_table_partitions(self.hive_warehouse_session, ref_database,
+                                                                      mil_table_name))
 
         df_ref = read_dataframe_from_hive_table(self.hive_warehouse_session, ref_database, mil_table_name)
         df_col = df_ref.collect()
