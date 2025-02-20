@@ -170,6 +170,8 @@
 		"boeccp:ValueType,value_type",
 		"boeccp:Value,value",
 		"boeccp:DailyAverage,daily_average",
+        "boeccp:AvergafeOpenInterest,average_open_interest",
+        "boeccp:MarketDepthEstimate,market_depth_estimate",
 		"boeccp:MPORDays,mpor_days"
       ],
       "table": "ti_cr_account_position_fixed_income_1",
@@ -192,6 +194,8 @@
 		"boeccp:ValueType,value_type",
 		"boeccp:Value,value",
 		"boeccp:DailyAverage,daily_average",
+        "boeccp:AvergafeOpenInterest,average_open_interest",
+        "boeccp:MarketDepthEstimate,market_depth_estimate",
 		"boeccp:MPORDays,mpor_days"
       ],
       "table": "ti_cr_account_position_energy_coal_1",
@@ -214,6 +218,8 @@
 		"boeccp:ValueType,value_type",
 		"boeccp:Value,value",
 		"boeccp:DailyAverage,daily_average",
+        "boeccp:AvergafeOpenInterest,average_open_interest",
+        "boeccp:MarketDepthEstimate,market_depth_estimate",
 		"boeccp:MPORDays,mpor_days"
       ],
       "table": "ti_cr_account_position_energy_oil_1",
@@ -236,6 +242,8 @@
 		"boeccp:ValueType,value_type",
 		"boeccp:Value,value",
 		"boeccp:DailyAverage,daily_average",
+        "boeccp:AvergafeOpenInterest,average_open_interest",
+        "boeccp:MarketDepthEstimate,market_depth_estimate",
 		"boeccp:MPORDays,mpor_days"
       ],
       "table": "ti_cr_account_position_energy_other_1",
@@ -258,6 +266,8 @@
 		"boeccp:ValueType,value_type",
 		"boeccp:Value,value",
 		"boeccp:DailyAverage,daily_average",
+        "boeccp:AvergafeOpenInterest,average_open_interest",
+        "boeccp:MarketDepthEstimate,market_depth_estimate",
 		"boeccp:MPORDays,mpor_days"
       ],
       "table": "ti_cr_account_position_metals_1",
@@ -278,6 +288,8 @@
         "boeccp:ValueType,value_type",
 		"boeccp:Value,value",
 		"boeccp:DailyAverage,daily_average",
+        "boeccp:AvergafeOpenInterest,average_open_interest",
+        "boeccp:MarketDepthEstimate,market_depth_estimate",
 		"boeccp:MPORDays,mpor_days"
       ],
       "table": "ti_cr_account_position_equities_1",
@@ -299,6 +311,8 @@
         "boeccp:ValueType,value_type",
 		"boeccp:Value,value",
 		"boeccp:DailyAverage,daily_average",
+        "boeccp:AvergafeOpenInterest,average_open_interest",
+        "boeccp:MarketDepthEstimate,market_depth_estimate",
 		"boeccp:MPORDays,mpor_days"
       ],
       "table": "ti_cr_account_position_bonds_1",
@@ -321,6 +335,8 @@
 		"boeccp:ValueType,value_type",
 		"boeccp:Value,value",
 		"boeccp:DailyAverage,daily_average",
+        "boeccp:AvergafeOpenInterest,average_open_interest",
+        "boeccp:MarketDepthEstimate,market_depth_estimate",
 		"boeccp:MPORDays,mpor_days",
         "boeccp:QuoteISOCurrency,quote_iso_currency"
       ],
@@ -343,6 +359,8 @@
 		"boeccp:ValueType,value_type",
 		"boeccp:Value,value",
 		"boeccp:DailyAverage,daily_average",
+        "boeccp:AvergafeOpenInterest,average_open_interest",
+        "boeccp:MarketDepthEstimate,market_depth_estimate",
 		"boeccp:MPORDays,mpor_days"
       ],
       "table": "ti_cr_account_position_equity_derivative_1",
@@ -365,6 +383,8 @@
         "boeccp:ValueType,value_type",
 		"boeccp:Value,value",
 		"boeccp:DailyAverage,daily_average",
+        "boeccp:AvergafeOpenInterest,average_open_interest",
+        "boeccp:MarketDepthEstimate,market_depth_estimate",
 		"boeccp:MPORDays,mpor_days"
       ],
       "table": "ti_cr_account_position_agricultural_1",
@@ -388,6 +408,8 @@
 		"boeccp:ValueType,value_type",
 		"boeccp:Value,value",
 		"boeccp:DailyAverage,daily_average",
+        "boeccp:AvergafeOpenInterest,average_open_interest",
+        "boeccp:MarketDepthEstimate,market_depth_estimate",
 		"boeccp:MPORDays,mpor_days"
       ],
       "table": "ti_cr_account_position_emissions_1",
@@ -412,6 +434,8 @@
         "boeccp:ValueType,value_type",
 		"boeccp:Value,value",
 		"boeccp:DailyAverage,daily_average",
+        "boeccp:AvergafeOpenInterest,average_open_interest",
+        "boeccp:MarketDepthEstimate,market_depth_estimate",
 		"boeccp:MPORDays,mpor_days"
       ],
       "table": "ti_cr_account_position_freight_1",
@@ -435,6 +459,8 @@
         "boeccp:ValueType,value_type",
 		"boeccp:Value,value",
 		"boeccp:DailyAverage,daily_average",
+        "boeccp:AvergafeOpenInterest,average_open_interest",
+        "boeccp:MarketDepthEstimate,market_depth_estimate",
 		"boeccp:MPORDays,mpor_days"
       ],
       "table": "ti_cr_account_position_credit_1",
