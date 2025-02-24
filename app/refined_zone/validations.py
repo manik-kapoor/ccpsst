@@ -14,7 +14,7 @@ from app.constants.messages import EmailMessage as msg
 def check_dataframe_count(hc, sz_df, rz_df, table_name, mil_df, ref_database, mil_table_name,
                           sender_email, recipient_email, input_file_name, send, environment, dataset, zip_file_name):
     """
-        Compares the row count of input dataframes and exits the programm if the count does not match
+        Compares the row count of input dataframes and exits the program if the count does not match
         :param hc : HiveContext
         :param sz_df : Structured zone dataframe to compare
         :param rz_df : Refined zone dataframe to compare
@@ -29,9 +29,9 @@ def check_dataframe_count(hc, sz_df, rz_df, table_name, mil_df, ref_database, mi
         :param environment: Environment
         :param dataset: Dataset
         :param zip_file_name: Zip File Name
-        :return: exit process if SZ and RZ counts doesn't matches, otherwise pass
+        :return: exit process if SZ and RZ counts do not match, otherwise pass
         """
-    log = logging.getLogger('CCPSST - RefinedZone - Validations')
+    log = logging.getLogger('CCPSST - Refined Zone - Validations')
     if not compare_row_count(sz_df, rz_df):
         log.info("Structured Zone count for " + table_name + " = " + str(sz_df.count()))
         log.info("Refined Zone count for " + table_name + " = " + str(rz_df.count()))

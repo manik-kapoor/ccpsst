@@ -38,7 +38,7 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
     available on HDFS, or the XML schema validation fails, the application should be interrupted and an entry to the MIL
     table should be added.
 
-    When both files exist, the MIL entries should contains values extracted from the Manifest file and a Success entry
+    When both files exist, the MIL entries should contain values extracted from the Manifest file and a Success entry
     should be inserted.
 
     The function will return values used as input for the structured zone
@@ -54,7 +54,6 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
     :param sender: Sender email address
     :param recipient: Recipient email address
     :param send: Flag to decide whether the connection to the email
-
     :returns
     - xml_file_name: Name of the submission file
     - config: Config dictionary, containing the Json config for a submission (Credit/Liquidity)
