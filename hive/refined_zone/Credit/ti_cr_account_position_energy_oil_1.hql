@@ -22,13 +22,13 @@ CREATE TABLE IF NOT EXISTS  ti_cr_account_position_energy_oil_1 (
 ,edm_fx_mid_rate                                    decimal(38,12)  COMMENT "Midrate from EDM Fxrate if exixts  else NULL"
 ,value_gbp                                          decimal(38,2)    COMMENT "Midrate * value  NULL if midrate is NULL"
 ,daily_average                                      decimal(38,2)   COMMENT "Daily average value/sensitivity traded as per instructions"
-,average_open_interest  decimal(38,2)
-,market_depth_estimate     decimal(38,2)
 ,mpor_days                                          decimal(38,2)   COMMENT "Margin period of risk applicable"
 ,unique_id                                          string          COMMENT "Unique ID generated for each row in "
 ,reporting_period_start                             date            COMMENT "From reportingheader format YYYY-MM-DD"
 ,reporting_period_end                               date            COMMENT "From reportingheader format YYYY-MM-DD"
-,edm_ccp_name                                       string )
+,edm_ccp_name                                       string
+,average_open_interest  decimal(38,2)
+,market_depth_estimate     decimal(38,2))
 PARTITIONED BY (                                    
 ccp_lei                                             string          COMMENT "From reportingheader "
 ,reference                                          string          COMMENT "From BEEDS manifest file - for unique idenfication of submission"
