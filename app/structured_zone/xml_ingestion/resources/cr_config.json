@@ -170,7 +170,7 @@
 		"boeccp:ValueType,value_type",
 		"boeccp:Value,value",
 		"boeccp:DailyAverage,daily_average",
-        "boeccp:AvergafeOpenInterest,average_open_interest",
+        "boeccp:AverageOpenInterest,average_open_interest",
         "boeccp:MarketDepthEstimate,market_depth_estimate",
 		"boeccp:MPORDays,mpor_days"
       ],
@@ -194,7 +194,7 @@
 		"boeccp:ValueType,value_type",
 		"boeccp:Value,value",
 		"boeccp:DailyAverage,daily_average",
-        "boeccp:AvergafeOpenInterest,average_open_interest",
+        "boeccp:AverageOpenInterest,average_open_interest",
         "boeccp:MarketDepthEstimate,market_depth_estimate",
 		"boeccp:MPORDays,mpor_days"
       ],
@@ -218,7 +218,7 @@
 		"boeccp:ValueType,value_type",
 		"boeccp:Value,value",
 		"boeccp:DailyAverage,daily_average",
-        "boeccp:AvergafeOpenInterest,average_open_interest",
+        "boeccp:AverageOpenInterest,average_open_interest",
         "boeccp:MarketDepthEstimate,market_depth_estimate",
 		"boeccp:MPORDays,mpor_days"
       ],
@@ -242,7 +242,7 @@
 		"boeccp:ValueType,value_type",
 		"boeccp:Value,value",
 		"boeccp:DailyAverage,daily_average",
-        "boeccp:AvergafeOpenInterest,average_open_interest",
+        "boeccp:AverageOpenInterest,average_open_interest",
         "boeccp:MarketDepthEstimate,market_depth_estimate",
 		"boeccp:MPORDays,mpor_days"
       ],
@@ -266,7 +266,7 @@
 		"boeccp:ValueType,value_type",
 		"boeccp:Value,value",
 		"boeccp:DailyAverage,daily_average",
-        "boeccp:AvergafeOpenInterest,average_open_interest",
+        "boeccp:AverageOpenInterest,average_open_interest",
         "boeccp:MarketDepthEstimate,market_depth_estimate",
 		"boeccp:MPORDays,mpor_days"
       ],
@@ -288,7 +288,7 @@
         "boeccp:ValueType,value_type",
 		"boeccp:Value,value",
 		"boeccp:DailyAverage,daily_average",
-        "boeccp:AvergafeOpenInterest,average_open_interest",
+        "boeccp:AverageOpenInterest,average_open_interest",
         "boeccp:MarketDepthEstimate,market_depth_estimate",
 		"boeccp:MPORDays,mpor_days"
       ],
@@ -311,7 +311,7 @@
         "boeccp:ValueType,value_type",
 		"boeccp:Value,value",
 		"boeccp:DailyAverage,daily_average",
-        "boeccp:AvergafeOpenInterest,average_open_interest",
+        "boeccp:AverageOpenInterest,average_open_interest",
         "boeccp:MarketDepthEstimate,market_depth_estimate",
 		"boeccp:MPORDays,mpor_days"
       ],
@@ -335,7 +335,7 @@
 		"boeccp:ValueType,value_type",
 		"boeccp:Value,value",
 		"boeccp:DailyAverage,daily_average",
-        "boeccp:AvergafeOpenInterest,average_open_interest",
+        "boeccp:AverageOpenInterest,average_open_interest",
         "boeccp:MarketDepthEstimate,market_depth_estimate",
 		"boeccp:MPORDays,mpor_days",
         "boeccp:QuoteISOCurrency,quote_iso_currency"
@@ -359,7 +359,7 @@
 		"boeccp:ValueType,value_type",
 		"boeccp:Value,value",
 		"boeccp:DailyAverage,daily_average",
-        "boeccp:AvergafeOpenInterest,average_open_interest",
+        "boeccp:AverageOpenInterest,average_open_interest",
         "boeccp:MarketDepthEstimate,market_depth_estimate",
 		"boeccp:MPORDays,mpor_days"
       ],
@@ -383,7 +383,7 @@
         "boeccp:ValueType,value_type",
 		"boeccp:Value,value",
 		"boeccp:DailyAverage,daily_average",
-        "boeccp:AvergafeOpenInterest,average_open_interest",
+        "boeccp:AverageOpenInterest,average_open_interest",
         "boeccp:MarketDepthEstimate,market_depth_estimate",
 		"boeccp:MPORDays,mpor_days"
       ],
@@ -408,7 +408,7 @@
 		"boeccp:ValueType,value_type",
 		"boeccp:Value,value",
 		"boeccp:DailyAverage,daily_average",
-        "boeccp:AvergafeOpenInterest,average_open_interest",
+        "boeccp:AverageOpenInterest,average_open_interest",
         "boeccp:MarketDepthEstimate,market_depth_estimate",
 		"boeccp:MPORDays,mpor_days"
       ],
@@ -434,7 +434,7 @@
         "boeccp:ValueType,value_type",
 		"boeccp:Value,value",
 		"boeccp:DailyAverage,daily_average",
-        "boeccp:AvergafeOpenInterest,average_open_interest",
+        "boeccp:AverageOpenInterest,average_open_interest",
         "boeccp:MarketDepthEstimate,market_depth_estimate",
 		"boeccp:MPORDays,mpor_days"
       ],
@@ -459,7 +459,7 @@
         "boeccp:ValueType,value_type",
 		"boeccp:Value,value",
 		"boeccp:DailyAverage,daily_average",
-        "boeccp:AvergafeOpenInterest,average_open_interest",
+        "boeccp:AverageOpenInterest,average_open_interest",
         "boeccp:MarketDepthEstimate,market_depth_estimate",
 		"boeccp:MPORDays,mpor_days"
       ],
