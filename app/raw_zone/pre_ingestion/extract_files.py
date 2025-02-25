@@ -36,7 +36,8 @@ def extract_manifest_and_xml(arguments, json_config, send_email, zip_file, zip_f
     zip_contains_xml = zu.is_file_in_zip(zip_file=zip_file, file_extension='xml',
                                          folder=json_config['zip_submission_file_path'])
     if not zip_contains_xml:
-        # The outer zip doesn't contain an xml file. Check whether there is an inner zip and look for an xml file there.
+        # The outer zip doesn't contain a xml file.
+        # Check whether there is an inner zip and look for a xml file there.
         child_zip_file_path = zu.get_child_zip_file_path(zip_file=zip_file)
 
         if child_zip_file_path is not None and len(child_zip_file_path) != 0:
@@ -141,6 +142,7 @@ def _extract_manifest_file(output_path, zip_file, manifest_xml_object, json_conf
     :param manifest_xml_object: The Manifest Element Tree object
     :param json_config: The JSON Config file
     :param xml_file_name: XML File name to be added to the manifest
+
     :return: Manifest Element Tree object to be parsed
     """
     log.info('Start extracting Manifest File')

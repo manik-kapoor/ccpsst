@@ -85,3 +85,6 @@ The following changes have been added for the CCP SST credit schema for 2024:
 
 #### version 1.5.0
 - Migration to Cloudera cloud
+
+#### version 1.5.1
+- Implement schema change: ccp_cred_v1.2 -> ccp_cred_v1.3

@@ -11,8 +11,7 @@ from etl_framework.common.data_access.utils_hive import get_table_name, drop_dat
 from etl_framework.common.utils.core_spark import exclude_columns
 from etl_framework.common.utils.master_ingestion_log import *
 from etl_framework.common.utils.shell_interface import execute_terminal_command
-from etl_framework.common.utils.util_functions import get_file_contents
-from etl_framework.common.utils.util_functions import load_json_file_as_dict
+from etl_framework.common.utils.util_functions import get_file_contents, load_json_file_as_dict
 from etl_framework.common.utils.xml_utilities.general_functions import get_element_tree_from_xml_contents
 from etl_framework.common.utils.xml_utilities.xml_parser import extract_values_from_xml_as_dict
 from pyspark.sql.types import *

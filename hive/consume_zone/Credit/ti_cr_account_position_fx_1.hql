@@ -25,7 +25,9 @@ defaultfund                                        string          COMMENT "From
 ,unique_id                                          string          COMMENT "Unique ID generated for each row in "
 ,reporting_period_start                             date            COMMENT "From reportingheader format YYYY-MM-DD"
 ,reporting_period_end                               date            COMMENT "From reportingheader format YYYY-MM-DD"
-,edm_ccp_name                                       string )
+,edm_ccp_name                                       string
+,average_open_interest  decimal(38,2)
+,market_depth_estimate     decimal(38,2))
 PARTITIONED BY (
 ccp_lei                                             string          COMMENT "From reportingheader "
 ,reference                                          string          COMMENT "From BEEDS manifest file - for unique idenfication of submission"
