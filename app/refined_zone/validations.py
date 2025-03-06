@@ -6,7 +6,7 @@ from etl_framework.common.utils.master_ingestion_log import MilStageStatus, MilS
 from etl_framework.common.utils.utils_spark import compare_row_count
 
 from app.common.constants.constants import REFINED_ZONE
-from app.common.utils.ccpsst_email_builder import *
+from app.common.utils.ccpsst_email_builder import exit_with_ccpsst_notification
 from app.common.utils.master_ingestion_log_utils import update_mil
 from app.constants.messages import EmailMessage as msg
 
