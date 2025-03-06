@@ -9,7 +9,7 @@ from etl_framework.common.utils.utils_spark import add_column_to_dataframe, is_d
 from etl_framework.common.utils.xml_utilities.transformation_functions import read_xml_as_dataframe
 
 from app.common.constants.constants import STRUCTURED_ZONE, CCPSST_DATASET
-from app.common.utils.ccpsst_email_builder import *
+from app.common.utils.ccpsst_email_builder import exit_with_ccpsst_notification
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from app.constants.messages import ExceptionMessage as MSG
