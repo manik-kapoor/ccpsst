@@ -4,9 +4,9 @@ import sys
 from etl_framework.common.constants.logging_constants import ZoneHeaders
 from etl_framework.common.data_access import utils_hdfs as hdfs
 from etl_framework.common.utils import util_functions
-from etl_framework.common.utils.shell_interface import remove_file_from_hdfs
 from etl_framework.common.utils import utils_zip as zu
 from etl_framework.common.utils.app_logger import initialize_logging
+from etl_framework.common.utils.shell_interface import remove_file_from_hdfs
 
 from app.common.constants.constants import PRE_INGESTION, DATASET_NOT_AVAILABLE
 from app.common.utils.ccpsst_email_builder import exit_with_ccpsst_notification
