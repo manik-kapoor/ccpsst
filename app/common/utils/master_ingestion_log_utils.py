@@ -9,7 +9,7 @@ from etl_framework.common.utils.utils_spark import is_dataframe_non_empty
 from pyspark.sql import functions as F
 
 from app.common.constants.constants import PROJECT_NAME
-from app.common.utils.ccpsst_email_builder import *
+from app.common.utils.ccpsst_email_builder import exit_with_ccpsst_notification
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
 
 log = logging.getLogger("Mater Ingestion Log functions")
