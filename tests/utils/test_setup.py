@@ -1,7 +1,8 @@
 import os
 
-from etl_framework.common.constants.hdfs_constants import *
 import etl_framework.common.data_access.utils_hdfs as utils_hdfs
+from etl_framework.common.constants.hdfs_constants import hdfs, dfs, rm_flag, skip_trash_flag, recursive_flag, \
+    force_flag
 
 
 def get_xml_jars_for_tests():
@@ -17,7 +18,8 @@ def clean_hdfs_test_resources(hdfs_dir="./*"):
     """
     Clear down HDFS test folders at the user default ./ location
     """
-    utils_hdfs.execute_hdfs_command(arguments=[hdfs, dfs, rm_flag, skip_trash_flag, recursive_flag, force_flag, hdfs_dir])
+    utils_hdfs.execute_hdfs_command(
+        arguments=[hdfs, dfs, rm_flag, skip_trash_flag, recursive_flag, force_flag, hdfs_dir])
 
 
 def create_database(hc, database):

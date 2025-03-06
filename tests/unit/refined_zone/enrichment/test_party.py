@@ -1,21 +1,21 @@
 import unittest
 from datetime import datetime
 
+from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 from pyspark.sql.types import StructType, StructField, StringType, IntegerType, DateType
 
 from app.refined_zone.enrichment import party
-from app.refined_zone.tables.liquidity.ccp_member_entities import CCPMemberEntitiesRefined as tbl_a
 from app.refined_zone.tables.credit.ccp_member_entities import CCPMemberEntities as tbl_cr
+from app.refined_zone.tables.enrichment.party import PartyTable as p
+from app.refined_zone.tables.liquidity.cash_payments_receipts import CashPaymentsReceiptsRefined as tbl_f
+from app.refined_zone.tables.liquidity.ccp_member_entities import CCPMemberEntitiesRefined as tbl_a
 from app.refined_zone.tables.liquidity.clearing_members_accounts import ClearingMemberAccountsRefined as tbl_b
 from app.refined_zone.tables.liquidity.collateral_received import CollateralReceivedRefined as tbl_c
-from app.refined_zone.tables.liquidity.reverse_repo_Investments import ReverseRepoInvestmentsRefined as tbl_d
-from app.refined_zone.tables.liquidity.other_investments import OtherInvestmentsRefined as tbl_e
-from app.refined_zone.tables.liquidity.cash_payments_receipts import CashPaymentsReceiptsRefined as tbl_f
-from app.refined_zone.tables.liquidity.liquidity_facilities import LiquidityFacilitiesRefined as tbl_h
 from app.refined_zone.tables.liquidity.default_fund_contribution import DefaultFundContributionRefined as tbl_i
-from app.refined_zone.tables.enrichment.party import PartyTable as p
+from app.refined_zone.tables.liquidity.liquidity_facilities import LiquidityFacilitiesRefined as tbl_h
+from app.refined_zone.tables.liquidity.other_investments import OtherInvestmentsRefined as tbl_e
+from app.refined_zone.tables.liquidity.reverse_repo_Investments import ReverseRepoInvestmentsRefined as tbl_d
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as r
-from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
 
 class TestEDMParty(EtlFrameworkSparkTestCase):
@@ -24,12 +24,18 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
     def setUp(cls):
         TestEDMParty.initialize_spark_session()
         cls.data = [
-            ('213800UC9Y217JGUQ791', 'CME', 'Party name 1', datetime.strptime('2020-01-01','%Y-%m-%d'), '90910930819ISIJIJE12', 'legal_1'),
-            ('213800LG4U725KXYFF25', 'Nex', 'Party name 1', datetime.strptime('2020-01-01','%Y-%m-%d'), None, 'legal_2'),
-            ('512392UC9Y217JGUQ791', 'OWI', 'Party name 1', datetime.strptime('2020-01-01','%Y-%m-%d'), None, 'legal_3'),
-            ('90910930819ISIJIJE12', 'IDE', 'Party name 1', datetime.strptime('2020-01-01','%Y-%m-%d'), None, 'legal_4'),
-            ('90910930819ISIJIJE11', 'IDE', 'Party name 1', datetime.strptime('2020-01-01','%Y-%m-%d'), '213800LG4U725KXYFF25', 'legal_5'),
-            ('90910930819ISIJIJE13', 'Nex', 'Party name 1', datetime.strptime('2020-01-01','%Y-%m-%d'), '213800LG4U725KXYFF25', 'legal_6')
+            ('213800UC9Y217JGUQ791', 'CME', 'Party name 1', datetime.strptime('2020-01-01', '%Y-%m-%d'),
+             '90910930819ISIJIJE12', 'legal_1'),
+            ('213800LG4U725KXYFF25', 'Nex', 'Party name 1', datetime.strptime('2020-01-01', '%Y-%m-%d'), None,
+             'legal_2'),
+            ('512392UC9Y217JGUQ791', 'OWI', 'Party name 1', datetime.strptime('2020-01-01', '%Y-%m-%d'), None,
+             'legal_3'),
+            ('90910930819ISIJIJE12', 'IDE', 'Party name 1', datetime.strptime('2020-01-01', '%Y-%m-%d'), None,
+             'legal_4'),
+            ('90910930819ISIJIJE11', 'IDE', 'Party name 1', datetime.strptime('2020-01-01', '%Y-%m-%d'),
+             '213800LG4U725KXYFF25', 'legal_5'),
+            ('90910930819ISIJIJE13', 'Nex', 'Party name 1', datetime.strptime('2020-01-01', '%Y-%m-%d'),
+             '213800LG4U725KXYFF25', 'legal_6')
         ]
 
         cls.fields = [
@@ -533,7 +539,6 @@ class TestEDMParty(EtlFrameworkSparkTestCase):
                                              credit=True,
                                              credit_output_column=tbl_cr.EDM_LEGAL_JURISDICTION)
         self.assertDataFrameEqual(expected, actual)
-
 
 
 if __name__ == '__main__':

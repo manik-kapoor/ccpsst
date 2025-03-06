@@ -1,4 +1,7 @@
 import uuid
+
+from etl_framework.common.data_access.utils_hive import drop_database
+from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 from pyspark.sql import functions as F
 
 from app.refined_zone.pipeline import _load_reference_tables
@@ -6,12 +9,9 @@ from app.refined_zone.tables.enrichment.country_codes import CountryCodesTable a
 from app.refined_zone.tables.enrichment.currency_codes import CurrencyCodesTable as curr_codes
 from app.refined_zone.tables.enrichment.fxrates import FXRates as f
 from app.refined_zone.tables.enrichment.party import PartyTable as p
-from tests.utils.test_setup import create_database
-
-from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
-from etl_framework.common.data_access.utils_hive import drop_database
 from tests.functional.refined_zone.rz_test_data_table_creation import create_currency_table, create_country_table, \
     create_fx_table, create_party_table, get_currency_codes, get_country_codes, get_fx_rates, get_party_dataframe
+from tests.utils.test_setup import create_database
 
 temp_db_guid = uuid.uuid4().hex
 ref_database = "test_rz_refdata_%s" % temp_db_guid

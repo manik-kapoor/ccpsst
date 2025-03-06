@@ -1,10 +1,10 @@
 import unittest
 import uuid
-
 from datetime import datetime
 
-from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 from etl_framework.common.data_access.utils_hive import drop_database
+from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+
 from app.common.utils.util_functions import extract_ccp_identity_from_filename, get_last_available_date
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as TBL
 from app.structured_zone.xml_ingestion.validation import is_lei_missing
@@ -57,7 +57,7 @@ class TestStructuredZonePipeline(EtlFrameworkSparkTestCase):
 
     def test_last_available_date(self):
         df = self.sparkSession.createDataFrame([('2020-04-01', 'ABC123456'), ('2020-03-29', 'ABC123457'),
-                                           ('2020-03-30', 'ABC123458')], [TBL.REPORTING_PERIOD_START, TBL.CCP_LEI])
+                                                ('2020-03-30', 'ABC123458')], [TBL.REPORTING_PERIOD_START, TBL.CCP_LEI])
         avail_date = get_last_available_date(df, TBL.REPORTING_PERIOD_START)
         self.assertEqual(avail_date, '2020-04-01')
 

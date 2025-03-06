@@ -1,20 +1,20 @@
 import unittest
 from datetime import datetime
 
+from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 from pyspark.sql.types import StructType, StructField, StringType, DateType, BooleanType
 
 from app.refined_zone.enrichment import currency_codes
+from app.refined_zone.tables.enrichment.currency_codes import CurrencyCodesTable as curr_codes
+from app.refined_zone.tables.liquidity.cash_payments_receipts import CashPaymentsReceiptsRefined as tbl_f
 from app.refined_zone.tables.liquidity.clearing_members_accounts import ClearingMemberAccountsRefined as tbl_b
 from app.refined_zone.tables.liquidity.collateral_received import CollateralReceivedRefined as tbl_c
-from app.refined_zone.tables.liquidity.reverse_repo_Investments import ReverseRepoInvestmentsRefined as tbl_d
-from app.refined_zone.tables.liquidity.other_investments import OtherInvestmentsRefined as tbl_e
-from app.refined_zone.tables.liquidity.cash_payments_receipts import CashPaymentsReceiptsRefined as tbl_f
-from app.refined_zone.tables.liquidity.physical_settlements import PhysicalSettlementsRefined as tbl_g
-from app.refined_zone.tables.liquidity.liquidity_facilities import LiquidityFacilitiesRefined as tbl_h
 from app.refined_zone.tables.liquidity.default_fund_contribution import DefaultFundContributionRefined as tbl_i
+from app.refined_zone.tables.liquidity.liquidity_facilities import LiquidityFacilitiesRefined as tbl_h
 from app.refined_zone.tables.liquidity.operational_requirements import OperationalRequirementsRefined as tbl_j
-from app.refined_zone.tables.enrichment.currency_codes import CurrencyCodesTable as curr_codes
-from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+from app.refined_zone.tables.liquidity.other_investments import OtherInvestmentsRefined as tbl_e
+from app.refined_zone.tables.liquidity.physical_settlements import PhysicalSettlementsRefined as tbl_g
+from app.refined_zone.tables.liquidity.reverse_repo_Investments import ReverseRepoInvestmentsRefined as tbl_d
 
 
 class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
@@ -191,8 +191,8 @@ class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
         df = self.sparkSession.createDataFrame(data, schema)
 
         expected_data = [
-            ('INR',  datetime.strptime('2020-01-02', '%Y-%m-%d'), True),
-            ('EUR',  datetime.strptime('2020-01-01', '%Y-%m-%d'), False)
+            ('INR', datetime.strptime('2020-01-02', '%Y-%m-%d'), True),
+            ('EUR', datetime.strptime('2020-01-01', '%Y-%m-%d'), False)
         ]
 
         expected_schema = StructType([StructField(tbl_f.ISO_CURRENCY, StringType()),
@@ -241,7 +241,8 @@ class TestEDMCurrencyCodes(EtlFrameworkSparkTestCase):
 
         expected_schema_instrument = StructType([StructField(tbl_g.INSTRUMENT_MAIN_ISO_CURRENCY, StringType()),
                                                  StructField(tbl_g.REPORTING_PERIOD_START, DateType()),
-                                                 StructField(tbl_g.INSTRUMENT_MAIN_ISO_CURRENCY_EXISTS_EDM, BooleanType(),
+                                                 StructField(tbl_g.INSTRUMENT_MAIN_ISO_CURRENCY_EXISTS_EDM,
+                                                             BooleanType(),
                                                              False)])
 
         expected_df = self.sparkSession.createDataFrame(expected_data, expected_schema)
