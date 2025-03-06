@@ -1,9 +1,11 @@
-from etl_framework.common.constants.constants import TMP_JOIN
+import re
+
+from etl_framework.common.constants.constants import TMP_JOIN, HIVE_APPEND
 from etl_framework.common.constants.operators import COMMA
-from etl_framework.common.data_access.utils_hive import *
-from etl_framework.common.utils.master_ingestion_log import *
+from etl_framework.common.data_access.utils_hive import get_table_partitions, write_dataframe_to_hive_table
+from etl_framework.common.utils.master_ingestion_log import MilStageName, MilStageMessage, MilStageStatus
 from etl_framework.common.utils.shell_interface import remove_file_from_hdfs
-from etl_framework.common.utils.utils_spark import add_column_to_dataframe, is_dataframe_non_empty
+from etl_framework.common.utils.utils_spark import add_column_to_dataframe, is_dataframe_non_empty, is_dataframe_empty
 from etl_framework.common.utils.xml_utilities.transformation_functions import read_xml_as_dataframe
 
 from app.common.constants.constants import STRUCTURED_ZONE, CCPSST_DATASET

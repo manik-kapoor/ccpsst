@@ -6,11 +6,11 @@ from etl_framework.common.utils.utils_spark import is_dataframe_non_empty
 from pyspark.sql import functions as F
 
 from app.common.constants.constants import LQ_DATASET_NAME, CR_DATASET_NAME, STRUCTURED_ZONE
-from app.common.utils.ccpsst_email_builder import *
+from app.common.utils.ccpsst_email_builder import exit_with_ccpsst_notification
+from app.constants.messages import ExceptionMessage as MSG
 from app.constants.tables.lq_reporting_header import LqReportingHeaderTable
 from app.refined_zone.tables.enrichment.party import PartyTable as P_TBL
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as TBL
-from app.constants.messages import ExceptionMessage as MSG
 from app.structured_zone.xml_ingestion.tables import lq_reporting_header_table, cr_reporting_header_table
 
 log = logging.getLogger('Execution')
