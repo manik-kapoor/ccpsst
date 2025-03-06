@@ -2,13 +2,13 @@ import os
 import unittest
 import uuid
 from datetime import datetime
-from pyspark.sql.types import *
 
-from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 from etl_framework.common.constants.constants import HIVE_APPEND
 from etl_framework.common.data_access.utils_hive import write_dataframe_to_hive_table, drop_database
+from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 from etl_framework.common.utils.master_ingestion_log import MasterIngestionLogTable as mil, MilStageMessage, \
     MilStageStatus, MilStageName
+from pyspark.sql.types import StructType, StructField, StringType, TimestampType
 
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log
 
@@ -76,7 +76,8 @@ class TestMasterIngestionLogStageEntry(EtlFrameworkSparkTestCase):
         drop_database(self.hive_warehouse_session, ref_database)
 
     def test_mil_check_stage_entry(self):
-        get_mil_df = get_master_ingestion_log(self.hive_warehouse_session, ref_database, mil_table_name, 'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1',
+        get_mil_df = get_master_ingestion_log(self.hive_warehouse_session, ref_database, mil_table_name,
+                                              'CMECE_213800DNG4MAWN176L80_CCPSTL_2020-10-27T112115_CCPSTL00013_V1',
                                               MilStageName.CONSUME,
                                               MilStageName.REFINED,
                                               '', '',

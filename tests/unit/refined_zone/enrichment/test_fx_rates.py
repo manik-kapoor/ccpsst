@@ -73,8 +73,6 @@ class TestFXRates(EtlFrameworkSparkTestCase):
                                                     [TBL_B.PROFIT_AND_LOSS_SCENARIO_AMOUNT],
                                                     [TBL_B.PROFIT_AND_LOSS_SCENARIO_AMOUNT_GBP])
 
-        actual_collect = actual.collect()
-
         fields = [
             StructField(TBL_B.INITIALMARGIN_ISO_CURRENCY, StringType()),
             StructField(TBL_B.REPORTING_PERIOD_START, DateType()),
