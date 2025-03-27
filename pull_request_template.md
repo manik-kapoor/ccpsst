@@ -14,6 +14,13 @@
 [ ] Done
 ```
 
+**Linting checks have completed successfully / override where applicable** (check one with "x")
+
+```markdown
+[ ] Yes
+[ ] No
+```
+
 **Tests have been updated / new tests has been added (if needed).** (check one with "x")
 
 ```markdown
