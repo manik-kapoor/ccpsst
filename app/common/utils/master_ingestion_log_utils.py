@@ -12,7 +12,7 @@ from app.common.constants.constants import PROJECT_NAME
 from app.common.utils.ccpsst_email_builder import exit_with_ccpsst_notification
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
 
-log = logging.getLogger("Mater Ingestion Log functions")
+log = logging.getLogger("Master Ingestion Log functions")
 
 
 def update_mil(df, stage_name, stage_message, stage_status):
