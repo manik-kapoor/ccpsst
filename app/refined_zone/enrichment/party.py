@@ -10,6 +10,7 @@ def join_reporting_header(df, party):
 
     :param df: Reporting Header dataframe
     :param party: Party dataframe
+
     :return: dataframe with additional ccp name column added
     """
     party = party.select(p.FULL_NAME, p.LEI, p.FILE_DATE)
@@ -27,7 +28,7 @@ def join_submission_table(df, party, submission_table_refined, input_column_name
                           credit=False, credit_output_column=None):
     """
     Joins the party table with the submission table filtered by the input file name. Two new columns are added:
-    'edm_entity_fullname', which is the result of the first left join and  'edm_ultimateparent_name' which is uses
+    'edm_entity_fullname', which is the result of the first left join and 'edm_ultimateparent_name' which is uses
     the ultimate parent column value to find the corresponding parent name.
 
 

@@ -2,21 +2,29 @@ import unittest
 
 from datetime import datetime
 from decimal import Decimal
-from pyspark.sql.types import StructType, StructField, StringType, IntegerType, DateType, DecimalType, BooleanType
+from pyspark.sql.types import StructType, StructField, StringType, DateType, DecimalType, BooleanType
 
 from app.refined_zone.etl.liquidity.collateral_received import CollateralReceived
 from app.refined_zone.tables.liquidity.collateral_received import CollateralReceivedRefined as cr
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as rh
 from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
-from tests.functional.refined_zone.rz_test_data_table_creation import get_currency_codes, get_country_codes, get_fx_rates, \
-    get_party_dataframe, get_clearing_members_dataframe
+from tests.functional.refined_zone.rz_test_data_table_creation import get_currency_codes, get_country_codes, \
+    get_fx_rates, get_party_dataframe, get_clearing_members_dataframe
+from tests.utils import test_setup
 
 
 class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
 
+    @staticmethod
+    def add_extra_spark_configs():
+        return [('spark.dynamicAllocation.enabled', 'true'),
+                ('spark.dynamicAllocation.maxExecutors', '5'),
+                ('spark.executors.core', '2')]
+
     @classmethod
-    def setUp(cls):
-        TestRefinedZoneTransform.initialize_spark_session()
+    def setUpClass(cls):
+        TestRefinedZoneTransform.initialize_spark_session(jars=test_setup.get_xml_jars_for_tests(),
+                                                          config=cls.add_extra_spark_configs())
         data = [
             ('213800UC9Y217JGUQ791', 'CMECE_Liquidity_2020-08-21T195301_BTL3254981_V2',
              datetime.strptime('2020-01-01', '%Y-%m-%d'),
@@ -50,8 +58,8 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
         cls.df = cls.sparkSession.createDataFrame(data, schema)
 
     @classmethod
-    def tearDown(self):
-        self.sc.stop()
+    def tearDownClass(cls):
+        cls.sc.stop()
 
     @staticmethod
     def get_reporting_header_dataframe(cls):
@@ -80,7 +88,8 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
              datetime.strptime('2020-01-01', '%Y-%m-%d'), datetime.strptime('2020-01-01', '%Y-%m-%d'),
              '213800UC9Y217JGUQ791', 'GBP', 'IND', Decimal('5.00'), Decimal('10.00'), Decimal('20.00'),
              '5555555', 'CMEC', 'CME', 'CME Gr', True, True, Decimal('5.31'), True,
-             Decimal('5.00000000000000000000000000'), Decimal('10.00000000000000000000000000'), Decimal('20.00000000000000000000000000')
+             Decimal('5.00000000000000000000000000'), Decimal('10.00000000000000000000000000'),
+             Decimal('20.00000000000000000000000000')
              ),
             ('defaultfund', 'clearingservice', 'clearingmember_lei', 'edm_clearingmember_fullname',
              'edm_clearingmember_ultimateparent_fullname', 'account_type', 'other_account_type',

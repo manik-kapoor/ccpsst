@@ -8,12 +8,11 @@ from app.refined_zone.tables.enrichment.fxrates import FXRates as FX_TBL
 from app.refined_zone.tables.enrichment.party import PartyTable as p
 from app.refined_zone.tables.liquidity.clearing_members_accounts import ClearingMemberAccountsRefined as tbl_b
 from app.refined_zone.tables.liquidity.ccp_member_entities import CCPMemberEntitiesRefined as ccpme
-from app.refined_zone.tables.enrichment.ccp import CCPTable as ccp
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as rh
 
 from etl_framework.common.constants.constants import HIVE_APPEND
-from etl_framework.common.data_access.utils_hive import get_table_partitions, create_empty_hive_table_with_partition, \
-    create_empty_hive_table, read_dataframe_from_hive_table, write_dataframe_to_hive_table
+from etl_framework.common.data_access.utils_hive import create_empty_hive_table_with_partition, \
+    create_empty_hive_table, write_dataframe_to_hive_table
 
 
 def get_currency_codes(sparkSession):
@@ -210,12 +209,8 @@ def get_reporting_header_dataframe(sparkSession):
 
 
 def create_reporting_header_table(hws, sparkSession, database, table):
-    columns = []
-    columns.append((rh.CCP_LEI, "STRING"))
-    columns.append((rh.CCP_NAME, "STRING"))
-    columns.append((rh.FILE_NAME, "STRING"))
-    columns.append((rh.REPORTING_PERIOD_START, "DATE"))
-    columns.append((rh.REPORTING_PERIOD_END, "DATE"))
+    columns = [(rh.CCP_LEI, "STRING"), (rh.CCP_NAME, "STRING"), (rh.FILE_NAME, "STRING"),
+               (rh.REPORTING_PERIOD_START, "DATE"), (rh.REPORTING_PERIOD_END, "DATE")]
 
     create_empty_hive_table(hws=hws, database=database, table=table, columns=columns)
 
@@ -354,10 +349,7 @@ def get_cached_data(sparkSession):
 
 
 def create_cached_table(hws, sparkSession, database, table):
-    columns = []
-    columns.append((ccpme.CCP_LEI, "STRING"))
-    columns.append((ccpme.REFERENCE, "STRING"))
-    columns.append((ccpme.VERSION, "INTEGER"))
+    columns = [(ccpme.CCP_LEI, "STRING"), (ccpme.REFERENCE, "STRING"), (ccpme.VERSION, "INTEGER")]
 
     create_empty_hive_table(hws=hws, database=database, table=table, columns=columns)
 

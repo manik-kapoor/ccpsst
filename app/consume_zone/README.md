@@ -48,8 +48,7 @@ then transformation logic is skipped and no data is written into the Consume zon
 
 ## Copying application yarn logs to HDFS
 
-After completion consume zone Pipline, yarn logs related to current application id moved HDFS directory.
-
+After the consume zone pipeline completion, yarn logs related to current application is moved to below HDFS directory.
  HDFS Directory : <env>/data/raw/ccpsst/logs/
  Name of Log File: <xml_file_name>_<applicationId>_<Current timestamp>.log
  

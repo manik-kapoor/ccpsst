@@ -18,7 +18,7 @@ log = logging.getLogger("Mater Ingestion Log functions")
 
 def update_mil(df, stage_name, stage_message, stage_status):
     """
-    To update master ingestion log dataframe for consume zone with success/failure values
+    Helper function to update master ingestion log dataframe for consume zone with success/failure values
     :param df: dataframe to update
     :param stage_name: stage name
     :param stage_message: stage message
@@ -35,8 +35,8 @@ def update_mil(df, stage_name, stage_message, stage_status):
 def get_master_ingestion_log(hc, ref_database, table, input_file_name, current_stage, earlier_stage, sender_email,
                              recipient_email, send, zip_file_name, environment):
     """
-    Get success refined zone entry from master ingestion log table , otherwise process will get failed and notification
-    will be send to users.
+    Get success refined zone entry from master ingestion log table, otherwise process will get failed and notification
+    will be sent to users.
     :param hc: HiveContext
     :param ref_database: Reference database
     :param table: master ingestion log table
@@ -54,7 +54,7 @@ def get_master_ingestion_log(hc, ref_database, table, input_file_name, current_s
     dataset_name = ccp_from_filename_dict['DATASET_NAME']
     df = read_dataframe_from_hive_table(hc, ref_database, table).filter(
         (F.col(MasterIngestionLogTable.PROJECT_NAME) == PROJECT_NAME) &
-        (F.col(MasterIngestionLogTable.DATASET_NAME) == dataset_name) )
+        (F.col(MasterIngestionLogTable.DATASET_NAME) == dataset_name))
 
     df_current_stage = df.filter(
         (F.col(MasterIngestionLogTable.DATA_FILE_NAME) == input_file_name) & (
@@ -63,7 +63,7 @@ def get_master_ingestion_log(hc, ref_database, table, input_file_name, current_s
     )
 
     if is_dataframe_non_empty(df_current_stage):
-        log.warn(current_stage + msg.SUCCESS_ALREADY_MIL)
+        log.warning(current_stage + msg.SUCCESS_ALREADY_MIL)
         exit_with_ccpsst_notification(
             message=current_stage + msg.SUCCESS_ALREADY_MIL,
             sender=sender_email, recipient=recipient_email, env=environment,

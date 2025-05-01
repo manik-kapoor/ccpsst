@@ -13,6 +13,7 @@ from etl_framework.common.data_access.utils_hdfs import is_hdfs_file_exists
 from etl_framework.common.utils.xml_utilities.general_functions import get_xml_object_from_raw_input, \
     get_xsd_object_from_xsd_contents, get_element_tree_from_xml_contents
 from etl_framework.common.utils.xml_utilities.validation_functions import is_xml_valid_against_xsd, get_xsd_error_log
+from etl_framework.common.utils.xml_utilities.xml_parser import extract_values_from_xml_as_dict
 
 from app.common import root
 from app.common.constants.constants import LQ_DATASET_NAME, CR_DATASET_NAME, EMAIL_LQ_DATASET_NAME, \
@@ -22,10 +23,10 @@ from app.common.utils.ccpsst_email_builder import *
 from app.common.utils.master_ingestion_log_utils import generate_mil_fxd_fields_manifest
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from app.raw_zone import xsd_liquidity_path, xsd_credit_path
-from app.raw_zone.constants.error_message import ErrorMessage as MSG
+from app.constants.messages import ErrorMessage as MSG
 from app.structured_zone import lq_xml_config_path, cr_xml_config_path
 from app.structured_zone.manifest import manifest_config_path
-from app.structured_zone.manifest.manifest_parser import extract_values_from_xml_as_dict
+
 
 log = logging.getLogger('Execution')
 
@@ -37,7 +38,7 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
     available on HDFS, or the XML schema validation fails, the application should be interrupted and an entry to the MIL
     table should be added.
 
-    When both files exist, the MIL entries should contains values extracted from the Manifest file and a Success entry
+    When both files exist, the MIL entries should contain values extracted from the Manifest file and a Success entry
     should be inserted.
 
     The function will return values used as input for the structured zone
@@ -53,7 +54,6 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
     :param sender: Sender email address
     :param recipient: Recipient email address
     :param send: Flag to decide whether the connection to the email
-
     :returns
     - xml_file_name: Name of the submission file
     - config: Config dictionary, containing the Json config for a submission (Credit/Liquidity)
@@ -116,6 +116,7 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
     mil.load_ingestion_log_record(MilStageName.INITIATION, MilStageMessage.INITIATION_SUCCESS, datetime.now(),
                                   MilStageStatus.SUCCESS)
 
+    xsd_contents = ''
     if ccp_from_filename_dict['DATASET_NAME'] == LQ_DATASET_NAME:
         dataset_name = EMAIL_LQ_DATASET_NAME
         xsd_contents = open_file(package_path=root, file_path=xsd_liquidity_path).read()
@@ -133,7 +134,17 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
             dataset_name=INVALID_DATASET, stage=RAW_ZONE, zip_file_name=input_file_name, xml_file_name=xml_name,
             send_email=send)
 
-    xsd = get_xsd_object_from_xsd_contents(xsd_contents)
+    # Handle byte contents for PY3
+    try:
+        xsd = get_xsd_object_from_xsd_contents(xsd_contents)
+    except TypeError as e:
+        log.debug(str(e))
+        if isinstance(xsd_contents, bytes):
+            xsd_contents = xsd_contents.decode('utf-8')
+        elif isinstance(xsd_contents, str):
+            xsd_contents = xsd_contents.encode('utf-8')
+
+        xsd = get_xsd_object_from_xsd_contents(xsd_contents)
 
     if is_xml_valid_against_xsd(xsd, xml_object):
         log.info('The XML file is valid, adding validation entry in MIL table')

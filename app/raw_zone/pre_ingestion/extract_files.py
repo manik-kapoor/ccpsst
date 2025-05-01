@@ -2,7 +2,6 @@ import re
 
 from etl_framework.common.constants.operators import BLANK_STRING, RETURN_DETAILS
 from etl_framework.common.utils import utils_zip as zu
-from etl_framework.common.data_access import utils_paths as up
 from etl_framework.common.utils.app_logger import get_logger
 from etl_framework.common.utils.util_functions import extract_integer_from_number_in_string_format
 from etl_framework.common.utils.utils_datetime import convert_current_timestamp_to_string
@@ -14,7 +13,7 @@ from app.common.constants.constants import PRE_INGESTION, DATASET_NOT_AVAILABLE,
     LCHL_LONG_NAME, LMEC_LONG_NAME
 from app.common.constants.regex_constants import XML_FOLDER_NAME_REGEX
 from app.common.utils.ccpsst_email_builder import *
-from app.raw_zone.constants.error_message import ErrorMessage
+from app.constants.messages import ErrorMessage
 
 log = get_logger('Execution')
 
@@ -37,12 +36,13 @@ def extract_manifest_and_xml(arguments, json_config, send_email, zip_file, zip_f
     zip_contains_xml = zu.is_file_in_zip(zip_file=zip_file, file_extension='xml',
                                          folder=json_config['zip_submission_file_path'])
     if not zip_contains_xml:
-        # The outer zip doesn't contain an xml file. Check whether there is an inner zip and look for an xml file there.
+        # The outer zip doesn't contain a xml file.
+        # Check whether there is an inner zip and look for a xml file there.
         child_zip_file_path = zu.get_child_zip_file_path(zip_file=zip_file)
 
         if child_zip_file_path is not None and len(child_zip_file_path) != 0:
             child_zip_file = zu.get_child_zip_file_inside_zip_file(parent_zip_file=zip_file,
-                                                                child_zip_file_path=child_zip_file_path)
+                                                                   child_zip_file_path=child_zip_file_path)
 
             if child_zip_file is not None:
                 zip_contains_xml = zu.is_file_in_zip(zip_file=child_zip_file, file_extension='xml', folder='')
@@ -142,6 +142,7 @@ def _extract_manifest_file(output_path, zip_file, manifest_xml_object, json_conf
     :param manifest_xml_object: The Manifest Element Tree object
     :param json_config: The JSON Config file
     :param xml_file_name: XML File name to be added to the manifest
+
     :return: Manifest Element Tree object to be parsed
     """
     log.info('Start extracting Manifest File')

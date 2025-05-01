@@ -1,5 +1,4 @@
 from etl_framework.common.utils.error_handler import exit_with_notification
-
 from app.common.constants.constants import DATA_REPLICATION
 
 
@@ -27,7 +26,7 @@ def exit_with_ccpsst_notification(message, sender, recipient, env, dataset_name,
 
 def get_email_subject_and_body(env, dataset_name, stage, zip_file_name, message, xml_file_name=None, success=False):
     """
-    Retyrbs the subject and body templates for the email notification
+    Returns the subject and body templates for the email notification
     :param env: Environment
     :param dataset_name: Dataset Name
     :param stage: Ingestion pipeline stage

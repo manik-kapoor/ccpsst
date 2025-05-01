@@ -3,19 +3,28 @@ import unittest
 from datetime import datetime
 from pyspark.sql.types import StructType, StructField, StringType, IntegerType, DateType
 
+from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+
 from app.refined_zone.etl.credit.ccp_member_entities import CCPMemberEntitiesCredit
 from app.refined_zone.tables.credit.ccp_member_entities import CCPMemberEntities as cr
 from app.refined_zone.tables.enrichment.ccp import CCPTable as ccp
 from app.refined_zone.tables.enrichment.party import PartyTable as p
 from app.refined_zone.tables.reporting_header import ReportingHeaderTableRefined as rh
-from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+from tests.utils import test_setup
 
 
 class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
 
+    @staticmethod
+    def add_extra_spark_configs():
+        return [('spark.dynamicAllocation.enabled', 'true'),
+                ('spark.dynamicAllocation.maxExecutors', '5'),
+                ('spark.executors.core', '2')]
+
     @classmethod
-    def setUp(cls):
-        TestRefinedZoneTransform.initialize_spark_session()
+    def setUpClass(cls):
+        TestRefinedZoneTransform.initialize_spark_session(jars=test_setup.get_xml_jars_for_tests(),
+                                                          config=cls.add_extra_spark_configs())
         data = [
             ('213800UC9Y217JGUQ791', 'CMECE_Liquidity_2020-08-21T195301_BTL3254981_V2',
              datetime.strptime('2020-01-01', '%Y-%m-%d'),
@@ -35,8 +44,8 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
         cls.df = cls.sparkSession.createDataFrame(data, schema)
 
     @classmethod
-    def tearDown(self):
-        self.sc.stop()
+    def tearDownClass(cls):
+        cls.sc.stop()
 
     @staticmethod
     def get_reporting_header_dataframe(self):
@@ -128,10 +137,9 @@ class TestRefinedZoneTransform(EtlFrameworkSparkTestCase):
         expected_schema = StructType(fields)
 
         expected_df = self.sparkSession.createDataFrame(expected_data, expected_schema)
-        actual = CCPMemberEntitiesCredit(self.sparkSession, 'sz_db', 'rz_db', 'test_table').transform(df=self.df,
-                                                                                            rh_df=self.get_reporting_header_dataframe(self),
-                                                                                            party_df=self.get_party_dataframe(self),
-                                                                                            ccp_df=self.get_ccp_data(self))
+        actual = CCPMemberEntitiesCredit(self.sparkSession, 'sz_db', 'rz_db', 'test_table').\
+            transform(df=self.df, rh_df=self.get_reporting_header_dataframe(self),
+                      party_df=self.get_party_dataframe(self), ccp_df=self.get_ccp_data(self))
         self.assertDataFrameEqual(expected_df, actual)
 
 

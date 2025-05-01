@@ -16,7 +16,7 @@ from app.common.utils.ccpsst_email_builder import *
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
 from app.common.utils.util_functions import extract_ccp_identity_from_filename, get_last_available_date
 from app.refined_zone import *
-from app.refined_zone.constants.error_message import ExceptionMessage as MSSG
+from app.constants.messages import ExceptionMessage as MSSG
 from app.refined_zone.etl.refined_table import RefinedTable
 from app.refined_zone.manager import TableManager
 from app.refined_zone.tables.enrichment.ccp import CCPTable as CCP
@@ -33,7 +33,7 @@ log = logging.getLogger('Execution')
 def _load_reference_tables(hive_context, database, tables, reporting_period_start_date):
     """
     Loads the reference data tables (party, currency codes, ...) with a subset of columns needed for the analysis
-    and returns a list with all the dataframes filtered by the the reporting period start that the reporting header
+    and returns a list with all the dataframes filtered by the reporting period start that the reporting header
     contains
     """
     log.info('Loading reference data')
@@ -114,9 +114,9 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
 
         log.info('Filtering reporting header data frame by filename')
         rh_df = rh_df.filter(F.col(tbl.FILE_NAME) == input_file_name)
-        log.info("Input file name is -" + input_file_name)
+        log.info("Input file name is - " + input_file_name)
 
-        log.info("is df empty - " + str(is_dataframe_empty(rh_df)))
+        log.info("Is DF empty - " + str(is_dataframe_empty(rh_df)))
 
         reporting_header_data = rh_df.first()
         log.info("Reporting period start date: " + str(reporting_header_data[tbl.REPORTING_PERIOD_START]))
