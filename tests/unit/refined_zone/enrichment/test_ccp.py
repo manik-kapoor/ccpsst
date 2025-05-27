@@ -1,9 +1,9 @@
 import unittest
 
+from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 from pyspark.sql.types import StructType, StructField, StringType
 
 from app.refined_zone.enrichment import ccp
-from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 from app.refined_zone.tables.credit.ccp_member_entities import CCPMemberEntities as TBL
 from app.refined_zone.tables.enrichment.ccp import CCPTable
 

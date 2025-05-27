@@ -1,10 +1,10 @@
 import unittest
 
-from app.refined_zone.etl.liquidity.ccp_member_entities import CCPMemberEntities
 from app.refined_zone.etl.credit.account_position_agricultural import AccountPositionAgricultural
 from app.refined_zone.etl.credit.ccp_member_entities import CCPMemberEntitiesCredit
-from app.refined_zone.etl.refined_table import RefinedTable
+from app.refined_zone.etl.liquidity.ccp_member_entities import CCPMemberEntities
 from app.refined_zone.etl.liquidity.reporting_header import ReportingHeader
+from app.refined_zone.etl.refined_table import RefinedTable
 from app.refined_zone.manager import TableManager
 
 
@@ -38,4 +38,3 @@ class TestTableManager(unittest.TestCase):
         ccp_member_entities_instance = manager.get_table_instance(
             RefinedTable('hc', 'sz_db', 'rz_db', ccp_member_entities))
         self.assertTrue(isinstance(ccp_member_entities_instance, CCPMemberEntitiesCredit))
-

@@ -15,7 +15,7 @@ from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from app.constants.tables.lq_reporting_header import LqReportingHeaderTable
 from app.consume_zone import credit_tables_list, liquidity_tables_list
 from app.constants.messages import ExceptionMessage as mssg
-from app.common.utils.ccpsst_email_builder import *
+from app.common.utils.ccpsst_email_builder import exit_with_ccpsst_notification
 from app.common.constants.constants import CONZUME_ZONE, LQ_DATASET_NAME, READY_TO_REPLICATE
 
 log = logging.getLogger('Execution')

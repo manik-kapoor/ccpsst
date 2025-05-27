@@ -2,19 +2,21 @@ import json
 import os
 import unittest
 import uuid
+from datetime import datetime
 from decimal import Decimal
 
-from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
-from etl_framework.common.constants.constants import HIVE_OVERWRITE
+from etl_framework.common.constants.constants import HIVE_OVERWRITE, HIVE_APPEND
 from etl_framework.common.data_access.fs import open_file
-from etl_framework.common.data_access.utils_hive import get_table_name, drop_database
+from etl_framework.common.data_access.utils_hive import get_table_name, drop_database, write_dataframe_to_hive_table
 from etl_framework.common.utils.core_spark import exclude_columns
-from etl_framework.common.utils.master_ingestion_log import *
+from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+from etl_framework.common.utils.master_ingestion_log import MasterIngestionLogTable, MilStageName, MilStageMessage, \
+    MilStageStatus
 from etl_framework.common.utils.shell_interface import execute_terminal_command
 from etl_framework.common.utils.util_functions import get_file_contents, load_json_file_as_dict
 from etl_framework.common.utils.xml_utilities.general_functions import get_element_tree_from_xml_contents
 from etl_framework.common.utils.xml_utilities.xml_parser import extract_values_from_xml_as_dict
-from pyspark.sql.types import *
+from pyspark.sql.types import StructType, StructField, StringType, DateType, TimestampType, IntegerType, DecimalType
 
 from app.common import root
 from app.constants.tables.cr_skininthegame import CrSkinthegameTable as C_TBL
@@ -22,8 +24,8 @@ from app.constants.tables.lq_reporting_header import LqReportingHeaderTable as H
 from app.refined_zone.tables.enrichment.party import PartyTable as P_TBL
 from app.structured_zone import complete_manifest_config_path
 from app.structured_zone.xml_ingestion.worker import run_structured
-from tests.utils.test_setup import create_database
 from tests.utils import test_setup
+from tests.utils.test_setup import create_database
 
 temp_db_guid = uuid.uuid4().hex
 database = "test_structured_zone_cr_%s" % temp_db_guid

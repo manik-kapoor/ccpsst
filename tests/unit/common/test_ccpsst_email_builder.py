@@ -1,5 +1,6 @@
 import unittest
-from app.common.utils.ccpsst_email_builder import *
+
+from app.common.utils.ccpsst_email_builder import build_email_message, build_email_subject
 
 
 class TestCCPSSTEmailBuilder(unittest.TestCase):

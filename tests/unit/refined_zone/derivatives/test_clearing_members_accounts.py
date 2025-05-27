@@ -2,14 +2,14 @@ import unittest
 from datetime import datetime
 from decimal import Decimal
 
-from pyspark.sql.types import *
+from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
+from pyspark.sql.types import StructType, StringType, StructField, DecimalType, IntegerType, DateType, BooleanType
 
 from app.refined_zone.derivatives import clearing_members_accounts as a_clmem
 from app.refined_zone.tables.liquidity.cash_payments_receipts import CashPaymentsReceiptsRefined as tbl_f
 from app.refined_zone.tables.liquidity.clearing_members_accounts import ClearingMemberAccountsRefined as tbl_b
 from app.refined_zone.tables.liquidity.collateral_received import CollateralReceivedRefined as tbl_c
 from app.refined_zone.tables.liquidity.physical_settlements import PhysicalSettlementsRefined as tbl_g
-from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 
 
 class TestClearingmembersaccountsDerivation(EtlFrameworkSparkTestCase):

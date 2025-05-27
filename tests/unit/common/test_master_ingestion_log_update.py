@@ -2,13 +2,13 @@ import os
 import unittest
 import uuid
 from datetime import datetime
-from pyspark.sql.types import *
 
-from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 from etl_framework.common.constants.constants import HIVE_APPEND
 from etl_framework.common.data_access.utils_hive import write_dataframe_to_hive_table, drop_database
+from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 from etl_framework.common.utils.master_ingestion_log import MasterIngestionLogTable as mil, MilStageMessage, \
     MilStageStatus, MilStageName
+from pyspark.sql.types import StructType, StructField, StringType, TimestampType
 
 from app.common.utils.master_ingestion_log_utils import update_mil
 
@@ -99,6 +99,7 @@ class TestMasterIngestionLogUpdate(EtlFrameworkSparkTestCase):
         cols_to_use = [col for col in df.columns if col not in [mil.STAGE_TIMESTAMP]]
 
         self.assertDataFrameEqual(df.select(cols_to_use), actual_df.select(cols_to_use))
+
 
 if __name__ == '__main__':
     unittest.main()

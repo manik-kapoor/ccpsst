@@ -1,13 +1,13 @@
-import unittest
-import os
 import json
+import os
+import unittest
 
-from app.common import root
 from etl_framework.common.data_access.fs import open_file
 from etl_framework.common.utils.util_functions import get_file_contents
 from etl_framework.common.utils.xml_utilities.general_functions import get_element_tree_from_xml_contents
 from etl_framework.common.utils.xml_utilities.xml_parser import extract_values_from_xml_as_dict
 
+from app.common import root
 from app.common.utils.column_parser import replace_values
 from app.structured_zone import complete_manifest_config_path
 

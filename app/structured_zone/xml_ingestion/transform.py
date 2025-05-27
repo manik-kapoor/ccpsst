@@ -1,7 +1,9 @@
 import logging
-from etl_framework.common.constants.constants import *
-from etl_framework.common.constants.operators import *
-from etl_framework.common.data_access.utils_hive import *
+import re
+
+from etl_framework.common.constants.constants import TMP_JOIN
+from etl_framework.common.constants.operators import SPACE, BLANK_STRING, COMMA
+from etl_framework.common.data_access.utils_hive import get_table_name
 from etl_framework.common.utils.utils_spark import rename_columns, reorder_columns_according_to_table, \
     add_column_to_dataframe, add_time_column_to_dataframe
 

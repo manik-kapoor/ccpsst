@@ -12,7 +12,7 @@ from etl_framework.common.utils.xml_utilities.general_functions import get_tag_v
 from app.common.constants.constants import PRE_INGESTION, DATASET_NOT_AVAILABLE, ZIP_FORMAT, ICEU_LONG_NAME, \
     LCHL_LONG_NAME, LMEC_LONG_NAME
 from app.common.constants.regex_constants import XML_FOLDER_NAME_REGEX
-from app.common.utils.ccpsst_email_builder import *
+from app.common.utils.ccpsst_email_builder import exit_with_ccpsst_notification
 from app.constants.messages import ErrorMessage
 
 log = get_logger('Execution')
@@ -21,8 +21,8 @@ log = get_logger('Execution')
 def extract_manifest_and_xml(arguments, json_config, send_email, zip_file, zip_file_name, env):
     """
     Extracts both the Manifest and the XML files from the zip file. Before extracting, it checks whether
-    the zip file contains both files on the correct location. If not, than the files won't be extracted and the
-    a notification will be sent.
+    the zip file contains both files on the correct location. If not, then the files won't be extracted and the
+    notification will be sent.
 
     :param arguments: Application arguments
     :param json_config: JSON Config file
@@ -92,7 +92,7 @@ def _extract_xml_file(output_path, json_config, manifest_xml_object, zip_file, z
     """
     log.info('Check if xml is in nested zip file')
     child_zip_file_path = zu.get_child_zip_file_path(zip_file=zip_file)
-    # if child_zip_file_path is none then there is no sub-level zip folders
+    # if child_zip_file_path is none then there is no sublevel zip folders
     if child_zip_file_path == "":
         log.info('Start extracting XML File')
         file_path = zu.get_file_path_from_folder_in_zip(zip_file=zip_file,

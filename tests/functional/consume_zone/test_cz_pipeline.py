@@ -12,7 +12,7 @@ from etl_framework.common.utils.master_ingestion_log import MasterIngestionLogTa
     MilStageStatus, MilStageName
 from etl_framework.common.utils.utils_spark import is_dataframe_non_empty
 from pyspark.sql import functions as F
-from pyspark.sql.types import *
+from pyspark.sql.types import StructField, StringType, IntegerType, StructType, TimestampType
 
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
