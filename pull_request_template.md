@@ -49,7 +49,7 @@
 [ ] No
 ```
 
-**Are all README.md's updated including details of the contents of this change?** (check one with "x")
+**Is all documentation including Confluence and any README.md's updated including details of the contents of this change?** (check one with "x")
  
 ```markdown
 [ ] Yes
