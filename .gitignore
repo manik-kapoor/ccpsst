@@ -63,6 +63,7 @@ metastore_db/
 
 # Visual Studio files
 .vs
+.vscode
 
 # Virtualenv
 venv/
