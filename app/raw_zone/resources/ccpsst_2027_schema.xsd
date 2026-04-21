@@ -1,0 +1,1948 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <!-- Schema version 0.2.4 -->
+
+  <!-- Enumerations for Core Credit Templates -->
+
+  <!-- LEI -->
+  <xs:simpleType name="LEI">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[0-9A-Z]{20}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- NonNegativeDouble -->
+  <xs:simpleType name="NonNegativeDouble">
+    <xs:restriction base="xs:double">
+      <xs:minInclusive value="0"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- ISO Currency -->
+  <xs:simpleType name="ISOCurrency">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Z]{3}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- ISO Country Code -->
+  <xs:simpleType name="ISOCountryCode">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Z]{3}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- ISIN -->
+  <xs:simpleType name="ISIN">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Z]{2}[A-Z0-9]{9}[0-9]"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Available at Level -->
+  <xs:simpleType name="AvailableAtLevel">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="DWF"/>
+      <xs:enumeration value="CCP"/>
+    </xs:restriction>
+  </xs:simpleType>
+  
+  <!-- Collateral Type -->
+  <xs:simpleType name="CollateralTypeEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Cash"/>
+      <xs:enumeration value="Government Bond"/>
+      <xs:enumeration value="Covered Bond"/>
+      <xs:enumeration value="Mortgage-Backed Security"/>
+      <xs:enumeration value="Supranational Bond"/>
+      <xs:enumeration value="Public Guarantees"/>
+      <xs:enumeration value="Public Bank Guarantees"/>
+      <xs:enumeration value="Corporate Bond"/>
+      <xs:enumeration value="Municipal Bond"/>
+      <xs:enumeration value="Money Market Fund"/>
+      <xs:enumeration value="Other Fund"/> 
+      <xs:enumeration value="Stablecoin"/>
+      <xs:enumeration value="Digital Asset"/>
+      <xs:enumeration value="Gold"/>
+      <xs:enumeration value="Central Bank Guarantees"/>
+      <xs:enumeration value="Commercial Bank Collateralised Guarantees"/>
+      <xs:enumeration value="Commercial Bank Uncollateralised Guarantees"/>
+      <xs:enumeration value="Letters of Credit"/>
+      <xs:enumeration value="Equities"/>
+      <xs:enumeration value="Emission Certificates"/>
+      <xs:enumeration value="Other"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Collateral Permitted Usage -->
+  <xs:simpleType name="CollateralPermittedUsageEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="ACC"/>
+      <xs:enumeration value="CM"/>
+      <xs:enumeration value="DF"/>
+      <xs:enumeration value="CCP"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Use Surplus Type -->
+  <xs:simpleType name="UseSurplusEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="NO"/>
+      <xs:enumeration value="COLLATERAL"/>
+      <xs:enumeration value="ALL"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- MarginType -->
+  <xs:simpleType name="MarginTypeEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="IM"/>
+      <xs:enumeration value="Concentration"/>
+      <xs:enumeration value="Liquidity"/>
+      <xs:enumeration value="WWR"/>
+      <xs:enumeration value="Credit"/>
+      <xs:enumeration value="Other"/>
+      <xs:enumeration value="CVM"/>
+      <xs:enumeration value="NLV"/>
+    </xs:restriction>
+  </xs:simpleType>
+  
+  <!-- Custom type for source of financial resources -->
+  <xs:simpleType name="SourceOfFinancialResourcesEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Member"/>
+      <xs:enumeration value="Parent"/>
+      <xs:enumeration value="Affiliate Guarantee"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Enumerations for Account Positions and Liquidation Costs -->
+
+  <!-- Delivery Type -->
+  <xs:simpleType name="DeliveryTypeEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="CASH"/>
+      <xs:enumeration value="PHYS"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Transaction Type -->
+  <xs:simpleType name="TransactionTypeEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="FUTR"/>
+      <xs:enumeration value="OPTN"/>
+      <xs:enumeration value="TAPO"/>
+      <xs:enumeration value="SWAP"/>
+      <xs:enumeration value="MINI"/>
+      <xs:enumeration value="OTCT"/>
+      <xs:enumeration value="ORIT"/>
+      <xs:enumeration value="CRCK"/>
+      <xs:enumeration value="DIFF"/>
+      <xs:enumeration value="OTHR"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Energy Enumerations -->
+  <xs:simpleType name="EnergySpotProductCategoryEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Energy Spot"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="EnergyProductCategoryEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Energy"/>
+      <xs:enumeration value="Energy Other"/>
+      <xs:enumeration value="Energy Oil"/>
+      <xs:enumeration value="Energy Coal"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="EnergyProductClassEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="ELEC"/>
+      <xs:enumeration value="non-ELEC"/>
+      <xs:enumeration value="NGAS"/>
+      <xs:enumeration value="OILP"/>
+      <xs:enumeration value="COAL"/>
+      <xs:enumeration value="INRG"/>
+      <xs:enumeration value="RNNG"/>
+      <xs:enumeration value="LGHT"/>
+      <xs:enumeration value="DIST"/>
+      <xs:enumeration value="OTHR"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="EnergySubProductEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="BSLD"/>
+      <xs:enumeration value="FITR"/>
+      <xs:enumeration value="PKLD"/>
+      <xs:enumeration value="OFFP"/>
+      <xs:enumeration value="GASP"/>
+      <xs:enumeration value="LNGG"/>
+      <xs:enumeration value="NBPG"/>
+      <xs:enumeration value="NCGG"/>
+      <xs:enumeration value="TTFG"/>
+      <xs:enumeration value="BAKK"/>
+      <xs:enumeration value="BDSL"/>
+      <xs:enumeration value="BRNT"/>
+      <xs:enumeration value="BRNX"/>
+      <xs:enumeration value="CNDA"/>
+      <xs:enumeration value="COND"/>
+      <xs:enumeration value="DSEL"/>
+      <xs:enumeration value="DUBA"/>
+      <xs:enumeration value="ESPO"/>
+      <xs:enumeration value="ETHA"/>
+      <xs:enumeration value="FUEL"/>
+      <xs:enumeration value="FOIL"/>
+      <xs:enumeration value="GOIL"/>
+      <xs:enumeration value="GSLN"/>
+      <xs:enumeration value="HEAT"/>
+      <xs:enumeration value="JTFL"/>
+      <xs:enumeration value="KERO"/>
+      <xs:enumeration value="LLSO"/>
+      <xs:enumeration value="MARS"/>
+      <xs:enumeration value="NAPH"/>
+      <xs:enumeration value="NGLO"/>
+      <xs:enumeration value="TAPI"/>
+      <xs:enumeration value="URAL"/>
+      <xs:enumeration value="WTIO"/>
+      <xs:enumeration value="COAL"/>
+      <xs:enumeration value="INRG"/>
+      <xs:enumeration value="RNNG"/>
+      <xs:enumeration value="LGHT"/>
+      <xs:enumeration value="DIST"/>
+      <xs:enumeration value="OTHR"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Agricultural Enumeration -->
+  <xs:simpleType name="AgriculturalProductCategoryEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Agricultural"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="AgriculturalProductClassEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="GROS"/>
+      <xs:enumeration value="SOFT"/>
+      <xs:enumeration value="POTA"/>
+      <xs:enumeration value="OOLI"/>
+      <xs:enumeration value="DIRY"/>
+      <xs:enumeration value="FRST"/>
+      <xs:enumeration value="SEAF"/>
+      <xs:enumeration value="LSTK"/>
+      <xs:enumeration value="GRIN"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="AgriculturalSubProductEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="FWHT"/>
+      <xs:enumeration value="SOYB"/>
+      <xs:enumeration value="CORN"/>
+      <xs:enumeration value="RPSD"/>
+      <xs:enumeration value="RICE"/>
+      <xs:enumeration value="CCOA"/>
+      <xs:enumeration value="ROBU"/>
+      <xs:enumeration value="WHSG"/>
+      <xs:enumeration value="BRWN"/>
+      <xs:enumeration value="POTA"/>
+      <xs:enumeration value="LAMP"/>
+      <xs:enumeration value="DIRY"/>
+      <xs:enumeration value="FRST"/>
+      <xs:enumeration value="SEAF"/>
+      <xs:enumeration value="LSTK"/>
+      <xs:enumeration value="MWHT"/>
+      <xs:enumeration value="OTHR"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Metals Enumerations -->
+  <xs:simpleType name="MetalsProductCategoryEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Metals"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="MetalsProductClassEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="PRME"/>
+      <xs:enumeration value="NPRM"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="MetalsSubProductEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="ALUM"/>
+      <xs:enumeration value="ALUA"/>
+      <xs:enumeration value="CBLT"/>
+      <xs:enumeration value="COPR"/>
+      <xs:enumeration value="IRON"/>
+      <xs:enumeration value="LEAD"/>
+      <xs:enumeration value="MOLY"/>
+      <xs:enumeration value="NASC"/>
+      <xs:enumeration value="NICK"/>
+      <xs:enumeration value="STEL"/>
+      <xs:enumeration value="TINN"/>
+      <xs:enumeration value="ZINC"/>
+      <xs:enumeration value="GOLD"/>
+      <xs:enumeration value="SLVR"/>
+      <xs:enumeration value="PTNM"/>
+      <xs:enumeration value="PLDM"/>
+      <xs:enumeration value="OTHR"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Freight Enumerations -->
+  <xs:simpleType name="FreightProductCategoryEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Freight"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="FreightProductClassEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="WETF"/>
+      <xs:enumeration value="DRYF"/>
+      <xs:enumeration value="CSHP"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="FreightSubProductEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="TNKR"/>
+      <xs:enumeration value="DBCR"/>
+      <xs:enumeration value="CSHP"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Equities Enumerations -->
+  <xs:simpleType name="EquitiesProductCategoryEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Equities"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="EquitiesMarketCapitalisationEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Big cap"/>
+      <xs:enumeration value="Mid cap"/>
+      <xs:enumeration value="Small cap"/>
+    </xs:restriction>
+  </xs:simpleType>
+    
+  <xs:simpleType name="EquityDerivativesProductCategoryEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Equity Derivatives"/>
+    </xs:restriction>
+  </xs:simpleType>
+  
+	<xs:simpleType name="EquityDerivativesSubProductEnum">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="Stock index options"/>
+			<xs:enumeration value="Stock index futures/forwards"/>
+			<xs:enumeration value="Stock options"/>
+			<xs:enumeration value="Stock futures/forwards"/>
+			<xs:enumeration value="Stock dividend options"/>
+			<xs:enumeration value="Stock dividend futures/forwards"/>
+			<xs:enumeration value="Dividend index options"/>
+			<xs:enumeration value="Dividend index futures/forwards"/>
+			<xs:enumeration value="Volatility index options"/>
+			<xs:enumeration value="Volatility index futures/forwards"/>
+			<xs:enumeration value="ETF options"/>
+			<xs:enumeration value="ETF futures/forwards"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+  <!-- Bonds Enumerations -->
+  <xs:simpleType name="BondsProductCategoryEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Bonds"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="BondsSubProductEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Government"/>
+      <xs:enumeration value="Corporate"/>
+      <xs:enumeration value="Covered"/>
+      <xs:enumeration value="Municipal"/>
+      <xs:enumeration value="Convertible"/>
+      <xs:enumeration value="Supranational"/>
+      <xs:enumeration value="ETN"/>
+      <xs:enumeration value="ETC"/>
+      <xs:enumeration value="OTHR"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="BondMaturityRangeEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Maturity less than 1 year"/>
+      <xs:enumeration value="Maturity between 1 - 5 years"/>
+      <xs:enumeration value="Maturity more than 5 years"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- BondDerivatives Enumerations -->
+  <xs:simpleType name="BondDerivativesProductCategoryEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Bond Derivatives"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="BondDerivativesSubProductEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Short term"/>
+      <xs:enumeration value="Medium term"/>
+      <xs:enumeration value="Long term"/>
+      <xs:enumeration value="Ultra long term"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="BondDerivativesUnderlyingTypeEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Sovereign Bond"/>
+      <xs:enumeration value="Corporate Bond"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- FX Enumerations -->
+  <xs:simpleType name="FXProductCategoryEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Foreign Exchange Derivatives"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="FXSubProductEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Developing"/>
+      <xs:enumeration value="Emerging"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- InterestRateInflation Enumerations -->
+  <xs:simpleType name="InterestRateInflationProductCategoryEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Interest Rate Derivatives"/>
+      <xs:enumeration value="Inflation Derivatives"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="InterestRateInflationSubProductEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="IR Futures and FRA"/>
+      <xs:enumeration value="Swaps"/>
+      <xs:enumeration value="Other"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="CurveTypeEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="IBOR"/>
+      <xs:enumeration value="OIS"/>
+      <xs:enumeration value="INFL"/>
+      <xs:enumeration value="ORF"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="SensitivityTypeInterestRateInflationEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="IE01"/>
+      <xs:enumeration value="PV01"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Credit Enumerations -->
+  <xs:simpleType name="CreditProductCategoryEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Credit"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="CreditSubProductEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Index credit default swap (CDS)"/>
+      <xs:enumeration value="Single name credit default swap (CDS)"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="CreditRatingBracketEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Investment grade"/>
+      <xs:enumeration value="Non-investment grade"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Environmental Enumerations -->
+  <xs:simpleType name="EnvironmentalProductCategoryEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Environmental"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="EnvironmentalProductClassEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="EMIS"/>
+      <xs:enumeration value="WTHR"/>
+      <xs:enumeration value="CRBR"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="EnvironmentalSubProductEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="CERE"/>
+      <xs:enumeration value="ERUE"/>
+      <xs:enumeration value="EUAE"/>
+      <xs:enumeration value="EUAA"/>
+      <xs:enumeration value="WTHR"/>
+      <xs:enumeration value="CRBR"/>
+      <xs:enumeration value="UKAE"/>
+      <xs:enumeration value="UKAA"/>
+      <xs:enumeration value="EUA2"/>
+      <xs:enumeration value="OTHR"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Other Commodity Enumerations -->
+  <xs:simpleType name="OtherCommodityProductCategoryEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Other Commodity"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="OtherCommoditySubProductEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="AMMO"/>
+      <xs:enumeration value="DAPH"/>
+      <xs:enumeration value="PTSH"/>
+      <xs:enumeration value="SLPH"/>
+      <xs:enumeration value="UREA"/>
+      <xs:enumeration value="UAAN"/>
+      <xs:enumeration value="CSTR"/>
+      <xs:enumeration value="MFTG"/>
+      <xs:enumeration value="CBRD"/>
+      <xs:enumeration value="NSPT"/>
+      <xs:enumeration value="PULP"/>
+      <xs:enumeration value="RCVP"/>
+      <xs:enumeration value="PLST"/>
+      <xs:enumeration value="OTHR"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Energy Spot Enumerations -->
+  <xs:simpleType name="SixteenCharString">
+    <xs:restriction base="xs:string">
+      <xs:length value="16"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="TwoCharString">
+    <xs:restriction base="xs:string">
+      <xs:length value="2"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="EnergySpotProductClassEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="ELEC"/>
+      <xs:enumeration value="NGAS"/>
+      <xs:enumeration value="OILP"/>
+      <xs:enumeration value="COAL"/>
+      <xs:enumeration value="INRG"/>
+      <xs:enumeration value="RNNG"/>
+      <xs:enumeration value="LGHT"/>
+      <xs:enumeration value="DIST"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- VegaSensitivities Enumerations -->
+  <xs:simpleType name="VegaSensitivitiesProductCategoryEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Energy"/>
+      <xs:enumeration value="Agricultural"/>
+      <xs:enumeration value="Metals"/>
+      <xs:enumeration value="Other Commodity"/>
+      <xs:enumeration value="Freight"/>
+      <xs:enumeration value="Equity Derivatives"/>
+      <xs:enumeration value="Environmental"/>
+      <xs:enumeration value="Bond Derivatives"/>
+      <xs:enumeration value="Foreign Exchange Derivatives"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+    <!-- VegaSensitivities Enumerations -->
+  <xs:simpleType name="VegaSensitivitiesProductClassEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="ELEC"/>
+      <xs:enumeration value="NGAS"/>
+      <xs:enumeration value="OILP"/>
+      <xs:enumeration value="INRG"/>
+      <xs:enumeration value="RNNG"/>
+      <xs:enumeration value="LGHT"/>
+      <xs:enumeration value="DIST"/>
+      <xs:enumeration value="OTHR"/>
+      <xs:enumeration value="non-ELEC"/>
+      <xs:enumeration value="EMIS"/>
+      <xs:enumeration value="WTHR"/>
+      <xs:enumeration value="CRBR"/>
+      <xs:enumeration value="Agricultural"/>
+      <xs:enumeration value="Metals"/>
+      <xs:enumeration value="Other Commodity"/>
+      <xs:enumeration value="Freight"/>
+      <xs:enumeration value="Stock index futures/forwards"/>
+      <xs:enumeration value="Small cap"/>
+      <xs:enumeration value="Mid cap"/>
+      <xs:enumeration value="Short term"/>
+      <xs:enumeration value="Medium term"/>
+      <xs:enumeration value="Ultra long term"/>
+      <xs:enumeration value="Developed"/>
+      <xs:enumeration value="Emerging"/>
+      <xs:enumeration value="CERE"/>
+      <xs:enumeration value="ERUE"/>
+      <xs:enumeration value="EUAE"/>
+      <xs:enumeration value="EUAA"/>
+    </xs:restriction>
+  </xs:simpleType>
+  
+  <!-- Aggregated Others Restrictions -->
+  <xs:simpleType name="AggregatedOthersEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Total Long Others"/>
+      <xs:enumeration value="Total Short Others"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- AddOns Restrictions -->
+  <xs:simpleType name="AddOnsProductCategoryEnum">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="(Energy|Environmental|Other Commodity|Agricultural|Metals|Freight|Equities|Equity Derivatives|Bonds|Bond Derivatives|Foreign Exchange Derivatives|Interest Rate Derivatives|Inflation Derivatives|Credit)(, (Energy|Environmental|Other Commodity|Agricultural|Metals|Freight|Equities|Equity Derivatives|Bonds|Bond Derivatives|Foreign Exchange Derivatives|Interest Rate Derivatives|Inflation Derivatives|Credit))*"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Schema Tables -->
+  <xs:complexType name="ReportingHeader">
+    <xs:sequence>
+      <xs:element name="ccp_lei" type="LEI" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="ccp_name" type="xs:string" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PrefundedResources">
+    <xs:sequence>
+      <xs:element name="default_waterfall_code" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="default_waterfall_layer" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="available_at_level" type="AvailableAtLevel" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="scenario_id" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="iso_currency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="amount" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="description" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="DefaultFundContributions">
+    <xs:sequence>
+      <xs:element name="default_waterfall_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="clearing_member_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="iso_currency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="scenario_id" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="default_fund_contribution" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="CollateralReceived">
+    <xs:sequence>
+      <xs:element name="default_waterfall_code" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="clearing_member_code" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="account_id" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="collateral_isin" type="ISIN" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="collateral_iso_currency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="aggregation_iso_currency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="collateral_iso_country_code" type="ISOCountryCode" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="collateral_type" type="CollateralTypeEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="collateral_type_other" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="collateral_maturity_date" type="xs:date" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="issuer_lei" type="LEI" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="risk_factor_id" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="modified_duration" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="collateral_custodian_lei" type="LEI" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="collateral_first_usable_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="default_waterfall_layer" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="collateral_permitted_usage" type="CollateralPermittedUsageEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="collateral_pool_code" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="scenario_id" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="collateral_stressed_scenario_value" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="MarginRequirements">
+    <xs:sequence>
+      <xs:element name="default_waterfall_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="clearing_member_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="account_id" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="margin_type" type="MarginTypeEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="margin_type_detail" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="requirement_iso_currency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="requirement_amount" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="MemberAccounts">
+    <xs:sequence>
+      <xs:element name="default_waterfall_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="clearing_service" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="clearing_member_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="account_group_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="account_id" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="client_lei" type="LEI" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="account_description" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="other_account_type" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="use_surplus_same_cm_same_df" type="UseSurplusEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sequence_for_coverage_of_losses" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="surplus_can_be_used_in_other_dfs_for_the_same_cm" type="xs:boolean" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="porting" type="xs:boolean" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="AccountPnL">
+    <xs:sequence>
+      <xs:element name="default_waterfall_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="clearing_member_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="account_id" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="scenario_id" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="iso_currency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="total_scenario_pnl" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="non_stress_pnl" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="required_margin_collateral_stressed" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="total_margin_collateral_stressed" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="stress_pnl_after_stressed_required_margin" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="stress_pnl_after_stressed_total_margin" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="CCPMemberEntities">
+    <xs:sequence>
+      <xs:element name="entity_full_name" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="entity_lei" type="LEI" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="entity_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="ultimate_parent_full_name" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="ultimate_parent_lei" type="LEI" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PowersOfAssessment">
+    <xs:sequence>
+      <xs:element name="default_waterfall_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="clearing_member_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="poa_for_nth_default_non_cumulative" type="xs:integer" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="iso_currency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="poa_amount_callable" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="capped_at_stress_loss_over_member_resources" type="xs:boolean" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ClearingMemberFinancialResources">
+    <xs:sequence>
+      <xs:element name="entity_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="iso_currency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="as_of_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="actual_value" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="required_amount" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="type" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="source" type="SourceOfFinancialResourcesEnum" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="note" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Account Positions Energy -->
+  <xs:complexType name="AccountPositionsEnergy">
+    <xs:sequence>
+      <xs:element name="default_waterfall_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="clearing_member_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="account_id" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_category" type="EnergyProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_class" type="EnergyProductClassEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sub_product" type="EnergySubProductEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="contract_iso_currency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="underlying_iso_currency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="transaction_type" type="TransactionTypeEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="delivery_type" type="DeliveryTypeEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="delivery_point_eic_code" type="SixteenCharString" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="delivery_point_country_code" type="TwoCharString" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="delivery_point_name" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="maturity_bucket" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="risk_factor_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sensitivity_type" type="xs:string" minOccurs="1" maxOccurs="1" fixed="Position Value"/>
+      <xs:element name="sensitivity_value" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="position_gamma" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="position_vega" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="position_rho" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="daily_average" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="average_open_interest" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="market_depth_estimate_1" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="market_depth_estimate_2" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="mpor_days" type="xs:integer" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Account Positions Agricultural -->
+  <xs:complexType name="AccountPositionsAgricultural">
+    <xs:sequence>
+      <xs:element name="default_waterfall_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="clearing_member_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="account_id" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_category" type="AgriculturalProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_class" type="AgriculturalProductClassEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sub_product" type="AgriculturalSubProductEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="iso_currency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="transaction_type" type="TransactionTypeEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="delivery_type" type="DeliveryTypeEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="maturity_bucket" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="risk_factor_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sensitivity_type" type="xs:string" minOccurs="1" maxOccurs="1" fixed="Position Value"/>
+      <xs:element name="sensitivity_value" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="position_gamma" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="position_vega" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="position_rho" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="daily_average" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="average_open_interest" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="market_depth_estimate_1" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="market_depth_estimate_2" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="mpor_days" type="xs:integer" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Account Positions Metals -->
+  <xs:complexType name="AccountPositionsMetals">
+    <xs:sequence>
+      <xs:element name="default_waterfall_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="clearing_member_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="account_id" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_category" type="MetalsProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_class" type="MetalsProductClassEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sub_product" type="MetalsSubProductEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="contract_iso_currency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="underlying_iso_currency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="transaction_type" type="TransactionTypeEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="delivery_type" type="DeliveryTypeEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="maturity_bucket" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="risk_factor_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sensitivity_type" type="xs:string" minOccurs="1" maxOccurs="1" fixed="Position Value"/>
+      <xs:element name="sensitivity_value" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="position_gamma" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="position_vega" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="position_rho" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="daily_average" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="average_open_interest" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="market_depth_estimate_1" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="market_depth_estimate_2" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="mpor_days" type="xs:integer" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Account Positions Freight -->
+  <xs:complexType name="AccountPositionsFreight">
+    <xs:sequence>
+      <xs:element name="default_waterfall_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="clearing_member_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="account_id" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_category" type="FreightProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_class" type="FreightProductClassEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sub_product" type="FreightSubProductEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="contract_iso_currency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="underlying_iso_currency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="size" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="route_time" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="transaction_type" type="TransactionTypeEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="delivery_type" type="DeliveryTypeEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="maturity_bucket" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="risk_factor_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sensitivity_type" type="xs:string" minOccurs="1" maxOccurs="1" fixed="Position Value"/>
+      <xs:element name="sensitivity_value" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="position_gamma" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="position_vega" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="position_rho" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="daily_average" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="average_open_interest" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="market_depth_estimate_1" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="market_depth_estimate_2" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="mpor_days" type="xs:integer" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Account Positions Equities -->
+  <xs:complexType name="AccountPositionsEquities">
+    <xs:sequence>
+      <xs:element name="default_waterfall_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="clearing_member_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="account_id" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_category" type="EquitiesProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="market_capitalisation" type="EquitiesMarketCapitalisationEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="iso_currency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="isin" type="ISIN" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="aggregated_others" type="AggregatedOthersEnum" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="lei_of_issuer_if_cm" type="LEI" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="risk_factor_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sensitivity_type" type="xs:string" minOccurs="1" maxOccurs="1" fixed="Position Value"/>
+      <xs:element name="sensitivity_value" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="daily_average" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="average_open_interest" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="market_depth_estimate_1" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="market_depth_estimate_2" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="mpor_days" type="xs:integer" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Account Positions Equity Derivatives -->
+  <xs:complexType name="AccountPositionsEquityDerivatives">
+    <xs:sequence>
+      <xs:element name="default_waterfall_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="clearing_member_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="account_id" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_category" type="EquityDerivativesProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sub_product" type="EquityDerivativesSubProductEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="market_capitalisation" type="EquitiesMarketCapitalisationEnum" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="iso_currency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="isin" type="ISIN" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="index" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="lei_of_issuer_if_cm" type="LEI" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="risk_factor_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sensitivity_type" type="xs:string" minOccurs="1" maxOccurs="1" fixed="Position Value"/>
+      <xs:element name="sensitivity_value" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="position_gamma" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="position_vega" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="position_rho" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="daily_average" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="average_open_interest" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="market_depth_estimate_1" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="market_depth_estimate_2" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="mpor_days" type="xs:integer" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Account Positions Bonds -->
+  <xs:complexType name="AccountPositionsBonds">
+    <xs:sequence>
+      <xs:element name="default_waterfall_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="clearing_member_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="account_id" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_category" type="BondsProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sub_product" type="BondsSubProductEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="iso_currency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="isin" type="ISIN" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="lei_of_issuer_if_cm" type="LEI" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="maturity_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="maturity_bucket" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="modified_duration" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="rating_bracket" type="CreditRatingBracketEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="risk_factor_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sensitivity_type" type="xs:string" minOccurs="1" maxOccurs="1" fixed="Position Value"/>
+      <xs:element name="sensitivity_value" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="daily_average" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="average_open_interest" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="market_depth_estimate_1" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="market_depth_estimate_2" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="mpor_days" type="xs:integer" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Account Positions Bond Derivatives -->
+  <xs:complexType name="AccountPositionsBondDerivatives">
+    <xs:sequence>
+      <xs:element name="default_waterfall_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="clearing_member_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="account_id" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_category" type="BondDerivativesProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sub_product" type="BondDerivativesSubProductEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="iso_currency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="underlying_type" type="BondDerivativesUnderlyingTypeEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="underlying_modified_duration" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="underlying_id" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="lei_of_issuer_if_cm" type="LEI" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="risk_factor_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sensitivity_type" type="xs:string" minOccurs="1" maxOccurs="1" fixed="Position Value"/>
+      <xs:element name="sensitivity_value" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="position_gamma" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="position_vega" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="daily_average" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="average_open_interest" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="market_depth_estimate_1" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="market_depth_estimate_2" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="mpor_days" type="xs:integer" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Account Positions FX -->
+  <xs:complexType name="AccountPositionsFX">
+    <xs:sequence>
+      <xs:element name="default_waterfall_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="clearing_member_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="account_id" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_category" type="FXProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sub_product" type="FXSubProductEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="base_iso_currency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="quote_iso_currency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="delivery_type" type="DeliveryTypeEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="maturity_bucket" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="risk_factor_code_base_currency" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="risk_factor_code_quote_currency" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sensitivity_type" type="xs:string" minOccurs="1" maxOccurs="1" fixed="Position Value"/>
+      <xs:element name="sensitivity_value" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="position_gamma" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="position_vega" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="daily_average" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="average_open_interest" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="market_depth_estimate_1" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="market_depth_estimate_2" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="mpor_days" type="xs:integer" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Account Positions Interest Rate Inflation -->
+  <xs:complexType name="AccountPositionsInterestRateInflation">
+    <xs:sequence>
+      <xs:element name="default_waterfall_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="clearing_member_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="account_id" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_category" type="InterestRateInflationProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sub_product" type="InterestRateInflationSubProductEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="curve_type" type="CurveTypeEnum" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="iso_currency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="maturity" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="risk_factor_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sensitivity_type" type="SensitivityTypeInterestRateInflationEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sensitivity_value" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="position_gamma" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="position_vega" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="daily_average" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="average_open_interest" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="market_depth_estimate_1" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="market_depth_estimate_2" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="mpor_days" type="xs:integer" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Account Positions Credit -->
+  <xs:complexType name="AccountPositionsCredit">
+    <xs:sequence>
+      <xs:element name="default_waterfall_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="clearing_member_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="account_id" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_category" type="CreditProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sub_product" type="CreditSubProductEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="rating_bracket" type="CreditRatingBracketEnum" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="iso_currency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="maturity_bucket" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="underlying" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="underlying_name" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="lei_of_issuer_if_cm" type="LEI" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="risk_factor_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sensitivity_type" type="xs:string" minOccurs="1" maxOccurs="1" fixed="CS01"/>
+      <xs:element name="sensitivity_value" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="position_gamma" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="position_vega" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="daily_average" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="average_open_interest" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="market_depth_estimate_1" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="market_depth_estimate_2" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="mpor_days" type="xs:integer" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Account Positions Environmental -->
+  <xs:complexType name="AccountPositionsEnvironmental">
+    <xs:sequence>
+      <xs:element name="default_waterfall_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="clearing_member_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="account_id" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_category" type="EnvironmentalProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_class" type="EnvironmentalProductClassEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sub_product" type="EnvironmentalSubProductEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="iso_currency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="maturity_bucket" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="risk_factor_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sensitivity_type" type="xs:string" minOccurs="1" maxOccurs="1" fixed="Position Value"/>
+      <xs:element name="sensitivity_value" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="position_gamma" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="position_vega" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="position_rho" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="daily_average" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="average_open_interest" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="market_depth_estimate_1" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="market_depth_estimate_2" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="mpor_days" type="xs:integer" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Account Positions Other Commodities -->
+  <xs:complexType name="AccountPositionsOtherCommodities">
+    <xs:sequence>
+      <xs:element name="default_waterfall_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="clearing_member_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="account_id" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_category" type="OtherCommodityProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sub_product" type="OtherCommoditySubProductEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="iso_currency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="transaction_type" type="TransactionTypeEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="delivery_type" type="DeliveryTypeEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="maturity_bucket" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="risk_factor_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sensitivity_type" type="xs:string" minOccurs="1" maxOccurs="1" fixed="Position Value"/>
+      <xs:element name="sensitivity_value" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="position_gamma" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="position_vega" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="position_rho" type="xs:double" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="daily_average" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="average_open_interest" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="market_depth_estimate_1" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="market_depth_estimate_2" type="NonNegativeDouble" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="mpor_days" type="xs:integer" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+  
+  <!-- Account Positions Energy Spot -->
+  <xs:complexType name="AccountPositionsEnergySpot">
+    <xs:sequence>
+      <xs:element name="default_waterfall_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="clearing_member_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="account_id" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_category" type="EnergySpotProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_class" type="EnergySpotProductClassEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sub_product" type="EnergySubProductEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="contract_iso_currency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="underlying_iso_currency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="delivery_point_eic_code" type="SixteenCharString" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="delivery_point_country_code" type="TwoCharString" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="delivery_point_name" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="risk_factor_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="value_of_payment_obligation" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- ExcludedPositions -->
+  <xs:complexType name="ExcludedPositions">
+    <xs:sequence>
+      <xs:element name="default_waterfall_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_category" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_type" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="comments" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+  
+  <!-- VegaSensitivities -->
+  <xs:complexType name="VegaSensitivities">
+    <xs:sequence>
+      <xs:element name="default_waterfall_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_category" type="VegaSensitivitiesProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_class" type="VegaSensitivitiesProductClassEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="size_median_vega_position" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="size_cost_in_volume_points" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- AddOns -->
+  <xs:complexType name="AddOns">
+    <xs:sequence>
+      <xs:element name="default_waterfall_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="clearing_member_code" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_category" type="AddOnsProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="initial_margin" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="concentration_add_on" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Liquidation Costs Energy -->
+  <xs:complexType name="LiquidationCostsEnergy">
+    <xs:sequence>
+      <xs:element name="product_category" type="EnergyProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_class" type="EnergyProductClassEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sub_product" type="EnergySubProductEnum" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="contract_iso_currency" type="ISOCurrency" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="underlying_iso_currency" type="ISOCurrency" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="transaction_type" type="TransactionTypeEnum" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="delivery_type" type="DeliveryTypeEnum" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="delivery_point_eic_code" type="SixteenCharString" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="delivery_point_country_code" type="TwoCharString" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="delivery_point_name" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="maturity_bucket" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="risk_factor_code" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="sensitivity_type" type="xs:string" minOccurs="1" maxOccurs="1" fixed="Position Value"/>
+      <xs:element name="liquidation_costs_percent_daily_average" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="liquidation_costs_value" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Liquidation Costs Agricultural -->
+  <xs:complexType name="LiquidationCostsAgricultural">
+    <xs:sequence>
+      <xs:element name="product_category" type="AgriculturalProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_class" type="AgriculturalProductClassEnum" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="sub_product" type="AgriculturalSubProductEnum" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="iso_currency" type="ISOCurrency" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="transaction_type" type="TransactionTypeEnum" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="delivery_type" type="DeliveryTypeEnum" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="maturity_bucket" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="risk_factor_code" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="sensitivity_type" type="xs:string" minOccurs="1" maxOccurs="1" fixed="Position Value"/>
+      <xs:element name="liquidation_costs_percent_daily_average" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="liquidation_costs_value" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Liquidation Costs Metals -->
+  <xs:complexType name="LiquidationCostsMetals">
+    <xs:sequence>
+      <xs:element name="product_category" type="MetalsProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_class" type="MetalsProductClassEnum" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="sub_product" type="MetalsSubProductEnum" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="contract_iso_currency" type="ISOCurrency" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="underlying_iso_currency" type="ISOCurrency" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="transaction_type" type="TransactionTypeEnum" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="delivery_type" type="DeliveryTypeEnum" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="maturity_bucket" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="risk_factor_code" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="sensitivity_type" type="xs:string" minOccurs="1" maxOccurs="1" fixed="Position Value"/>
+      <xs:element name="liquidation_costs_percent_daily_average" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="liquidation_costs_value" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Liquidation Costs Freight -->
+  <xs:complexType name="LiquidationCostsFreight">
+    <xs:sequence>
+      <xs:element name="product_category" type="FreightProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_class" type="FreightProductClassEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sub_product" type="FreightSubProductEnum" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="contract_iso_currency" type="ISOCurrency" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="underlying_iso_currency" type="ISOCurrency" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="transaction_type" type="TransactionTypeEnum" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="delivery_type" type="DeliveryTypeEnum" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="maturity_bucket" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="risk_factor_code" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="sensitivity_type" type="xs:string" minOccurs="1" maxOccurs="1" fixed="Position Value"/>
+      <xs:element name="liquidation_costs_percent_daily_average" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="liquidation_costs_value" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Liquidation Costs Equities -->
+  <xs:complexType name="LiquidationCostsEquities">
+    <xs:sequence>
+      <xs:element name="product_category" type="EquitiesProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="market_capitalisation" type="EquitiesMarketCapitalisationEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="iso_currency" type="ISOCurrency" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="risk_factor_code" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="sensitivity_type" type="xs:string" minOccurs="1" maxOccurs="1" fixed="Position Value"/>
+      <xs:element name="liquidation_costs_percent_daily_average" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="liquidation_costs_value" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Liquidation Costs Equity Derivatives -->
+  <xs:complexType name="LiquidationCostsEquityDerivatives">
+    <xs:sequence>
+      <xs:element name="product_category" type="EquityDerivativesProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="market_capitalisation" type="EquitiesMarketCapitalisationEnum" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="iso_currency" type="ISOCurrency" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="risk_factor_code" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="sensitivity_type" type="xs:string" minOccurs="1" maxOccurs="1" fixed="Position Value"/>
+      <xs:element name="liquidation_costs_percent_daily_average" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="liquidation_costs_value" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Liquidation Costs Bonds -->
+  <xs:complexType name="LiquidationCostsBonds">
+    <xs:sequence>
+      <xs:element name="product_category" type="BondsProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sub_product" type="BondsSubProductEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="iso_currency" type="ISOCurrency" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="maturity_date" type="xs:date" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="maturity_bucket" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="maturity_range" type="BondMaturityRangeEnum" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="rating_bracket" type="CreditRatingBracketEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="risk_factor_code" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="sensitivity_type" type="xs:string" minOccurs="1" maxOccurs="1" fixed="Position Value"/>
+      <xs:element name="liquidation_costs_percent_daily_average" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="liquidation_costs_value" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Liquidation Costs Bond Derivatives -->
+  <xs:complexType name="LiquidationCostsBondDerivatives">
+    <xs:sequence>
+      <xs:element name="product_category" type="BondDerivativesProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sub_product" type="BondDerivativesSubProductEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="iso_currency" type="ISOCurrency" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="underlying_type" type="BondDerivativesUnderlyingTypeEnum" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="underlying_id" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="risk_factor_code" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="sensitivity_type" type="xs:string" minOccurs="1" maxOccurs="1" fixed="Position Value"/>
+      <xs:element name="liquidation_costs_percent_daily_average" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="liquidation_costs_value" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Liquidation Costs FX -->
+  <xs:complexType name="LiquidationCostsFX">
+    <xs:sequence>
+      <xs:element name="product_category" type="FXProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sub_product" type="FXSubProductEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="base_iso_currency" type="ISOCurrency" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="quote_iso_currency" type="ISOCurrency" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="delivery_type" type="DeliveryTypeEnum" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="maturity_bucket" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="risk_factor_code_base_currency" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="risk_factor_code_quote_currency" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="sensitivity_type" type="xs:string" minOccurs="1" maxOccurs="1" fixed="Position Value"/>
+      <xs:element name="liquidation_costs_percent_daily_average" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="liquidation_costs_value" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Liquidation Costs Interest Rate Inflation -->
+  <xs:complexType name="LiquidationCostsInterestRateInflation">
+    <xs:sequence>
+      <xs:element name="product_category" type="InterestRateInflationProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sub_product" type="InterestRateInflationSubProductEnum" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="curve_type" type="CurveTypeEnum" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="iso_currency" type="ISOCurrency" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="maturity" type="xs:string" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="risk_factor_code" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="sensitivity_type" type="SensitivityTypeInterestRateInflationEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_sensitivity" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="liquidation_costs_percent_daily_average" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="liquidation_costs_value" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Liquidation Costs Credit -->
+  <xs:complexType name="LiquidationCostsCredit">
+    <xs:sequence>
+      <xs:element name="product_category" type="CreditProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sub_product" type="CreditSubProductEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="rating_bracket" type="CreditRatingBracketEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="iso_currency" type="ISOCurrency" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="maturity_bucket" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="risk_factor_code" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="sensitivity_type" type="xs:string" minOccurs="1" maxOccurs="1" fixed="CS01"/>
+      <xs:element name="liquidation_costs_percent_daily_average" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="liquidation_costs_value" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+  
+  <!-- Liquidation Costs Environmental -->
+  <xs:complexType name="LiquidationCostsEnvironmental">
+    <xs:sequence>
+      <xs:element name="product_category" type="EnvironmentalProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="product_class" type="EnvironmentalProductClassEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sub_product" type="EnvironmentalSubProductEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="iso_currency" type="ISOCurrency" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="maturity_bucket" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="risk_factor_code" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="sensitivity_type" type="xs:string" minOccurs="1" maxOccurs="1" fixed="Position Value"/>
+      <xs:element name="liquidation_costs_percent_daily_average" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="liquidation_costs_value" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Liquidation Costs Other Commodities -->
+  <xs:complexType name="LiquidationCostsOtherCommodities">
+    <xs:sequence>
+      <xs:element name="product_category" type="OtherCommodityProductCategoryEnum" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="sub_product" type="OtherCommoditySubProductEnum" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="iso_currency" type="ISOCurrency" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="transaction_type" type="TransactionTypeEnum" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="delivery_type" type="DeliveryTypeEnum" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="maturity_bucket" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="risk_factor_code" type="xs:string" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="sensitivity_type" type="xs:string" minOccurs="1" maxOccurs="1" fixed="Position Value"/>
+      <xs:element name="liquidation_costs_percent_daily_average" type="xs:double" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="liquidation_costs_value" type="NonNegativeDouble" minOccurs="1" maxOccurs="1"/>
+      <xs:element name="reference_date" type="xs:date" minOccurs="1" maxOccurs="1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Root element containing schema tables. -->
+  <!-- Note that these need to be in order and present if mandatory -->
+  <xs:element name="Root">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="ReportingHeader" type="ReportingHeader" minOccurs="1" maxOccurs="1"/>
+        <xs:element name="PrefundedResources" type="PrefundedResources" minOccurs="1" maxOccurs="unbounded"/>
+        <xs:element name="DefaultFundContributions" type="DefaultFundContributions" minOccurs="1" maxOccurs="unbounded"/>
+        <xs:element name="CollateralReceived" type="CollateralReceived" minOccurs="1" maxOccurs="unbounded"/>
+        <xs:element name="MarginRequirements" type="MarginRequirements" minOccurs="1" maxOccurs="unbounded"/>
+        <xs:element name="MemberAccounts" type="MemberAccounts" minOccurs="1" maxOccurs="unbounded"/>
+        <xs:element name="AccountPnL" type="AccountPnL" minOccurs="1" maxOccurs="unbounded"/>
+        <xs:element name="CCPMemberEntities" type="CCPMemberEntities" minOccurs="1" maxOccurs="unbounded"/>
+        <xs:element name="PowersOfAssessment" type="PowersOfAssessment" minOccurs="1" maxOccurs="unbounded"/>
+        <xs:element name="ClearingMemberFinancialResources" type="ClearingMemberFinancialResources" minOccurs="1" maxOccurs="unbounded"/>
+        <xs:element name="AccountPositionsEnergy" type="AccountPositionsEnergy" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="AccountPositionsAgricultural" type="AccountPositionsAgricultural" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="AccountPositionsMetals" type="AccountPositionsMetals" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="AccountPositionsFreight" type="AccountPositionsFreight" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="AccountPositionsEquities" type="AccountPositionsEquities" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="AccountPositionsEquityDerivatives" type="AccountPositionsEquityDerivatives" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="AccountPositionsBonds" type="AccountPositionsBonds" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="AccountPositionsBondDerivatives" type="AccountPositionsBondDerivatives" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="AccountPositionsFX" type="AccountPositionsFX" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="AccountPositionsInterestRateInflation" type="AccountPositionsInterestRateInflation" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="AccountPositionsCredit" type="AccountPositionsCredit" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="AccountPositionsEnvironmental" type="AccountPositionsEnvironmental" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="AccountPositionsOtherCommodities" type="AccountPositionsOtherCommodities" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="AccountPositionsEnergySpot" type="AccountPositionsEnergySpot" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="ExcludedPositions" type="ExcludedPositions" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="VegaSensitivities" type="VegaSensitivities" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="AddOns" type="AddOns" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="LiquidationCostsEnergy" type="LiquidationCostsEnergy" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="LiquidationCostsAgricultural" type="LiquidationCostsAgricultural" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="LiquidationCostsMetals" type="LiquidationCostsMetals" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="LiquidationCostsFreight" type="LiquidationCostsFreight" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="LiquidationCostsEquities" type="LiquidationCostsEquities" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="LiquidationCostsEquityDerivatives" type="LiquidationCostsEquityDerivatives" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="LiquidationCostsBonds" type="LiquidationCostsBonds" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="LiquidationCostsBondDerivatives" type="LiquidationCostsBondDerivatives" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="LiquidationCostsFX" type="LiquidationCostsFX" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="LiquidationCostsInterestRateInflation" type="LiquidationCostsInterestRateInflation" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="LiquidationCostsCredit" type="LiquidationCostsCredit" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="LiquidationCostsEnvironmental" type="LiquidationCostsEnvironmental" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="LiquidationCostsOtherCommodities" type="LiquidationCostsOtherCommodities" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    
+    <!-- Key and Uniqueness Contraints -->
+    <!-- Key columns must exist - i.e. be mandatory -->
+    <!-- If optional columns are to be used for validations, only a uniqueness constraint can be used.  -->
+
+    <xs:unique name="PrefundedResourcesUnique">
+      <xs:selector xpath="PrefundedResources"/>
+      <xs:field xpath="default_waterfall_code"/>
+      <xs:field xpath="default_waterfall_layer"/>
+      <xs:field xpath="scenario_id"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:key name="DefaultFundContributionsKey">
+      <xs:selector xpath="DefaultFundContributions"/>
+      <xs:field xpath="default_waterfall_code"/>
+      <xs:field xpath="clearing_member_code"/>
+      <xs:field xpath="scenario_id"/>
+      <xs:field xpath="reference_date"/>
+    </xs:key>
+
+    <xs:unique name="CollateralReceivedUnique">
+      <xs:selector xpath="CollateralReceived"/>
+      <xs:field xpath="default_waterfall_code"/>
+      <xs:field xpath="clearing_member_code"/>
+      <xs:field xpath="account_id"/>
+      <xs:field xpath="collateral_isin"/>
+      <xs:field xpath="collateral_custodian_lei"/>
+      <xs:field xpath="collateral_first_usable_date"/>
+      <xs:field xpath="default_waterfall_layer"/>
+      <xs:field xpath="collateral_permitted_usage"/>
+      <xs:field xpath="collateral_pool_code"/>
+      <xs:field xpath="scenario_id"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="MarginRequirementsUnique">
+      <xs:selector xpath="MarginRequirements"/>
+      <xs:field xpath="default_waterfall_code"/>
+      <xs:field xpath="clearing_member_code"/>
+      <xs:field xpath="account_id"/>
+      <xs:field xpath="margin_type"/>
+      <xs:field xpath="margin_type_detail"/>
+      <xs:field xpath="requirement_iso_currency"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:key name="MemberAccountsKey">
+      <xs:selector xpath="MemberAccounts"/>
+      <xs:field xpath="default_waterfall_code"/>
+      <xs:field xpath="clearing_member_code"/>
+      <xs:field xpath="account_id"/>
+      <xs:field xpath="reference_date"/>
+    </xs:key>
+    
+    <xs:key name="AccountPnLKey">
+      <xs:selector xpath="AccountPnL"/>
+      <xs:field xpath="default_waterfall_code"/>
+      <xs:field xpath="clearing_member_code"/>
+      <xs:field xpath="account_id"/>
+      <xs:field xpath="scenario_id"/>
+      <xs:field xpath="reference_date"/>
+    </xs:key>
+
+    <xs:key name="CCPMemberEntitiesKey">
+      <xs:selector xpath="CCPMemberEntities"/>
+      <xs:field xpath="entity_code"/>
+      <xs:field xpath="reference_date"/>
+    </xs:key>
+
+    <xs:key name="PowersOfAssessmentKey">
+      <xs:selector xpath="PowersOfAssessment"/>
+      <xs:field xpath="default_waterfall_code"/>
+      <xs:field xpath="clearing_member_code"/>
+      <xs:field xpath="poa_for_nth_default_non_cumulative"/>
+      <xs:field xpath="reference_date"/>
+    </xs:key>
+
+    <xs:unique name="ClearingMemberFinancialResourcesUnique">
+      <xs:selector xpath="ClearingMemberFinancialResources"/>
+      <xs:field xpath="entity_code"/>
+      <xs:field xpath="iso_currency"/>
+      <xs:field xpath="as_of_date"/>
+      <xs:field xpath="type"/>
+      <xs:field xpath="source"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <!-- Uniqueness Constraints for AccountPositions Tables -->
+
+    <xs:unique name="AccountPositionsEnergyUnique">
+      <xs:selector xpath="AccountPositionsEnergy"/>
+      <xs:field xpath="default_waterfall_code"/>
+      <xs:field xpath="clearing_member_code"/>
+      <xs:field xpath="account_id"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="product_class"/>
+      <xs:field xpath="sub_product"/>
+      <xs:field xpath="contract_iso_currency"/>
+      <xs:field xpath="underlying_iso_currency"/>
+      <xs:field xpath="transaction_type"/>
+      <xs:field xpath="delivery_type"/>
+      <xs:field xpath="delivery_point_eic_code"/>
+      <xs:field xpath="delivery_point_country_code"/>
+      <xs:field xpath="delivery_point_name"/>
+      <xs:field xpath="maturity_bucket"/>
+      <xs:field xpath="risk_factor_code"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="AccountPositionsAgriculturalUnique">
+      <xs:selector xpath="AccountPositionsAgricultural"/>
+      <xs:field xpath="default_waterfall_code"/>
+      <xs:field xpath="clearing_member_code"/>
+      <xs:field xpath="account_id"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="product_class"/>
+      <xs:field xpath="sub_product"/>
+      <xs:field xpath="iso_currency"/>
+      <xs:field xpath="transaction_type"/>
+      <xs:field xpath="delivery_type"/>
+      <xs:field xpath="maturity_bucket"/>
+      <xs:field xpath="risk_factor_code"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="AccountPositionsMetalsUnique">
+      <xs:selector xpath="AccountPositionsMetals"/>
+      <xs:field xpath="default_waterfall_code"/>
+      <xs:field xpath="clearing_member_code"/>
+      <xs:field xpath="account_id"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="product_class"/>
+      <xs:field xpath="sub_product"/>
+      <xs:field xpath="contract_iso_currency"/>
+      <xs:field xpath="underlying_iso_currency"/>
+      <xs:field xpath="transaction_type"/>
+      <xs:field xpath="delivery_type"/>
+      <xs:field xpath="maturity_bucket"/>
+      <xs:field xpath="risk_factor_code"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="AccountPositionsFreightUnique">
+      <xs:selector xpath="AccountPositionsFreight"/>
+      <xs:field xpath="default_waterfall_code"/>
+      <xs:field xpath="clearing_member_code"/>
+      <xs:field xpath="account_id"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="product_class"/>
+      <xs:field xpath="sub_product"/>
+      <xs:field xpath="contract_iso_currency"/>
+      <xs:field xpath="underlying_iso_currency"/>
+      <xs:field xpath="size"/>
+      <xs:field xpath="route_time"/>
+      <xs:field xpath="transaction_type"/>
+      <xs:field xpath="delivery_type"/>
+      <xs:field xpath="maturity_bucket"/>
+      <xs:field xpath="risk_factor_code"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="AccountPositionsEquitiesUnique">
+      <xs:selector xpath="AccountPositionsEquities"/>
+      <xs:field xpath="default_waterfall_code"/>
+      <xs:field xpath="clearing_member_code"/>
+      <xs:field xpath="account_id"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="market_capitalisation"/>
+      <xs:field xpath="iso_currency"/>
+      <xs:field xpath="isin"/>
+      <xs:field xpath="lei_of_issuer_if_cm"/>
+      <xs:field xpath="risk_factor_code"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="AccountPositionsEquityDerivativesUnique">
+      <xs:selector xpath="AccountPositionsEquityDerivatives"/>
+      <xs:field xpath="default_waterfall_code"/>
+      <xs:field xpath="clearing_member_code"/>
+      <xs:field xpath="account_id"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="sub_product"/>
+      <xs:field xpath="market_capitalisation"/>
+      <xs:field xpath="iso_currency"/>
+      <xs:field xpath="isin"/>
+      <xs:field xpath="index"/>
+      <xs:field xpath="lei_of_issuer_if_cm"/>
+      <xs:field xpath="risk_factor_code"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="AccountPositionsBondsUnique">
+      <xs:selector xpath="AccountPositionsBonds"/>
+      <xs:field xpath="default_waterfall_code"/>
+      <xs:field xpath="clearing_member_code"/>
+      <xs:field xpath="account_id"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="sub_product"/>
+      <xs:field xpath="iso_currency"/>
+      <xs:field xpath="isin"/>
+      <xs:field xpath="lei_of_issuer_if_cm"/>
+      <xs:field xpath="maturity_date"/>
+      <xs:field xpath="modified_duration"/>
+      <xs:field xpath="risk_factor_code"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="AccountPositionsBondDerivativesUnique">
+      <xs:selector xpath="AccountPositionsBondDerivatives"/>
+      <xs:field xpath="default_waterfall_code"/>
+      <xs:field xpath="clearing_member_code"/>
+      <xs:field xpath="account_id"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="sub_product"/>
+      <xs:field xpath="iso_currency"/>
+      <xs:field xpath="underlying_type"/>
+      <xs:field xpath="underlying_modified_duration"/>
+      <xs:field xpath="underlying_id"/>
+      <xs:field xpath="lei_of_issuer_if_cm"/>
+      <xs:field xpath="risk_factor_code"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="AccountPositionsFXUnique">
+      <xs:selector xpath="AccountPositionsFX"/>
+      <xs:field xpath="default_waterfall_code"/>
+      <xs:field xpath="clearing_member_code"/>
+      <xs:field xpath="account_id"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="sub_product"/>
+      <xs:field xpath="base_iso_currency"/>
+      <xs:field xpath="quote_iso_currency"/>
+      <xs:field xpath="delivery_type"/>
+      <xs:field xpath="maturity_bucket"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="AccountPositionsInterestRateInflationUnique">
+      <xs:selector xpath="AccountPositionsInterestRateInflation"/>
+      <xs:field xpath="default_waterfall_code"/>
+      <xs:field xpath="clearing_member_code"/>
+      <xs:field xpath="account_id"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="sub_product"/>
+      <xs:field xpath="curve_type"/>
+      <xs:field xpath="iso_currency"/>
+      <xs:field xpath="maturity"/>
+      <xs:field xpath="risk_factor_code"/>
+      <xs:field xpath="sensitivity_type"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="AccountPositionsCreditUnique">
+      <xs:selector xpath="AccountPositionsCredit"/>
+      <xs:field xpath="default_waterfall_code"/>
+      <xs:field xpath="clearing_member_code"/>
+      <xs:field xpath="account_id"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="sub_product"/>
+      <xs:field xpath="rating_bracket"/>
+      <xs:field xpath="iso_currency"/>
+      <xs:field xpath="maturity_bucket"/>
+      <xs:field xpath="underlying"/>
+      <xs:field xpath="lei_of_issuer_if_cm"/>
+      <xs:field xpath="risk_factor_code"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="AccountPositionsEnvironmentalUnique">
+      <xs:selector xpath="AccountPositionsEnvironmental"/>
+      <xs:field xpath="default_waterfall_code"/>
+      <xs:field xpath="clearing_member_code"/>
+      <xs:field xpath="account_id"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="product_class"/>
+      <xs:field xpath="sub_product"/>
+      <xs:field xpath="iso_currency"/>
+      <xs:field xpath="maturity_bucket"/>
+      <xs:field xpath="risk_factor_code"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="AccountPositionsOtherCommoditiesUnique">
+      <xs:selector xpath="AccountPositionsOtherCommodities"/>
+      <xs:field xpath="default_waterfall_code"/>
+      <xs:field xpath="clearing_member_code"/>
+      <xs:field xpath="account_id"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="sub_product"/>
+      <xs:field xpath="iso_currency"/>
+      <xs:field xpath="transaction_type"/>
+      <xs:field xpath="delivery_type"/>
+      <xs:field xpath="maturity_bucket"/>
+      <xs:field xpath="risk_factor_code"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="AccountPositionsEnergySpotUnique">
+      <xs:selector xpath="AccountPositionsEnergySpot"/>
+      <xs:field xpath="default_waterfall_code"/>
+      <xs:field xpath="clearing_member_code"/>
+      <xs:field xpath="account_id"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="product_class"/>
+      <xs:field xpath="sub_product"/>
+      <xs:field xpath="contract_iso_currency"/>
+      <xs:field xpath="underlying_iso_currency"/>
+      <xs:field xpath="delivery_point_eic_code"/>
+      <xs:field xpath="delivery_point_country_code"/>
+      <xs:field xpath="delivery_point_name"/>
+      <xs:field xpath="risk_factor_code"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="ExcludedPositionsUnique">
+      <xs:selector xpath="ExcludedPositions"/>
+      <xs:field xpath="default_waterfall_code"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="product_type"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="VegaSensitivitiesUnique">
+      <xs:selector xpath="VegaSensitivities"/>
+      <xs:field xpath="default_waterfall_code"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="product_class"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="AddOnsUnique">
+      <xs:selector xpath="AddOns"/>
+      <xs:field xpath="default_waterfall_code"/>
+      <xs:field xpath="clearing_member_code"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="LiquidationCostsEnergyUnique">
+      <xs:selector xpath="LiquidationCostsEnergy"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="product_class"/>
+      <xs:field xpath="sub_product"/>
+      <xs:field xpath="contract_iso_currency"/>
+      <xs:field xpath="underlying_iso_currency"/>
+      <xs:field xpath="transaction_type"/>
+      <xs:field xpath="delivery_type"/>
+      <xs:field xpath="delivery_point_eic_code"/>
+      <xs:field xpath="delivery_point_country_code"/>
+      <xs:field xpath="delivery_point_name"/>
+      <xs:field xpath="maturity_bucket"/>
+      <xs:field xpath="risk_factor_code"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="LiquidationCostsAgriculturalUnique">
+      <xs:selector xpath="LiquidationCostsAgricultural"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="product_class"/>
+      <xs:field xpath="sub_product"/>
+      <xs:field xpath="iso_currency"/>
+      <xs:field xpath="transaction_type"/>
+      <xs:field xpath="delivery_type"/>
+      <xs:field xpath="maturity_bucket"/>
+      <xs:field xpath="risk_factor_code"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="LiquidationCostsMetalsUnique">
+      <xs:selector xpath="LiquidationCostsMetals"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="product_class"/>
+      <xs:field xpath="sub_product"/>
+      <xs:field xpath="contract_iso_currency"/>
+      <xs:field xpath="underlying_iso_currency"/>
+      <xs:field xpath="transaction_type"/>
+      <xs:field xpath="delivery_type"/>
+      <xs:field xpath="maturity_bucket"/>
+      <xs:field xpath="risk_factor_code"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="LiquidationCostsFreightUnique">
+      <xs:selector xpath="LiquidationCostsFreight"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="product_class"/>
+      <xs:field xpath="sub_product"/>
+      <xs:field xpath="contract_iso_currency"/>
+      <xs:field xpath="underlying_iso_currency"/>
+      <xs:field xpath="transaction_type"/>
+      <xs:field xpath="delivery_type"/>
+      <xs:field xpath="maturity_bucket"/>
+      <xs:field xpath="risk_factor_code"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="LiquidationCostsEquitiesUnique">
+      <xs:selector xpath="LiquidationCostsEquities"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="market_capitalisation"/>
+      <xs:field xpath="iso_currency"/>
+      <xs:field xpath="risk_factor_code"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="LiquidationCostsEquityDerivativesUnique">
+      <xs:selector xpath="LiquidationCostsEquityDerivatives"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="market_capitalisation"/>
+      <xs:field xpath="iso_currency"/>
+      <xs:field xpath="risk_factor_code"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="LiquidationCostsBondsUnique">
+      <xs:selector xpath="LiquidationCostsBonds"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="sub_product"/>
+      <xs:field xpath="iso_currency"/>
+      <xs:field xpath="maturity_date"/>
+      <xs:field xpath="rating_bracket"/>
+      <xs:field xpath="risk_factor_code"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="LiquidationCostsBondDerivativesUnique">
+      <xs:selector xpath="LiquidationCostsBondDerivatives"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="sub_product"/>
+      <xs:field xpath="iso_currency"/>
+      <xs:field xpath="underlying_type"/>
+      <xs:field xpath="underlying_id"/>
+      <xs:field xpath="risk_factor_code"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="LiquidationCostsFXUnique">
+      <xs:selector xpath="LiquidationCostsFX"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="sub_product"/>
+      <xs:field xpath="base_iso_currency"/>
+      <xs:field xpath="quote_iso_currency"/>
+      <xs:field xpath="delivery_type"/>
+      <xs:field xpath="maturity_bucket"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="LiquidationCostsInterestRateInflationUnique">
+      <xs:selector xpath="LiquidationCostsInterestRateInflation"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="sub_product"/>
+      <xs:field xpath="curve_type"/>
+      <xs:field xpath="iso_currency"/>
+      <xs:field xpath="maturity"/>
+      <xs:field xpath="risk_factor_code"/>
+      <xs:field xpath="sensitivity_type"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="LiquidationCostsCreditUnique">
+      <xs:selector xpath="LiquidationCostsCredit"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="sub_product"/>
+      <xs:field xpath="rating_bracket"/>
+      <xs:field xpath="iso_currency"/>
+      <xs:field xpath="maturity_bucket"/>
+      <xs:field xpath="risk_factor_code"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="LiquidationCostsEnvironmentalUnique">
+      <xs:selector xpath="LiquidationCostsEnvironmental"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="product_class"/>
+      <xs:field xpath="sub_product"/>
+      <xs:field xpath="iso_currency"/>
+      <xs:field xpath="maturity_bucket"/>
+      <xs:field xpath="risk_factor_code"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+    <xs:unique name="LiquidationCostsOtherCommoditiesUnique">
+      <xs:selector xpath="LiquidationCostsOtherCommodities"/>
+      <xs:field xpath="product_category"/>
+      <xs:field xpath="sub_product"/>
+      <xs:field xpath="iso_currency"/>
+      <xs:field xpath="transaction_type"/>
+      <xs:field xpath="delivery_type"/>
+      <xs:field xpath="maturity_bucket"/>
+      <xs:field xpath="risk_factor_code"/>
+      <xs:field xpath="reference_date"/>
+    </xs:unique>
+
+  </xs:element>
+</xs:schema>
