@@ -175,7 +175,6 @@ class TestPreIngetion(unittest.TestCase):
     def test_cr_2027_config_manifest_extraction(self):
         """Test CR 2027 config can extract manifest with correct tag paths."""
         zip_file = self.get_zip_file(nested_zip_path)
-        manifest = self.get_manifest_file(zip_file)
         cr_2027_config = self.get_cr_2027_config()
         
         # Verify config is loaded and manifest paths are correct

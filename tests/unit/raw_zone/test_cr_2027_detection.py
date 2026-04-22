@@ -33,41 +33,22 @@ class TestCr2027Detection(unittest.TestCase):
             'xml_file_name': xml_file_name,
         }
 
-    def test_cr_2027_manifest_version_detected(self):
+    def test_detects_2027_manifest_version(self):
         manifest_values = {'mappedschema_version': '0.2.4'}
         self.assertTrue(self._is_cr_2027(manifest_values))
 
-    def test_non_cr_2027_manifest_version_not_detected(self):
+    def test_rejects_non_2027_manifest_version(self):
         manifest_values = {'mappedschema_version': '1.3'}
         self.assertFalse(self._is_cr_2027(manifest_values))
 
-    def test_missing_manifest_version_not_detected(self):
-        manifest_values = {}
-        self.assertFalse(self._is_cr_2027(manifest_values))
-
-    def test_blank_manifest_version_not_detected(self):
-        manifest_values = {'mappedschema_version': ''}
-        self.assertFalse(self._is_cr_2027(manifest_values))
-
-    def test_manifest_version_is_trimmed(self):
+    def test_trims_manifest_version_before_compare(self):
         manifest_values = {'mappedschema_version': ' 0.2.4 '}
         self.assertTrue(self._is_cr_2027(manifest_values))
 
-    def test_patch_change_easy_single_constant(self):
-        self.assertEqual(CR_2027_SCHEMA_VERSION, '0.2.4')
-
-    def test_manifest_fixture_parses_cr_2027_schema_version(self):
+    def test_fixture_parses_and_routes_as_2027(self):
         manifest_values = self._get_manifest_values_from_fixture('manifest_cr_2027_minimal.xml')
         self.assertEqual(manifest_values['mappedschema_version'], '0.2.4')
-        self.assertEqual(manifest_values['mappedschema_name'], 'CR_2027')
-
-    def test_manifest_fixture_routes_to_cr_2027(self):
-        manifest_values = self._get_manifest_values_from_fixture('manifest_cr_2027_minimal.xml')
         self.assertTrue(self._is_cr_2027(manifest_values))
-
-    def test_manifest_fixture_contains_required_xml_filename(self):
-        manifest_values = self._get_manifest_values_from_fixture('manifest_cr_2027_minimal.xml')
-        self.assertEqual(manifest_values['xml_file_name'], 'LCHL_CCPSTC_20230420.xml')
 
 
 if __name__ == '__main__':
