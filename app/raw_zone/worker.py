@@ -18,7 +18,7 @@ from etl_framework.common.utils.xml_utilities.xml_parser import extract_values_f
 
 from app.common import root
 from app.common.constants.constants import LQ_DATASET_NAME, CR_DATASET_NAME, EMAIL_LQ_DATASET_NAME, \
-    EMAIL_CR_DATASET_NAME, RAW_ZONE, INVALID_DATASET, DATASET_NOT_AVAILABLE, CR_2027_SCHEMA_VERSION
+    EMAIL_CR_DATASET_NAME, RAW_ZONE, INVALID_DATASET, DATASET_NOT_AVAILABLE
 from app.common.constants.regex_constants import XML_FILE_NAME_REGEX, XSD_WARNING_PATTERN_REGEX, CCP_NAME_REGEX
 from app.common.utils.ccpsst_email_builder import exit_with_ccpsst_notification
 from app.common.utils.master_ingestion_log_utils import generate_mil_fxd_fields_manifest
@@ -31,13 +31,7 @@ from app.structured_zone.manifest import manifest_config_path
 log = logging.getLogger('Execution')
 
 
-def is_cr_2027_submission(manifest_values: Dict[str, Any]) -> bool:
-    """Returns True if the manifest indicates a CR 2027 schema submission."""
-    mapped_schema_version = (manifest_values.get('mappedschema_version') or '').strip()
-    return mapped_schema_version == CR_2027_SCHEMA_VERSION
-
-
-def should_route_to_cr_2027(manifest_values: Dict[str, Any], ccp_from_filename_dict: Dict[str, Any]) -> bool:
+def should_route_to_cr_2027(ccp_from_filename_dict: Dict[str, Any]) -> bool:
     """Routes to CR 2027 processing for any credit submission."""
     return ccp_from_filename_dict.get('DATASET_NAME') == CR_DATASET_NAME
 
@@ -169,14 +163,19 @@ def run_raw_cr_2027(
 def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, xml_hdfs_path, ref_mil_database,
             mil_table, sender, recipient, send):
     """
-    Function to extract the XML file name, validate the XML schema and initialize MIL. If any of the files are not
-    available on HDFS, or the XML schema validation fails, the application should be interrupted and an entry to the MIL
-    table should be added.
+    Extract XML metadata, validate the schema and initialize MIL.
 
-    When both files exist, the MIL entries should contain values extracted from the Manifest file and a Success entry
-    should be inserted.
+    If required files are missing on HDFS, or XML schema validation fails, processing stops and a
+    failure entry is written to MIL.
 
-    The function will return values used as input for the structured zone
+    If files exist and validation succeeds, MIL initiation/validation success entries are written.
+
+    Routing behavior:
+    - Liquidity files follow the legacy Liquidity path.
+    - Credit files are routed to the CR 2027 processing path.
+
+    Returns values used as input for the structured zone.
+
     Input parameters:
     :param hc: HiveContext
     :param environment: Environment
@@ -191,10 +190,9 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
     :param send: Flag to decide whether the connection to the email
     :returns
     - xml_file_name: Name of the submission file
-    - config: Config dictionary, containing the Json config for a submission (Credit/Liquidity)
+    - config: Config dictionary containing the Json config for the routed submission
     - xml_hdfs_absolute_path: HDFS path to the submission file
-    - manifest_file_contents: Contents of the manifest file
-    - manifest_hdfs_absolute_path: HDFS path to the manifest file
+    - manifest_values: Values extracted from the manifest file
 
     """
     manifest_file_name = get_file_name_without_extension(input_file_name) + '.manifest'
@@ -223,7 +221,7 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
 
     ccp_from_filename_dict = extract_ccp_identity_from_filename(xml_file_name)
 
-    if should_route_to_cr_2027(manifest_values, ccp_from_filename_dict):
+    if should_route_to_cr_2027(ccp_from_filename_dict):
         return run_raw_cr_2027(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path,
                                xml_hdfs_path, ref_mil_database, mil_table, sender, recipient, send)
 
