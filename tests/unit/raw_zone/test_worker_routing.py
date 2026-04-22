@@ -2,7 +2,7 @@
 
 from app.common.constants.constants import CR_2027_SCHEMA_VERSION, EMAIL_CR_DATASET_NAME, EMAIL_LQ_DATASET_NAME
 from app.raw_zone import xsd_liquidity_path, xsd_credit_path, xsd_cr_2027_path
-from app.raw_zone.worker import is_cr_2027_submission
+from app.raw_zone.worker import is_cr_2027_submission, should_route_to_cr_2027
 from app.structured_zone import lq_xml_config_path, cr_xml_config_path, cr_2027_xml_config_path
 
 
@@ -39,6 +39,25 @@ class TestWorkerRouting(unittest.TestCase):
 
     def test_wrong_minor_version_returns_false(self):
         self.assertFalse(is_cr_2027_submission({'mappedschema_version': '0.3.4'}))
+
+    # ------------------------------------------------------------------
+    # should_route_to_cr_2027
+    # ------------------------------------------------------------------
+
+    def test_cr_2027_credit_submission_routes_true(self):
+        manifest_values = {'mappedschema_version': '0.2.4'}
+        ccp_from_filename_dict = {'DATASET_NAME': 'CCPSTC'}
+        self.assertTrue(should_route_to_cr_2027(manifest_values, ccp_from_filename_dict))
+
+    def test_cr_2027_liquidity_submission_routes_false(self):
+        manifest_values = {'mappedschema_version': '0.2.4'}
+        ccp_from_filename_dict = {'DATASET_NAME': 'CCPSTL'}
+        self.assertFalse(should_route_to_cr_2027(manifest_values, ccp_from_filename_dict))
+
+    def test_non_2027_credit_submission_routes_true(self):
+        manifest_values = {'mappedschema_version': '1.3'}
+        ccp_from_filename_dict = {'DATASET_NAME': 'CCPSTC'}
+        self.assertTrue(should_route_to_cr_2027(manifest_values, ccp_from_filename_dict))
 
     # ------------------------------------------------------------------
     # Path constants — confirm the correct paths are wired for each route

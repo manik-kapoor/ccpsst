@@ -37,6 +37,11 @@ def is_cr_2027_submission(manifest_values: Dict[str, Any]) -> bool:
     return mapped_schema_version == CR_2027_SCHEMA_VERSION
 
 
+def should_route_to_cr_2027(manifest_values: Dict[str, Any], ccp_from_filename_dict: Dict[str, Any]) -> bool:
+    """Routes to CR 2027 processing for any credit submission."""
+    return ccp_from_filename_dict.get('DATASET_NAME') == CR_DATASET_NAME
+
+
 def run_raw_cr_2027(
         hc: Any,
         environment: str,
@@ -213,15 +218,14 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
     config = json.loads(open_file(package_path=root, file_path=manifest_config_path).read())
     manifest_values = extract_values_from_xml_as_dict(manifest_element_tree, config, 'tag_value', 'path_to_tag',
                                                       'tag_name', 'column_name')
-
-    if is_cr_2027_submission(manifest_values):
-        return run_raw_cr_2027(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path,
-                                   xml_hdfs_path, ref_mil_database, mil_table, sender, recipient, send)
-
     xml_name = manifest_values['xml_file_name']
     xml_file_name = re.search(XML_FILE_NAME_REGEX, xml_name).group()
 
     ccp_from_filename_dict = extract_ccp_identity_from_filename(xml_file_name)
+
+    if should_route_to_cr_2027(manifest_values, ccp_from_filename_dict):
+        return run_raw_cr_2027(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path,
+                               xml_hdfs_path, ref_mil_database, mil_table, sender, recipient, send)
 
     dataset_name = ccp_from_filename_dict['DATASET_NAME']
     ccp_name = re.search(CCP_NAME_REGEX, xml_file_name).group()
