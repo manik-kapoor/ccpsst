@@ -71,7 +71,7 @@ def run_raw_cr_2027(
     manifest_file_name = get_file_name_without_extension(input_file_name) + '.manifest'
     manifest_hdfs_absolute_path = os.path.join(manifest_hdfs_path, manifest_file_name)
 
-    log.info('CCPSST 2027: Checking if file ' + manifest_file_name + ' exists on HDFS path ' + manifest_hdfs_path)
+    log.info(f'CR 2027: Checking if file {manifest_file_name} exists on HDFS path {manifest_hdfs_path}')
 
     if not is_hdfs_file_exists(manifest_hdfs_absolute_path):
         static_fields_dict = generate_mil_fxd_fields_manifest(ingestion_id, None, manifest_file_name, input_file_name)
@@ -83,7 +83,7 @@ def run_raw_cr_2027(
             dataset_name=DATASET_NOT_AVAILABLE, stage=RAW_ZONE, zip_file_name=input_file_name, send_email=send
         )
 
-    log.info('CCPSST 2027: Reading manifest file: ' + manifest_hdfs_absolute_path)
+    log.info(f'CR 2027: Reading manifest file: {manifest_hdfs_absolute_path}')
     manifest_file_contents = get_hdfs_file_contents(manifest_hdfs_absolute_path)
     manifest_element_tree = get_element_tree_from_xml_contents(manifest_file_contents)
     manifest_cfg = json.loads(open_file(package_path=root, file_path=manifest_config_path).read())
@@ -98,7 +98,7 @@ def run_raw_cr_2027(
     xml_hdfs_path = xml_hdfs_path + '/' + ccp_name + '/' + CR_DATASET_NAME
     xml_hdfs_absolute_path = xml_hdfs_path + '/' + xml_name
 
-    log.info('CCPSST 2027: Checking if file ' + xml_name + ' exists on HDFS path ' + xml_hdfs_path)
+    log.info(f'CR 2027: Checking if file {xml_name} exists on HDFS path {xml_hdfs_path}')
 
     if not is_hdfs_file_exists(xml_hdfs_absolute_path):
         remove_file_from_hdfs(manifest_hdfs_absolute_path)
@@ -108,7 +108,7 @@ def run_raw_cr_2027(
             send_email=send
         )
 
-    log.info('CCPSST 2027: Reading XML file: ' + xml_hdfs_absolute_path)
+    log.info(f'CR 2027: Reading XML file: {xml_hdfs_absolute_path}')
     xml_file_contents = get_hdfs_file_contents(xml_hdfs_absolute_path)
     xml_object = get_xml_object_from_raw_input(xml_file_contents)
 
@@ -132,28 +132,25 @@ def run_raw_cr_2027(
         xsd = get_xsd_object_from_xsd_contents(xsd_contents)
 
     if is_xml_valid_against_xsd(xsd, xml_object):
-        log.info('CCPSST 2027: XML file is valid, adding validation entry in MIL table')
+        log.info('CR 2027: XML file is valid, adding validation entry in MIL table')
         mil.load_ingestion_log_record(MilStageName.VALIDATION, MilStageMessage.VALIDATION_SUCCESS, datetime.now(),
                                       MilStageStatus.SUCCESS)
-        log.info('CCPSST 2027: Removing manifest file from HDFS location.')
+        log.info('CR 2027: Removing manifest file from HDFS location.')
         remove_file_from_hdfs(manifest_hdfs_absolute_path)
         return xml_file_name, config, xml_hdfs_absolute_path, manifest_values
 
     else:
         error_log_file = write_data_to_text_file(
             [error for error in get_xsd_error_log(xsd) if not re.match(XSD_WARNING_PATTERN_REGEX, error)],
-            xml_file_name + '.txt')
+            f'{xml_file_name}.txt')
         mil.load_ingestion_log_record(MilStageName.VALIDATION, MilStageMessage.VALIDATION_FAILURE, datetime.now(),
                                       MilStageStatus.FAILURE)
-        failure_message = '''
-        {XSD_VALIDATION_FAILURE_LINE1}{dataset_name}
-        {BEEDS_ZIP_FILE_FAILURE}{input_file_name}
-        {XSD_VALIDATION_FAILURE_LINE2}{xml_file_name}
-        {XSD_VALIDATION_FAILURE_LINE3}
-        '''.format(XSD_VALIDATION_FAILURE_LINE1=MSG.XSD_VALIDATION_FAILURE_LINE1, dataset_name=dataset_name,
-                   BEEDS_ZIP_FILE_FAILURE=MSG.BEEDS_ZIP_FILE_FAILURE, input_file_name=input_file_name,
-                   XSD_VALIDATION_FAILURE_LINE2=MSG.XSD_VALIDATION_FAILURE_LINE2, xml_file_name=xml_file_name,
-                   XSD_VALIDATION_FAILURE_LINE3=MSG.XSD_VALIDATION_FAILURE_LINE3)
+        failure_message = f'''
+        {MSG.XSD_VALIDATION_FAILURE_LINE1}{dataset_name}
+        {MSG.BEEDS_ZIP_FILE_FAILURE}{input_file_name}
+        {MSG.XSD_VALIDATION_FAILURE_LINE2}{xml_file_name}
+        {MSG.XSD_VALIDATION_FAILURE_LINE3}
+        '''
         remove_file_from_hdfs(manifest_hdfs_absolute_path)
         remove_file_from_hdfs(xml_hdfs_absolute_path)
         exit_with_ccpsst_notification(
