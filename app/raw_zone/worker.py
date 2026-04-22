@@ -36,19 +36,8 @@ def should_route_to_cr_2027(ccp_from_filename_dict: Dict[str, Any]) -> bool:
     return ccp_from_filename_dict.get('DATASET_NAME') == CR_DATASET_NAME
 
 
-def run_raw_cr_2027(
-        hc: Any,
-        environment: str,
-        ingestion_id: str,
-        input_file_name: str,
-        manifest_hdfs_path: str,
-        xml_hdfs_path: str,
-        ref_mil_database: str,
-        mil_table: str,
-        sender: str,
-        recipient: str,
-        send: bool,
-) -> Tuple[str, Optional[Dict[str, Any]], str, Dict[str, Any]]:
+def run_raw_cr_2027(hc: Any, environment: str, ingestion_id: str, input_file_name: str, manifest_hdfs_path: str, xml_hdfs_path: str,
+                     ref_mil_database: str, mil_table: str, sender: str, recipient: str, send: bool) -> Tuple[str, Optional[Dict[str, Any]], str, Dict[str, Any]]:
     """
     Standalone raw zone pipeline for CR 2027 submissions. Entirely independent of the existing
     Liquidity/Credit code paths. Validates the submission XML against the CR 2027 XSD and
