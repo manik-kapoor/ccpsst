@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest type="SubmissionPackDistribution" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="2.0">
+  <submissionPackDistribution>
+    <entity ID="1431">
+      <entityReference>123456</entityReference>
+      <entityNames>
+        <entityName language="en-GB">LCH Limited</entityName>
+      </entityNames>
+      <entityFiscalYearEnd />
+    </entity>
+    <submissionPack ID="41327">
+      <names>
+        <name language="en-GB">CCP_STC_UAT</name>
+      </names>
+      <reference>CCPSTC41465</reference>
+      <reportingEndDate>2023-02-17T00:00:00</reportingEndDate>
+      <dueDate>2023-04-28T00:00:00</dueDate>
+      <submissionDateTime>2023-04-20T18:54:24</submissionDateTime>
+      <submittedByUser ID="2059" name="Test User" email="test.user@example.com" />
+      <submissionPackVersion>1.0</submissionPackVersion>
+      <submissionPackInstanceID>39873</submissionPackInstanceID>
+      <status>3</status>
+      <submissionHasErrors>false</submissionHasErrors>
+      <submissionHasWarnings>false</submissionHasWarnings>
+      <formSets>
+        <formSet ID="137691" guid="249b0d0f-45be-4d5f-a417-69dc0eacaece" version="12">
+          <names>
+            <name language="en-GB">CCPSTC</name>
+          </names>
+          <labels>
+            <label language="en-GB">CCPSTC</label>
+          </labels>
+          <mappedSchema ID="137781" guid="57e1758f-1e30-4fb3-8ac9-a45697d140f2" version="0.2.4" name="CCPSST_2027" />
+          <schemaDataXMLFileName>S137781.xml</schemaDataXMLFileName>
+          <originalFileUploaded>CCPSTC_submission.xml</originalFileUploaded>
+        </formSet>
+      </formSets>
+      <XMLFileName>LCHL_CCPSTC_20230420.xml</XMLFileName>
+    </submissionPack>
+  </submissionPackDistribution>
+</manifest>
