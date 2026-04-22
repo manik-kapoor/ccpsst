@@ -1,0 +1,23 @@
+﻿{
+  "reporting_header": {
+    "tag": "ReportingHeader",
+    "columns_to_rename": [
+      "ccp_lei,ccp_lei",
+      "ccp_name,ccp_name"
+    ],
+    "table": "ti_ccpsst_2027_reportingheader_1",
+    "columns_to_cast": [],
+    "columns_to_add": [
+      {
+        "reference": "@(submissionpack_reference)",
+        "version": "@(submissionpack_submissionpackversion,split,.,0)",
+        "data_file_name": "@(data_file_name)",
+        "unique_id": "@(unique_id)",
+        "load_timestamp": "@(load_timestamp)"
+      }
+    ],
+    "submission_exclude_columns": "ccp_name, data_file_name, load_timestamp",
+    "submission_tables_partitions": "ccp_lei,reference,version"
+  },
+  "submissions": []
+}
