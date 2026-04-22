@@ -18,26 +18,26 @@ from etl_framework.common.utils.xml_utilities.xml_parser import extract_values_f
 
 from app.common import root
 from app.common.constants.constants import LQ_DATASET_NAME, CR_DATASET_NAME, EMAIL_LQ_DATASET_NAME, \
-    EMAIL_CR_DATASET_NAME, RAW_ZONE, INVALID_DATASET, DATASET_NOT_AVAILABLE, CCPSST_2027_SCHEMA_VERSION
+    EMAIL_CR_DATASET_NAME, RAW_ZONE, INVALID_DATASET, DATASET_NOT_AVAILABLE, CR_2027_SCHEMA_VERSION
 from app.common.constants.regex_constants import XML_FILE_NAME_REGEX, XSD_WARNING_PATTERN_REGEX, CCP_NAME_REGEX
 from app.common.utils.ccpsst_email_builder import exit_with_ccpsst_notification
 from app.common.utils.master_ingestion_log_utils import generate_mil_fxd_fields_manifest
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from app.constants.messages import ErrorMessage as MSG
-from app.raw_zone import xsd_liquidity_path, xsd_credit_path, xsd_ccpsst_2027_path
-from app.structured_zone import lq_xml_config_path, cr_xml_config_path, ccpsst_2027_xml_config_path
+from app.raw_zone import xsd_liquidity_path, xsd_credit_path, xsd_cr_2027_path
+from app.structured_zone import lq_xml_config_path, cr_xml_config_path, cr_2027_xml_config_path
 from app.structured_zone.manifest import manifest_config_path
 
 log = logging.getLogger('Execution')
 
 
-def is_ccpsst_2027_submission(manifest_values: Dict[str, Any]) -> bool:
-    """Returns True if the manifest indicates a CCPSST 2027 schema submission."""
+def is_cr_2027_submission(manifest_values: Dict[str, Any]) -> bool:
+    """Returns True if the manifest indicates a CR 2027 schema submission."""
     mapped_schema_version = (manifest_values.get('mappedschema_version') or '').strip()
-    return mapped_schema_version == CCPSST_2027_SCHEMA_VERSION
+    return mapped_schema_version == CR_2027_SCHEMA_VERSION
 
 
-def run_raw_ccpsst_2027(
+def run_raw_cr_2027(
         hc: Any,
         environment: str,
         ingestion_id: str,
@@ -51,8 +51,8 @@ def run_raw_ccpsst_2027(
         send: bool,
 ) -> Tuple[str, Optional[Dict[str, Any]], str, Dict[str, Any]]:
     """
-    Standalone raw zone pipeline for CCPSST 2027 submissions. Entirely independent of the existing
-    Liquidity/Credit code paths. Validates the submission XML against the CCPSST 2027 XSD and
+    Standalone raw zone pipeline for CR 2027 submissions. Entirely independent of the existing
+    Liquidity/Credit code paths. Validates the submission XML against the CR 2027 XSD and
     initialises MIL. Returns the same tuple contract as run_raw.
 
     :param hc: HiveContext
@@ -118,8 +118,8 @@ def run_raw_ccpsst_2027(
     mil.load_ingestion_log_record(MilStageName.INITIATION, MilStageMessage.INITIATION_SUCCESS, datetime.now(),
                                   MilStageStatus.SUCCESS)
 
-    xsd_contents = open_file(package_path=root, file_path=xsd_ccpsst_2027_path).read()
-    config = json.loads(open_file(package_path=root, file_path=ccpsst_2027_xml_config_path).read())
+    xsd_contents = open_file(package_path=root, file_path=xsd_cr_2027_path).read()
+    config = json.loads(open_file(package_path=root, file_path=cr_2027_xml_config_path).read())
 
     try:
         xsd = get_xsd_object_from_xsd_contents(xsd_contents)
@@ -217,8 +217,8 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
     manifest_values = extract_values_from_xml_as_dict(manifest_element_tree, config, 'tag_value', 'path_to_tag',
                                                       'tag_name', 'column_name')
 
-    if is_ccpsst_2027_submission(manifest_values):
-        return run_raw_ccpsst_2027(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path,
+    if is_cr_2027_submission(manifest_values):
+        return run_raw_cr_2027(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path,
                                    xml_hdfs_path, ref_mil_database, mil_table, sender, recipient, send)
 
     xml_name = manifest_values['xml_file_name']

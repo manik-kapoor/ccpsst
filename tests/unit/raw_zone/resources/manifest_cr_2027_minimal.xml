@@ -30,7 +30,7 @@
           <labels>
             <label language="en-GB">CCPSTC</label>
           </labels>
-          <mappedSchema ID="137781" guid="57e1758f-1e30-4fb3-8ac9-a45697d140f2" version="0.2.4" name="CCPSST_2027" />
+          <mappedSchema ID="137781" guid="57e1758f-1e30-4fb3-8ac9-a45697d140f2" version="0.2.4" name="CR_2027" />
           <schemaDataXMLFileName>S137781.xml</schemaDataXMLFileName>
           <originalFileUploaded>CCPSTC_submission.xml</originalFileUploaded>
         </formSet>
