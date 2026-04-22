@@ -17,7 +17,7 @@ from etl_framework.common.utils.xml_utilities.xml_parser import extract_values_f
 
 from app.common import root
 from app.common.constants.constants import LQ_DATASET_NAME, CR_DATASET_NAME, EMAIL_LQ_DATASET_NAME, \
-    EMAIL_CR_DATASET_NAME, RAW_ZONE, INVALID_DATASET, DATASET_NOT_AVAILABLE
+    EMAIL_CR_DATASET_NAME, RAW_ZONE, INVALID_DATASET, DATASET_NOT_AVAILABLE, CCPSST_2027_SCHEMA_VERSION
 from app.common.constants.regex_constants import XML_FILE_NAME_REGEX, XSD_WARNING_PATTERN_REGEX, CCP_NAME_REGEX
 from app.common.utils.ccpsst_email_builder import exit_with_ccpsst_notification
 from app.common.utils.master_ingestion_log_utils import generate_mil_fxd_fields_manifest
@@ -121,9 +121,9 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
         xsd_contents = open_file(package_path=root, file_path=xsd_liquidity_path).read()
         config = json.loads(open_file(package_path=root, file_path=lq_xml_config_path).read())
     elif ccp_from_filename_dict['DATASET_NAME'] == CR_DATASET_NAME:
-        # Detect CCPSST 2027 schema by absence of XML namespace
-        _contents_check = xml_file_contents if isinstance(xml_file_contents, bytes) else xml_file_contents.encode('utf-8')
-        if b'xmlns' not in _contents_check:
+        # Detect CCPSST 2027 via manifest schema version for easier controlled updates
+        mapped_schema_version = (manifest_values.get('mappedschema_version') or '').strip()
+        if mapped_schema_version == CCPSST_2027_SCHEMA_VERSION:
             dataset_name = EMAIL_CR_DATASET_NAME
             xsd_contents = open_file(package_path=root, file_path=xsd_ccpsst_2027_path).read()
             config = None  # Structured zone config deferred to follow-up phase

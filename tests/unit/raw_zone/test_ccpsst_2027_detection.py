@@ -1,41 +1,38 @@
 import unittest
 
+from app.common.constants.constants import CCPSST_2027_SCHEMA_VERSION
+
 
 class TestCcpsst2027Detection(unittest.TestCase):
-    """Unit tests for CCPSST 2027 namespace-based detection logic in raw zone."""
+    """Unit tests for CCPSST 2027 manifest-version based detection logic in raw zone."""
 
-    def _has_xml_namespace(self, xml_contents):
-        """Replicate the namespace detection logic from worker.py."""
-        contents_check = xml_contents if isinstance(xml_contents, bytes) else xml_contents.encode('utf-8')
-        return b'xmlns' in contents_check
+    def _is_ccpsst_2027(self, manifest_values):
+        """Replicate the CCPSST 2027 detection logic from worker.py."""
+        mapped_schema_version = (manifest_values.get('mappedschema_version') or '').strip()
+        return mapped_schema_version == CCPSST_2027_SCHEMA_VERSION
 
-    def test_credit_xml_with_namespace_detected_as_credit(self):
-        xml_with_namespace = b'<?xml version="1.0"?><Root xmlns="urn:boe:ccp:xsd"><Data/></Root>'
-        self.assertTrue(self._has_xml_namespace(xml_with_namespace))
+    def test_ccpsst_2027_manifest_version_detected(self):
+        manifest_values = {'mappedschema_version': '0.2.4'}
+        self.assertTrue(self._is_ccpsst_2027(manifest_values))
 
-    def test_ccpsst_2027_xml_without_namespace_detected(self):
-        xml_without_namespace = b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Root><ReportingHeader/></Root>'
-        self.assertFalse(self._has_xml_namespace(xml_without_namespace))
+    def test_non_ccpsst_manifest_version_not_detected(self):
+        manifest_values = {'mappedschema_version': '1.3'}
+        self.assertFalse(self._is_ccpsst_2027(manifest_values))
 
-    def test_detection_with_string_input(self):
-        xml_str_no_ns = '<?xml version="1.0" encoding="UTF-8"?><Root><ReportingHeader/></Root>'
-        self.assertFalse(self._has_xml_namespace(xml_str_no_ns))
+    def test_missing_manifest_version_not_detected(self):
+        manifest_values = {}
+        self.assertFalse(self._is_ccpsst_2027(manifest_values))
 
-    def test_detection_with_string_input_with_namespace(self):
-        xml_str_with_ns = '<?xml version="1.0"?><Root xmlns="urn:boe:ccp:xsd"><Data/></Root>'
-        self.assertTrue(self._has_xml_namespace(xml_str_with_ns))
+    def test_blank_manifest_version_not_detected(self):
+        manifest_values = {'mappedschema_version': ''}
+        self.assertFalse(self._is_ccpsst_2027(manifest_values))
 
-    def test_detection_with_bytes_input_no_namespace(self):
-        xml_bytes = b'<?xml version="1.0"?>\n<Root>\n  <PrefundedResources/>\n</Root>'
-        self.assertFalse(self._has_xml_namespace(xml_bytes))
+    def test_manifest_version_is_trimmed(self):
+        manifest_values = {'mappedschema_version': ' 0.2.4 '}
+        self.assertTrue(self._is_ccpsst_2027(manifest_values))
 
-    def test_detection_with_xmlns_in_attribute_value(self):
-        xml_with_ns_attr = b'<Root xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><Data/></Root>'
-        self.assertTrue(self._has_xml_namespace(xml_with_ns_attr))
-
-    def test_empty_xml_has_no_namespace(self):
-        xml_empty = b'<?xml version="1.0"?><Root/>'
-        self.assertFalse(self._has_xml_namespace(xml_empty))
+    def test_patch_change_easy_single_constant(self):
+        self.assertEqual(CCPSST_2027_SCHEMA_VERSION, '0.2.4')
 
 
 if __name__ == '__main__':
