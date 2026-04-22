@@ -12,7 +12,7 @@ fixture_path = os.path.join(path, 'resources', 'cr_2027_v_0_2_4.xml')
 
 
 class TestCr2027XsdValidation(unittest.TestCase):
-    """Functional tests that validate sample XML against the CR 2027 XSD using framework utilities."""
+    """Functional tests that validate sample XML against the CR 2027 XSD."""
 
     @classmethod
     def setUpClass(cls):
