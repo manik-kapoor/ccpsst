@@ -23,7 +23,60 @@ The dataset, reference and version are all extracted from the Manifest file.
 
 The tags are defined in a config file available at ```app/raw_zone/pre_ingestion/resources/dev_config.json```.
 
-## Raw Zone
+## CR 2027 Pre-Ingestion & Raw Zone
+
+### Overview
+
+CR 2027 (Credit dataset: `CCPSTC`) uses the same pre-ingestion entry point as Legacy Credit/Liquidity but with a dedicated config file and an independent raw zone processing path.
+
+### Pre-Ingestion
+
+The pre-ingestion process is identical in structure for all datasets:
+
+1. **Zip integrity check** — validates the file has been fully downloaded and is not corrupt
+2. **Content check** — verifies the zip contains both a `.manifest` file and an XML file under `ShreddedFiles/`; also handles nested zips
+3. **CCP LEI extraction** — reads from the `XML/` folder using a dataset-specific config:
+   - Legacy (Liquidity/Credit): `ccp_lei_path = Root/ARD/Legal_Entity_Identifier/`, tag `value`
+   - CR 2027: `ccp_lei_path = Root/ReportingHeader`, tag `ccp_lei`
+4. **XML filename generation** — constructs a unique name: `<zip_name>_<CCPName>_<CCPLei>_<Dataset>_<Timestamp>_<Reference>_<Version>`
+5. **HDFS upload** — XML is uploaded to `<xml_hdfs_path>/<ccp_name>/<dataset_name>/`; manifest is uploaded to `<manifest_hdfs_path>/`
+
+**CR 2027 uses a separate config file**: `app/raw_zone/pre_ingestion/resources/dev_config_cr_2027.json`
+
+The `--json-config` argument passed to the pre-ingestion script determines which config is used, so no code changes are required to differentiate datasets at this stage.
+
+### Raw Zone — Routing
+
+Once files are on HDFS, `run_raw()` in `app/raw_zone/worker.py` is called. After reading and parsing the manifest, the filename is inspected via `extract_ccp_identity_from_filename()`. If `DATASET_NAME == 'CCPSTC'`, the call is routed to the dedicated `run_raw_cr_2027()` function. Liquidity submissions continue on the legacy path.
+
+```
+run_raw()
+  ├── parse manifest → extract xml_file_name
+  ├── extract_ccp_identity_from_filename()
+  │     ├── DATASET_NAME == 'CCPSTC'  →  run_raw_cr_2027()
+  │     └── DATASET_NAME == 'CCPSTL'  →  legacy Liquidity path
+```
+
+### Raw Zone — CR 2027 Processing (`run_raw_cr_2027`)
+
+1. **Manifest check** — confirms manifest file exists on HDFS; writes MIL INITIATION_FAILURE and exits if not
+2. **Manifest parsing** — extracts `xml_file_name`, `ccp_name`, and other metadata
+3. **XML check** — confirms XML file exists at `<xml_hdfs_path>/<ccp_name>/CCPSTC/<xml_name>`; removes manifest and exits if not
+4. **MIL initialisation** — writes INITIATION_SUCCESS to the Master Ingestion Log
+5. **XSD validation** — loads `app/raw_zone/resources/cr_2027_schema.xsd` and validates the XML; handles both `str` and `bytes` content transparently
+   - **Pass** → writes VALIDATION_SUCCESS to MIL, removes manifest from HDFS, returns tuple
+   - **Fail** → writes error log file, writes VALIDATION_FAILURE to MIL, removes manifest and XML from HDFS, sends email notification and exits
+
+**Returns** (same contract as legacy `run_raw`):
+```
+(xml_file_name, config, xml_hdfs_absolute_path, manifest_values)
+```
+
+where `config` is loaded from `app/structured_zone/xml_ingestion/resources/cr_2027_config.json`.
+
+---
+
+## Raw Zone (Legacy — Liquidity/Credit)
 
 Once the files are available on HDFS, a Post-Ingestion workflow will be triggered and the ETL process will start. On this stage the following will happen:
 
