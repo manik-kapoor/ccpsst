@@ -9,6 +9,7 @@ from etl_framework.common.utils.xml_utilities.validation_functions import is_xml
 path = os.path.abspath(os.path.dirname(__file__))
 xsd_path = os.path.join(os.path.dirname(path), '..', '..', 'app', 'raw_zone', 'resources', 'cr_2027_schema.xsd')
 fixture_path = os.path.join(path, 'resources', 'cr_2027_v_0_2_4.xml')
+invalid_lei_fixture_path = os.path.join(path, 'resources', 'cr_2027_invalid_lei.xml')
 
 
 class TestCr2027XsdValidation(unittest.TestCase):
@@ -40,6 +41,13 @@ class TestCr2027XsdValidation(unittest.TestCase):
 
     def test_xsd_file_exists(self):
         self.assertTrue(os.path.isfile(xsd_path))
+
+    def test_invalid_lei_fails_xsd_validation(self):
+        with open(invalid_lei_fixture_path, 'rb') as f:
+            xml_contents = f.read()
+        xml_doc = get_xml_object_from_raw_input(xml_contents)
+        is_valid = is_xml_valid_against_xsd(self.xsd, xml_doc)
+        self.assertFalse(is_valid)
 
 
 if __name__ == '__main__':
