@@ -29,6 +29,8 @@ The tags are defined in a config file available at ```app/raw_zone/pre_ingestion
 
 CR 2027 (Credit dataset: `CCPSTC`) uses the same pre-ingestion entry point as Legacy Credit/Liquidity but with a dedicated config file and an independent raw zone processing path.
 
+> **Note:** Old Credit submission files are no longer accepted by this pipeline. This behaviour was discussed and agreed with users before the implementation work started.
+
 ### Pre-Ingestion
 
 The pre-ingestion process is identical in structure for all datasets:
@@ -41,7 +43,7 @@ The pre-ingestion process is identical in structure for all datasets:
 4. **XML filename generation** — constructs a unique name: `<zip_name>_<CCPName>_<CCPLei>_<Dataset>_<Timestamp>_<Reference>_<Version>`
 5. **HDFS upload** — XML is uploaded to `<xml_hdfs_path>/<ccp_name>/<dataset_name>/`; manifest is uploaded to `<manifest_hdfs_path>/`
 
-**CR 2027 uses a separate config file**: `app/raw_zone/pre_ingestion/resources/dev_config_cr_2027.json`
+**CR 2027 uses a separate config file**: `app/raw_zone/pre_ingestion/resources/config_cr_2027.json`
 
 The `--json-config` argument passed to the pre-ingestion script determines which config is used, so no code changes are required to differentiate datasets at this stage.
 

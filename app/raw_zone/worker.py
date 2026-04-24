@@ -36,16 +36,17 @@ def should_route_to_cr_2027(ccp_from_filename_dict: Dict[str, Any]) -> bool:
     return ccp_from_filename_dict.get('DATASET_NAME') == CR_DATASET_NAME
 
 
-def run_raw_cr_2027(hc: Any, environment: str, ingestion_id: str, input_file_name: str, manifest_hdfs_path: str, xml_hdfs_path: str,
+def run_raw_cr_2027(database_enabled_spark_session: Any, environment: str, ingestion_id: str, input_file_name: str,
+                    manifest_hdfs_path: str, xml_hdfs_path: str,
                      ref_mil_database: str, mil_table: str, sender: str, recipient: str, send: bool) -> Tuple[str, Optional[Dict[str, Any]], str, Dict[str, Any]]:
     """
     Standalone raw zone pipeline for CR 2027 submissions. Entirely independent of the existing
     Liquidity/Credit code paths. Validates the submission XML against the CR 2027 XSD and
     initialises MIL. Returns the same tuple contract as run_raw.
 
-    :param hc: HiveContext
+    :param database_enabled_spark_session: Database-enabled Spark session
     :param environment: Environment
-    :param ingestion_id: Ingestion id from Bedrock
+    :param ingestion_id: Ingestion ID
     :param input_file_name: Name of the zip file
     :param manifest_hdfs_path: HDFS Path where the manifest file is stored
     :param xml_hdfs_path: HDFS Path where the XML file is stored
@@ -63,7 +64,8 @@ def run_raw_cr_2027(hc: Any, environment: str, ingestion_id: str, input_file_nam
 
     if not is_hdfs_file_exists(manifest_hdfs_absolute_path):
         static_fields_dict = generate_mil_fxd_fields_manifest(ingestion_id, None, manifest_file_name, input_file_name)
-        mil.initialize(environment, hc, static_fields_dict, database=ref_mil_database, table=mil_table)
+        mil.initialize(environment, database_enabled_spark_session, static_fields_dict,
+                   database=ref_mil_database, table=mil_table)
         mil.load_ingestion_log_record(MilStageName.INITIATION, MilStageMessage.INITIATION_FAILURE, datetime.now(),
                                       MilStageStatus.FAILURE)
         exit_with_ccpsst_notification(
@@ -102,7 +104,8 @@ def run_raw_cr_2027(hc: Any, environment: str, ingestion_id: str, input_file_nam
 
     static_fields_dict = generate_mil_fxd_fields_manifest(ingestion_id, manifest_values, manifest_file_name,
                                                           xml_file_name)
-    mil.initialize(environment, hc, static_fields_dict, database=ref_mil_database, table=mil_table)
+    mil.initialize(environment, database_enabled_spark_session, static_fields_dict,
+                   database=ref_mil_database, table=mil_table)
     mil.load_ingestion_log_record(MilStageName.INITIATION, MilStageMessage.INITIATION_SUCCESS, datetime.now(),
                                   MilStageStatus.SUCCESS)
 
@@ -149,7 +152,8 @@ def run_raw_cr_2027(hc: Any, environment: str, ingestion_id: str, input_file_nam
         )
 
 
-def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, xml_hdfs_path, ref_mil_database,
+def run_raw(database_enabled_spark_session, environment, ingestion_id, input_file_name, manifest_hdfs_path,
+            xml_hdfs_path, ref_mil_database,
             mil_table, sender, recipient, send):
     """
     Extract XML metadata, validate the schema and initialize MIL.
@@ -166,9 +170,9 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
     Returns values used as input for the structured zone.
 
     Input parameters:
-    :param hc: HiveContext
+    :param database_enabled_spark_session: Database-enabled Spark session
     :param environment: Environment
-    :param ingestion_id: Ingestion id from Bedrock
+    :param ingestion_id: Ingestion ID
     :param input_file_name: Name of the zip file
     :param manifest_hdfs_path: HDFS Path where the manifest file is stored
     :param xml_hdfs_path: HDFS Path where the XML file is store
@@ -191,7 +195,8 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
 
     if not is_hdfs_file_exists(manifest_hdfs_absolute_path):
         static_fields_dict = generate_mil_fxd_fields_manifest(ingestion_id, None, manifest_file_name, input_file_name)
-        mil.initialize(environment, hc, static_fields_dict, database=ref_mil_database, table=mil_table)
+        mil.initialize(environment, database_enabled_spark_session, static_fields_dict,
+                   database=ref_mil_database, table=mil_table)
         mil.load_ingestion_log_record(MilStageName.INITIATION, MilStageMessage.INITIATION_FAILURE, datetime.now(),
                                       MilStageStatus.FAILURE)
         exit_with_ccpsst_notification(
@@ -211,7 +216,8 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
     ccp_from_filename_dict = extract_ccp_identity_from_filename(xml_file_name)
 
     if should_route_to_cr_2027(ccp_from_filename_dict):
-        return run_raw_cr_2027(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path,
+        return run_raw_cr_2027(database_enabled_spark_session, environment, ingestion_id, input_file_name,
+                       manifest_hdfs_path,
                                xml_hdfs_path, ref_mil_database, mil_table, sender, recipient, send)
 
     dataset_name = ccp_from_filename_dict['DATASET_NAME']
@@ -238,7 +244,8 @@ def run_raw(hc, environment, ingestion_id, input_file_name, manifest_hdfs_path, 
 
     static_fields_dict = generate_mil_fxd_fields_manifest(ingestion_id, manifest_values, manifest_file_name,
                                                           xml_file_name)
-    mil.initialize(environment, hc, static_fields_dict, database=ref_mil_database, table=mil_table)
+    mil.initialize(environment, database_enabled_spark_session, static_fields_dict,
+                   database=ref_mil_database, table=mil_table)
     mil.load_ingestion_log_record(MilStageName.INITIATION, MilStageMessage.INITIATION_SUCCESS, datetime.now(),
                                   MilStageStatus.SUCCESS)
 
