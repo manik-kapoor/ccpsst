@@ -1,0 +1,20 @@
+{
+  "submission_file_header_path": "ReportingHeader",
+  "submission_file_version_tag": "RevisionNumber",
+  "manifest_xml_file_name_path": "submissionPackDistribution/submissionPack",
+  "manifest_xml_file_name_tag": "XMLFileName",
+  "manifest_submission_pack_version_tag": "submissionPackVersion",
+  "manifest_ccp_name_path": "submissionPackDistribution/entity/entityNames",
+  "manifest_ccp_name_tag": "entityName",
+  "manifest_formsets_path": "submissionPackDistribution/submissionPack/formSets/formSet/names",
+  "manifest_formsets_tag": "name",
+  "manifest_formsets_file_path": "submissionPackDistribution/submissionPack/formSets/formSet",
+  "manifest_formsets_file_tag": "schemaDataXMLFileName",
+  "manifest_dataset_name_path": "submissionPackDistribution/submissionPack/formSets/formSet/names",
+  "manifest_dataset_name_tag": "name",
+  "manifest_reference_tag": "reference",
+  "zip_submission_file_path": "ShreddedFiles",
+  "ccp_lei_file_path": "XML",
+  "ccp_lei_path": "Root/ReportingHeader",
+  "ccp_lei_tag": "ccp_lei"
+}

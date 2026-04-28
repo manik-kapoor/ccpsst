@@ -42,17 +42,17 @@ def describe_environments(args):
     log.info("ccp_table:                                                    %s" % args.ccp_table)
 
 
-def run(hive_context, arguments):
+def run(database_enabled_spark_session, arguments):
     """
     Main ETL pipeline for each of the ETL Layers
-    :param hive_context: HiveContext
+    :param database_enabled_spark_session: Database-enabled Spark session
     :param arguments: Application arguments
     """
     log.info(ZoneHeaders.RAW_ZONE)
     send = is_email_valid([arguments.sender_email, arguments.recipient_email])
 
     xml_file_name, config, xml_hdfs_path, manifest_values = raw_zone.run_raw(
-        hc=hive_context,
+        database_enabled_spark_session=database_enabled_spark_session,
         environment=arguments.environment,
         ingestion_id=arguments.ingestion_id,
         input_file_name=arguments.input_file_name,
@@ -68,7 +68,7 @@ def run(hive_context, arguments):
 
     structured_zone.run_structured(
         environment=arguments.environment,
-        hc=hive_context,
+        hc=database_enabled_spark_session,
         xml_path=xml_hdfs_path,
         config=config,
         zip_file_name=arguments.input_file_name,
@@ -87,7 +87,7 @@ def run(hive_context, arguments):
     log.info(ZoneHeaders.REFINED_ZONE)
 
     refined_zone.run_refined(
-        hc=hive_context,
+        hc=database_enabled_spark_session,
         sz_database=arguments.sz_database,
         rz_database=arguments.rz_database,
         mosr_database=arguments.ref_database,
@@ -110,7 +110,7 @@ def run(hive_context, arguments):
     log.info(ZoneHeaders.CONSUME_ZONE)
 
     consume_zone.run_consume(
-        hc=hive_context,
+        hc=database_enabled_spark_session,
         rz_database=arguments.rz_database,
         cz_database=arguments.cz_database,
         ref_database=arguments.gov_database,
@@ -136,8 +136,8 @@ if __name__ == '__main__':
     state_logger, log = initialize_logging(args.app_name, args.local_log_path, log_filename=start_time,
                                            log_level=logging.INFO)
     describe_environments(args=args)
-    hc = initialize_hive_warehouse_session(args)
-    sc = hc.session().sparkContext
-    run(hive_context=hc, arguments=args)
+    database_enabled_spark_session = initialize_hive_warehouse_session(args)
+    sc = database_enabled_spark_session.session().sparkContext
+    run(database_enabled_spark_session=database_enabled_spark_session, arguments=args)
 
     sys.exit()

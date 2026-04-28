@@ -2,8 +2,7 @@
 
 ## Overview
 
-This project contains a PySpark application responsible for the ingestion of CCP submission files for two datasets (Liquidity and Credit) in XML format.
-The files are submitted via BEEDs and automatically picked up on a landing zone folder by ZDP which will then trigger the Spark job.
+This project contains a PySpark application responsible for the ingestion of CCP submission files for two datasets (Liquidity and Credit) in XML format. The files are submitted via BEEDs and automatically picked up on a landing zone folder by ZDP which will then trigger the Spark job.
 
 ### Applications
 
@@ -88,3 +87,6 @@ The following changes have been added for the CCP SST credit schema for 2024:
 
 #### version 1.5.1
 - Implement schema change: ccp_cred_v1.2 -> ccp_cred_v1.3
+
+#### version 2.0.0
+- Refactor of the entire codebase to accommodate the new CR 2027 dataset and processing pipeline, while maintaining support for legacy Credit/Liquidity datasets.

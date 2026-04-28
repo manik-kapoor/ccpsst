@@ -1,0 +1,497 @@
+{
+  "reporting_header": {
+    "tag": "ReportingHeader",
+    "columns_to_rename": [],
+    "table": "ti_cr_reportingheader_2",
+    "columns_to_cast": [],
+    "columns_to_add": [
+      {
+        "reference": "@(submissionpack_reference)",
+        "version": "@(submissionpack_submissionpackversion,split,.,0)",
+        "data_file_name": "@(data_file_name)",
+        "unique_id": "@(unique_id)",
+        "load_timestamp": "@(load_timestamp)"
+      }
+    ],
+    "submission_exclude_columns": "ccp_name, data_file_name, load_timestamp",
+    "submission_tables_partitions": "ccp_lei,reference,version"
+  },
+  "submissions": [
+    {
+      "tag": "PrefundedResources",
+      "columns_to_rename": [],
+      "table": "ti_cr_prefundedresources_2",
+      "columns_to_cast": [
+        "amount,decimal",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "DefaultFundContributions",
+      "columns_to_rename": [],
+      "table": "ti_cr_defaultfundcontributions_2",
+      "columns_to_cast": [
+        "default_fund_contribution,decimal",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "CollateralReceived",
+      "columns_to_rename": [],
+      "table": "ti_cr_collateralreceived_2",
+      "columns_to_cast": [
+        "modified_duration,decimal",
+        "collateral_maturity_date,date",
+        "collateral_first_usable_date,date",
+        "collateral_stressed_scenario_value,decimal",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "MarginRequirements",
+      "columns_to_rename": [],
+      "table": "ti_cr_marginrequirements_2",
+      "columns_to_cast": [
+        "requirement_amount,decimal",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "MemberAccounts",
+      "columns_to_rename": [],
+      "table": "ti_cr_memberaccounts_2",
+      "columns_to_cast": [
+        "surplus_can_be_used_in_other_dfs_for_the_same_cm,boolean",
+        "porting,boolean",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "AccountPnL",
+      "columns_to_rename": [],
+      "table": "ti_cr_accountpnl_2",
+      "columns_to_cast": [
+        "total_scenario_pnl,decimal",
+        "non_stress_pnl,decimal",
+        "required_margin_collateral_stressed,decimal",
+        "total_margin_collateral_stressed,decimal",
+        "stress_pnl_after_stressed_required_margin,decimal",
+        "stress_pnl_after_stressed_total_margin,decimal",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "CCPMemberEntities",
+      "columns_to_rename": [],
+      "table": "ti_cr_ccpmemberentities_2",
+      "columns_to_cast": [
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "PowersOfAssessment",
+      "columns_to_rename": [],
+      "table": "ti_cr_powersofassessment_2",
+      "columns_to_cast": [
+        "poa_for_nth_default_non_cumulative,integer",
+        "poa_amount_callable,decimal",
+        "capped_at_stress_loss_over_member_resources,boolean",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "ClearingMemberFinancialResources",
+      "columns_to_rename": [],
+      "table": "ti_cr_clearingmemberfinancialresources_2",
+      "columns_to_cast": [
+        "as_of_date,date",
+        "actual_value,decimal",
+        "required_amount,decimal",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "AccountPositionsEnergy",
+      "columns_to_rename": [],
+      "table": "ti_cr_accountpositionsenergy_2",
+      "columns_to_cast": [
+        "sensitivity_value,decimal",
+        "position_gamma,decimal",
+        "position_vega,decimal",
+        "position_rho,decimal",
+        "daily_average,decimal",
+        "average_open_interest,decimal",
+        "market_depth_estimate_1,decimal",
+        "market_depth_estimate_2,decimal",
+        "mpor_days,integer",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "AccountPositionsAgricultural",
+      "columns_to_rename": [],
+      "table": "ti_cr_accountpositionsagricultural_2",
+      "columns_to_cast": [
+        "sensitivity_value,decimal",
+        "position_gamma,decimal",
+        "position_vega,decimal",
+        "position_rho,decimal",
+        "daily_average,decimal",
+        "average_open_interest,decimal",
+        "market_depth_estimate_1,decimal",
+        "market_depth_estimate_2,decimal",
+        "mpor_days,integer",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "AccountPositionsMetals",
+      "columns_to_rename": [],
+      "table": "ti_cr_accountpositionsmetals_2",
+      "columns_to_cast": [
+        "sensitivity_value,decimal",
+        "position_gamma,decimal",
+        "position_vega,decimal",
+        "position_rho,decimal",
+        "daily_average,decimal",
+        "average_open_interest,decimal",
+        "market_depth_estimate_1,decimal",
+        "market_depth_estimate_2,decimal",
+        "mpor_days,integer",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "AccountPositionsFreight",
+      "columns_to_rename": [],
+      "table": "ti_cr_accountpositionsfreight_2",
+      "columns_to_cast": [
+        "sensitivity_value,decimal",
+        "position_gamma,decimal",
+        "position_vega,decimal",
+        "position_rho,decimal",
+        "daily_average,decimal",
+        "average_open_interest,decimal",
+        "market_depth_estimate_1,decimal",
+        "market_depth_estimate_2,decimal",
+        "mpor_days,integer",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "AccountPositionsEquities",
+      "columns_to_rename": [],
+      "table": "ti_cr_accountpositionsequities_2",
+      "columns_to_cast": [
+        "sensitivity_value,decimal",
+        "daily_average,decimal",
+        "average_open_interest,decimal",
+        "market_depth_estimate_1,decimal",
+        "market_depth_estimate_2,decimal",
+        "mpor_days,integer",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "AccountPositionsEquityDerivatives",
+      "columns_to_rename": [],
+      "table": "ti_cr_accountpositionsequityderivatives_2",
+      "columns_to_cast": [
+        "sensitivity_value,decimal",
+        "position_gamma,decimal",
+        "position_vega,decimal",
+        "position_rho,decimal",
+        "daily_average,decimal",
+        "average_open_interest,decimal",
+        "market_depth_estimate_1,decimal",
+        "market_depth_estimate_2,decimal",
+        "mpor_days,integer",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "AccountPositionsBonds",
+      "columns_to_rename": [],
+      "table": "ti_cr_accountpositionsbonds_2",
+      "columns_to_cast": [
+        "maturity_date,date",
+        "modified_duration,decimal",
+        "sensitivity_value,decimal",
+        "daily_average,decimal",
+        "average_open_interest,decimal",
+        "market_depth_estimate_1,decimal",
+        "market_depth_estimate_2,decimal",
+        "mpor_days,integer",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "AccountPositionsBondDerivatives",
+      "columns_to_rename": [],
+      "table": "ti_cr_accountpositionsbondderivatives_2",
+      "columns_to_cast": [
+        "underlying_modified_duration,decimal",
+        "sensitivity_value,decimal",
+        "position_gamma,decimal",
+        "position_vega,decimal",
+        "daily_average,decimal",
+        "average_open_interest,decimal",
+        "market_depth_estimate_1,decimal",
+        "market_depth_estimate_2,decimal",
+        "mpor_days,integer",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "AccountPositionsFX",
+      "columns_to_rename": [],
+      "table": "ti_cr_accountpositionsfx_2",
+      "columns_to_cast": [
+        "sensitivity_value,decimal",
+        "position_gamma,decimal",
+        "position_vega,decimal",
+        "daily_average,decimal",
+        "average_open_interest,decimal",
+        "market_depth_estimate_1,decimal",
+        "market_depth_estimate_2,decimal",
+        "mpor_days,integer",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "AccountPositionsInterestRateInflation",
+      "columns_to_rename": [],
+      "table": "ti_cr_accountpositionsinterestrateinflation_2",
+      "columns_to_cast": [
+        "sensitivity_value,decimal",
+        "position_gamma,decimal",
+        "position_vega,decimal",
+        "daily_average,decimal",
+        "average_open_interest,decimal",
+        "market_depth_estimate_1,decimal",
+        "market_depth_estimate_2,decimal",
+        "mpor_days,integer",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "AccountPositionsCredit",
+      "columns_to_rename": [],
+      "table": "ti_cr_accountpositionscredit_2",
+      "columns_to_cast": [
+        "sensitivity_value,decimal",
+        "position_gamma,decimal",
+        "position_vega,decimal",
+        "daily_average,decimal",
+        "average_open_interest,decimal",
+        "market_depth_estimate_1,decimal",
+        "market_depth_estimate_2,decimal",
+        "mpor_days,integer",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "AccountPositionsEnvironmental",
+      "columns_to_rename": [],
+      "table": "ti_cr_accountpositionsenvironmental_2",
+      "columns_to_cast": [
+        "sensitivity_value,decimal",
+        "position_gamma,decimal",
+        "position_vega,decimal",
+        "position_rho,decimal",
+        "daily_average,decimal",
+        "average_open_interest,decimal",
+        "market_depth_estimate_1,decimal",
+        "market_depth_estimate_2,decimal",
+        "mpor_days,integer",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "AccountPositionsOtherCommodities",
+      "columns_to_rename": [],
+      "table": "ti_cr_accountpositionsothercommodities_2",
+      "columns_to_cast": [
+        "sensitivity_value,decimal",
+        "position_gamma,decimal",
+        "position_vega,decimal",
+        "position_rho,decimal",
+        "daily_average,decimal",
+        "average_open_interest,decimal",
+        "market_depth_estimate_1,decimal",
+        "market_depth_estimate_2,decimal",
+        "mpor_days,integer",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "AccountPositionsEnergySpot",
+      "columns_to_rename": [],
+      "table": "ti_cr_accountpositionsenergyspot_2",
+      "columns_to_cast": [
+        "value_of_payment_obligation,decimal",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "ExcludedPositions",
+      "columns_to_rename": [],
+      "table": "ti_cr_excludedpositions_2",
+      "columns_to_cast": [
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "VegaSensitivities",
+      "columns_to_rename": [],
+      "table": "ti_cr_vegasensitivities_2",
+      "columns_to_cast": [
+        "size_median_vega_position,decimal",
+        "size_cost_in_volume_points,decimal",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "AddOns",
+      "columns_to_rename": [],
+      "table": "ti_cr_addons_2",
+      "columns_to_cast": [
+        "initial_margin,decimal",
+        "concentration_add_on,decimal",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "LiquidationCostsEnergy",
+      "columns_to_rename": [],
+      "table": "ti_cr_liquidationcostsenergy_2",
+      "columns_to_cast": [
+        "liquidation_costs_percent_daily_average,decimal",
+        "liquidation_costs_value,decimal",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "LiquidationCostsAgricultural",
+      "columns_to_rename": [],
+      "table": "ti_cr_liquidationcostsagricultural_2",
+      "columns_to_cast": [
+        "liquidation_costs_percent_daily_average,decimal",
+        "liquidation_costs_value,decimal",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "LiquidationCostsMetals",
+      "columns_to_rename": [],
+      "table": "ti_cr_liquidationcostsmetals_2",
+      "columns_to_cast": [
+        "liquidation_costs_percent_daily_average,decimal",
+        "liquidation_costs_value,decimal",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "LiquidationCostsFreight",
+      "columns_to_rename": [],
+      "table": "ti_cr_liquidationcostsfreight_2",
+      "columns_to_cast": [
+        "liquidation_costs_percent_daily_average,decimal",
+        "liquidation_costs_value,decimal",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "LiquidationCostsEquities",
+      "columns_to_rename": [],
+      "table": "ti_cr_liquidationcostsequities_2",
+      "columns_to_cast": [
+        "liquidation_costs_percent_daily_average,decimal",
+        "liquidation_costs_value,decimal",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "LiquidationCostsEquityDerivatives",
+      "columns_to_rename": [],
+      "table": "ti_cr_liquidationcostsequityderivatives_2",
+      "columns_to_cast": [
+        "liquidation_costs_percent_daily_average,decimal",
+        "liquidation_costs_value,decimal",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "LiquidationCostsBonds",
+      "columns_to_rename": [],
+      "table": "ti_cr_liquidationcostsbonds_2",
+      "columns_to_cast": [
+        "maturity_date,date",
+        "liquidation_costs_percent_daily_average,decimal",
+        "liquidation_costs_value,decimal",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "LiquidationCostsBondDerivatives",
+      "columns_to_rename": [],
+      "table": "ti_cr_liquidationcostsbondderivatives_2",
+      "columns_to_cast": [
+        "liquidation_costs_percent_daily_average,decimal",
+        "liquidation_costs_value,decimal",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "LiquidationCostsFX",
+      "columns_to_rename": [],
+      "table": "ti_cr_liquidationcostsfx_2",
+      "columns_to_cast": [
+        "liquidation_costs_percent_daily_average,decimal",
+        "liquidation_costs_value,decimal",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "LiquidationCostsInterestRateInflation",
+      "columns_to_rename": [],
+      "table": "ti_cr_liquidationcostsinterestrateinflation_2",
+      "columns_to_cast": [
+        "reference_sensitivity,decimal",
+        "liquidation_costs_percent_daily_average,decimal",
+        "liquidation_costs_value,decimal",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "LiquidationCostsCredit",
+      "columns_to_rename": [],
+      "table": "ti_cr_liquidationcostscredit_2",
+      "columns_to_cast": [
+        "liquidation_costs_percent_daily_average,decimal",
+        "liquidation_costs_value,decimal",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "LiquidationCostsEnvironmental",
+      "columns_to_rename": [],
+      "table": "ti_cr_liquidationcostsenvironmental_2",
+      "columns_to_cast": [
+        "liquidation_costs_percent_daily_average,decimal",
+        "liquidation_costs_value,decimal",
+        "reference_date,date"
+      ]
+    },
+    {
+      "tag": "LiquidationCostsOtherCommodities",
+      "columns_to_rename": [],
+      "table": "ti_cr_liquidationcostsothercommodities_2",
+      "columns_to_cast": [
+        "liquidation_costs_percent_daily_average,decimal",
+        "liquidation_costs_value,decimal",
+        "reference_date,date"
+      ]
+    }
+  ]
+}

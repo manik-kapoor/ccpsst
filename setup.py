@@ -2,7 +2,7 @@ from setuptools import setup, find_packages
 
 setup(
     name='ccpsst',
-    version='1.5.1',
+    version='2.0.0',
     packages=find_packages(include=['app', 'app.*']),
     url='https://github.com/bank-of-england-technology/data_engineering_ccp_stresstesting',
     license='bank',

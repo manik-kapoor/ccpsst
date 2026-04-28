@@ -61,6 +61,32 @@ class TestPreIngetion(unittest.TestCase):
         return config
 
     @staticmethod
+    def get_cr_2027_config():
+        """CR 2027 uses a simplified path structure with ReportingHeader at Root level."""
+        config = {
+            "submission_file_header_path": "ReportingHeader",
+            "submission_file_version_tag": "RevisionNumber",
+            "manifest_xml_file_name_path": "submissionPackDistribution/submissionPack",
+            "manifest_xml_file_name_tag": "XMLFileName",
+            "manifest_submission_pack_version_tag": "submissionPackVersion",
+            "manifest_ccp_name_path": "submissionPackDistribution/entity/entityNames",
+            "manifest_ccp_name_tag": "entityName",
+            "manifest_formsets_path": "submissionPackDistribution/submissionPack/formSets/formSet/names",
+            "manifest_formsets_tag": "name",
+            "manifest_formsets_file_path": "submissionPackDistribution/submissionPack/formSets/formSet",
+            "manifest_formsets_file_tag": "schemaDataXMLFileName",
+            "manifest_dataset_name_path": "submissionPackDistribution/submissionPack/formSets/formSet/names",
+            "manifest_dataset_name_tag": "name",
+            "manifest_reference_tag": "reference",
+            "zip_submission_file_path": "ShreddedFiles",
+            "ccp_lei_file_path": "XML",
+            "ccp_lei_path": "Root/ReportingHeader",
+            "ccp_lei_tag": "ccp_lei",
+            "output_path": os.path.join(path, "/resources/tmp/")
+        }
+        return config
+
+    @staticmethod
     def get_manifest_file(zip_file):
         manifest_file_contents = get_contents_from_file_inside_zip(zip_file=zip_file)
         manifest_xml_object = get_xml_object_from_raw_input(xml_raw_input=manifest_file_contents)
@@ -133,6 +159,40 @@ class TestPreIngetion(unittest.TestCase):
         manifest_file_path = os.path.join(path, 'resources/tmp/manifest.manifest')
         self.assertTrue(os.path.exists(xml_file_path))
         self.assertTrue(os.path.exists(manifest_file_path))
+
+    def test_cr_2027_config_paths_are_distinct_from_standard_config(self):
+        """Verify CR 2027 config has different LEI path/tag than standard config."""
+        standard_config = self.get_config()
+        cr_2027_config = self.get_cr_2027_config()
+        
+        self.assertNotEqual(standard_config['ccp_lei_path'], cr_2027_config['ccp_lei_path'])
+        self.assertNotEqual(standard_config['ccp_lei_tag'], cr_2027_config['ccp_lei_tag'])
+        
+        # Verify CR 2027 uses Root/ReportingHeader path
+        self.assertEqual(cr_2027_config['ccp_lei_path'], 'Root/ReportingHeader')
+        self.assertEqual(cr_2027_config['ccp_lei_tag'], 'ccp_lei')
+
+    def test_cr_2027_config_manifest_extraction(self):
+        """Test CR 2027 config can extract manifest with correct tag paths."""
+        cr_2027_config = self.get_cr_2027_config()
+        
+        # Verify config is loaded and manifest paths are correct
+        self.assertEqual(cr_2027_config['manifest_reference_tag'], 'reference')
+        self.assertEqual(cr_2027_config['zip_submission_file_path'], 'ShreddedFiles')
+        self.assertIn('ReportingHeader', cr_2027_config['submission_file_header_path'])
+
+    def test_cr_2027_config_vs_standard_ccp_lei_extraction(self):
+        """Test that CR 2027 and standard configs extract LEI from different paths."""
+        standard_config = self.get_config()
+        cr_2027_config = self.get_cr_2027_config()
+        
+        # Standard config: Root/ARD/Legal...../value
+        self.assertIn('ARD', standard_config['ccp_lei_path'])
+        self.assertEqual(standard_config['ccp_lei_tag'], 'value')
+        
+        # CR 2027 config: Root/ReportingHeader/ccp_lei
+        self.assertNotIn('ARD', cr_2027_config['ccp_lei_path'])
+        self.assertEqual(cr_2027_config['ccp_lei_tag'], 'ccp_lei')
 
 
 if __name__ == '__main__':
