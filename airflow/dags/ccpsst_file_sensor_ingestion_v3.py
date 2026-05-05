@@ -82,10 +82,10 @@ with DAG(dag_id='ccpsst_file_sensor_ingestion_v3',
 
     ccpsst_pre_ingestion_task = BashOperator(
         task_id='ccpsst_pre_ingestion_task',
-        bash_command='export PATH={{ ti.xcom_pull(key="python_venv_path") }}/python_37/bin:$PATH && ' +
-                     'export PYTHONPATH="{{ ti.xcom_pull(key="python_venv_path") }}/python_37/bin/python3.7:{{ ti.xcom_pull(key="python_path") }}:' +
+        bash_command='export PATH={{ ti.xcom_pull(key="python_venv_path") }}/python_3_10/bin:$PATH && ' +
+                     'export PYTHONPATH="{{ ti.xcom_pull(key="python_venv_path") }}/python_3_10/bin/python3.10:{{ ti.xcom_pull(key="python_path") }}:' +
                      '{{ ti.xcom_pull(key="etl_framework_egg") }}";' +
-                     'python3.7 {{ ti.xcom_pull(key="pre_ingest_python_file") }} ' +
+                     'python3.10 {{ ti.xcom_pull(key="pre_ingest_python_file") }} ' +
                      '--input-file {{ ti.xcom_pull(key="source_dir") }}/{{ ti.xcom_pull(key="file_name") }} ' +
                      '--xml-output-path {{ ti.xcom_pull(key="ccpsst_xml_etl_path") }} ' +
                      '--xml-hdfs-path {{ ti.xcom_pull(key="hdfs_xml_dir") }} ' +
@@ -101,9 +101,9 @@ with DAG(dag_id='ccpsst_file_sensor_ingestion_v3',
     ccpsst_file_ingestion_task = BashOperator(
         task_id='ccpsst_file_ingestion_task',
         bash_command='export PLUGINS="{{ ti.xcom_pull(key="plugins_path") }}"; ' +
-                     'export PATH={{ ti.xcom_pull(key="python_venv_path") }}/python_37/bin:$PATH:' +
-                     'export PYTHONPATH="{{ ti.xcom_pull(key="python_venv_path") }}/python_37/bin/python3.7:$PLUGINS"; ' +
-                     'python3.7 $PLUGINS/filesystem/ingestion.py ' +
+                     'export PATH={{ ti.xcom_pull(key="python_venv_path") }}/python_3_10/bin:$PATH:' +
+                     'export PYTHONPATH="{{ ti.xcom_pull(key="python_venv_path") }}/python_3_10/bin/python3.10:$PLUGINS"; ' +
+                     'python3.10 $PLUGINS/filesystem/ingestion.py ' +
                      '{{ ti.xcom_pull(key="source_dir") }} {{ ti.xcom_pull(key="destination_dir") }} ' +
                      '{{ ti.xcom_pull(key="file_name") }} '
     )
@@ -116,9 +116,9 @@ with DAG(dag_id='ccpsst_file_sensor_ingestion_v3',
         # Task is just checking file has been ingested, and failure means it hasn't been, so it should not retry.
         retries=0,
         bash_command='export PLUGINS="{{ ti.xcom_pull(key="plugins_path") }}"; ' +
-                     'export PATH={{ ti.xcom_pull(key="python_venv_path") }}/python_37/bin:$PATH:' +
-                     'export PYTHONPATH="{{ ti.xcom_pull(key="python_venv_path") }}/python_37/bin/python3.7:$PLUGINS"; ' +
-                     'python3.7 $PLUGINS/filesystem/check_ingestion.py ' +
+                     'export PATH={{ ti.xcom_pull(key="python_venv_path") }}/python_3_10/bin:$PATH:' +
+                     'export PYTHONPATH="{{ ti.xcom_pull(key="python_venv_path") }}/python_3_10/bin/python3.10:$PLUGINS"; ' +
+                     'python3.10 $PLUGINS/filesystem/check_ingestion.py ' +
                      '{{ ti.xcom_pull(key="source_dir") }} {{ ti.xcom_pull(key="destination_dir") }} ' +
                      '{{ ti.xcom_pull(key="file_name") }} '
     )
