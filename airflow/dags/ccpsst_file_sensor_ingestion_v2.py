@@ -55,7 +55,7 @@ def ccpsst_variable_setup(ti):
     ti.xcom_push(key='python_venv_path', value=python_venv_path)
 
 
-with DAG(dag_id='ccpsst_file_sensor_ingestion_v2',
+with DAG(dag_id='ccpsst_file_sensor_ingestion_v3',
          default_args=default_args,
          schedule_interval=None,
          catchup=False,
@@ -127,7 +127,7 @@ with DAG(dag_id='ccpsst_file_sensor_ingestion_v2',
     ccpsst_trigger_post_ingest_task = TriggerDagRunOperator(
         task_id="ccpsst_trigger_post_ingest_task",
         trigger_rule=TriggerRule.ALL_SUCCESS,
-        trigger_dag_id="ccpsst_etl_load_and_replicate_v2",
+        trigger_dag_id="ccpsst_etl_load_and_replicate_v3",
         conf={'file_name': '{{ ti.xcom_pull(key="file_name") }}'},
         # Don't wait for the file processing to complete, move straight onto re-trigger this DAG and sense files
         wait_for_completion=False
@@ -139,7 +139,7 @@ with DAG(dag_id='ccpsst_file_sensor_ingestion_v2',
         # This task should be called when ingestion has completed, if it has succeeded or failed but not skipped.
         # This is so that the file sensor will start sensing files again
         trigger_rule=TriggerRule.NONE_SKIPPED,
-        trigger_dag_id='ccpsst_file_sensor_ingestion_v2')
+        trigger_dag_id='ccpsst_file_sensor_ingestion_v3')
 
 ccpsst_variable_setup_task >> ccpsst_file_sensor_task >> ccpsst_pre_ingestion_task >> ccpsst_file_ingestion_task >> \
 ccpsst_check_ingestion_task >> ccpsst_trigger_post_ingest_task >> ccpsst_trigger_file_sensor_ingestion_task

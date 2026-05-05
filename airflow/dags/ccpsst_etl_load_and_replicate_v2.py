@@ -79,7 +79,7 @@ def ccpsst_variable_setup(ti, **context):
     ti.xcom_push(key='spark_options', value=BOE_CCPSST_DATA_REPLICATION["spark_options"])
 
 
-with DAG(dag_id='ccpsst_etl_load_and_replicate_v2',
+with DAG(dag_id='ccpsst_etl_load_and_replicate_v3',
          default_args=default_args,
          schedule_interval=None,
          catchup=False,
@@ -97,7 +97,7 @@ with DAG(dag_id='ccpsst_etl_load_and_replicate_v2',
         trigger_rule=TriggerRule.ALL_SUCCESS,
         bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ ti.xcom_pull(key="python_path") }}:' +
                      '{{ ti.xcom_pull(key="etl_framework_egg") }}"; ' +
-                     'PYSPARK_PYTHON=./environment/bin/python spark-submit --master yarn --deploy-mode cluster ' +
+                     'PYSPARK_PYTHON=./environment/bin/python spark3-submit --master yarn --deploy-mode cluster ' +
                      '--archives {{ ti.xcom_pull(key="archives") }} ' +
                      '--name {{ ti.xcom_pull(key="etl_app_name") }} {{ ti.xcom_pull(key="spark_files") }} ' +
                      '--py-files {{ ti.xcom_pull(key="spark_py_files") }},{{ ti.xcom_pull(key="etl_framework_egg") }} ' +
@@ -130,7 +130,7 @@ with DAG(dag_id='ccpsst_etl_load_and_replicate_v2',
         task_id='ccpsst_data_replication_task',
         bash_command='export PYTHONPATH="$PYTHONPATH:/bin/python/:{{ ti.xcom_pull(key="python_path") }}:' +
                      '{{ ti.xcom_pull(key="etl_framework_egg") }}"; ' +
-                     'PYSPARK_PYTHON=./environment/bin/python spark-submit --master yarn --deploy-mode cluster ' +
+                     'PYSPARK_PYTHON=./environment/bin/python spark3-submit --master yarn --deploy-mode cluster ' +
                      '--archives {{ ti.xcom_pull(key="archives") }} ' +
                      '--name {{ ti.xcom_pull(key="repl_app_name") }} {{ ti.xcom_pull(key="spark_files") }} ' +
                      '--py-files {{ ti.xcom_pull(key="spark_py_files") }},{{ ti.xcom_pull(key="etl_framework_egg") }} ' +
