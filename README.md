@@ -90,3 +90,6 @@ The following changes have been added for the CCP SST credit schema for 2024:
 
 #### version 2.0.0
 - Refactor of the entire codebase to accommodate the new CR 2027 dataset and processing pipeline, while maintaining support for legacy Credit/Liquidity datasets.
+
+### version 2.1.0
+- Upgrade to Spark 3, Python 3.10
