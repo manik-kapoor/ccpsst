@@ -43,19 +43,23 @@ def join_submission_table(df, party, submission_table_refined, input_column_name
     :return: df with new full name columns from party data
     """
     tmp = 'tmp_'
+    src_cols = df.columns
+
+    src = df.alias("src")
+    entity_party = party.alias("entity_party")
+
+    condition_1 = [
+        F.col(f"src.{input_column_name}") == F.col(f"entity_party.{p.LEI}")
+    ]
 
     if credit:
 
-        entity_party = party.alias("entity_party")
-        condition_1 = [
-            F.col(input_column_name) == F.col(f"entity_party.{p.LEI}")
-        ]
-        filtered_df = df.join(entity_party, condition_1, 'left').select(
-            df.columns + [
-                entity_party[p.FULL_NAME].alias(output_full_name),
-                entity_party[p.FILE_DATE].alias(tmp + p.FILE_DATE),
-                entity_party[p.IS_ULTIMATELY_CONSOLIDATED_BY].alias(tmp + p.IS_ULTIMATELY_CONSOLIDATED_BY),
-                entity_party[p.LEGAL_JURISDICTION].alias(credit_output_column)
+        filtered_df = src.join(entity_party, condition_1, 'left').select(
+            [F.col(f"src.{c}") for c in src_cols] + [
+                F.col(f"entity_party.{p.FULL_NAME}").alias(output_full_name),
+                F.col(f"entity_party.{p.FILE_DATE}").alias(tmp + p.FILE_DATE),
+                F.col(f"entity_party.{p.IS_ULTIMATELY_CONSOLIDATED_BY}").alias(tmp + p.IS_ULTIMATELY_CONSOLIDATED_BY),
+                F.col(f"entity_party.{p.LEGAL_JURISDICTION}").alias(credit_output_column)
             ]
         )
 
@@ -64,20 +68,16 @@ def join_submission_table(df, party, submission_table_refined, input_column_name
             F.col(tmp + p.IS_ULTIMATELY_CONSOLIDATED_BY) == F.col(f"parent_party.{p.LEI}"),
             F.col(tmp + p.FILE_DATE) == F.col(f"parent_party.{p.FILE_DATE}")
         ]
-        party_output_columns = [output_full_name, parent_party[p.FULL_NAME].alias(output_parent_name),
+        party_output_columns = [output_full_name, F.col(f"parent_party.{p.FULL_NAME}").alias(output_parent_name),
                                  credit_output_column]
-        df = filtered_df.join(parent_party, condition_2, 'left').select(df.columns + party_output_columns)
+        df = filtered_df.join(parent_party, condition_2, 'left').select(src_cols + party_output_columns)
     else:
 
-        entity_party = party.alias("entity_party")
-        condition_1 = [
-            F.col(input_column_name) == F.col(f"entity_party.{p.LEI}")
-        ]
-        filtered_df = df.join(entity_party, condition_1, 'left').select(
-            df.columns + [
-                entity_party[p.FULL_NAME].alias(output_full_name),
-                entity_party[p.FILE_DATE].alias(tmp + p.FILE_DATE),
-                entity_party[p.IS_ULTIMATELY_CONSOLIDATED_BY].alias(tmp + p.IS_ULTIMATELY_CONSOLIDATED_BY)
+        filtered_df = src.join(entity_party, condition_1, 'left').select(
+            [F.col(f"src.{c}") for c in src_cols] + [
+                F.col(f"entity_party.{p.FULL_NAME}").alias(output_full_name),
+                F.col(f"entity_party.{p.FILE_DATE}").alias(tmp + p.FILE_DATE),
+                F.col(f"entity_party.{p.IS_ULTIMATELY_CONSOLIDATED_BY}").alias(tmp + p.IS_ULTIMATELY_CONSOLIDATED_BY)
             ]
         )
 
@@ -86,8 +86,8 @@ def join_submission_table(df, party, submission_table_refined, input_column_name
             F.col(tmp + p.IS_ULTIMATELY_CONSOLIDATED_BY) == F.col(f"parent_party.{p.LEI}"),
             F.col(tmp + p.FILE_DATE) == F.col(f"parent_party.{p.FILE_DATE}")
         ]
-        party_output_columns = [output_full_name, parent_party[p.FULL_NAME].alias(output_parent_name)]
+        party_output_columns = [output_full_name, F.col(f"parent_party.{p.FULL_NAME}").alias(output_parent_name)]
 
-        df = filtered_df.join(parent_party, condition_2, 'left').select(df.columns + party_output_columns)
+        df = filtered_df.join(parent_party, condition_2, 'left').select(src_cols + party_output_columns)
 
     return df
