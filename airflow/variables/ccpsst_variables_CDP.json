@@ -2,11 +2,11 @@
     "BOE_CCPSST_DATA_REPLICATION_CONFIG": {
         "app_name": "[env_name]_ccpsst_dr_pipeline",
         "data_replication_python_file": "/opt/zaloni/shared/code/ccpsst/[env_name]/ccpsst/app/data_replication/run_replication.py",
-        "spark_options": "--queue default --conf spark.executor.cores=2 --conf spark.driver.memory=10g --conf spark.executor.memory=10g --conf spark.serializer=org.apache.spark.serializer.KryoSerializer --conf spark.kryoserializer.buffer.max=512m --conf spark.executor.instances=2 --conf spark.hadoop.yarn.resourcemanager.am.max-attempts=1 --conf spark.network.timeout=10000s --conf spark.sql.hive.convertMetastoreOrc=false --conf spark.sql.orc.filterPushdown=true --conf spark.sql.hive.hiveserver2.jdbc.url.principal='hive/_HOST@DH.BOE.BANKOFENGLAND.CO.UK' --conf spark.sql.extensions=com.hortonworks.spark.sql.rule.Extensions --conf spark.datasource.hive.warehouse.read.mode=JDBC --conf spark.kryo.registrator=com.qubole.spark.hiveacid.util.HiveAcidKyroRegistrator"
+        "spark_options": "--queue default --conf spark.executor.cores=2 --conf spark.driver.memory=10g --conf spark.executor.memory=10g --conf spark.serializer=org.apache.spark.serializer.KryoSerializer --conf spark.kryoserializer.buffer.max=512m --conf spark.executor.instances=2 --conf spark.hadoop.yarn.resourcemanager.am.max-attempts=1 --conf spark.network.timeout=10000s --conf spark.sql.hive.convertMetastoreOrc=false --conf spark.sql.orc.filterPushdown=true --conf spark.sql.hive.hiveserver2.jdbc.url.principal='hive/_HOST@DH.BOE.BANKOFENGLAND.CO.UK' --conf spark.sql.extensions=com.hortonworks.spark.sql.rule.Extensions --conf spark.datasource.hive.warehouse.read.mode=JDBC --conf spark.kryo.registrator=com.qubole.spark.hiveacid.util.HiveAcidKyroRegistrator --conf spark.sql.adaptive.enabled=true --conf spark.sql.adaptive.coalescePartitions.parallelismFirst=false --conf spark.sql.adaptive.coalescePartitions.initialPartitionNum=300 --conf spark.sql.adaptive.advisoryPartitionSizeInBytes=128m --conf spark.sql.adaptive.skewJoin.enabled=true"
     },
     "BOE_CCPSST_ETL_PIPELINE_CONFIG": {
         "app_name": "[env_name]_ccpsst_etl_pipeline",
-        "archives": "/opt/zaloni/shared/libraries/py/py3_7_conda_venv.tar.gz#environment",
+        "archives": "/opt/zaloni/shared/libraries/py/py3_10_conda_venv.tar.gz#environment",
         "ccp_database": "boe_[env_name]_ccp",
         "ccp_table": "tstg_clearing_member",
         "ccpsst_manifest_etl_path": "/mnt/landing/[lz_env_name]/etl/ccpsst/manifest",
@@ -16,7 +16,7 @@
         "currency_table": "ti_currency_1",
         "cz_database": "boe_[env_name]_ccpsst_consume",
         "env_name": "[env_name]",
-        "etl_framework_egg": "/opt/zaloni/shared/code/ccpsst/[env_name]/ccpsst/boe_datahub_etl_framework-4.21.0-py3.7.egg",
+        "etl_framework_egg": "/opt/zaloni/shared/code/ccpsst/[env_name]/ccpsst/boe_datahub_etl_framework-4.25.0-py3.10.egg",
         "etl_pipeline_python_file": "/opt/zaloni/shared/code/ccpsst/[env_name]/ccpsst/app/main.py",
         "file_pattern": "^([env_name]_ccpsst){0}(?i)SPV_[\\d]+[.]?[0-9]*_(\\d{4})-(\\d{2})-(\\d{2})_(\\d{2})-(\\d{2})-(\\d{2}).zip",
         "fx_rates_table": "ti_fx_rates_1",
@@ -30,7 +30,7 @@
         "party_table": "ti_party_1",
         "plugins_path": "/opt/zaloni/airflow_common/plugins",
         "pre_ingest_python_file": "/opt/zaloni/shared/code/ccpsst/[env_name]/ccpsst/app/raw_zone/pre_ingestion/process_zip.py",
-        "python_path": "/opt/zaloni/shared/code/ccpsst/[env_name]/ccpsst/:/opt/cloudera/parcels/CDH/lib/spark/python/lib/py4j-0.10.7-src.zip:/opt/cloudera/parcels/CDH/lib/spark/python/lib/pyspark.zip:/opt/cloudera/pyspark_hwc.zip",
+        "python_path": "/opt/zaloni/shared/code/ccpsst/[env_name]/ccpsst/:/opt/cloudera/parcels/SPARK3/lib/spark3/python/lib/py4j-0.10.9.5-src.zip:/opt/cloudera/parcels/SPARK3/lib/spark3/python/lib/pyspark.zip:/opt/cloudera/parcels/SPARK3/lib/spark3/hwc_for_spark3/pyspark_hwc-spark3.zip",
         "recipients": "[tech_email]",
         "ref_database": "boe_[env_name]_refdata",
         "rz_database": "boe_[env_name]_ccpsst_refined",
@@ -39,10 +39,10 @@
         "smtp_server": "dhp-ll-mai0001.dh.boe.bankofengland.co.uk",
         "source_dir": "/mnt/landing/[lz_env_name]/ccpsst/",
         "spark_files": "",
-        "spark_jars": "/opt/cloudera/parcels/CDH/jars/datanucleus-api-jdo-5.2.8.jar,/opt/cloudera/parcels/CDH/jars/datanucleus-rdbms-5.2.10.jar,/opt/cloudera/parcels/CDH/jars/datanucleus-core-5.2.10.jar,/opt/cloudera/parcels/CDH/lib/hive_warehouse_connector/hive-warehouse-connector-assembly.jar,/opt/zaloni/shared/jars/spark-xml_2.11-0.12.0.jar",
+        "spark_jars": "/opt/cloudera/parcels/SPARK3/lib/spark3/hwc_for_spark3/hive-warehouse-connector-spark3-assembly.jar,/opt/zaloni/shared/jars/spark-xml_2.12-0.14.0.jar",
         "spark_jdbc_conf": "--conf spark.sql.hive.hiveserver2.jdbc.url='jdbc:hive2://[cluster_server_prefix]-hmr-01.dh.boe.bankofengland.co.uk:2181,[cluster_server_prefix]-hmr-02.dh.boe.bankofengland.co.uk:2181,[cluster_server_prefix]-hmr-03.dh.boe.bankofengland.co.uk:2181/default;ssl=true;serviceDiscoveryMode=zookeeper;zookeeperNamespace=hiveserver2'",
-        "spark_options": "--queue default --conf spark.executor.cores=2 --conf spark.driver.memory=10g --conf spark.executor.memory=20g --conf spark.serializer=org.apache.spark.serializer.KryoSerializer --conf spark.kryoserializer.buffer.max=512m --conf spark.executor.instances=3 --conf spark.dynamicAllocation.maxExecutors=3 --conf spark.yarn.executor.memoryOverhead=3000 --conf spark.hadoop.yarn.resourcemanager.am.max-attempts=1 --conf spark.network.timeout=10000s --conf spark.sql.hive.convertMetastoreOrc=false --conf spark.sql.orc.filterPushdown=true --conf spark.serializer=org.apache.spark.serializer.KryoSerializer --conf spark.kryoserializer.buffer.max=512m --conf spark.sql.hive.hiveserver2.jdbc.url.principal='hive/_HOST@DH.BOE.BANKOFENGLAND.CO.UK' --conf spark.sql.extensions=com.hortonworks.spark.sql.rule.Extensions --conf spark.kryo.registrator=com.qubole.spark.hiveacid.util.HiveAcidKyroRegistrator --conf spark.datasource.hive.warehouse.read.mode=DIRECT_READER_V2",
-        "spark_py_files": "/opt/zaloni/shared/code/ccpsst/[env_name]/ccpsst/ccpsst.egg,/opt/cloudera/pyspark_hwc.zip",
+        "spark_options": "--queue default --conf spark.executor.cores=2 --conf spark.driver.memory=10g --conf spark.executor.memory=20g --conf spark.serializer=org.apache.spark.serializer.KryoSerializer --conf spark.kryoserializer.buffer.max=512m --conf spark.executor.instances=3 --conf spark.dynamicAllocation.maxExecutors=3 --conf spark.yarn.executor.memoryOverhead=3000 --conf spark.hadoop.yarn.resourcemanager.am.max-attempts=1 --conf spark.network.timeout=10000s --conf spark.sql.hive.convertMetastoreOrc=false --conf spark.sql.orc.filterPushdown=true --conf spark.sql.hive.hiveserver2.jdbc.url.principal='hive/_HOST@DH.BOE.BANKOFENGLAND.CO.UK' --conf spark.sql.extensions=com.hortonworks.spark.sql.rule.Extensions --conf spark.kryo.registrator=com.qubole.spark.hiveacid.util.HiveAcidKyroRegistrator --conf spark.datasource.hive.warehouse.read.mode=DIRECT_READER_V2 --conf spark.sql.adaptive.enabled=true --conf spark.sql.adaptive.coalescePartitions.parallelismFirst=false --conf spark.sql.adaptive.coalescePartitions.initialPartitionNum=300 --conf spark.sql.adaptive.advisoryPartitionSizeInBytes=128m --conf spark.sql.adaptive.skewJoin.enabled=true",
+        "spark_py_files": "/opt/zaloni/shared/code/ccpsst/[env_name]/ccpsst/ccpsst.egg,/opt/cloudera/parcels/SPARK3/lib/spark3/hwc_for_spark3/pyspark_hwc-spark3.zip",
         "sz_database": "boe_[env_name]_ccpsst_structured",
         "yarn_queue": "default"
     }

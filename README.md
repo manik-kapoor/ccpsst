@@ -4,6 +4,13 @@
 
 This project contains a PySpark application responsible for the ingestion of CCP submission files for two datasets (Liquidity and Credit) in XML format. The files are submitted via BEEDs and automatically picked up on a landing zone folder by ZDP which will then trigger the Spark job.
 
+## Runtime Requirements
+
+- Python 3.10
+- Spark 3
+
+The project is configured and deployed to run on the Spark 3 runtime and Python 3.10 environment.
+
 ### Applications
 
 
@@ -71,6 +78,8 @@ For a more detailed overview on how the Jenkins pipelines work, please refer to 
 #### Tests
 Tests can be run by executing the script - /tests/run_all_tests.sh - `bash run_all_tests.sh`
 
+For Spark 3 test execution, use `/tests/run_all_tests_spark3.py`.
+
 May need to run the tests within /tests/unit/structured_zone/xml_ingestion/test_validation separately
 
 #### version 1.3.0
@@ -90,3 +99,6 @@ The following changes have been added for the CCP SST credit schema for 2024:
 
 #### version 2.0.0
 - Refactor of the entire codebase to accommodate the new CR 2027 dataset and processing pipeline, while maintaining support for legacy Credit/Liquidity datasets.
+
+### version 2.1.0
+- Upgrade to Spark 3, Python 3.10

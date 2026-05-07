@@ -16,7 +16,7 @@
 
 # Set default values for test folder to run for and the venv name
 folder=tests
-venv_name=py3_7_conda_venv
+venv_name=py3_10_conda_venv
 
 # Override defaults if alternative parameters provided
 while getopts "f:v:" opt; do

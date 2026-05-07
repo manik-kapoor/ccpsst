@@ -158,3 +158,49 @@ class TestFXRates(EtlFrameworkSparkTestCase):
                                                     columns_to_calculate, output_columns)
 
         self.assertDataFrameEqual(expected_df, actual)
+
+    def test_join_clearing_members_accounts_with_duplicate_fx_history(self):
+        data = [
+            ('EUR', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('3.12')),
+            ('USD', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('4.00'))
+        ]
+        fields = [
+            StructField(TBL_B.INITIALMARGIN_ISO_CURRENCY, StringType()),
+            StructField(TBL_B.REPORTING_PERIOD_START, DateType()),
+            StructField(TBL_B.PROFIT_AND_LOSS_SCENARIO_AMOUNT, DecimalType(38, 2))
+        ]
+        schema = StructType(fields)
+        df = self.sparkSession.createDataFrame(data, schema)
+
+        fx_history = [
+            ('GBP', 'EUR', 'BOE', Decimal('4.00'), datetime.strptime('2019-12-31', '%Y-%m-%d')),
+            ('GBP', 'EUR', 'BOE', Decimal('5.31'), datetime.strptime('2020-01-01', '%Y-%m-%d')),
+            ('GBP', 'USD', 'BOE', Decimal('1.25'), datetime.strptime('2019-12-30', '%Y-%m-%d')),
+            ('GBP', 'USD', 'BOE', Decimal('1.50'), datetime.strptime('2020-01-01', '%Y-%m-%d'))
+        ]
+        fx_history_df = self.sparkSession.createDataFrame(fx_history, self.schema)
+
+        actual = join_submission_table_with_fxrates(df, fx_history_df, TBL_B.INITIALMARGIN_ISO_CURRENCY,
+                                                    TBL_B.EDM_FX_MID_RATE,
+                                                    TBL_B.EDM_FX_MID_RATE_EXISTS,
+                                                    [TBL_B.PROFIT_AND_LOSS_SCENARIO_AMOUNT],
+                                                    [TBL_B.PROFIT_AND_LOSS_SCENARIO_AMOUNT_GBP])
+
+        expected_data = [
+            ('EUR', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('3.12'), Decimal('5.31'), True,
+             Decimal('0.587571')),
+            ('USD', datetime.strptime('2020-01-01', '%Y-%m-%d'), Decimal('4.00'), Decimal('1.50'), True,
+             Decimal('2.666667'))
+        ]
+        expected_fields = [
+            StructField(TBL_B.INITIALMARGIN_ISO_CURRENCY, StringType()),
+            StructField(TBL_B.REPORTING_PERIOD_START, DateType()),
+            StructField(TBL_B.PROFIT_AND_LOSS_SCENARIO_AMOUNT, DecimalType(38, 2)),
+            StructField(TBL_B.EDM_FX_MID_RATE, DecimalType(38, 2)),
+            StructField(TBL_B.EDM_FX_MID_RATE_EXISTS, BooleanType(), False),
+            StructField(TBL_B.PROFIT_AND_LOSS_SCENARIO_AMOUNT_GBP, DecimalType(38, 6))
+        ]
+        expected_df = self.sparkSession.createDataFrame(expected_data, StructType(expected_fields))
+
+        self.assertEqual(actual.count(), df.count())
+        self.assertDataFrameEqual(expected_df, actual)

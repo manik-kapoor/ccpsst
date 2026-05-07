@@ -115,7 +115,7 @@ def transform_submission(hc, df, header, submission, columns_to_add, submission_
 
     # Joins with reporting header
     df = add_column_to_dataframe(df, TMP_JOIN, 1)
-    df = df.join(header, df.tmp_join == header.tmp_join)
+    df = df.join(header, TMP_JOIN)
 
     exclude_columns = submission_exclude_columns.split(COMMA)
     if columns_to_add:
