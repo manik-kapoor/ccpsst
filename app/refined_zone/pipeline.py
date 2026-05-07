@@ -145,12 +145,8 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
         reference_tables = [party, country, currency, fx_rates, ]
         party, country, currency, fx_rates, = _load_reference_tables(
             hc, mosr_database, reference_tables, str(reporting_header_data[tbl.REPORTING_PERIOD_START]))
-        fx_rates = _keep_latest_partition(fx_rates, f.PRICE_DATE).dropDuplicates([
-            f.DATA_PROVIDER,
-            f.BASE_CURRENCY_CODE,
-            f.PRICE_DATE,
-            f.QUOTE_CURRENCY_CODE
-        ])
+        fx_rates = _keep_latest_partition(fx_rates, f.PRICE_DATE).dropDuplicates(
+            [f.DATA_PROVIDER, f.BASE_CURRENCY_CODE, f.PRICE_DATE, f.QUOTE_CURRENCY_CODE])
 
         log.info("Extracting unique country codes for country table")
         country = country.drop(count_codes.FILE_DATE).distinct()
@@ -215,8 +211,7 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
             message=MilStageName.REFINED + MSG.INGESTION_FAILED,
             sender=sender_email, recipient=recipient_email, env=environment,
             dataset_name=dataset, stage=REFINED_ZONE, zip_file_name=zip_file_name,
-            xml_file_name=input_file_name, send_email=send
-        )
+            xml_file_name=input_file_name, send_email=send)
 
 
 def _get_tables_for_dataset(hws, ccp_database: str, ccp_table: str, dataset: str,
