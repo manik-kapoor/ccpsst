@@ -29,9 +29,7 @@ def _add_missing_liquidity_metadata(df: DataFrame, table: str,
     if table != 'ti_lq_operationalrequirements_1' or 'load_time' in df.columns or reporting_header_df is None:
         return df
 
-    reporting_header_load_time = reporting_header_df.select(
-        F.col(LqReportingHeaderTable.LOAD_TIME).alias('load_time')
-    ).first()
+    reporting_header_load_time = reporting_header_df.select(F.col(LqReportingHeaderTable.LOAD_TIME).alias('load_time')).first()
     if reporting_header_load_time is None:
         return df
 
