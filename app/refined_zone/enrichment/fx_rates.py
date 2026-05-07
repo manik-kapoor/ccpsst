@@ -1,5 +1,9 @@
 from functools import reduce
+from typing import List
+
 from pyspark.sql import functions as F
+from pyspark.sql import DataFrame
+from pyspark.sql.window import Window
 
 from etl_framework.common.utils.utils_spark import is_dataframe_empty
 from etl_framework.common.constants.constants import BOE, GBP
@@ -7,7 +11,28 @@ from app.refined_zone.constants.currency_code_constants import CNH, CNY
 from app.refined_zone.tables.enrichment.fxrates import FXRates as FX_TBL
 
 
-def _join_dataframes(df, fxrates, iso_currency):
+def _prepare_fx_rates(fxrates: DataFrame) -> DataFrame:
+    """
+    Reduces FX history to one BOE/GBP row per quote currency.
+
+    The refined pipeline expects one effective FX rate per currency. Some runtime stacks can surface multiple
+    historical rows, so this helper keeps the latest available row for each quote currency before the join.
+    """
+    filtered_fx_rates = fxrates.filter(
+        (F.upper(F.col(FX_TBL.DATA_PROVIDER)) == BOE) & (F.col(FX_TBL.BASE_CURRENCY_CODE) == GBP)
+    )
+
+    latest_rate_window = Window.partitionBy(FX_TBL.QUOTE_CURRENCY_CODE).orderBy(
+        F.col(FX_TBL.PRICE_DATE).desc(),
+        F.col(FX_TBL.MID_PRICE).desc()
+    )
+
+    return filtered_fx_rates.withColumn('_fx_rate_rank', F.row_number().over(latest_rate_window)).filter(
+        F.col('_fx_rate_rank') == 1
+    ).drop('_fx_rate_rank')
+
+
+def _join_dataframes(df: DataFrame, fxrates: DataFrame, iso_currency: str) -> DataFrame:
     """
     Join the submission table dataframe with the fx rates dataframe filtered by the GBP currency code and BOE
     data provider
@@ -17,12 +42,13 @@ def _join_dataframes(df, fxrates, iso_currency):
     :param iso_currency: Key to use on join
     :return: Joined dataframe
     """
-    fx_rates = fxrates.filter(
-        (F.upper(F.col(FX_TBL.DATA_PROVIDER)) == BOE) & (F.col(FX_TBL.BASE_CURRENCY_CODE) == GBP)
-    )
+    fx_rates = _prepare_fx_rates(fxrates)
 
     if is_dataframe_empty(fx_rates.filter(F.col(FX_TBL.QUOTE_CURRENCY_CODE) == CNH)):
-        df = df.withColumn('iso_currency_temporary_column', F.when(df[iso_currency] == CNH, CNY).otherwise(df[iso_currency]))
+        df = df.withColumn(
+            'iso_currency_temporary_column',
+            F.when(df[iso_currency] == CNH, CNY).otherwise(df[iso_currency])
+        )
         join_condition = [
             F.col('iso_currency_temporary_column') == F.col(FX_TBL.QUOTE_CURRENCY_CODE)
         ]
@@ -36,7 +62,8 @@ def _join_dataframes(df, fxrates, iso_currency):
         return df.join(fx_rates, join_condition, 'left')
 
 
-def _calculate_amount_gbp(df, columns_to_calculate, output_column_names, iso_currency):
+def _calculate_amount_gbp(df: DataFrame, columns_to_calculate: List[str], output_column_names: List[str],
+                          iso_currency: str) -> DataFrame:
     """
     Calculates the GBP values for the input_column_list values based on the mid_price column and adds it as a new column
 
@@ -48,13 +75,14 @@ def _calculate_amount_gbp(df, columns_to_calculate, output_column_names, iso_cur
     """
     cols_and_names = zip(output_column_names, columns_to_calculate)
 
-    df = reduce(lambda df, values: df.withColumn(values[0],F.when(F.col(iso_currency) == GBP, F.col(values[1])).
-                                                 otherwise(F.col(values[1]) / F.col(FX_TBL.MID_PRICE))), cols_and_names, df)
+    df = reduce(lambda df, values: df.withColumn(values[0], F.when(F.col(iso_currency) == GBP, F.col(values[1])).
+                otherwise(F.col(values[1]) / F.col(FX_TBL.MID_PRICE))), cols_and_names, df)
     return df
 
 
-def join_submission_table_with_fxrates(df, fxrates, iso_currency, edm_output_column, edm_exists_output_column,
-                                       input_columns, output_columns):
+def join_submission_table_with_fxrates(df: DataFrame, fxrates: DataFrame, iso_currency: str, edm_output_column: str,
+                                       edm_exists_output_column: str, input_columns: List[str],
+                                       output_columns: List[str]) -> DataFrame:
     """
     Joins the submission dataframe with the fx rates, calculates the corresponding GBP amounts and adds new columns.
     :param df: Submission Dataframe
