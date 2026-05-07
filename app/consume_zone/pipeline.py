@@ -21,6 +21,19 @@ from app.common.constants.constants import CONZUME_ZONE, LQ_DATASET_NAME, READY_
 log = logging.getLogger('Execution')
 
 
+def _add_missing_liquidity_metadata(df, table, reporting_header_df):
+    if table != 'ti_lq_operationalrequirements_1' or 'load_time' in df.columns or reporting_header_df is None:
+        return df
+
+    reporting_header_load_time = reporting_header_df.select(
+        F.col(LqReportingHeaderTable.LOAD_TIME).alias('load_time')
+    ).first()
+    if reporting_header_load_time is None:
+        return df
+
+    return df.withColumn('load_time', F.lit(reporting_header_load_time['load_time']))
+
+
 def read_refined_tables(hc, rz_database, cz_database, tables, ccp_from_filename_dict, read_cached_version=False):
     """
     Method to read Refined zone tables , filter data on the basis of file name and check the columns matching
@@ -34,6 +47,7 @@ def read_refined_tables(hc, rz_database, cz_database, tables, ccp_from_filename_
     :return List of dataframes and table name
     """
     dfs = []
+    reporting_header_df = None
     for table in tables:
         log.info('Starting Consume Zone pipeline for table ' + table)
         df = read_dataframe_from_hive_table(hc, rz_database, table, read_cached_version=read_cached_version)
@@ -41,6 +55,10 @@ def read_refined_tables(hc, rz_database, cz_database, tables, ccp_from_filename_
             df = df.filter((F.col(LqReportingHeaderTable.CCP_LEI) == ccp_from_filename_dict['CCP_LEI']) &
                            (F.col(LqReportingHeaderTable.REFERENCE) == ccp_from_filename_dict['REFERENCE']) &
                            (F.col(LqReportingHeaderTable.VERSION) == ccp_from_filename_dict['VERSION']))
+            if table == 'ti_lq_reportingheader_1':
+                reporting_header_df = df
+
+            df = _add_missing_liquidity_metadata(df, table, reporting_header_df)
             df.cache()
             df = reorder_columns_according_to_table(hc, df, get_table_name(cz_database, table))
             log.info("Column matching between Refined and Consume zone has validated for table -" + table)

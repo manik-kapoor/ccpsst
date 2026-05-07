@@ -17,7 +17,8 @@ from pyspark.sql.types import StructField, StringType, IntegerType, StructType, 
 from app.common.utils.master_ingestion_log_utils import get_master_ingestion_log, update_mil
 from app.common.utils.util_functions import extract_ccp_identity_from_filename
 from app.constants.tables.lq_defaultfund_contribution import LqDefaultFundContributionTable as D_TBL
-from app.consume_zone.pipeline import read_refined_tables
+from app.constants.tables.lq_reporting_header import LqReportingHeaderTable
+from app.consume_zone.pipeline import _add_missing_liquidity_metadata, read_refined_tables
 from tests.utils import test_setup
 
 temp_db_guid = uuid.uuid4().hex
@@ -185,6 +186,31 @@ class TestConsumeZonePipeline(EtlFrameworkSparkTestCase):
         )
         self.assertEqual(len(df_col), 2)
         self.assertEqual(is_dataframe_non_empty(df_ref), True)
+
+    def test_add_missing_liquidity_metadata_backfills_load_time_from_reporting_header(self):
+        submission_fields = [
+            StructField('payment_name', StringType()),
+            StructField('unique_id', StringType())
+        ]
+        reporting_header_fields = [
+            StructField(LqReportingHeaderTable.LOAD_TIME, TimestampType())
+        ]
+
+        submission_df = self.sparkSession.createDataFrame([
+            ('daily margin call', 'abc123')
+        ], StructType(submission_fields))
+        reporting_header_df = self.sparkSession.createDataFrame([
+            (datetime(2026, 5, 7, 11, 51, 46),)
+        ], StructType(reporting_header_fields))
+
+        actual = _add_missing_liquidity_metadata(
+            submission_df,
+            'ti_lq_operationalrequirements_1',
+            reporting_header_df
+        )
+
+        self.assertIn('load_time', actual.columns)
+        self.assertEqual(actual.select('load_time').first()['load_time'], datetime(2026, 5, 7, 11, 51, 46))
 
 
 if __name__ == '__main__':
