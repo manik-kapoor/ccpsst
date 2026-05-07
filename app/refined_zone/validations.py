@@ -41,7 +41,7 @@ def check_dataframe_count(hc, sz_df, rz_df, table_name, mil_df, ref_database, mi
         log.info("Refined zone failure entry has inserted in Master Ingestion Log, exiting the process")
 
         exit_with_ccpsst_notification(
-            message=msg.NO_MATCHING_COUNT % input_file_name,
+            message=msg.NO_MATCHING_COUNT,
             sender=sender_email, recipient=recipient_email, env=environment,
             dataset_name=dataset, stage=REFINED_ZONE, zip_file_name=zip_file_name,
             xml_file_name=input_file_name, send_email=send

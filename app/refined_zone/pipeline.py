@@ -1,5 +1,6 @@
 import logging
 import re
+from typing import List
 
 from etl_framework.common.constants.constants import HIVE_APPEND
 from etl_framework.common.constants.messages import EmailMessage as MSG
@@ -9,6 +10,7 @@ from etl_framework.common.utils.master_ingestion_log import MilStageStatus, MilS
 from etl_framework.common.utils.utils_spark import is_dataframe_non_empty, reorder_columns_according_to_table, \
     is_dataframe_empty
 from pyspark.sql import functions as F
+from pyspark.sql import DataFrame
 
 from app.common.constants.constants import LQ_DATASET_NAME, CR_DATASET_NAME, REFINED_ZONE
 from app.common.constants.regex_constants import CCP_NAME_REGEX
@@ -30,7 +32,26 @@ from app.refined_zone.validations import check_dataframe_count
 log = logging.getLogger('Execution')
 
 
-def _load_reference_tables(hive_context, database, tables, reporting_period_start_date):
+def _keep_latest_partition(df: DataFrame, partition_column: str) -> DataFrame:
+    """
+    Keeps only the latest available partition value in a reference dataframe.
+
+    The nearest-partition loader is expected to return a single effective partition, but some runtime stacks may
+    return rows from multiple historical partitions. Narrowing to the latest returned partition keeps downstream joins
+    at the intended cardinality.
+    """
+    if is_dataframe_empty(df):
+        return df
+
+    latest_partition_row = df.select(F.max(F.col(partition_column)).alias('latest_partition')).first()
+    if latest_partition_row is None or latest_partition_row['latest_partition'] is None:
+        return df
+
+    latest_partition = latest_partition_row['latest_partition']
+    return df.filter(F.col(partition_column) == latest_partition)
+
+
+def _load_reference_tables(hive_context, database, tables, reporting_period_start_date) -> List[DataFrame]:
     """
     Loads the reference data tables (party, currency codes, ...) with a subset of columns needed for the analysis
     and returns a list with all the dataframes filtered by the reporting period start that the reporting header
@@ -124,6 +145,12 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
         reference_tables = [party, country, currency, fx_rates, ]
         party, country, currency, fx_rates, = _load_reference_tables(
             hc, mosr_database, reference_tables, str(reporting_header_data[tbl.REPORTING_PERIOD_START]))
+        fx_rates = _keep_latest_partition(fx_rates, f.PRICE_DATE).dropDuplicates([
+            f.DATA_PROVIDER,
+            f.BASE_CURRENCY_CODE,
+            f.PRICE_DATE,
+            f.QUOTE_CURRENCY_CODE
+        ])
 
         log.info("Extracting unique country codes for country table")
         country = country.drop(count_codes.FILE_DATE).distinct()

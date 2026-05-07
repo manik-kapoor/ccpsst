@@ -1,10 +1,13 @@
 import uuid
+from datetime import datetime
+from decimal import Decimal
 
 from etl_framework.common.data_access.utils_hive import drop_database
 from etl_framework.common.utils.etl_framework_test_case import EtlFrameworkSparkTestCase
 from pyspark.sql import functions as F
+from pyspark.sql.types import StructType, StructField, StringType, DecimalType, DateType
 
-from app.refined_zone.pipeline import _load_reference_tables
+from app.refined_zone.pipeline import _load_reference_tables, _keep_latest_partition
 from app.refined_zone.tables.enrichment.country_codes import CountryCodesTable as count_codes
 from app.refined_zone.tables.enrichment.currency_codes import CurrencyCodesTable as curr_codes
 from app.refined_zone.tables.enrichment.fxrates import FXRates as f
@@ -78,3 +81,33 @@ class TestRefinedZonePipelineFunc(EtlFrameworkSparkTestCase):
 
         for a, e in zip(actual2, expected):
             self.assertDataFrameEqual(a, e)
+
+    def test_keep_latest_partition(self):
+        """
+        Keeps only the latest returned FX partition when multiple dates are present.
+        """
+        data = [
+            ('BOE', 'GBP', datetime.strptime('2020-01-01', '%Y-%m-%d'), 'USD', Decimal('1.20')),
+            ('BOE', 'GBP', datetime.strptime('2020-01-03', '%Y-%m-%d'), 'USD', Decimal('1.30')),
+            ('BOE', 'GBP', datetime.strptime('2020-01-02', '%Y-%m-%d'), 'EUR', Decimal('1.10')),
+            ('BOE', 'GBP', datetime.strptime('2020-01-03', '%Y-%m-%d'), 'EUR', Decimal('1.15'))
+        ]
+        schema = StructType([
+            StructField(f.DATA_PROVIDER, StringType()),
+            StructField(f.BASE_CURRENCY_CODE, StringType()),
+            StructField(f.PRICE_DATE, DateType()),
+            StructField(f.QUOTE_CURRENCY_CODE, StringType()),
+            StructField(f.MID_PRICE, DecimalType(38, 2))
+        ])
+
+        df = self.sparkSession.createDataFrame(data, schema)
+
+        actual = _keep_latest_partition(df, f.PRICE_DATE)
+
+        expected_data = [
+            ('BOE', 'GBP', datetime.strptime('2020-01-03', '%Y-%m-%d'), 'USD', Decimal('1.30')),
+            ('BOE', 'GBP', datetime.strptime('2020-01-03', '%Y-%m-%d'), 'EUR', Decimal('1.15'))
+        ]
+        expected_df = self.sparkSession.createDataFrame(expected_data, schema)
+
+        self.assertDataFrameEqual(actual, expected_df)
