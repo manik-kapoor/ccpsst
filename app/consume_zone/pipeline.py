@@ -1,6 +1,8 @@
 import logging
+from typing import Dict, Iterable, List, Optional, Tuple
 
 from pyspark.sql import functions as F
+from pyspark.sql import DataFrame
 
 from etl_framework.common.constants.constants import HIVE_APPEND
 from etl_framework.common.data_access.utils_hdfs import rename_hdfs_file
@@ -21,7 +23,9 @@ from app.common.constants.constants import CONZUME_ZONE, LQ_DATASET_NAME, READY_
 log = logging.getLogger('Execution')
 
 
-def _add_missing_liquidity_metadata(df, table, reporting_header_df):
+def _add_missing_liquidity_metadata(df: DataFrame, table: str,
+                                    reporting_header_df: Optional[DataFrame]) -> DataFrame:
+    """Backfill missing metadata columns needed by consume schema for specific liquidity tables."""
     if table != 'ti_lq_operationalrequirements_1' or 'load_time' in df.columns or reporting_header_df is None:
         return df
 
@@ -34,7 +38,9 @@ def _add_missing_liquidity_metadata(df, table, reporting_header_df):
     return df.withColumn('load_time', F.lit(reporting_header_load_time['load_time']))
 
 
-def read_refined_tables(hc, rz_database, cz_database, tables, ccp_from_filename_dict, read_cached_version=False):
+def read_refined_tables(hc, rz_database: str, cz_database: str, tables: Iterable[str],
+                        ccp_from_filename_dict: Dict[str, str],
+                        read_cached_version: bool = False) -> List[Tuple[DataFrame, str]]:
     """
     Method to read Refined zone tables , filter data on the basis of file name and check the columns matching
     with consume zone table schema.
@@ -44,10 +50,10 @@ def read_refined_tables(hc, rz_database, cz_database, tables, ccp_from_filename_
     :param tables: List of all tables
     :param ccp_from_filename_dict : Dict has ccp info extracted from filename
     :param read_cached_version: read cached refined table
-    :return List of dataframes and table name
+    :return: List of tuples with dataframe and table name
     """
-    dfs = []
-    reporting_header_df = None
+    dfs: List[Tuple[DataFrame, str]] = []
+    reporting_header_df: Optional[DataFrame] = None
     for table in tables:
         log.info('Starting Consume Zone pipeline for table ' + table)
         df = read_dataframe_from_hive_table(hc, rz_database, table, read_cached_version=read_cached_version)
@@ -92,15 +98,14 @@ def run_consume(hc, rz_database, cz_database, ref_database, mil_table_name, inpu
     """
     log.info('Starting Consume Zone ETL Pipeline')
 
+    ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
+    dataset_name = ccp_from_filename_dict['DATASET_NAME']
+
     mil_df = get_master_ingestion_log(hc, ref_database, mil_table_name, input_file_name, MilStageName.CONSUME,
                                       MilStageName.REFINED, sender_email, recipient_email,
                                       send, zip_file_name, environment)
-    ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
-    dataset = ccp_from_filename_dict['DATASET_NAME']
 
     try:
-        ccp_from_filename_dict = extract_ccp_identity_from_filename(input_file_name)
-        dataset_name = ccp_from_filename_dict['DATASET_NAME']
         tables_list = liquidity_tables_list if dataset_name == LQ_DATASET_NAME else credit_tables_list
         dfs = read_refined_tables(hc, rz_database, cz_database, tables_list, ccp_from_filename_dict,
                                   read_cached_version=True)
@@ -121,7 +126,7 @@ def run_consume(hc, rz_database, cz_database, ref_database, mil_table_name, inpu
         exit_with_ccpsst_notification(
             message=MilStageName.CONSUME + msg.INGESTION_SUCCESS,
             sender=sender_email, recipient=recipient_email.split(',')[0], env=environment,
-            dataset_name=dataset, stage=CONZUME_ZONE, zip_file_name=zip_file_name,
+            dataset_name=dataset_name, stage=CONZUME_ZONE, zip_file_name=zip_file_name,
             xml_file_name=input_file_name, send_email=send, success=True
         )
 
@@ -134,6 +139,6 @@ def run_consume(hc, rz_database, cz_database, ref_database, mil_table_name, inpu
         exit_with_ccpsst_notification(
             message=MilStageName.CONSUME + msg.INGESTION_FAILED,
             sender=sender_email, recipient=recipient_email, env=environment,
-            dataset_name=dataset, stage=CONZUME_ZONE, zip_file_name=zip_file_name,
+            dataset_name=dataset_name, stage=CONZUME_ZONE, zip_file_name=zip_file_name,
             xml_file_name=input_file_name, send_email=send
         )

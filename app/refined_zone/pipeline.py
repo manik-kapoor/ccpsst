@@ -1,6 +1,6 @@
 import logging
 import re
-from typing import List
+from typing import List, Optional, Tuple, cast
 
 from etl_framework.common.constants.constants import HIVE_APPEND
 from etl_framework.common.constants.messages import EmailMessage as MSG
@@ -51,7 +51,7 @@ def _keep_latest_partition(df: DataFrame, partition_column: str) -> DataFrame:
     return df.filter(F.col(partition_column) == latest_partition)
 
 
-def _load_reference_tables(hive_context, database, tables, reporting_period_start_date) -> List[DataFrame]:
+def _load_reference_tables(hive_context, database, tables: List[str], reporting_period_start_date: str) -> List[DataFrame]:
     """
     Loads the reference data tables (party, currency codes, ...) with a subset of columns needed for the analysis
     and returns a list with all the dataframes filtered by the reporting period start that the reporting header
@@ -73,17 +73,17 @@ def _load_reference_tables(hive_context, database, tables, reporting_period_star
         "%s='%s'" % (curr_codes.FILE_DATE, reporting_period_start_date),
         "%s='%s'" % (f.PRICE_DATE, reporting_period_start_date)]
 
-    reference_tables = []
-    for table, subset, filter in zip(tables, ref_columns, ref_columns_filters):
+    reference_tables: List[DataFrame] = []
+    for table, subset, predicate in zip(tables, ref_columns, ref_columns_filters):
         log.info("Get data from " + table + " for date (or as close as possible): " + reporting_period_start_date)
         df = read_dataframe_from_hive_table_via_sql_get_nearest_partition(
-            hws=hive_context, database=database, table=table, predicate=filter, columns=subset)
-        reference_tables.append(df)
+            hws=hive_context, database=database, table=table, predicate=predicate, columns=subset)
+        reference_tables.append(cast(DataFrame, df))
 
     return reference_tables
 
 
-def _load_ccp(hws, database, table, reporting_header_data):
+def _load_ccp(hws, database: str, table: str, reporting_header_data) -> DataFrame:
     """
     Loads the CCP Dataframe and filters it by the reporting header data (CCP Name and Reporting Period End)
     :param hws: HiveWarehouseSession
@@ -219,7 +219,8 @@ def run_refined(hc, sz_database, rz_database, mosr_database, ref_database, mil_t
         )
 
 
-def _get_tables_for_dataset(hws, ccp_database, ccp_table, dataset, reporting_header_data):
+def _get_tables_for_dataset(hws, ccp_database: str, ccp_table: str, dataset: str,
+                            reporting_header_data) -> Tuple[Optional[DataFrame], List[str]]:
     """
     Returns the corresponding subset of tables to run the refined zone based on the dataset name (Liquidity/Credit).
     If the dataset is credit, then it will also load the ccp data necessary for the enrichment of the credit dataset.

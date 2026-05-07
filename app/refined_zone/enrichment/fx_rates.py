@@ -75,9 +75,14 @@ def _calculate_amount_gbp(df: DataFrame, columns_to_calculate: List[str], output
     """
     cols_and_names = zip(output_column_names, columns_to_calculate)
 
-    df = reduce(lambda df, values: df.withColumn(values[0], F.when(F.col(iso_currency) == GBP, F.col(values[1])).
-                otherwise(F.col(values[1]) / F.col(FX_TBL.MID_PRICE))), cols_and_names, df)
-    return df
+    return reduce(
+        lambda acc_df, values: acc_df.withColumn(
+            values[0],
+            F.when(F.col(iso_currency) == GBP, F.col(values[1])).otherwise(F.col(values[1]) / F.col(FX_TBL.MID_PRICE))
+        ),
+        cols_and_names,
+        df
+    )
 
 
 def join_submission_table_with_fxrates(df: DataFrame, fxrates: DataFrame, iso_currency: str, edm_output_column: str,
@@ -87,12 +92,12 @@ def join_submission_table_with_fxrates(df: DataFrame, fxrates: DataFrame, iso_cu
     Joins the submission dataframe with the fx rates, calculates the corresponding GBP amounts and adds new columns.
     :param df: Submission Dataframe
     :param fxrates: FX Rates Dataframe
-    :param iso_currency: Input ISO Currency column to use as joining koy
+    :param iso_currency: Input ISO Currency column to use as joining key
     :param edm_output_column: EDM Output column
     :param edm_exists_output_column: EDM Exists Output Column
     :param input_columns: List of columns to calculate
     :param output_columns: List of the names for the columns to be calculated
-    :return:
+    :return: Submission dataframe with FX enrichment columns
     """
 
     output_df = _join_dataframes(df, fxrates, iso_currency)
