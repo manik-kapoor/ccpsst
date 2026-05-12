@@ -382,3 +382,391 @@ ccp_lei               string          COMMENT "From reportingheader "
 stored as orc
 TBLPROPERTIES (
 "orc.compress"="SNAPPY");
+
+CREATE TABLE IF NOT EXISTS  ti_cr_account_position_equities_2 (
+default_waterfall_code            string
+,clearing_member_code            string
+,account_id            string
+,product_category            string
+,market_capitalisation            string
+,iso_currency            string
+,isin            string
+,aggregated_others            string
+,lei_of_issuer_if_cm            string
+,risk_factor_code            string
+,sensitivity_type            string
+,sensitivity_value            double
+,daily_average            double
+,average_open_interest            double
+,market_depth_estimate_1            double
+,market_depth_estimate_2            double
+,mpor_days            integer
+,reference_date            date)
+PARTITIONED BY (
+ccp_lei               string          COMMENT "From reportingheader "
+,reference             string          COMMENT "From BEEDS manifest file - for unique idenfication of submission"
+,version               int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
+stored as orc
+TBLPROPERTIES (
+"orc.compress"="SNAPPY");
+
+CREATE TABLE IF NOT EXISTS  ti_cr_account_position_equity_derivative_2 (
+zdefault_waterfall_code            string
+,clearing_member_code            string
+,account_id            string
+,product_category            string
+,sub_product            string
+,market_capitalisation            string
+,iso_currency            string
+,isin            string
+,index            string
+,lei_of_issuer_if_cm            string
+,risk_factor_code            string
+,sensitivity_type            string
+,sensitivity_value            double
+,position_gamma            double
+,position_vega            double
+,position_rho            double
+,daily_average            double
+,average_open_interest            double
+,market_depth_estimate_1            double
+,market_depth_estimate_2            double
+,mpor_days            integer
+,reference_date            date
+)
+PARTITIONED BY (
+ccp_lei               string          COMMENT "From reportingheader "
+,reference             string          COMMENT "From BEEDS manifest file - for unique idenfication of submission"
+,version               int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
+stored as orc
+TBLPROPERTIES (
+"orc.compress"="SNAPPY");
+
+CREATE TABLE IF NOT EXISTS  ti_cr_account_position_bonds_2 (
+default_waterfall_code            string
+,clearing_member_code            string
+,account_id            string
+,product_category            string
+,sub_product            string
+,iso_currency            string
+,isin            string
+,lei_of_issuer_if_cm            string
+,maturity_date            date
+,maturity_bucket            string
+,modified_duration            double
+,rating_bracket            string
+,risk_factor_code            string
+,sensitivity_type            string
+,sensitivity_value            double
+,daily_average            double
+,average_open_interest            double
+,market_depth_estimate_1            double
+,market_depth_estimate_2            double
+,mpor_days            integer
+,reference_date            date
+)
+PARTITIONED BY (
+ccp_lei               string          COMMENT "From reportingheader "
+,reference             string          COMMENT "From BEEDS manifest file - for unique idenfication of submission"
+,version               int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
+stored as orc
+TBLPROPERTIES (
+"orc.compress"="SNAPPY");
+
+CREATE TABLE IF NOT EXISTS  ti_cr_account_position_bonds_derivatives_2 (
+default_waterfall_code            string
+,clearing_member_code            string
+,account_id            string
+,product_category            string
+,sub_product            string
+,iso_currency            string
+,underlying_type            string
+,underlying_modified_duration            double
+,underlying_id            string
+,lei_of_issuer_if_cm            string
+,risk_factor_code            string
+,sensitivity_type            string
+,sensitivity_value            double
+,position_gamma            double
+,position_vega            double
+,daily_average            double
+,average_open_interest            double
+,market_depth_estimate_1            double
+,market_depth_estimate_2            double
+,mpor_days            integer
+,reference_date            date
+)
+PARTITIONED BY (
+ccp_lei               string          COMMENT "From reportingheader "
+,reference             string          COMMENT "From BEEDS manifest file - for unique idenfication of submission"
+,version               int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
+stored as orc
+TBLPROPERTIES (
+"orc.compress"="SNAPPY");
+
+CREATE TABLE IF NOT EXISTS  ti_cr_account_position_fx_2 (
+default_waterfall_code            string
+,clearing_member_code            string
+,account_id            string
+,product_category            string
+,sub_product            string
+,base_iso_currency            string
+,quote_iso_currency            string
+,delivery_type            string
+,maturity_bucket            string
+,risk_factor_code_base_currency            string
+,risk_factor_code_quote_currency            string
+,sensitivity_type            string
+,sensitivity_value            double
+,position_gamma            double
+,position_vega            double
+,daily_average            double
+,average_open_interest            double
+,market_depth_estimate_1            double
+,market_depth_estimate_2            double
+,mpor_days            integer
+,reference_date            date
+)
+PARTITIONED BY (
+ccp_lei               string          COMMENT "From reportingheader "
+,reference             string          COMMENT "From BEEDS manifest file - for unique idenfication of submission"
+,version               int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
+stored as orc
+TBLPROPERTIES (
+"orc.compress"="SNAPPY");
+
+CREATE TABLE IF NOT EXISTS  ti_cr_account_positions_interest_rate_inflation_2(
+default_waterfall_code            string
+,clearing_member_code            string
+,account_id            string
+,product_category            string
+,sub_product            string
+,curve_type            string
+,iso_currency            string
+,maturity            string
+,risk_factor_code            string
+,sensitivity_type            string
+,sensitivity_value            double
+,position_gamma            double
+,position_vega            double
+,daily_average            double
+,average_open_interest            double
+,market_depth_estimate_1            double
+,market_depth_estimate_2            double
+,mpor_days            integer
+,reference_date            date
+)
+PARTITIONED BY (
+ccp_lei               string          COMMENT "From reportingheader "
+,reference             string          COMMENT "From BEEDS manifest file - for unique idenfication of submission"
+,version               int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
+stored as orc
+TBLPROPERTIES (
+"orc.compress"="SNAPPY");
+
+CREATE TABLE IF NOT EXISTS  ti_cr_account_position_credit_2 (
+default_waterfall_code            string
+,clearing_member_code            string
+,account_id            string
+,product_category            string
+,sub_product            string
+,rating_bracket            string
+,iso_currency            string
+,maturity_bucket            string
+,underlying            string
+,underlying_name            string
+,lei_of_issuer_if_cm            string
+,risk_factor_code            string
+,sensitivity_type            string
+,sensitivity_value            double
+,position_gamma            double
+,position_vega            double
+,daily_average            double
+,average_open_interest            double
+,market_depth_estimate_1            double
+,market_depth_estimate_2            double
+,mpor_days            integer
+,reference_date            date
+)
+PARTITIONED BY (
+ccp_lei               string          COMMENT "From reportingheader "
+,reference             string          COMMENT "From BEEDS manifest file - for unique idenfication of submission"
+,version               int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
+stored as orc
+TBLPROPERTIES (
+"orc.compress"="SNAPPY");
+
+CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_energy_2 (
+product_category            string
+,product_class            string
+,sub_product            string
+,contract_iso_currency            string
+,underlying_iso_currency            string
+,transaction_type            string
+,delivery_type            string
+,delivery_point_eic_code            string
+,delivery_point_country_code            string
+,delivery_point_name            string
+,maturity_bucket            string
+,risk_factor_code            string
+,sensitivity_type            string
+,liquidation_costs_percent_daily_average            double
+,liquidation_costs_value            double
+,reference_date            date
+)
+PARTITIONED BY (
+ccp_lei                 string            COMMENT "From reportingheader "
+,reference               string            COMMENT "From BEEDS manifest file - for unique idenfication of submission"
+,version                 int               COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
+stored as orc
+TBLPROPERTIES (
+"orc.compress"="SNAPPY");
+
+CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_agricultural_2 (
+product_category            string
+,product_class            string
+,sub_product            string
+,iso_currency            string
+,transaction_type            string
+,delivery_type            string
+,maturity_bucket            string
+,risk_factor_code            string
+,sensitivity_type            string
+,liquidation_costs_percent_daily_average            double
+,liquidation_costs_value            double
+,reference_date            date
+)
+PARTITIONED BY (
+ccp_lei               string          COMMENT "From reportingheader "
+,reference             string          COMMENT "From BEEDS manifest file - for unique idenfication of submission"
+,version               int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
+stored as orc
+TBLPROPERTIES (
+"orc.compress"="SNAPPY");
+
+CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_metals_2 (
+product_category            string
+,product_class            string
+,sub_product            string
+,contract_iso_currency            string
+,underlying_iso_currency            string
+,transaction_type            string
+,delivery_type            string
+,maturity_bucket            string
+,risk_factor_code            string
+,sensitivity_type            string
+,liquidation_costs_percent_daily_average            double
+,liquidation_costs_value            double
+,reference_date            date
+)
+PARTITIONED BY (
+ccp_lei                 string            COMMENT "From reportingheader "
+,reference               string            COMMENT "From BEEDS manifest file - for unique idenfication of submission"
+,version                 int               COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
+stored as orc
+TBLPROPERTIES (
+"orc.compress"="SNAPPY");
+
+CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_freight_2 (
+product_category            string
+,product_class            string
+,sub_product            string
+,contract_iso_currency            string
+,underlying_iso_currency            string
+,transaction_type            string
+,delivery_type            string
+,maturity_bucket            string
+,risk_factor_code            string
+,sensitivity_type            string
+,liquidation_costs_percent_daily_average            double
+,liquidation_costs_value            double
+,reference_date            date
+)
+PARTITIONED BY (
+ccp_lei               string          COMMENT "From reportingheader "
+,reference             string          COMMENT "From BEEDS manifest file - for unique idenfication of submission"
+,version               int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
+stored as orc
+TBLPROPERTIES (
+"orc.compress"="SNAPPY");
+
+CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_equities_2 (
+product_category            string
+,market_capitalisation            string
+,iso_currency            string
+,risk_factor_code            string
+,sensitivity_type            string
+,liquidation_costs_percent_daily_average            double
+,liquidation_costs_value            double
+,reference_date            date
+)
+PARTITIONED BY (
+ccp_lei                 string            COMMENT "From reportingheader "
+,reference               string            COMMENT "From BEEDS manifest file - for unique idenfication of submission"
+,version                 int               COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
+stored as orc
+TBLPROPERTIES (
+"orc.compress"="SNAPPY");
+
+CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_equity_derivative_2 (
+product_category            string
+,market_capitalisation            string
+,iso_currency            string
+,risk_factor_code            string
+,sensitivity_type            string
+,liquidation_costs_percent_daily_average            double
+,liquidation_costs_value            double
+,reference_date            date
+)
+PARTITIONED BY (
+ccp_lei               string          COMMENT "From reportingheader "
+,reference             string          COMMENT "From BEEDS manifest file - for unique idenfication of submission"
+,version               int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
+stored as orc
+TBLPROPERTIES (
+"orc.compress"="SNAPPY");
+
+CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_bonds_2 (
+product_category            string
+,sub_product            string
+,iso_currency            string
+,maturity_date            date
+,maturity_bucket            string
+,maturity_range            string
+,rating_bracket            string
+,risk_factor_code            string
+,sensitivity_type            string
+,liquidation_costs_percent_daily_average            double
+,liquidation_costs_value            double
+,reference_date            date
+)
+PARTITIONED BY (
+ccp_lei                 string            COMMENT "From reportingheader "
+,reference               string            COMMENT "From BEEDS manifest file - for unique idenfication of submission"
+,version                 int               COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
+stored as orc
+TBLPROPERTIES (
+"orc.compress"="SNAPPY");
+
+CREATE TABLE IF NOT EXISTS  ti_cr_liquidation_costs_fx_2 (
+product_category            string
+,sub_product            string
+,base_iso_currency            string
+,quote_iso_currency            string
+,delivery_type            string
+,maturity_bucket            string
+,risk_factor_code_base_currency            string
+,risk_factor_code_quote_currency            string
+,sensitivity_type            string
+,liquidation_costs_percent_daily_average            double
+,liquidation_costs_value            double
+,reference_date            date
+)
+PARTITIONED BY (
+ccp_lei               string          COMMENT "From reportingheader "
+,reference             string          COMMENT "From BEEDS manifest file - for unique idenfication of submission"
+,version               int             COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
+stored as orc
+TBLPROPERTIES (
+"orc.compress"="SNAPPY");
+
