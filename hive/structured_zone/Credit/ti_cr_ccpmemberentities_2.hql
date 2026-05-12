@@ -20,7 +20,7 @@ entity_fullname                              string    COMMENT "The full name of
 ,reporting_period_start                       date      COMMENT "From reportingheader format YYYY-MM-DD"
 ,reporting_period_end                         date      COMMENT "From reportingheader format YYYY-MM-DD")
 PARTITIONED BY (
-hccp_lei                                     string    COMMENT "From reportingheader"
+ccp_lei                                     string    COMMENT "From reportingheader"
 ,reference                                   string    COMMENT "From BEEDS manifest file - for unique idenfication of submission"
 ,version                                     int       COMMENT "From BEEDS manifest file tag name is submissionpackversion - for unique idenfication of submission-for each resubmission the version number incremented by 1")
 stored as orc
