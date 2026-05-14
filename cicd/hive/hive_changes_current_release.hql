@@ -44,7 +44,7 @@ TBLPROPERTIES (
 'orc.compress'='SNAPPY');
 
 
-CREATE TABLE IF NOT EXISTS  ti_cr_clearingmembersaccounts_2(
+CREATE TABLE IF NOT EXISTS  ti_cr_membersaccounts_2(
 default_waterfall_code                                          string          COMMENT "The CCP's unique internal identifier for the default fund"
 ,clearing_service                                               string          COMMENT "The CCPs unique internal identifier for the clearing service. Where the default fund covers a single clearing service, report the same internal identifier for the default funds"
 ,clearing_member_code                                           string          COMMENT "The LEI of the clearing member"
