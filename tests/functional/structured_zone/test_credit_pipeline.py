@@ -191,7 +191,7 @@ class TestStructuredZoneCreditPipeline(EtlFrameworkSparkTestCase):
         execute_terminal_command(
             commands=["hdfs", "dfs", "-put", submissions])
 
-        submissions = os.path.join('new_submission_data_cr.xml')
+        #submissions = os.path.join('new_submission_data_cr.xml')
         run_structured('dev', self.hive_warehouse_session, submissions, load_json_file_as_dict(config), file_name,
                        manifest_files_dict,
                        database, ref_database, party_table, ref_database, mil_table, '', '', False, 'zip_file_name')
